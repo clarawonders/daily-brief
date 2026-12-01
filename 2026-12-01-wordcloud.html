@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>盤前熱門產業關鍵字文字雲</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0B0F19;--panel:#0f1626;--fg:#e6ebf5;--mute:#7f8ba1;--line:#1c2638;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums}
+body{background:radial-gradient(900px 420px at 15% -5%,#16264a55,transparent 70%),radial-gradient(700px 400px at 95% 30%,#2a164a44,transparent 70%),var(--bg)}
+main{max-width:1120px;margin:0 auto;padding:18px 12px 32px}
+h1{font-size:1.3rem;margin:0;font-weight:900;letter-spacing:.02em}
+.sub{margin:3px 0 0;color:var(--mute);font-size:.8rem}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.kpi div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
+.kpi b{display:block;font-size:1.25rem;font-weight:900}
+.kpi span{font-size:.72rem;color:var(--mute)}
+.stage{border:1px solid var(--line);border-radius:12px;background:linear-gradient(#ffffff05 1px,transparent 1px) 0 0/100% 40px,linear-gradient(90deg,#ffffff05 1px,transparent 1px) 0 0/40px 100%,#0a0e18;padding:10px;box-shadow:inset 0 0 80px #0006}
+svg{width:100%;height:auto;display:block}
+svg text{cursor:pointer;font-weight:900;transition:opacity .2s;animation:in .55s ease backwards;animation-delay:calc(var(--i)*22ms)}
+svg text:focus{outline:none;text-decoration:underline}
+svg.dim text{opacity:.09}
+svg.dim text.on{opacity:1}
+@keyframes in{from{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){svg text{animation:none}}
+.info{margin:10px 0;padding:11px 14px;border:1px solid var(--line);border-left-width:5px;border-radius:8px;background:var(--panel);min-height:48px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.info b{font-size:1.05rem}.info span{color:var(--mute);font-size:.8rem}
+.tools{display:flex;gap:8px;align-items:center;margin:12px 0 8px}
+.tools input{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:9px 12px;font:inherit;font-size:.88rem}
+.tools input:focus{outline:2px solid #4cc9f0;outline-offset:1px}
+.reset{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:9px 12px;font:inherit;font-size:.8rem;cursor:pointer}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:6px 10px}
+.cat{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 11px;color:var(--fg);font:inherit;cursor:pointer}
+.cat[aria-pressed="true"]{border-color:var(--fg)}
+.cat .n{font-size:.85rem;font-weight:500;display:flex;align-items:center;gap:7px}
+.cat i{width:9px;height:9px;border-radius:50%}
+.cat .v{font-size:.75rem;color:var(--mute)}
+.bar{grid-column:1/3;height:4px;border-radius:2px;background:#ffffff10;overflow:hidden}
+.bar u{display:block;height:100%;border-radius:2px}
+@media (max-width:640px){.kpi{grid-template-columns:repeat(2,1fr)}.cats{grid-template-columns:1fr}}
+.sub a{color:#4cc9f0;text-decoration:none}.sub a:hover{text-decoration:underline}
+</style>
+</head>
+<body>
+<main>
+<p class="sub" style="margin:0 0 8px"><a href="./">← 回首頁</a>　·　<a href="2026-12-01.html">當日盤前速覽</a></p>
+<h1>盤前交易者關注的熱門產業關鍵字</h1>
+<p class="sub">44 個財經與產業來源統計 · 字級依權重縮放，亮度越高越熱門</p>
+<div class="kpi" id="kpi"></div>
+<div class="stage"><svg id="svg" role="img" aria-label="熱門產業關鍵字文字雲"></svg></div>
+<div class="info" id="info"></div>
+<div class="tools"><input id="q" type="search" placeholder="搜尋關鍵字，例如 DRAM、台達" aria-label="搜尋關鍵字"><button class="reset" id="reset">重設</button></div>
+<div class="cats" id="cats"></div>
+<p class="sub" style="margin-top:18px">本頁為公開資訊整理，非投資建議。</p>
+</main>
+<script>
+const R=[["零組件",[["MLCC 缺貨潮",98],["三星電機拒降價",90],["ABF 載板",94],["日東紡 T-glass",89],["高階玻纖布",85],["設備交期30個月",86],["Ibiden 豪砸擴產",80],["智賦科 PCIe Gen6",82],["國巨 華新科",78],["欣興 景碩 南電",76]]],
+["半導體",[["TSMC 台積電",100],["CoWoS 先進封裝",96],["弘塑 訂單至2027",88],["精測 產能塞爆",87],["三星晶圓轉產DRAM",89],["聯發科 ASIC",92],["450億聯貸案",84],["矽光子 CPO",81],["FOPLP 扇出型封裝",75],["日月光投控",79]]],
+["記憶體",[["DRAM 供需缺口",95],["美光廣島廠滿載",91],["HBM5 搶產能",88],["終端消費降配",83],["南亞科 華邦電",77],["威剛 群聯",75]]],
+["重電綠能",[["SpaceX 4.3GW",93],["Bloom Energy 暴漲",92],["燃料電池供電",86],["算力即電力",88],["1500V HVDC 高壓直向",82],["華城 士電 中興電",80],["台達電 14億擴廠",78]]],
+["前沿AI",[["Anthropic 創新高",90],["NVIDIA 輝達",94],["後量子加密",76],["具身智能 機器人",74]]],
+["伺服器",[["GB300 樣品合規",82],["技嘉 火速澄清",79],["鴻海 廣達 緯穎",81]]],
+["地緣合規",[["KYC 客戶背景審查",87],["Fleet Intelligence",84],["晶片定位追蹤",85],["東協算力轉運管制",82],["美 BIS 稽查",80],["腿式機器人出口管制",73]]],
+["市場風險",[["算力租賃降價 30%",76],["BOM Cost 成本擠壓",78]]]];
+const COL=["#ff9f43","#4cc9f0","#b8f35b","#ffd60a","#c77dff","#ff6bd6","#ff5d73","#e5e7eb"];
+const CATS=R.map(r=>r[0]);
+const DATA=R.flatMap(([c,l])=>l.map(([k,w])=>({k,w,c}))).sort((a,b)=>b.w-a.w);
+DATA.forEach((d,i)=>d.rank=i+1);
+const col=c=>COL[CATS.indexOf(c)];
+const FAM='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
+const svg=document.getElementById('svg'),NS='http://www.w3.org/2000/svg';
+const SC=.5,M=1;
+let els=[],cat=null,q='',mobile=null;
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+
+function bitmap(it){
+  const fs=it.fs*SC;cx.font=`900 ${fs}px ${FAM}`;
+  const tw=cx.measureText(it.k).width,th=fs*1.15;
+  const cw=Math.ceil((it.rot?th:tw)+2*M+2),ch=Math.ceil((it.rot?tw:th)+2*M+2);
+  cv.width=cw;cv.height=ch;
+  cx.font=`900 ${fs}px ${FAM}`;cx.lineJoin='round';cx.lineWidth=2*M;cx.fillStyle=cx.strokeStyle='#000';
+  cx.translate(it.rot?M+th+1:M+1,M+1);if(it.rot)cx.rotate(Math.PI/2);
+  cx.fillText(it.k,0,fs*.88);cx.strokeText(it.k,0,fs*.88);
+  const d=cx.getImageData(0,0,cw,ch).data,pts=[];
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++)if(d[(y*cw+x)*4+3]>20)pts.push(x,y);
+  return {pts:Int32Array.from(pts),cw,ch,tx:it.rot?M+th+1:M+1,ty:M+1};
+}
+function pack(f,W,H,lo,hi){
+  const GW=Math.round(W*SC),GH=Math.round(H*SC),grid=new Uint8Array(GW*GH),out=[];
+  for(const [i,o] of DATA.entries()){
+    const it={...o,fs:Math.round((lo+(o.w-73)/27*(hi-lo))*f),rot:i>=4&&i%3!==0};
+    const b=bitmap(it),p=b.pts,n=p.length;let found=false;
+    for(let th=0;th<2600;){
+      const r=.7*th,gx=Math.round(GW/2+r*Math.cos(th)*(GW/GH)-b.cw/2),gy=Math.round(GH/2+r*Math.sin(th)-b.ch/2);
+      let ok=gx>=0&&gy>=0&&gx+b.cw<=GW&&gy+b.ch<=GH;
+      for(let k=0;ok&&k<n;k+=2)if(grid[(gy+p[k+1])*GW+gx+p[k]])ok=false;
+      if(ok){for(let k=0;k<n;k+=2)grid[(gy+p[k+1])*GW+gx+p[k]]=1;
+        out.push({it,X:(gx+b.tx)/SC,Y:(gy+b.ty)/SC,gx:gx/SC,gy:gy/SC,gw:b.cw/SC,gh:b.ch/SC});found=true;break}
+      th+=Math.min(.4,1.4/Math.max(r,1));
+    }
+    if(!found)return null;
+  }
+  return out;
+}
+function layout(){
+  mobile=innerWidth<640;
+  const W=mobile?520:1000,H=mobile?820:600,lo=mobile?13:15,hi=mobile?34:52;
+  let res=null;
+  for(let f=1.15;f>.5&&!res;f-=.05)res=pack(f,W,H,lo,hi);
+  if(!res)return;
+  const x0=Math.min(...res.map(r=>r.gx))-8,x1=Math.max(...res.map(r=>r.gx+r.gw))+8;
+  const y0=Math.min(...res.map(r=>r.gy))-8,y1=Math.max(...res.map(r=>r.gy+r.gh))+8;
+  svg.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);
+  svg.innerHTML='';els=[];
+  res.forEach(({it,X,Y},i)=>{
+    const t=document.createElementNS(NS,'text'),c=col(it.c),s=(it.w-73)/27;
+    t.setAttribute('transform',`translate(${X},${Y})${it.rot?' rotate(90)':''}`);
+    t.setAttribute('y',it.fs*.88);t.setAttribute('font-size',it.fs);t.setAttribute('font-family',FAM);
+    t.setAttribute('tabindex','0');t.setAttribute('fill-opacity',(.68+.32*s).toFixed(2));
+    t.style.fill=c;t.style.setProperty('--i',i);
+    if(it.w>=88)t.style.filter=`drop-shadow(0 0 ${3+s*5}px ${c}88)`;
+    t.textContent=it.k;
+    ['mouseenter','focus','click'].forEach(e=>t.addEventListener(e,()=>show(it)));
+    svg.appendChild(t);els.push({t,it});
+  });
+  apply();
+}
+function show(it){
+  const d=document.getElementById('info'),n=DATA.filter(x=>x.c===it.c).findIndex(x=>x===DATA.find(y=>y.k===it.k))+1;
+  d.style.borderLeftColor=col(it.c);
+  d.innerHTML=`<b>${it.k}</b><span>${it.c}</span><span>權重 ${it.w}</span><span>全體第 ${it.rank} 名 / 分類內第 ${n} 名</span>`;
+}
+function apply(){
+  const on=it=>(!cat||it.c===cat)&&(!q||it.k.toLowerCase().includes(q));
+  svg.classList.toggle('dim',!!(cat||q));
+  els.forEach(({t,it})=>t.classList.toggle('on',on(it)));
+  document.querySelectorAll('.cat').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===cat));
+}
+// KPI + category panel
+const avg=a=>Math.round(a.reduce((s,x)=>s+x.w,0)/a.length*10)/10;
+document.getElementById('kpi').innerHTML=[[DATA.length,'關鍵字總數'],[CATS.length,'產業分類'],[`${DATA[0].k.split(' ')[0]} ${DATA[0].w}`,'最高權重'],[avg(DATA),'平均權重']]
+  .map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join('');
+document.getElementById('cats').innerHTML=CATS.map(c=>{const a=DATA.filter(x=>x.c===c);return {c,n:a.length,v:avg(a)}})
+  .sort((a,b)=>b.v-a.v).map(({c,n,v})=>`<button class="cat" data-c="${c}" aria-pressed="false"><span class="n"><i style="background:${col(c)}"></i>${c}</span><span class="v">${n} 詞 · 平均 ${v}</span><span class="bar"><u style="width:${v}%;background:${col(c)}"></u></span></button>`).join('');
+document.querySelectorAll('.cat').forEach(b=>b.onclick=()=>{cat=cat===b.dataset.c?null:b.dataset.c;apply()});
+document.getElementById('q').oninput=e=>{q=e.target.value.trim().toLowerCase();apply()};
+document.getElementById('reset').onclick=()=>{cat=null;q='';document.getElementById('q').value='';apply()};
+show(DATA[0]);
+(document.fonts&&document.fonts.load?document.fonts.load('900 20px "Noto Sans TC"',DATA.map(d=>d.k).join('')):Promise.resolve()).catch(()=>{}).then(layout);
+addEventListener('resize',()=>{if((innerWidth<640)!==mobile)layout()});
+</script>
+</body>
+</html>

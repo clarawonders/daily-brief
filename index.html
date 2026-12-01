@@ -43,13 +43,14 @@ a.appendChild(el('span','tag','最新'));a.appendChild(el('h2','',fmt(x.d)+'（'
 if(x.summary)a.appendChild(el('p','',x.summary));
 if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:g.n,s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':''));
 if(x.focus&&x.focus.length)a.appendChild(chips(x.focus));
-a.appendChild(el('span','go','進入當日速覽 →'));hero.appendChild(a)}
+a.appendChild(el('span','go','進入當日速覽 →'));hero.appendChild(a);if(x.extra&&x.extra.length){const e=el('div','chips');x.extra.forEach(l=>{const k=el('a','chip',l.t);k.href=l.u;k.style.cssText='text-decoration:none;color:inherit';e.appendChild(k)});hero.appendChild(e)}}
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off','目前沒有更早的紀錄'));return}
 rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'));if(okUrl(x.url)){r.href=x.url;r.target='_blank';r.rel='noopener'}
 r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title||''));r.appendChild(el('i','',(x.w||'')+' ›'));ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
 {d:'2026-12-01',w:'週二',title:'盤前決策儀表板',url:'2026-12-01.html',
+ extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-01-wordcloud.html'}],
  summary:'10 大催化事件、族群熱力圖、事件 × 族群矩陣、觀察清單與日程查核，附風險監控。',
  groups:[{n:'代工／ASIC／封測',s:4},{n:'MLCC／ABF',s:2},{n:'燃料電池／電力',s:1},{n:'記憶體',s:1},{n:'伺服器／連接',s:-1}],
  focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454']}
