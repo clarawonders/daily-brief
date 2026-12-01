@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>交易關鍵字雲 · 12/2 盤前儀表板</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f1ec;--panel:#fff;--ink:#1c1c1f;--mute:#6b6b72;--line:#dcd9d1;--bull:#c8312b;--bear:#1d8a5a;--neu:#6a6f87;--sel:#fff3c4;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14161a;--panel:#1e2127;--ink:#ecebe6;--mute:#9a9ba3;--line:#33363d;--bull:#ff6b61;--bear:#4cc790;--neu:#9aa0bd;--sel:#3a3417;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14161a;--panel:#1e2127;--ink:#ecebe6;--mute:#9a9ba3;--line:#33363d;--bull:#ff6b61;--bear:#4cc790;--neu:#9aa0bd;--sel:#3a3417;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;line-height:1.6}
+header{padding:20px 20px 8px;max-width:1280px;margin:auto}
+h1{font-size:1.5rem;font-weight:900;margin:0}
+.sub{color:var(--mute);font-size:.85rem;margin:2px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.bar button,.bar input{font:inherit;font-size:.85rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:5px 12px;border-radius:999px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bar input{cursor:text;min-width:150px}
+.bar button:focus-visible,.w:focus-visible,.bar input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.stats{margin-left:auto;font-size:.85rem;color:var(--mute)}
+.b{color:var(--bull);font-weight:700}.r{color:var(--bear);font-weight:700}
+main{max-width:1280px;margin:auto;padding:8px 20px 40px;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:20px;align-items:start}
+#cloud{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 14px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;justify-content:center;min-height:300px}
+.w{font:inherit;background:none;border:0;border-radius:6px;padding:0 4px;cursor:pointer;font-weight:700;line-height:1.35;transition:background .15s}
+.w:hover,.w.on{background:var(--sel)}
+.bull{color:var(--bull)}.bear{color:var(--bear)}.neu{color:var(--neu)}
+#detail{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px;max-height:calc(100vh - 24px);overflow:auto}
+#detail h2{margin:0 0 6px;font-size:1.2rem;line-height:1.3}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;font-size:.78rem}
+.tag{border:1px solid currentColor;border-radius:4px;padding:0 7px}
+.tag.cat{color:var(--mute)}
+dt{font-size:.78rem;color:var(--mute);margin-top:12px;font-weight:700}
+dd{margin:2px 0 0;font-size:.93rem}
+.empty{color:var(--mute);font-size:.9rem}
+.leg{font-size:.75rem;color:var(--mute);margin:10px 0 0;text-align:center;width:100%}
+@media (max-width:820px){main{grid-template-columns:1fr}#detail{position:static;max-height:none}.stats{margin-left:0;width:100%}}
+:root,:root:not([data-theme="light"]){--bg:#0f1115;--panel:#14171d;--ink:#ecebe6;--mute:#9a9ba3;--line:#2a2e36;--bull:#ff6b61;--bear:#4cc790;--neu:#9aa0bd;--sel:#3a3417;color-scheme:dark}
+#cloud{display:block;position:relative;padding:0;min-height:0;overflow:hidden;background:#0b0d11;border-color:#232730}
+#cloud .w{position:absolute;white-space:nowrap;padding:0 2px;line-height:1.25;font-weight:900;background:none;text-shadow:0 0 10px color-mix(in srgb,currentColor 55%,transparent)}
+#cloud .w.v{writing-mode:vertical-rl}
+#cloud .w:hover,#cloud .w.on{background:none;filter:brightness(1.35);outline:1px solid currentColor;outline-offset:1px}
+#cloud .empty{padding:20px}
+.nav{font-size:.85rem;margin:0 0 6px}.nav a{color:var(--mute);text-decoration:none;margin-right:14px}.nav a:hover{color:var(--ink);text-decoration:underline}
+footer.d{max-width:1280px;margin:auto;padding:0 20px 28px;color:var(--mute);font-size:.8rem}
+</style>
+</head>
+<body>
+<header>
+<p class="nav"><a href="./">← 回首頁</a><a href="2026-12-02.html">當日盤前速覽</a></p>
+<h1>交易關鍵字雲</h1>
+<p class="sub">字越大權重越高，顏色代表類別。點選關鍵字查看影響方向、相關個股與對應事件的查核狀態；方向依當日盤前儀表板編碼，非買賣建議。</p>
+<div class="bar" role="toolbar" aria-label="篩選">
+<button data-f="all" aria-pressed="true">全部</button>
+<button data-f="bull" aria-pressed="false">偏多</button>
+<button data-f="bear" aria-pressed="false">偏空</button>
+<button data-f="neu" aria-pressed="false">中性</button>
+<input id="q" type="search" placeholder="搜尋關鍵字或個股" aria-label="搜尋">
+<span class="stats" id="stats"></span>
+</div>
+</header>
+<main>
+<section id="cloud" aria-label="關鍵字雲"></section>
+<aside id="detail" aria-live="polite"><p class="empty">選擇左側任一關鍵字，這裡會顯示類別、影響方向、相關個股與對應事件的查核狀態。</p></aside>
+</main>
+<footer class="d">本頁為公開資訊整理，非投資建議。</footer>
+<script>
+// t 關鍵字, w 權重, c 類別, i 影響方向（依 12/02 盤前儀表板矩陣編碼）, s 相關個股, f 對應事件與查核狀態
+const D=[{"t": "Marvell 併購 Lumentum","w": 100,"c": "巨頭與併購","i": "偏多","s": "聯亞 3081、全新 2455、華星光 4979","f": "E01（修正）：併購是 11/2 已公布的全股票交易，隱含企業價值約 1,150 億美元，預計 2028 上半年完成；不是今日新消息。"},{"t": "SpaceX 4.3GW 燃料電池","w": 98,"c": "電力與新興題材","i": "偏多","s": "高力 8996","f": "E02（修正）：4.3GW 是 11/13 向德州提出的空污許可申請所列容量，不是已確認訂單。"},{"t": "NVIDIA 5000億美基建","w": 95,"c": "巨頭與政策","i": "偏多","s": "台積電 2330、鴻海 2317、緯創 3231","f": "E04（待查）：本次未對照外部來源。"},{"t": "CPO / 矽光子爆發","w": 92,"c": "網通與封測","i": "偏多","s": "聯亞 3081、全新 2455、日月光投控 3711","f": "E01、E06：Marvell 財報屬實，台股漲停檔數與日月光指引未查證。"},{"t": "玻纖布大漲 30%","w": 90,"c": "板材與漲價鏈","i": "偏多","s": "富喬 1815、台玻 1802、建榮 5340","f": "E03（待查）：漲價幅度與漲停家數需公司公告確認。"},{"t": "高力 8996 SOFC 熱盒","w": 88,"c": "台股供應鏈","i": "偏多","s": "高力 8996","f": "E02（修正）：「熱盒獨家供應」來源為筆記，未查證。"},{"t": "台光電 2383 84層M10 CCL","w": 86,"c": "台股供應鏈","i": "偏多","s": "台光電 2383","f": "E04（待查）：84 層 M10 CCL 與領先供應說法未查證。"},{"t": "Bloom Energy 暴漲18%","w": 85,"c": "美股與電力","i": "偏多","s": "高力 8996","f": "E02（修正）：上期查得 BE 11/30 收漲 18.03%，本則為 18.09%，口徑略有差異。"},{"t": "日月光 CPO 擴產15倍","w": 84,"c": "半導體與封測","i": "偏多","s": "日月光投控 3711","f": "E06（待查）：需對照法說簡報確認基期與營收指引。"},{"t": "HBM3E 續約價飆 100%","w": 82,"c": "記憶體與晶片","i": "偏多震盪","s": "南亞科 2408、華邦電 2344、威剛 3260","f": "E08（待查）：漲幅為研調預估，未查證；對下游是成本壓力。"},{"t": "探針卡三雄創高","w": 80,"c": "半導體與封測","i": "偏多","s": "旺矽 6223、精測 6510、穎崴 6515","f": "E07（待查）：營收創高需對照月營收公告。"},{"t": "富喬 Low Dk 玻纖布","w": 78,"c": "台股供應鏈","i": "偏多","s": "富喬 1815","f": "E03（待查）：出貨強勁說法未查證。"},{"t": "信驊 5274 長約結盟","w": 76,"c": "台股供應鏈","i": "偏多","s": "信驊 5274","f": "E06（待查）：長約內容與期間未查證。"},{"t": "矽格 6257 專屬 SLT","w": 75,"c": "台股供應鏈","i": "偏多","s": "矽格 6257","f": "E06（待查）：專屬產線規模未查證。"},{"t": "Credo 營收增 101.5%","w": 74,"c": "網通與美股","i": "偏多","s": "","f": "E09（查證）：財年 Q2 營收 5.402 億美元、年增 101.5%，EPS 1.36 美元；對台股的傳導未驗證。"},{"t": "Amazon Trainium3SR","w": 72,"c": "自研晶片與巨頭","i": "中性","s": "","f": "E05（待查）：規格與速度數字未查證，原文未點名台股個股。"},{"t": "太空算力 Kyber Galaxy","w": 70,"c": "新興題材","i": "偏多","s": "台光電 2383","f": "E04（待查）：本次未對照外部來源。"},{"t": "GB300 上海抵押疑慮","w": 68,"c": "政經與合規","i": "偏空","s": "技嘉 2376","f": "E10（待查）：僅為媒體報導，公司回應未查證。"},{"t": "CXMT G5 擴產 50%","w": 66,"c": "記憶體與陸股","i": "中性","s": "南亞科 2408、華邦電 2344","f": "E08（待查）：擴產也可能增加供給，影響方向不確定。"},{"t": "聯亞 3081 漲停潮","w": 65,"c": "台股供應鏈","i": "偏多","s": "聯亞 3081","f": "E01（待查）：漲停檔數未查證。"},{"t": "美光 2027 HBM 產能售罄","w": 64,"c": "記憶體與美股","i": "偏多","s": "","f": "E08（待查）：上期查核的是美光全公司 2027 年供應約 75% 已售出或確認分配；HBM「售罄」說法未查證。"},{"t": "全新 2455 磊晶","w": 62,"c": "台股供應鏈","i": "偏多","s": "全新 2455","f": "E01（待查）：本次未對照外部來源。"},{"t": "旺矽 6223 3D 堆疊測試","w": 60,"c": "半導體與封測","i": "偏多","s": "旺矽 6223","f": "E07（待查）：3D 堆疊測試需求說法未查證。"},{"t": "Ergo 1.1兆開放模型","w": 58,"c": "自研晶片與巨頭","i": "中性","s": "","f": "E05（待查）：模型規模未查證。"},{"t": "DRAM 合約價預估漲 32%","w": 56,"c": "記憶體與晶片","i": "偏多震盪","s": "南亞科 2408、華邦電 2344、威剛 3260","f": "E08（待查）：預估區間為研調說法，未查證。"},{"t": "黃仁勳國會閉門聽證","w": 54,"c": "政經與合規","i": "偏空","s": "技嘉 2376","f": "E10（待查）：上期報導 12/1 眾院閉門、12/3 參院公開聽證。"},{"t": "技嘉 2376 合規審查","w": 52,"c": "個股風險","i": "偏空","s": "技嘉 2376","f": "E10（待查）：公司回應與審查範圍未查證。"},{"t": "台玻 1802 漲停","w": 50,"c": "板材與漲價鏈","i": "偏多","s": "台玻 1802","f": "E03（待查）：漲停需對照當日行情確認。"},{"t": "AEC 高速銅纜","w": 48,"c": "網通與封測","i": "偏多","s": "","f": "E09（查證）：Credo 財報屬實；AEC 對台股供應鏈的影響未驗證。"},{"t": "離網共址發電","w": 46,"c": "電力與新興題材","i": "偏多","s": "高力 8996","f": "E02（修正）：目前僅為許可申請階段。"},{"t": "CoWoS-like >$1B","w": 45,"c": "半導體與封測","i": "偏多","s": "日月光投控 3711","f": "E06（待查）：營收門檻為法說口徑，未查證。"},{"t": "精測 6510 / 穎崴 6515","w": 42,"c": "半導體與封測","i": "偏多","s": "精測 6510、穎崴 6515","f": "E07（待查）：本次未對照外部來源。"},{"t": "出貨倍增熱能產品","w": 40,"c": "台股供應鏈","i": "偏多","s": "高力 8996","f": "E02（修正）：「2027 年出貨近倍增」來源為筆記，未查證。"}];
+const dir=i=>i.includes("偏空")?"bear":i.includes("偏多")?"bull":"neu";
+const $=s=>document.querySelector(s);
+let flt="all",kw="",cur=null;
+// 交錯排列大小字，讓雲更自然
+const order=[];D.forEach((d,k)=>k%2?order.unshift(d):order.push(d));
+const PAL=["#ffd21f","#4fd1ff","#a8e94f","#ff9a3c","#c084fc","#ff5d7a","#3ec9a7","#f472b6","#9aa7ff","#e8d44d","#7dd3fc","#fb923c","#b5b5c3"];
+const CATS=[...new Set(D.map(d=>d.c))];
+const G={"巨頭與併購":0,"巨頭與政策":0,"自研晶片與巨頭":0,"網通與封測":1,"半導體與封測":1,"網通與美股":1,"板材與漲價鏈":2,"記憶體與晶片":2,"記憶體與陸股":2,"記憶體與美股":2,"電力與新興題材":3,"美股與電力":3,"新興題材":3,"台股供應鏈":4,"政經與合規":5,"個股風險":5};
+const GC=[["#00F0FF","#A855F7"],["#10B981","#06B6D4"],["#F59E0B","#F97316"],["#EC4899","#EF4444"],["#FFFFFF","#CBD5E1"],["#FF5D7A","#FB7185"]];
+const colorOf=(d,k)=>GC[G[d.c]??4][k%2];
+
+function render(){renderBase();arrange()}
+function arrange(){
+  const box=$("#cloud"),bs=[...box.querySelectorAll(".w")];
+  if(!bs.length){box.style.height="auto";return}
+  const W=box.clientWidth,H=W<600?980:Math.max(640,Math.min(900,W*.72)),sc=Math.min(1.25,W/820),placed=[];let hid=0;
+  box.style.height=H+"px";
+  bs.forEach(b=>{
+    const i=+b.dataset.k,d=D[i];
+    b.style.color=colorOf(d,i);
+    b.classList.toggle("v",i%3===1);
+    let fs=parseFloat(b.style.fontSize)*sc*1.15,ok=false;
+    for(let t=0;t<16&&!ok;t++){
+      b.style.fontSize=fs+"rem";
+      const w=b.offsetWidth+4,h=b.offsetHeight+2;
+      for(let s=0;s<5000;s++){
+        const a=s*.08,r=a*3,x=W/2+r*Math.cos(a)*1.5-w/2,y=H/2+r*Math.sin(a)-h/2;
+        if(x<0||y<0||x+w>W||y+h>H)continue;
+        if(placed.some(p=>x<p.x+p.w&&x+w>p.x&&y<p.y+p.h&&y+h>p.y))continue;
+        placed.push({x,y,w,h});b.style.left=x+"px";b.style.top=y+"px";ok=true;break;
+      }
+      fs*=.92;
+    }
+    if(!ok){b.style.display="none";hid++}
+  });
+  if(hid)$("#stats").insertAdjacentText("beforeend","　（"+hid+" 則放不下，請縮小篩選範圍）");
+}
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(render,150)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(render);
+function renderBase(){
+  const box=$("#cloud");box.textContent="";let n={bull:0,bear:0,neu:0},shown=0;
+  order.forEach(d=>{
+    const k=dir(d.i);
+    const hit=(flt==="all"||flt===k)&&(!kw||(d.t+d.s).toLowerCase().includes(kw));
+    if(!hit)return;
+    n[k]++;shown++;
+    const b=document.createElement("button");
+    b.className="w "+k+(cur===d?" on":"");
+    b.style.fontSize=(0.8+(d.w-40)/60*1.7).toFixed(2)+"rem";
+    b.textContent=d.t;b.title=d.i;b.dataset.k=D.indexOf(d);
+    b.onclick=()=>{cur=d;show(d);render();if(innerWidth<=820)$("#detail").scrollIntoView({behavior:"smooth"})};
+    box.appendChild(b);
+  });
+  if(!shown){box.innerHTML='<p class="empty">沒有符合的關鍵字，請調整篩選或搜尋。</p>'}
+  $("#stats").innerHTML='共 '+shown+' 則　<span class="b">偏多 '+n.bull+'</span>　<span class="r">偏空 '+n.bear+'</span>　中性 '+n.neu;
+}
+function show(d){
+  const k=dir(d.i),e=document.createElement("div");
+  const h=document.createElement("h2");h.textContent=d.t;e.appendChild(h);
+  const tg=document.createElement("div");tg.className="tags";
+  tg.innerHTML='<span class="tag '+k+'"></span><span class="tag cat"></span><span class="tag cat"></span>';
+  tg.children[0].textContent=d.i;tg.children[1].textContent=d.c;tg.children[2].textContent="權重 "+d.w;
+  e.appendChild(tg);
+  const dl=document.createElement("dl");
+  [["相關個股",d.s],["對應事件與查核",d.f]].forEach(([a,v])=>{
+    if(!v)return;const dt=document.createElement("dt"),dd=document.createElement("dd");
+    dt.textContent=a;dd.textContent=v;dl.append(dt,dd);
+  });
+  e.appendChild(dl);$("#detail").replaceChildren(e);
+}
+document.querySelectorAll(".bar button").forEach(b=>b.onclick=()=>{
+  flt=b.dataset.f;document.querySelectorAll(".bar button").forEach(x=>x.setAttribute("aria-pressed",x===b));render();
+});
+$("#q").oninput=e=>{kw=e.target.value.trim().toLowerCase();render()};
+cur=D[0];show(cur);render();
+</script>
+</body>
+</html>
