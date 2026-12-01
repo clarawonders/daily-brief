@@ -30,16 +30,24 @@ a.row:hover{background:var(--alt)}.row b{min-width:96px;color:var(--sd)}.row spa
 .note{margin-top:22px;padding:12px 16px;border:1px dashed var(--ln);border-radius:12px;color:var(--mu);font-size:13px}
 footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.blk{margin-top:16px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 18px;box-shadow:var(--glow)}
+.blk h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.blk h3 a{font-size:12.5px;font-weight:400;color:var(--sd);text-decoration:none}
+.kv{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;margin:4px 0;font-size:13.5px}.kv>b{min-width:92px;color:var(--mu);font-weight:500}
+.ul{list-style:none;margin:0;padding:0}.ul li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13.5px;align-items:baseline}.ul li:last-child{border:0}.ul .dt{min-width:72px;color:var(--sd);font-weight:700}.ul .cd{margin-left:auto;color:var(--mu);white-space:nowrap;font-size:12.5px}
+.warn{color:var(--up);font-size:13px;margin:6px 0 0}.warn a{color:inherit}
 </style></head><body><div class="w">
 <div class="top"><h1>每日盤前股票速覽</h1><span id="ck"></span><button id="th" type="button">深色</button></div>
 <p class="sub">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
 <div id="hero"><p class="sub">載入中…</p></div>
+<div class="blk" id="cmp" hidden></div>
+<div class="blk" id="up" hidden></div>
 <h3>歷史速覽</h3>
 <div class="list" id="ar"></div>
 <h3>追蹤工具</h3>
 <div class="list"><a class="row" href="tracker.html"><b>事件追蹤</b><span>盤前說了什麼、後來發生什麼：查證／修正與後續結果對照</span><i>›</i></a><a class="row" href="trends.html"><b>關鍵字走勢</b><span>每日文字雲權重串成走勢，看題材升溫或降溫</span><i>›</i></a></div>
 <div class="note">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
 <footer>本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
+<script src="watch.js"></script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -62,12 +70,14 @@ const DAYS=[
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-02-wordcloud.html'}],
  summary:'Marvell 財報與併購、SpaceX 燃料電池、玻纖布漲價、日月光 CPO 等 10 大事件；3 則已查核，其餘標註待查。',
  groups:[{n:'光通訊／CPO',s:3},{n:'CCL／玻纖',s:2},{n:'測試／封測',s:2},{n:'電力／散熱',s:1},{n:'記憶體',s:1},{n:'伺服器／合規',s:-1}],
- focus:['日月光投控 3711','高力 8996','富喬 1815','台光電 2383','旺矽 6223']},
+ focus:['日月光投控 3711','高力 8996','富喬 1815','台光電 2383','旺矽 6223'],
+ events:[{id:'E01',t:'Marvell 財報與併購',k:'marvell',c:'修正'},{id:'E02',t:'SpaceX 燃料電池',k:'spacex',c:'修正'},{id:'E03',t:'玻纖布漲價',k:'glass-cloth',c:'待查'},{id:'E04',t:'NVIDIA 美製與太空算力',k:'nvidia-us',c:'待查'},{id:'E05',t:'亞馬遜 Trainium3SR',k:'trainium',c:'待查'},{id:'E06',t:'日月光 CPO 擴產',k:'ase-cpo',c:'待查'},{id:'E07',t:'探針卡三雄',k:'test-interface',c:'待查'},{id:'E08',t:'長鑫／HBM 漲價',k:'memory',c:'待查'},{id:'E09',t:'Credo 財報',k:'credo',c:'查證'},{id:'E10',t:'聽證與 GB300 上海',k:'nvidia-compliance',c:'待查'}]},
 {d:'2026-12-01',w:'週二',title:'盤前決策儀表板',url:'2026-12-01.html',
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-01-wordcloud.html'}],
  summary:'10 大催化事件、族群熱力圖、事件 × 族群矩陣、觀察清單與日程查核，附風險監控。',
  groups:[{n:'代工／ASIC／封測',s:4},{n:'MLCC／ABF',s:2},{n:'燃料電池／電力',s:1},{n:'記憶體',s:1},{n:'伺服器／連接',s:-1}],
- focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454']}
+ focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454'],
+ events:[{id:'E01',t:'SpaceX 燃料電池',k:'spacex',c:'修正'},{id:'E02',t:'亞馬遜 Trainium 外銷',k:'trainium',c:'修正'},{id:'E03',t:'Anthropic 收漲',k:'anthropic',c:'查證'},{id:'E04',t:'NVIDIA 出口管制合規',k:'nvidia-compliance',c:'修正'},{id:'E05',t:'美光 DRAM 供需',k:'memory',c:'修正'},{id:'E06',t:'三星調產／台積電德州',k:'tsmc-texas',c:'查證'},{id:'E07',t:'三星電機 MLCC 議價',k:'mlcc',c:'查證'},{id:'E08',t:'ABF 載板瓶頸',k:'abf',c:'查證'},{id:'E09',t:'聯發科聯貸',k:'mediatek',c:'查證'},{id:'E10',t:'弘塑／精測法說',k:'test-interface',c:'修正'}]}
 ];
 const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);renderHero(rows[0]);renderList(rows.slice(1));
 const R=document.documentElement,btn=document.getElementById('th');
@@ -76,4 +86,33 @@ function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage
 btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()};
 const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.value);document.getElementById('ck').textContent=o.year+'/'+o.month+'/'+o.day+' '+o.hour+':'+o.minute+' 台北'}tick();setInterval(tick,30000);
+
+/* ---- 今天 vs 昨天 ---- */
+(function(){const box=document.getElementById('cmp');if(rows.length<2)return;
+const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','CCL／玻纖':'ccl','測試／封測':'test'};
+const h=el('h3','','今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）');box.appendChild(h);
+function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));if(!items.length)k.appendChild(el('span','','—'));else items.forEach(x=>k.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));box.appendChild(k)}
+const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
+row('查核結果',['昨日 '+q(a),'今日 '+q(b)]);
+const gm=g=>{const m={};(g||[]).forEach(x=>m[GK[x.n]||x.n]=x);return m},gy=gm(y.groups),gt=gm(t.groups);
+row('共同族群',Object.keys(gt).filter(k=>gy[k]).map(k=>{const d=gt[k].s-gy[k].s;return{t:gt[k].n+' '+fs(gy[k].s)+' → '+fs(gt[k].s)+(d?'（'+fs(d)+'）':'（持平）'),d}}),x=>x.d>0?'up':x.d<0?'dn':'');
+row('今日新增族群',Object.keys(gt).filter(k=>!gy[k]).map(k=>gt[k].n+' '+fs(gt[k].s)));
+row('昨日有、今日無',Object.keys(gy).filter(k=>!gt[k]).map(k=>gy[k].n+' '+fs(gy[k].s)));
+const tp=rows.map(r=>new Set((r.events||[]).map(e=>e.k))),ev=t.events||[];
+row('延續事件',ev.filter(e=>tp[1].has(e.k)).map(e=>{let n=1;for(let j=1;j<rows.length&&tp[j].has(e.k);j++)n++;return e.t+'（第 '+n+' 天）'}),()=>'up');
+row('全新事件',ev.filter(e=>!tp[1].has(e.k)).map(e=>e.t));
+const fy=y.focus||[],ft=t.focus||[];
+row('焦點個股延續',ft.filter(x=>fy.includes(x)));row('焦點個股新增',ft.filter(x=>!fy.includes(x)));row('焦點個股移出',fy.filter(x=>!ft.includes(x)));
+box.appendChild(el('p','sub','延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群名稱不同的視為不同族群。'));box.hidden=false})();
+/* ---- 待追蹤事件 ---- */
+(function(){const box=document.getElementById('up');if(typeof WATCH==='undefined')return;
+const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),dd=x=>Math.round((Date.parse(x+'T00:00:00Z')-Date.parse(td+'T00:00:00Z'))/864e5);
+const open=WATCH.filter(w=>!w.done),lb=w=>w.label||(w.p==='d'?w.d.slice(5).replace('-','/'):w.d);
+const due=w=>w.p==='d'?w.d<td:w.p==='m'?w.d<td.slice(0,7):w.d<td.slice(0,4);
+let L=open.filter(w=>w.p==='d'&&w.d>=td).sort((x,z)=>x.d<z.d?-1:1).slice(0,4);if(!L.length)L=open.filter(w=>w.p==='m'&&w.d===td.slice(0,7)).slice(0,4);
+const h=el('h3','','待追蹤事件');const lk=el('a','','完整日曆 →');lk.href='calendar.html';h.appendChild(lk);box.appendChild(h);
+const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span','dt',lb(w)));li.appendChild(el('span','',w.t+'　（'+w.ref+'）'));li.appendChild(el('span','cd',w.p==='d'?(dd(w.d)===0?'今天':dd(w.d)+' 天後'):'本月內'));ul.appendChild(li)});
+box.appendChild(L.length?ul:el('p','sub','近期沒有已排定的事件。'));
+const od=open.filter(due).length;if(od){const p=el('p','warn','⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','','事件追蹤');a.href='tracker.html';p.appendChild(a);p.appendChild(document.createTextNode(' 回填結果。'));box.appendChild(p)}
+box.hidden=false})();
 </script></body></html>

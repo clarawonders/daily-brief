@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-Hant"><head><script>try{var t=localStorage.getItem("brief-theme-v2");if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>待追蹤事件日曆｜每日盤前股票速覽</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet"><style>
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--sd:#2f49d1;--rd:#9a5b00;--up:#d92d45;--dn:#07875f;--glow:0 10px 30px -18px #26336b55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--sd:#8fd8ff;--rd:#ffc766;--up:#ff6678;--dn:#3ddc9f;--glow:0 18px 40px -24px #000}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 480px at 12% -5%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),radial-gradient(800px 420px at 95% 0,color-mix(in srgb,var(--ac2) 13%,transparent),transparent 70%),var(--bg);min-height:100vh;color:var(--tx);font:15px/1.7 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:960px;margin:auto;padding:22px 16px 44px}.nav a{color:var(--mu);text-decoration:none;margin-right:14px;font-size:13.5px}.nav a:hover{color:var(--tx);text-decoration:underline}
+h1{font:900 24px "Noto Sans TC",sans-serif;margin:10px 0 2px}.sub{color:var(--mu);margin:0 0 14px;font-size:13.5px}h2{font:900 16px "Noto Sans TC",sans-serif;margin:24px 0 8px}
+.bx{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;box-shadow:var(--glow)}
+.mh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mh b{font-size:17px;margin-right:auto}button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:2px 12px;cursor:pointer}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.g .h{text-align:center;color:var(--mu);font-size:12px}
+.c{min-height:54px;border:1px solid var(--ln);border-radius:8px;padding:3px 6px;background:var(--alt);font-size:13px;cursor:default;text-align:left;color:var(--tx)}.c.e{background:none;border-color:transparent}
+.c.t{border-color:var(--ac2)}.c.k{cursor:pointer;border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}.c.s{outline:2px solid var(--ac)}.c i{display:block;font-style:normal;font-size:11px;color:var(--sd);font-weight:700}
+.ul{list-style:none;margin:0;padding:0}.ul li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:13.5px;align-items:baseline}.ul li:last-child{border:0}.ul .dt{min-width:84px;color:var(--sd);font-weight:700}.ul small{color:var(--mu)}
+.bd{margin-left:auto;font-size:12px;border:1px solid currentColor;border-radius:20px;padding:0 10px;white-space:nowrap;color:var(--mu)}.bd.o{color:var(--up)}.bd.k{color:var(--dn)}.empty{color:var(--mu)}
+.note{margin-top:16px;padding:10px 14px;border:1px dashed var(--ln);border-radius:12px;color:var(--mu);font-size:12.5px}
+@media(max-width:640px){.c{min-height:44px;padding:2px 3px}}
+</style></head><body><div class="w"><div class="nav"><a href="./">← 回首頁</a><a href="tracker.html">事件追蹤</a><a href="trends.html">關鍵字走勢</a></div>
+<h1>待追蹤事件日曆</h1><p class="sub">把盤前事件裡提到的未來日期排出來，到期後回到事件追蹤頁回填結果。</p>
+<div class="bx"><div class="mh"><b id="ym"></b><button id="pv" type="button">◀</button><button id="td" type="button">今天</button><button id="nx" type="button">▶</button></div><div class="g" id="g"></div></div>
+<h2 id="dh">這個月的事件</h2><div class="bx"><ul class="ul" id="dl"></ul></div>
+<h2>長期追蹤（無確切日期）</h2><div class="bx"><ul class="ul" id="lt"></ul></div>
+<div class="note">日期與時程多取自新聞或公司說法，可能變動；狀態「已到期」代表日期已過、尚未回填結果，不代表事件已發生。本頁為公開資訊整理，非投資建議。</div></div>
+<script src="watch.js"></script>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());let ym=td.slice(0,7),sel=null;
+const lb=w=>w.label||(w.p==='d'?w.d.slice(5).replace('-','/'):w.d);
+const due=w=>w.p==='d'?w.d<td:w.p==='m'?w.d<td.slice(0,7):w.d<td.slice(0,4);
+const bd=w=>w.done?'<span class="bd k">已完成</span>':due(w)?'<span class="bd o">已到期・待回填</span>':'<span class="bd">追蹤中</span>';
+const li=w=>'<li><span class="dt">'+esc(lb(w))+'</span><span>'+esc(w.t)+'<br><small>來源：'+esc(w.ref)+(w.done&&w.res?'｜結果：'+esc(w.res):'')+'</small></span>'+bd(w)+'</li>';
+function shift(n){const p=ym.split('-').map(Number),d=new Date(Date.UTC(p[0],p[1]-1+n,1));ym=d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0');sel=null;draw()}
+function draw(){const p=ym.split('-').map(Number),first=new Date(Date.UTC(p[0],p[1]-1,1)).getUTCDay(),n=new Date(Date.UTC(p[0],p[1],0)).getUTCDate();
+ $('ym').textContent=p[0]+' 年 '+p[1]+' 月';let h='日一二三四五六'.split('').map(x=>'<div class="h">'+x+'</div>').join('');
+ for(let i=0;i<first;i++)h+='<div class="c e"></div>';
+ for(let d=1;d<=n;d++){const k=ym+'-'+String(d).padStart(2,'0'),it=WATCH.filter(w=>w.p==='d'&&w.d===k);
+  h+='<button type="button" class="c'+(k===td?' t':'')+(it.length?' k':'')+(sel===k?' s':'')+'" data-d="'+k+'"'+(it.length?'':' tabindex="-1"')+'>'+d+(it.length?'<i>'+it.length+' 項</i>':'')+'</button>'}
+ $('g').innerHTML=h;$('g').querySelectorAll('.c.k').forEach(b=>b.onclick=()=>{sel=sel===b.dataset.d?null:b.dataset.d;draw()});
+ const day=sel?WATCH.filter(w=>w.p==='d'&&w.d===sel):WATCH.filter(w=>w.d.slice(0,7)===ym&&w.p!=='y');
+ $('dh').textContent=sel?sel.slice(5).replace('-','/')+' 的事件':p[1]+' 月的事件';
+ $('dl').innerHTML=day.length?day.map(li).join(''):'<li class="empty">這個範圍沒有已排定的事件。</li>';
+ const lg=WATCH.filter(w=>w.p!=='d'&&!(w.p==='m'&&w.d===ym)).sort((a,b)=>a.d<b.d?-1:1);$('lt').innerHTML=lg.length?lg.map(li).join(''):'<li class="empty">沒有長期追蹤事項。</li>'}
+$('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('td').onclick=()=>{ym=td.slice(0,7);sel=null;draw()};draw();
+</script></body></html>
