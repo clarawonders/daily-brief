@@ -1,0 +1,64 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>每日盤前股票速覽｜首頁</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F2ED;--pn:#FFFDFA;--alt:#EFEBE4;--ln:#E2DCD2;--tx:#34322F;--mu:#6E6962;--sd:#4C6151;--rd:#85554F;--up:#B5473C;--sg:#7F9482}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#222320;--pn:#2C2E2A;--alt:#363933;--ln:#444840;--tx:#EEEAE3;--mu:#B4AFA5;--sd:#B4CCB7;--rd:#E0B4AD;--up:#F08A7E;--sg:#7F9482}}
+:root[data-theme=dark]{--bg:#222320;--pn:#2C2E2A;--alt:#363933;--ln:#444840;--tx:#EEEAE3;--mu:#B4AFA5;--sd:#B4CCB7;--rd:#E0B4AD;--up:#F08A7E;--sg:#7F9482}
+*{box-sizing:border-box}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.75 "Noto Sans TC",sans-serif}
+.w{max-width:960px;margin:auto;padding:28px 18px 48px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top h1{margin:0 auto 0 0;font:700 26px "Noto Serif TC",serif}
+#ck{font-size:13px;color:var(--mu);font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:20px;padding:2px 14px;cursor:pointer}
+.sub{color:var(--mu);margin:4px 0 22px}
+.hero{display:block;text-decoration:none;color:inherit;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:24px;box-shadow:0 4px 18px #5a4f3f0d;transition:transform .15s}
+.hero:hover{transform:translateY(-2px)}.tag{display:inline-block;background:var(--sd);color:var(--pn);border-radius:20px;padding:0 12px;font-size:12.5px}
+.hero h2{margin:10px 0 4px;font:700 22px "Noto Serif TC",serif}.hero p{margin:0;color:var(--mu)}
+.chips{margin-top:12px}.chip{display:inline-block;border:1px solid var(--ln);background:var(--alt);border-radius:20px;padding:0 11px;margin:3px 6px 0 0;font-size:12.5px}.chip.up{color:var(--up);border-color:currentColor;background:none}
+.go{display:inline-block;margin-top:16px;color:var(--rd);font-weight:700}
+h3{font:700 17px "Noto Serif TC",serif;margin:32px 0 10px}
+.list{background:var(--pn);border:1px solid var(--ln);border-radius:18px;overflow:hidden}
+.row{display:flex;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit}.row:last-child{border:0}
+a.row:hover{background:var(--alt)}.row b{font-variant-numeric:tabular-nums;min-width:96px;color:var(--sd)}.row span{flex:1}.row i{font-style:normal;color:var(--mu);font-size:12.5px}
+.row.off{opacity:.55}
+.note{margin-top:22px;padding:12px 16px;background:var(--alt);border-radius:14px;color:var(--mu);font-size:13px}
+footer{margin-top:28px;color:var(--mu);font-size:12.5px}
+</style></head><body><div class="w">
+<div class="top"><h1>每日盤前股票速覽</h1><span id="ck"></span><button id="th" type="button">深色</button></div>
+<p class="sub">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
+<div id="hero"><p class="sub">載入中…</p></div>
+<h3>歷史速覽</h3>
+<div class="list" id="ar"></div>
+<div class="note">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
+<footer>本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
+<script>
+const hero=document.getElementById('hero'),ar=document.getElementById('ar');
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.test(u)}
+function fmt(d){return String(d||'').replace(/-/g,'/')}
+function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
+function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub','目前還沒有速覽資料。'));return}
+const a=el(okUrl(x.url)?'a':'div','hero');if(okUrl(x.url)){a.href=x.url;a.target='_blank';a.rel='noopener'}
+a.appendChild(el('span','tag','最新'));a.appendChild(el('h2','',fmt(x.d)+'（'+(x.w||'')+'）'+(x.title||'盤前決策儀表板')));
+if(x.summary)a.appendChild(el('p','',x.summary));
+if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:g.n,s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':''));
+if(x.focus&&x.focus.length)a.appendChild(chips(x.focus));
+a.appendChild(el('span','go','進入當日速覽 →'));hero.appendChild(a)}
+function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off','目前沒有更早的紀錄'));return}
+rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'));if(okUrl(x.url)){r.href=x.url;r.target='_blank';r.rel='noopener'}
+r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title||''));r.appendChild(el('i','',(x.w||'')+' ›'));ar.appendChild(r)})}
+/* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
+const DAYS=[
+{d:'2026-12-01',w:'週二',title:'盤前決策儀表板',url:'2026-12-01.html',
+ summary:'10 大催化事件、族群熱力圖、事件 × 族群矩陣、觀察清單與日程查核，附風險監控。',
+ groups:[{n:'代工／ASIC／封測',s:4},{n:'MLCC／ABF',s:2},{n:'燃料電池／電力',s:1},{n:'記憶體',s:1},{n:'伺服器／連接',s:-1}],
+ focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454']}
+];
+const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);renderHero(rows[0]);renderList(rows.slice(1));
+const R=document.documentElement,btn=document.getElementById('th');
+function dark(){return R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
+function lab(){btn.textContent=dark()?'淺色':'深色'}lab();
+btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';lab()};
+const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.value);document.getElementById('ck').textContent=o.year+'/'+o.month+'/'+o.day+' '+o.hour+':'+o.minute+' 台北'}tick();setInterval(tick,30000);
+</script></body></html>
