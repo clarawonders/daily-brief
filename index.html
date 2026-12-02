@@ -1,4 +1,5 @@
 <!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>每日盤前股票速覽｜首頁</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#3b5bfd"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="盤前速覽"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--sd:#2f49d1;--up:#d92d45;--dn:#07875f;--glow:0 10px 30px -18px #26336b55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -36,8 +37,9 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 .ul{list-style:none;margin:0;padding:0}.ul li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13.5px;align-items:baseline}.ul li:last-child{border:0}.ul .dt{min-width:72px;color:var(--sd);font-weight:700}.ul .cd{margin-left:auto;color:var(--mu);white-space:nowrap;font-size:12.5px}
 .warn{color:var(--up);font-size:13px;margin:6px 0 0}.warn a{color:inherit}
 </style></head><body><div class="w">
-<div class="top"><h1>每日盤前股票速覽</h1><span id="ck"></span><button id="th" type="button">深色</button></div>
+<div class="top"><h1>每日盤前股票速覽</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
+<div class="note" id="inh" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
 <div class="blk" id="cmp" hidden></div>
 <div class="blk" id="up" hidden></div>
@@ -55,14 +57,14 @@ function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.t
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub','目前還沒有速覽資料。'));return}
-const a=el(okUrl(x.url)?'a':'div','hero');if(okUrl(x.url)){a.href=x.url;a.target='_blank';a.rel='noopener'}
+const a=el(okUrl(x.url)?'a':'div','hero');if(okUrl(x.url)){a.href=x.url;if(/^https:/.test(x.url)){a.target='_blank';a.rel='noopener'}}
 a.appendChild(el('span','tag','最新'));a.appendChild(el('h2','',fmt(x.d)+'（'+(x.w||'')+'）'+(x.title||'盤前決策儀表板')));
 if(x.summary)a.appendChild(el('p','',x.summary));
 if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:g.n,s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':parseInt(t.s)<0?'dn':''));
 if(x.focus&&x.focus.length)a.appendChild(chips(x.focus));
 a.appendChild(el('span','go','進入當日速覽 →'));hero.appendChild(a);if(x.extra&&x.extra.length){const e=el('div','chips');x.extra.forEach(l=>{const k=el('a','chip',l.t);k.href=l.u;k.style.cssText='text-decoration:none;color:inherit';e.appendChild(k)});hero.appendChild(e)}}
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off','目前沒有更早的紀錄'));return}
-rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'));if(okUrl(x.url)){r.href=x.url;r.target='_blank';r.rel='noopener'}
+rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'));if(okUrl(x.url)){r.href=x.url;if(/^https:/.test(x.url)){r.target='_blank';r.rel='noopener'}}
 r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title||''));r.appendChild(el('i','',(x.w||'')+' ›'));ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
@@ -115,4 +117,15 @@ const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span',
 box.appendChild(L.length?ul:el('p','sub','近期沒有已排定的事件。'));
 const od=open.filter(due).length;if(od){const p=el('p','warn','⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','','事件追蹤');a.href='tracker.html';p.appendChild(a);p.appendChild(document.createTextNode(' 回填結果。'));box.appendChild(p)}
 box.hidden=false})();
+
+/* ---- 加到主畫面 ---- */
+(function(){const b=document.getElementById('ins'),h=document.getElementById('inh');let dp=null;
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)return;
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=false});
+addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
+if(ios)b.hidden=false;
+b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.finally(()=>{dp=null;b.hidden=true});return}
+h.textContent=ios?'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。';h.hidden=!h.hidden};
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script></body></html>
