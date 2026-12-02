@@ -68,6 +68,12 @@ rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'
 r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title||''));r.appendChild(el('i','',(x.w||'')+' ›'));ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
+{d:'2026-12-03',w:'週四',title:'盤前決策儀表板',url:'2026-12-03.html',
+ extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-03-wordcloud.html'}],
+ summary:'黃仁勳眾院聽證坦承晶片遭轉運、SpaceX 太空算力、Marvell 轉向乙太網、高力前三季等 10 大事件；3 則查證、3 則修正、4 則待查。',
+ groups:[{n:'光通訊／CPO',s:3},{n:'太空算力／綠能',s:2},{n:'ASIC／先進封裝',s:2},{n:'記憶體',s:0},{n:'總經／利率',s:-1},{n:'伺服器／合規',s:-1}],
+ focus:['鴻海 2317','正文 4906','高力 8996','台光電 2383','嘉澤 3533'],
+ events:[{id:'E01',t:'黃仁勳眾院聽證',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'Terafab／Intel 14A',k:'terafab',c:'修正'},{id:'E03',t:'SpaceX×NVIDIA 太空算力',k:'spacex',c:'修正'},{id:'E04',t:'美 ADP 就業',k:'us-macro',c:'修正'},{id:'E05',t:'記憶體分化',k:'memory',c:'待查'},{id:'E06',t:'AWS Trainium3SR',k:'trainium',c:'待查'},{id:'E07',t:'Marvell 轉向乙太網',k:'marvell',c:'查證'},{id:'E08',t:'ABF／InP 缺口',k:'abf',c:'待查'},{id:'E09',t:'正文法說',k:'gemtek',c:'待查'},{id:'E10',t:'高力前三季',k:'kaori',c:'查證'}]},
 {d:'2026-12-02',w:'週三',title:'盤前決策儀表板',url:'2026-12-02.html',
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-02-wordcloud.html'}],
  summary:'Marvell 財報與併購、SpaceX 燃料電池、玻纖布漲價、日月光 CPO 等 10 大事件；3 則已查核，其餘標註待查。',
@@ -91,7 +97,7 @@ function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.va
 
 /* ---- 今天 vs 昨天 ---- */
 (function(){const box=document.getElementById('cmp');if(rows.length<2)return;
-const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','CCL／玻纖':'ccl','測試／封測':'test'};
+const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
 const h=el('h3','','今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）');box.appendChild(h);
 function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));if(!items.length)k.appendChild(el('span','','—'));else items.forEach(x=>k.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));box.appendChild(k)}
 const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
@@ -105,7 +111,7 @@ row('延續事件',ev.filter(e=>tp[1].has(e.k)).map(e=>{let n=1;for(let j=1;j<ro
 row('全新事件',ev.filter(e=>!tp[1].has(e.k)).map(e=>e.t));
 const fy=y.focus||[],ft=t.focus||[];
 row('焦點個股延續',ft.filter(x=>fy.includes(x)));row('焦點個股新增',ft.filter(x=>!fy.includes(x)));row('焦點個股移出',fy.filter(x=>!ft.includes(x)));
-box.appendChild(el('p','sub','延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群名稱不同的視為不同族群。'));box.hidden=false})();
+box.appendChild(el('p','sub','延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false})();
 /* ---- 待追蹤事件 ---- */
 (function(){const box=document.getElementById('up');if(typeof WATCH==='undefined')return;
 const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),dd=x=>Math.round((Date.parse(x+'T00:00:00Z')-Date.parse(td+'T00:00:00Z'))/864e5);
