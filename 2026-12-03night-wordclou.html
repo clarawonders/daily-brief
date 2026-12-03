@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球財經熱詞雲 · 2026/12/03</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>:root{color-scheme:dark}
+
+:root{
+  --bg:#0a0e17;
+  --font:'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:#E2E8F0;font-family:var(--font);overflow-x:hidden}
+body{
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 50% -10%,rgba(0,240,255,.10),transparent 60%),
+    radial-gradient(ellipse at 90% 100%,rgba(168,85,247,.12),transparent 55%),
+    linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;
+  background-attachment:fixed;
+}
+body::after{ /* 掃描線 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 1px,transparent 1px,transparent 3px);
+}
+.wrap{position:relative;z-index:2;max-width:1480px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.eyebrow{font:700 11px/1 var(--mono);letter-spacing:.22em;color:#00F0FF;text-shadow:0 0 8px #00F0FF}
+h1{font-size:clamp(22px,3.4vw,38px);font-weight:900;letter-spacing:.02em;margin-top:8px;
+  background:linear-gradient(90deg,#00F0FF,#A855F7 55%,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:flex;flex-wrap:wrap;gap:8px;font:400 12px/1 var(--mono);color:#94A3B8}
+.stats span{border:1px solid rgba(148,163,184,.25);padding:7px 10px;border-radius:3px;background:rgba(15,23,42,.55)}
+.stats b{color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.legend button{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;
+  font:500 12px/1 var(--font);color:#CBD5E1;padding:7px 11px;border:1px solid rgba(148,163,184,.22);
+  border-radius:999px;background:rgba(15,23,42,.55);transition:.2s;
+}
+.legend button:hover,.legend button:focus-visible{border-color:var(--c1);box-shadow:0 0 12px -2px var(--c1)}
+.legend button.on{border-color:var(--c1);background:rgba(15,23,42,.9);box-shadow:0 0 14px -2px var(--c1)}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend i:first-child{background:var(--c1);box-shadow:0 0 8px var(--c1)}
+.legend i+i{background:var(--c2);box-shadow:0 0 8px var(--c2);margin-left:-5px}
+.legend em{font:400 11px var(--mono);color:#64748B;font-style:normal}
+.hint{font:400 11px/1.5 var(--mono);color:#64748B;margin-bottom:8px}
+
+#stage{
+  position:relative;width:100%;border:1px solid rgba(0,240,255,.16);border-radius:6px;
+  background:rgba(9,13,22,.55);overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(0,240,255,.04),0 0 40px -10px rgba(168,85,247,.25);
+}
+#stage::before,#stage::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #00F0FF;pointer-events:none;opacity:.7}
+#stage::before{top:6px;left:6px;border-right:0;border-bottom:0}
+#stage::after{bottom:6px;right:6px;border-left:0;border-top:0}
+
+.w{
+  position:absolute;white-space:nowrap;line-height:1;text-align:center;cursor:pointer;
+  color:var(--c);transform:rotate(var(--r,0deg)) scale(var(--s,1));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .3s,text-shadow .25s;
+  animation:pop .6s backwards;animation-delay:var(--d,0s);
+  user-select:none;-webkit-tap-highlight-color:transparent;outline:none;
+}
+.w.t1{font-weight:900;text-shadow:0 0 6px var(--c),0 0 22px var(--c);animation:pop .6s backwards,glow 3.4s ease-in-out infinite;animation-delay:var(--d,0s),calc(var(--d,0s)*2)}
+.w.t2{font-weight:800;text-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+.w.t3{font-weight:700}
+.w.dim{opacity:.12}
+.w:hover,.w:focus-visible,.w.active{
+  --s:1.3;z-index:50;animation:none;
+  text-shadow:0 0 6px var(--c),0 0 20px var(--c),0 0 44px var(--c);
+}
+@keyframes pop{from{opacity:0;transform:rotate(var(--r,0deg)) scale(.5)}}
+@keyframes glow{
+  0%,100%{text-shadow:0 0 5px var(--c),0 0 16px var(--c)}
+  50%{text-shadow:0 0 9px var(--c),0 0 34px var(--c)}
+}
+
+/* 懸浮資訊面板 */
+#panel{
+  position:fixed;z-index:100;top:50%;right:24px;width:min(410px,calc(100vw - 32px));
+  max-height:86vh;overflow:auto;pointer-events:none;opacity:0;
+  transform:translate(36px,-50%);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s;
+  background:rgba(8,12,22,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--c);border-left-width:4px;border-radius:4px;padding:16px 18px 16px;
+  box-shadow:0 0 28px -4px var(--c),inset 0 0 30px -18px var(--c);
+}
+#panel.left{right:auto;left:24px;transform:translate(-36px,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%)}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.badge{font:700 11px/1 var(--mono);letter-spacing:.08em;color:#0a0e17;background:var(--c);padding:5px 8px;border-radius:2px;box-shadow:0 0 12px var(--c)}
+.wt{font:400 11px/1 var(--mono);color:#94A3B8}.wt b{color:var(--c);font-size:16px}
+#pt{font-size:20px;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 14px var(--c);margin-bottom:10px;word-break:break-word}
+.bar{height:3px;background:rgba(148,163,184,.2);margin-bottom:14px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c);width:0;transition:width .5s .1s}
+.blk{margin-bottom:12px}
+.blk h4{font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--c);margin-bottom:6px}
+.blk p{font-size:13.5px;line-height:1.7;color:#E2E8F0}
+.blk.view h4{color:#F59E0B}
+.src{border-top:1px dashed rgba(148,163,184,.3);padding-top:10px;font:400 11.5px/1.6 var(--mono);color:#94A3B8}
+.src b{color:#CBD5E1}
+#close{display:none;position:absolute;top:8px;right:10px;font:700 22px/1 var(--mono);color:#94A3B8;background:none;border:0;cursor:pointer;padding:4px 8px}
+
+footer{margin-top:14px;font:400 11px/1.7 var(--mono);color:#64748B}
+
+@media (max-width:700px){
+  .wrap{padding:16px 10px 28px}
+  #panel,#panel.left{top:auto;bottom:0;left:0;right:0;width:100%;max-height:62vh;border-radius:10px 10px 0 0;
+    border-left-width:1px;border-top-width:3px;transform:translateY(100%);pointer-events:auto}
+  #panel.show,#panel.left.show{transform:translateY(0)}
+  #close{display:block}
+  #pt{font-size:18px;padding-right:28px}
+}
+@media (prefers-reduced-motion:reduce){.w,.w.t1{animation:none!important}}
+.nv{font:400 12px/1 var(--mono);margin:0 0 12px}.nv a{color:#94A3B8;text-decoration:none;margin-right:16px}.nv a:hover{color:#fff;text-decoration:underline}
+.blk.chk h4{color:#10B981}
+
+body{background-color:var(--bg)}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.st{display:inline-block;font:700 11px/1 var(--mono);padding:4px 7px;border-radius:2px;border:1px solid currentColor;margin-right:8px}
+.st.v{color:#10B981}.st.f{color:#F59E0B}.st.p{color:#94A3B8}
+.nv:empty{display:none}
+.min-w-0{min-width:0}.mb-3{margin-bottom:12px}
+#pm{font-size:14.5px;line-height:1.85;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="nv"><a href="./">← 回首頁</a><a href="2026-12-03.html">當日盤前速覽</a></p>
+  <header class="flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <div class="eyebrow">// GLOBAL MARKET WORD CLOUD · 2026.12.03</div>
+      <h1>全球財經熱詞雲：半導體 × AI 供應鏈</h1>
+    </div>
+    <div class="stats flex flex-wrap gap-2">
+      <span>KEYWORDS <b id="sKw">0</b></span><span>MEDIA <b>42</b></span><span>TOP WEIGHT <b id="sTop">-</b></span>
+    </div>
+  </header>
+  <div class="legend flex flex-wrap gap-2" id="legend"></div>
+  <div class="hint">▸ 滑鼠懸停（手機點擊）關鍵字查看摘要與來源；點上方分類可聚焦，再點一次取消。</div>
+  <div id="stage" role="list" aria-label="財經關鍵字文字雲"></div>
+  <footer>資料整理自 42 家全球財經與科技媒體及最新市場筆記，僅供研究參考，不構成投資建議。摘要整合事實、市場觀點與查核結果：查證 12、修正 6、待查 17。「查證」僅指主要事實有外部報導支持，市場觀點不在查核範圍。查核時間 2026/12/03 下午（台北）。</footer>
+</div>
+<aside id="panel" aria-live="polite">
+  <button id="close" aria-label="關閉">×</button>
+  <div class="p-top"><span class="badge" id="pc"></span><span class="wt">WEIGHT <b id="pw"></b></span></div>
+  <h3 id="pt"></h3>
+  <div class="bar"><i id="pb"></i></div>
+  <p id="pm"></p><div class="mb-3"><span id="pk"></span></div>
+  <div class="src"><b>SOURCE ›</b> <span id="ps"></span></div>
+</aside>
+<script>
+const DATA = [{"text": "NVIDIA / 黃仁勳", "weight": 100, "group": "core", "category": "巨頭與新興併購", "source": "DIGITIMES / 鉅亨網 / 科技新報", "status": "查證", "summary": "黃仁勳在美國眾院閉門聽證承認知悉有晶片被轉運中國，司法部也向輝達發出傳票（列為證人）。市場認為出口管制與合規審查收緊，將壓抑權值股評價並使伺服器出貨遞延。參院公開聽證結果尚未出爐。"}, {"text": "太空算力 / SpaceX", "weight": 95, "group": "core", "category": "巨頭與新興併購", "source": "TrendForce / 經濟日報 / 科技新報", "status": "查證", "summary": "輝達與 SpaceX 發表太空運算平台 Kyber Galaxy（Vera Rubin NVL72），首批飛行規劃在 2027 年。市場看好帶動低軌衛星與太空算力供應鏈，但商業化時程仍屬推估。"}, {"text": "Marvell 併購 Lumentum", "weight": 85, "group": "core", "category": "巨頭與新興併購", "source": "DIGITIMES / 財訊快報", "status": "修正", "summary": "Marvell Q3 資料中心營收年增 75%。併購 Lumentum 是 11 月初已公布的交易，本次遞交申報文件，預期 2027 年底前完成。市場看好加速光電融合與 CPO 整合。"}, {"text": "三星 HBM價格飆150%", "weight": 90, "group": "core", "category": "巨頭與新興併購", "source": "TrendForce / Businesskorea", "status": "修正", "summary": "三星將約 11 萬片晶圓代工月產能轉往 DRAM，這是今年 2 月的舊聞。市場認為記憶體賣方格局鞏固。標題的「價格飆 150%」在本次資料中沒有依據。"}, {"text": "美光 Micron", "weight": 80, "group": "core", "category": "巨頭與新興併購", "source": "Businesskorea / DIGITIMES", "status": "查證", "summary": "美光大致退出行動 NAND，轉向資料中心儲存，市場預期 2027 年記憶體供應更緊、合約價續漲。64GB DDR5 的部分尚未查證。"}, {"text": "SK Hynix HBM3E", "weight": 85, "group": "core", "category": "巨頭與新興併購", "source": "TrendForce / CHOSUNBIZ", "status": "待查", "summary": "傳 SK Hynix 與三星、美光結盟推動無人化晶圓廠，並鎖定北美雲端長約，市場看好高頻寬記憶體需求。以上尚未查證。"}, {"text": "FOPLP / TGV", "weight": 80, "group": "semi", "category": "半導體與先進製造", "source": "TrendForce / DIGITIMES", "status": "待查", "summary": "面板級扇出型封裝與玻璃通孔是高階 AI 晶片放大尺寸的關鍵技術，市場預估 2030 年前供不應求，設備與材料廠積極卡位。供需預估尚未查證。"}, {"text": "Rapidus 2奈米延後", "weight": 75, "group": "semi", "category": "半導體與先進製造", "source": "科技新報 / 日本經濟新聞", "status": "修正", "summary": "日經報導 Rapidus 高階 AI 晶片全面量產延至 2028 財年，公司尚未回應，「兩階段量產」也未獲確認。市場認為高階訂單將更集中於台積電。"}, {"text": "豐田織布機", "weight": 70, "group": "semi", "category": "半導體與先進製造", "source": "DIGITIMES 椽經閣", "status": "待查", "summary": "據筆記，豐田織布機掌握高階 ABF 載板關鍵設備逾九成市占，交期拉長成為擴產瓶頸，有利載板廠定價。市占數字尚未查證。"}, {"text": "鍺基零組件交期暴增", "weight": 75, "group": "semi", "category": "半導體與先進製造", "source": "DIGITIMES 專題", "status": "待查", "summary": "據筆記，中國管制關鍵礦物出口，使鍺基零組件交期由 1 年拉長到 4 年，可能拖慢半導體擴產。尚未查證。"}, {"text": "埃米製程 / 分子污染控制", "weight": 80, "group": "semi", "category": "半導體與先進製造", "source": "鉅亨網 / 經濟日報", "status": "待查", "summary": "鈺祥以化學濾網與訂閱服務切入先進製程，今年 3 月登錄興櫃，法人關注上市櫃進度。埃米製程卡位與熊本、亞利桑那擴廠尚未查證。"}, {"text": "高階ABF載板", "weight": 85, "group": "semi", "category": "半導體與先進製造", "source": "TrendForce / 工商時報", "status": "待查", "summary": "市場預期大尺寸 ABF 載板需求走強，法人重新布局欣興、景碩。「2027 年缺口 40%」尚未查證。"}, {"text": "長鑫存儲 CXMT", "weight": 70, "group": "semi", "category": "半導體與先進製造", "source": "Businesskorea / Tom's Hardware", "status": "待查", "summary": "長鑫存儲推進 32Gb DDR5 並拓展伺服器記憶體海外市場，市場關注低階產能干擾現貨價。近期量產與出海進度尚未查證。"}, {"text": "台光電", "weight": 80, "group": "tw", "category": "台股供應鏈", "source": "經濟日報 / 工商時報", "status": "待查", "summary": "台光電 12/3 收盤漲停。市場看好高階 CCL 在太空與 AI 伺服器的需求，但外資點名與 84 層 M10 板材放量尚未查證。"}, {"text": "聯發科", "weight": 85, "group": "tw", "category": "台股供應鏈", "source": "MoneyDJ / DIGITIMES", "status": "查證", "summary": "聯發科與 Ayar Labs 完成多款台積電 COUPE 平台光學引擎設計定案，下一步是送樣評估，尚未量產。市場視矽光子與 CPO 為 AI 伺服器下一波主線。"}, {"text": "雙鴻", "weight": 80, "group": "tw", "category": "台股供應鏈", "source": "自由財經 / 鉅亨網", "status": "查證", "summary": "雙鴻 ASIC 水冷產品第 4 季開始貢獻，公司預期 12 月占營收二到三成。市場看好明年 GPU 與 ASIC 雙引擎放量。"}, {"text": "晶豪科", "weight": 85, "group": "tw", "category": "台股供應鏈", "source": "科技新報 / 財訊快報", "status": "查證", "summary": "晶豪科 11 月營收 71.71 億元，年增 411.84%。市場認為利基型記憶體受惠漲價，但「DRAM 合約價連漲 10 個月」尚未查證。"}, {"text": "鴻海", "weight": 80, "group": "tw", "category": "台股供應鏈", "source": "科技新報 / 工商時報", "status": "修正", "summary": "鴻海部分資訊系統遭攻擊，公司表示已完成修補。收購 Sony 車用相機模組事業是 11 月中的消息。市場看好車用布局；太空算力受惠點名尚未查證。"}, {"text": "信邦", "weight": 75, "group": "tw", "category": "台股供應鏈", "source": "經濟日報 / 財訊快報", "status": "查證", "summary": "信邦 11 月營收 34.52 億元，年增 35.34%，連續 8 個月創新高。市場看好醫療、工業與綠能線材的抗震性。"}, {"text": "正文", "weight": 75, "group": "tw", "category": "台股供應鏈", "source": "經濟日報 / DIGITIMES", "status": "查證", "summary": "正文取得雲端服務商光通訊大單（客戶未具名），目標 2028–2029 年光模組年產能破千萬支。市場看好非紅供應鏈轉單。"}, {"text": "嘉澤", "weight": 75, "group": "tw", "category": "台股供應鏈", "source": "經濟日報", "status": "待查", "summary": "傳外資點名嘉澤為輝達與 SpaceX 太空算力平台連接器供應商，市場預期規格升級拉高單價與毛利率。尚未查證。"}, {"text": "穩懋", "weight": 70, "group": "tw", "category": "台股供應鏈", "source": "鉅亨網", "status": "待查", "summary": "市場看好低軌衛星功率放大器需求帶動穩懋產能利用率回升。訂單與漲停消息尚未查證。"}, {"text": "華星光 / 聯亞", "weight": 80, "group": "tw", "category": "台股供應鏈", "source": "鉅亨網 / MoneyDJ", "status": "查證", "summary": "華星光與聯亞 12/3 收盤漲停。市場解讀為 CPO、矽光子與 800G/1.6T 高速傳輸需求升溫。"}, {"text": "欣興", "weight": 75, "group": "tw", "category": "台股供應鏈", "source": "工商時報 / 鉅亨網", "status": "待查", "summary": "欣興 12/3 上漲 8.83%。市場看好大尺寸 ABF 載板缺口擴大、毛利率修復，光復二廠擴產進度尚未查證。"}, {"text": "MLCC 1Q27合約價漲", "weight": 75, "group": "net", "category": "網通/材料/被動元件", "source": "TrendForce / MoneyDJ / 經濟日報", "status": "修正", "summary": "TrendForce 指出 MLCC 呈現「AI 強、消費弱」。華新科、禾伸堂、信昌電 12/3 漲停，國巨盤中漲逾半根停板。市場認為正轉向賣方市場。"}, {"text": "玻纖布大漲 / 富喬", "weight": 70, "group": "net", "category": "網通/材料/被動元件", "source": "工商時報", "status": "待查", "summary": "市場認為高階 CCL 需求帶動玻纖布漲價，AI 伺服器板層數增加造成上游短缺，富喬等受惠。漲價與股價表現尚未查證。"}, {"text": "InP 磷化銦緊繃", "weight": 65, "group": "net", "category": "網通/材料/被動元件", "source": "Tom's Hardware", "status": "待查", "summary": "光互連與 CPO 需要的磷化銦基板傳出供應吃緊，市場視為光通訊的新瓶頸。尚未查證。"}, {"text": "Credo AEC 高速銅纜", "weight": 65, "group": "net", "category": "網通/材料/被動元件", "source": "ServeTheHome", "status": "待查", "summary": "Credo 財年 Q2 營收年增 101.5%（沿用上一版查核，本次未重核）。市場認為 AEC 銅纜與光纖在短、長距離互補。"}, {"text": "800VDC / 液冷雙引擎", "weight": 75, "group": "net", "category": "網通/材料/被動元件", "source": "DIGITIMES / 工商時報", "status": "待查", "summary": "台達電 12/3 收盤漲停。市場看好資料中心轉向 800VDC 與液冷，但漲停與此題材的因果、產品放量尚未查證。"}, {"text": "PQC 後量子加密 / 力旺", "weight": 80, "group": "macro", "category": "政經/總經/催化劑", "source": "財訊快報 / 財聯社 / 韓國經濟 / 【用戶筆記】", "status": "查證", "summary": "NSA 敦促加速轉向後量子加密，Amazon、Anthropic、Apple、Cloudflare、Google、Microsoft、OpenAI、Oracle 發表聯合聲明支持。市場看好力旺 NeoPUF 等硬體安全 IP，以及台積電、聯發科相關需求；PUF 的必要性與台廠受惠屬市場推論。"}, {"text": "晶片出口管制 / KYC審查", "weight": 75, "group": "macro", "category": "政經/總經/催化劑", "source": "TrendForce / DIGITIMES", "status": "查證", "summary": "輝達合規審查至少約 8 週，部分供應商要求客戶預付 50% 到 100% 貨款。市場擔心供應鏈資金周轉壓力升高。"}, {"text": "美實質利率接近零", "weight": 60, "group": "macro", "category": "政經/總經/催化劑", "source": "鉅亨網", "status": "待查", "summary": "有分析認為通膨黏性使美國實質利率偏低，Fed 仍有緊縮空間，高估值科技股承壓。尚未查證。"}, {"text": "蘋果 iPhone Duo 缺料", "weight": 60, "group": "macro", "category": "政經/總經/催化劑", "source": "MoneyDJ / DIGITIMES", "status": "查證", "summary": "iPhone Duo 螢幕破裂的維修零件缺貨，顧客需排隊。市場推測反映折疊面板與零件良率瓶頸。"}, {"text": "三星砍中低階手機20%產能", "weight": 55, "group": "macro", "category": "政經/總經/催化劑", "source": "mashdigi", "status": "待查", "summary": "據筆記，三星行動部門承壓，砍中低階手機產能 20%，市場解讀為消費電子疲軟。尚未查證。"}, {"text": "資安警報 / 防禦性買盤", "weight": 70, "group": "macro", "category": "政經/總經/催化劑", "source": "經濟日報 / 鉅亨網", "status": "修正", "summary": "鴻海等企業遭網路攻擊帶動資安股上漲，中華資安 12/3 盤中漲停，叡揚約漲 5%。市場視資安為避險新題材。"}];
+const GROUPS = {
+  core:{name:'巨頭與新興併購',cols:['#00F0FF','#A855F7']},
+  semi:{name:'半導體與先進製造',cols:['#10B981','#06B6D4']},
+  tw:{name:'台股供應鏈',cols:['#FFFFFF','#CBD5E1']},
+  net:{name:'網通/材料/被動元件',cols:['#F59E0B','#F97316']},
+  macro:{name:'政經/總經/催化劑',cols:['#EC4899','#EF4444']}
+};
+const n_={};
+DATA.forEach(d=>{ n_[d.group]=n_[d.group]||0; d.color=GROUPS[d.group].cols[n_[d.group]++%2]; });
+
+/* ---------- 版面計算（螺旋嵌合） ---------- */
+const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const stage = document.getElementById('stage');
+const ctx = document.createElement('canvas').getContext('2d');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const wCss = w => w>=90 ? 900 : w>=75 ? 800 : 700;
+const tier = w => w>=90 ? 't1' : w>=75 ? 't2' : 't3';
+
+function pack(W,H,scale,mod){
+  const items = [...DATA].sort((a,b)=>b.weight-a.weight);
+  const placed = [], res = [];
+  const cx = W/2, cy = H/2, asp = W/H, M = 8, GAP = 2;
+  for(let i=0;i<items.length;i++){
+    const it = items[i];
+    const size = it.weight*scale;
+    ctx.font = `${wCss(it.weight)} ${size}px ${FONT}`;
+    const tw = ctx.measureText(it.text).width*1.02, th = size;
+    const bh = size*0.92;
+    /* 低權重詞部分直排，利於交錯嵌合 */
+    const wantV = i>0 && (i%mod===1);
+    const orients = wantV ? [90,0] : [0,90];
+    let found = null;
+    for(const o of orients){
+      const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw;
+      let th_ = 0;
+      for(let s=0;s<9000 && !found;s++){
+        const r = 2*th_;
+        const x = cx + r*Math.cos(th_)*asp, y = cy + r*Math.sin(th_);
+        th_ += 8/Math.max(r,8);
+        const l = x-bw_/2, t = y-bh_/2;
+        if(l<M || t<M || l+bw_>W-M || t+bh_>H-M) continue;
+        let hit=false;
+        for(const p of placed){
+          if(l < p.x+p.w+GAP && l+bw_+GAP > p.x && t < p.y+p.h+GAP && t+bh_+GAP > p.y){hit=true;break}
+        }
+        if(!hit) found = {x:l,y:t,w:bw_,h:bh_,cx:x,cy:y,rot:o,tw,th,size,it};
+      }
+      if(found) break;
+    }
+    if(!found) return null;
+    placed.push(found); res.push(found);
+  }
+  return res;
+}
+
+let lastW = 0;
+function render(){
+  const W = stage.clientWidth;
+  lastW = W;
+  const mobile = W<700;
+  const H = mobile ? W*2.1 : W*0.58;
+  let res=null, best=0;
+  for(const mod of [2,3,4]){
+    let lo=0.04, hi=1.6;
+    for(let k=0;k<8;k++){
+      const mid=(lo+hi)/2, r=pack(W,H,mid,mod);
+      if(r){ lo=mid; if(mid>best){best=mid;res=r} } else hi=mid;
+    }
+  }
+  stage.innerHTML='';
+  if(!res) return;
+  const minY = Math.min(...res.map(r=>r.y)), maxY = Math.max(...res.map(r=>r.y+r.h));
+  const minX = Math.min(...res.map(r=>r.x)), maxX = Math.max(...res.map(r=>r.x+r.w));
+  const padY = 18;
+  const offY = padY - minY, offX = (W-(maxX-minX))/2 - minX;
+  stage.style.height = (maxY-minY+padY*2)+'px';
+  res.forEach((r,i)=>{
+    const d = r.it, el = document.createElement('div');
+    el.className = 'w '+tier(d.weight);
+    el.textContent = d.text;
+    el.tabIndex = 0;
+    el.setAttribute('role','listitem');
+    el.dataset.g = d.group;
+    el.style.cssText =
+      `left:${r.cx+offX-r.tw/2}px;top:${r.cy+offY-r.th/2}px;width:${r.tw}px;height:${r.th}px;`+
+      `font-size:${r.size}px;--c:${d.color};--r:${r.rot?-90:0}deg;--d:${(i*0.03).toFixed(2)}s;`;
+    el.addEventListener('click',e=>{e.stopPropagation(); pin(d,el)});
+    el.addEventListener('focus',()=>show(d,el));
+    el.addEventListener('blur',()=>{ if(!pinned) hide() });
+    if(canHover){
+      el.addEventListener('mouseenter',()=>show(d,el));
+      el.addEventListener('mouseleave',()=>{ if(!pinned) hide() });
+    }
+    stage.appendChild(el);
+  });
+  applyFilter();
+}
+
+/* ---------- 懸浮資訊面板 ---------- */
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const panel = document.getElementById('panel');
+let pinned = false, activeEl = null;
+const $ = id => document.getElementById(id);
+function show(d,el){
+  if(activeEl) activeEl.classList.remove('active');
+  activeEl = el; el.classList.add('active');
+  panel.style.setProperty('--c', d.color);
+  $('pc').textContent = d.category;
+  $('pw').textContent = d.weight;
+  $('pt').textContent = d.text;
+  $('pm').textContent = d.summary;
+  $('ps').textContent = d.source;
+  const tag=$('pk'); tag.className='st '+({'查證':'v','修正':'f','待查':'p'})[d.status];
+  tag.textContent={'查證':'主要事實已查證','修正':'已依查核修正','待查':'含未查證內容'}[d.status];
+  $('pb').style.width = '0';
+  const r = el.getBoundingClientRect();
+  panel.classList.toggle('left', r.left + r.width/2 > innerWidth/2);
+  panel.classList.add('show');
+  requestAnimationFrame(()=>{ $('pb').style.width = d.weight+'%'; });
+}
+function hide(){
+  panel.classList.remove('show');
+  if(activeEl){ activeEl.classList.remove('active'); activeEl=null; }
+}
+function pin(d,el){
+  if(pinned && activeEl===el){ pinned=false; hide(); return; }
+  pinned = true; show(d,el);
+}
+document.addEventListener('click',()=>{ pinned=false; hide(); });
+$('close').addEventListener('click',e=>{ e.stopPropagation(); pinned=false; hide(); });
+panel.addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ pinned=false; hide(); } });
+
+/* ---------- 圖例 / 聚焦篩選 ---------- */
+let filter = null;
+const legend = $('legend');
+Object.entries(GROUPS).forEach(([k,g])=>{
+  const n = DATA.filter(d=>d.group===k).length;
+  const b = document.createElement('button');
+  b.style.setProperty('--c1',g.cols[0]);
+  b.innerHTML = '<i></i><i></i><span></span><em></em>';
+  b.querySelector('span').textContent = g.name;
+  b.querySelector('em').textContent = n;
+  b.style.setProperty('--c2',g.cols[1]);
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    filter = (filter===k) ? null : k;
+    legend.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    if(filter) b.classList.add('on');
+    applyFilter();
+  });
+  legend.appendChild(b);
+});
+function applyFilter(){
+  stage.querySelectorAll('.w').forEach(el=>el.classList.toggle('dim', !!filter && el.dataset.g!==filter));
+}
+
+/* ---------- 啟動 ---------- */
+$('sKw').textContent = DATA.length;
+$('sTop').textContent = Math.max(...DATA.map(d=>d.weight));
+let timer;
+addEventListener('resize',()=>{
+  clearTimeout(timer);
+  timer = setTimeout(()=>{ if(Math.abs(stage.clientWidth-lastW)>20) render(); },180);
+});
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+
+</script>
+</body>
+</html>
