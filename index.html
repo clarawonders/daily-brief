@@ -45,8 +45,6 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 <div class="blk" id="up" hidden></div>
 <h3>歷史速覽</h3>
 <div class="list" id="ar"></div>
-<h3>追蹤工具</h3>
-<div class="list"><a class="row" href="tracker.html"><b>事件追蹤</b><span>盤前說了什麼、後來發生什麼：查證／修正與後續結果對照</span><i>›</i></a><a class="row" href="trends.html"><b>關鍵字走勢</b><span>每日文字雲權重串成走勢，看題材升溫或降溫</span><i>›</i></a></div>
 <div class="note">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
 <footer>本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
 <script src="watch.js"></script>
@@ -70,10 +68,10 @@ r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title
 const DAYS=[
 {d:'2026-12-03',w:'週四',title:'盤前決策儀表板',url:'2026-12-03.html',
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-03-wordcloud.html'}],
- summary:'黃仁勳眾院聽證坦承晶片遭轉運、SpaceX 太空算力、Marvell 轉向乙太網、高力前三季等 10 大事件；3 則查證、3 則修正、4 則待查。',
- groups:[{n:'光通訊／CPO',s:3},{n:'太空算力／綠能',s:2},{n:'ASIC／先進封裝',s:2},{n:'記憶體',s:0},{n:'總經／利率',s:-1},{n:'伺服器／合規',s:-1}],
- focus:['鴻海 2317','正文 4906','高力 8996','台光電 2383','嘉澤 3533'],
- events:[{id:'E01',t:'黃仁勳眾院聽證',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'Terafab／Intel 14A',k:'terafab',c:'修正'},{id:'E03',t:'SpaceX×NVIDIA 太空算力',k:'spacex',c:'修正'},{id:'E04',t:'美 ADP 就業',k:'us-macro',c:'修正'},{id:'E05',t:'記憶體分化',k:'memory',c:'待查'},{id:'E06',t:'AWS Trainium3SR',k:'trainium',c:'待查'},{id:'E07',t:'Marvell 轉向乙太網',k:'marvell',c:'查證'},{id:'E08',t:'ABF／InP 缺口',k:'abf',c:'待查'},{id:'E09',t:'正文法說',k:'gemtek',c:'待查'},{id:'E10',t:'高力前三季',k:'kaori',c:'查證'}]},
+ summary:'黃仁勳聽證坦承知悉晶片轉運、SpaceX 太空算力、Marvell 轉向乙太網、正文法說、高力前三季等 10 大事件；查證 3、修正 4、待查 3。主軸：光通訊、太空離網能源、長約個股。',
+ groups:[{n:'光通訊／CPO',s:3},{n:'太空算力／綠能',s:2},{n:'ASIC／先進封裝',s:2},{n:'記憶體',s:0},{n:'消費電子／PA',s:-1},{n:'總經／利率',s:-1},{n:'伺服器／合規',s:-1}],
+ focus:['高力 8996','正文 4906','鴻海 2317','群聯 8299','印能 7734'],
+ events:[{id:'E01',t:'黃仁勳眾院聽證',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'Terafab／Intel 14A',k:'terafab',c:'修正'},{id:'E03',t:'SpaceX×NVIDIA 太空算力',k:'spacex',c:'修正'},{id:'E04',t:'美 ADP 就業',k:'us-macro',c:'修正'},{id:'E05',t:'記憶體分化',k:'memory',c:'待查'},{id:'E06',t:'AWS Trainium3SR',k:'trainium',c:'待查'},{id:'E07',t:'Marvell 轉向乙太網',k:'marvell',c:'查證'},{id:'E08',t:'ABF／InP 缺口',k:'abf',c:'待查'},{id:'E09',t:'正文法說',k:'gemtek',c:'修正'},{id:'E10',t:'高力前三季',k:'kaori',c:'查證'}]},
 {d:'2026-12-02',w:'週三',title:'盤前決策儀表板',url:'2026-12-02.html',
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-02-wordcloud.html'}],
  summary:'Marvell 財報與併購、SpaceX 燃料電池、玻纖布漲價、日月光 CPO 等 10 大事件；3 則已查核，其餘標註待查。',
@@ -97,7 +95,7 @@ function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.va
 
 /* ---- 今天 vs 昨天 ---- */
 (function(){const box=document.getElementById('cmp');if(rows.length<2)return;
-const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
+const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
 const h=el('h3','','今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）');box.appendChild(h);
 function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));if(!items.length)k.appendChild(el('span','','—'));else items.forEach(x=>k.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));box.appendChild(k)}
 const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
@@ -121,7 +119,7 @@ let L=open.filter(w=>w.p==='d'&&w.d>=td).sort((x,z)=>x.d<z.d?-1:1).slice(0,4);if
 const h=el('h3','','待追蹤事件');const lk=el('a','','完整日曆 →');lk.href='calendar.html';h.appendChild(lk);box.appendChild(h);
 const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span','dt',lb(w)));li.appendChild(el('span','',w.t+'　（'+w.ref+'）'));li.appendChild(el('span','cd',w.p==='d'?(dd(w.d)===0?'今天':dd(w.d)+' 天後'):'本月內'));ul.appendChild(li)});
 box.appendChild(L.length?ul:el('p','sub','近期沒有已排定的事件。'));
-const od=open.filter(due).length;if(od){const p=el('p','warn','⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','','事件追蹤');a.href='tracker.html';p.appendChild(a);p.appendChild(document.createTextNode(' 回填結果。'));box.appendChild(p)}
+const od=open.filter(due).length;if(od){const p=el('p','warn','⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','','待追蹤日曆');a.href='calendar.html';p.appendChild(a);p.appendChild(document.createTextNode(' 查看。'));box.appendChild(p)}
 box.hidden=false})();
 
 /* ---- 加到主畫面 ---- */
