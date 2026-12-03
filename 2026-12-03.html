@@ -66,11 +66,25 @@ summary::-webkit-details-marker{display:none}
 .h3{--c:var(--up);--k:30%}.h2{--c:var(--up);--k:18%}.h0{--c:var(--mu);--k:8%}.hn{--c:var(--dn);--k:16%}
 .wide{grid-column:1/-1}.wide .tt b{font-size:46px}
 /* overnight */
-.hb{display:grid;grid-template-columns:58px minmax(0,1fr) 66px;gap:10px;align-items:center;padding:5px 18px;font-size:13px}
-.hb:first-of-type{margin-top:8px}
-.hb s{height:8px;background:var(--alt);border-radius:8px;overflow:hidden}
-.hb u{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),var(--up))}
-.hb.n u{background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 45%,transparent),var(--dn))}
+.gl{display:flex;justify-content:space-between;padding:10px 18px 2px;font-size:12px;color:var(--mu)}
+.hb{display:grid;grid-template-columns:62px minmax(0,1fr) 64px;gap:10px;align-items:center;padding:5px 18px;font-size:13px}
+.hb>span{line-height:1.25}.hb>span small{display:block;font-size:11px;color:var(--mu)}
+.hb s{position:relative;height:10px;background:var(--alt);border-radius:8px}
+.hb s:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--mu);opacity:.55}
+.hb u{position:absolute;top:0;bottom:0;border-radius:8px}
+.hb.p u{left:50%;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),var(--up))}
+.hb.n u{right:50%;background:linear-gradient(270deg,color-mix(in srgb,var(--dn) 45%,transparent),var(--dn))}
+.tv{display:grid;grid-template-columns:18px 66px minmax(0,1fr) 58px 44px;gap:0 8px;align-items:center;padding:6px 18px 5px;font-size:13px;border-bottom:1px dashed var(--ln)}
+.tv>i{color:var(--sd);font-weight:700;font-size:12px}
+.tv>span{line-height:1.25}.tv>span small{display:block;font-size:11px;color:var(--mu)}
+.tv s{position:relative;height:10px;background:var(--alt);border-radius:8px}
+.tv s:after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1.5px;background:var(--mu);opacity:.55}
+.tv u{position:absolute;top:0;bottom:0;border-radius:8px}
+.tv.p u{left:50%;background:linear-gradient(90deg,color-mix(in srgb,var(--up) 45%,transparent),var(--up))}
+.tv.n u{right:50%;background:linear-gradient(270deg,color-mix(in srgb,var(--dn) 45%,transparent),var(--dn))}
+.tv>b{text-align:right}.tv>em{font-style:normal;text-align:right;color:var(--mu);font-size:12.5px}
+.tv>p{grid-column:2/-1;margin:2px 0 0;font-size:11.5px;color:var(--mu);line-height:1.5}
+.cons span{font-size:12.5px;font-weight:700}
 .hb>b{text-align:right}
 .rk{padding:9px 18px;border-bottom:1px solid var(--ln);font-size:13px}.rk:last-child{border:0}.rk b{margin-right:6px}
 /* matrix */
@@ -134,9 +148,9 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <div class="r1">
 <section id="s1"><h2><span><b>1</b> 10 大催化事件</span><small>點開看原因與查核</small></h2>
 
-<details class="ev"><summary><b>E01</b><span>黃仁勳國會聽證風波與監管審查<small>AI 權值股短線蒙上政治與監管陰影，晶片股遭賣壓</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>黃仁勳 12/1（美國時間）接受眾院近 12 小時閉門詢問，據議員轉述承認知悉有晶片被轉運到中國。</p><p><span class="lb v">觀點</span>議員批評其對國安風險「蓄意無視」；華爾街擔心監管與傳票風波壓抑晶片股短線評價。</p><p class="ck">查核：承認知悉轉運有多家報導，但未說明是否為輝達晶片。致歉、盧特尼克改至 12/17 作證未查證。</p></div></details>
+<details class="ev"><summary><b>E01</b><span>黃仁勳國會聽證風波與監管審查<small>AI 權值股短線蒙上政治與監管陰影，晶片股遭賣壓</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>黃仁勳 12/1（美國時間）接受眾院近 12 小時閉門詢問，據議員轉述承認知悉有晶片被轉運到中國。</p><p><span class="lb v">觀點</span>議員批評其對國安風險「蓄意無視」；華爾街擔心監管與傳票風波壓抑晶片股短線評價。</p><p class="ck">查核：承認知悉轉運有多家報導，但未說明是否為輝達晶片。富途報導盧特尼克定於 12/17 就輝達接受參院問詢；致歉說法未查證。</p></div></details>
 
-<details class="ev"><summary><b>E02</b><span>Tesla 與 SpaceX 推進 Terafab 晶片項目<small>馬斯克生態系垂直整合算力與晶片製造，帶動美系代工關注</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>Terafab 計畫採用英特爾 14A 製程，SpaceX 負責量產。</p><p><span class="lb v">觀點</span>雙方併購預期升溫，英特爾與台美晶圓供應鏈合作想像增加。</p><p class="ck">查核：採用 14A 是 4 月已公開的計畫，不是新評估；馬斯克已否認台積電接管傳聞。300 人團隊與併購預期未查證。</p></div></details>
+<details class="ev"><summary><b>E02</b><span>Tesla 與 SpaceX 推進 Terafab 晶片項目<small>馬斯克生態系垂直整合算力與晶片製造，帶動美系代工關注</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>Terafab 計畫採用英特爾 14A 製程，SpaceX 負責量產。</p><p><span class="lb v">觀點</span>雙方併購預期升溫，英特爾與台美晶圓供應鏈合作想像增加。</p><p class="ck">查核：採用 14A 是 4 月已公開的計畫，不是新評估；馬斯克已否認台積電接管傳聞。富途報導團隊已擴至約 300 人、合併預期升溫，但仍屬市場預期。</p></div></details>
 
 <details class="ev"><summary><b>E03</b><span>SpaceX 與 NVIDIA 部署太空 AI 運算平台<small>太空算力題材點燃高階 CCL、離網綠能與太空太陽能</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>Vera Rubin NVL72 太空運算平台；Starbase 規劃 Bloom Energy SOFC 燃料電池供電，最高 4.3GW。</p><p><span class="lb v">觀點</span>摩根士丹利稱太空伺服器需 M10 高階 CCL 與 SOCAMM，點名台光電、鴻海、嘉澤、元晶。</p><p class="ck">查核：4.3GW 是 11/13 向德州提出的空污許可申請容量，不是已確認訂單，且已連續第 3 天出現。大摩名單與 M10／SOCAMM 需求未查證。</p><span class="chip k">台光電 2383</span><span class="chip">鴻海 2317</span><span class="chip">嘉澤 3533</span><span class="chip">元晶 6443</span><span class="chip">高力 8996</span></div></details>
 
@@ -164,14 +178,25 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 </div><p class="pad d">分數只計方向（利多 +1、壓力 −1），不代表影響幅度。E01、E04 屬系統性壓力，列在第 4 區，不計入單一族群。</p></section>
 
 <section id="s3"><h2><span><b>3</b> 美股隔夜</span><small>12/02 收盤</small></h2>
-<div class="hb"><span><b>道瓊</b></span><s><u style="width:15.8%"></u></s><b class="u">+0.63%</b></div>
-<div class="hb"><span><b>MRVL</b></span><s><u style="width:5%"></u></s><b class="u">+0.20%</b></div>
-<div class="hb n"><span><b>那指</b></span><s><u style="width:11.2%"></u></s><b class="g">−0.45%</b></div>
-<div class="hb n"><span><b>TSM</b></span><s><u style="width:51%"></u></s><b class="g">−2.04%</b></div>
-<div class="hb n"><span><b>SOX</b></span><s><u style="width:64.8%"></u></s><b class="g">−2.59%</b></div>
-<div class="hb n"><span><b>NVDA</b></span><s><u style="width:75%"></u></s><b class="g">−3.00%</b></div>
-<div class="hb n"><span><b>SNDK</b></span><s><u style="width:100%"></u></s><b class="g">−4.00%*</b></div>
-<p class="pad d">AI 反彈熄火、資金轉向醫療股；輝達收 151.72 美元。Marvell 早盤下跌後收漲。*SNDK 媒體寫「逾 4%」，以 4% 示意。</p>
+<div class="gl"><span>◀ 下跌</span><span>0</span><span>上漲 ▶</span></div>
+<div class="hb n"><span><b>費半</b><small>SOX</small></span><s><u style="width:32.4%"></u></s><b class="g">−2.59%</b></div>
+<div class="hb n"><span><b>那指</b><small>Nasdaq</small></span><s><u style="width:5.6%"></u></s><b class="g">−0.45%</b></div>
+<div class="hb n"><span><b>標普</b><small>S&amp;P 500</small></span><s><u style="width:.6%"></u></s><b class="g">−0.04%</b></div>
+<div class="hb p"><span><b>道瓊</b><small>DJIA</small></span><s><u style="width:7.9%"></u></s><b class="u">+0.63%</b></div>
+<h3 style="margin-top:8px;display:flex;justify-content:space-between;gap:8px"><span>成交值前 10 名</span><small style="font-weight:400;color:var(--mu)">億美元｜→ 台股對應</small></h3>
+<div class="tv n"><i>1</i><span><b>輝達</b><small>NVDA</small></span><s><u style="width:37.5%"></u></s><b class="g">−3.00%</b><em>303.9</em><p>→ 伺服器鏈、台積電｜收傳票領跌 AI 股</p></div>
+<div class="tv n"><i>2</i><span><b>美光</b><small>MU</small></span><s><u style="width:20.6%"></u></s><b class="g">−1.65%</b><em>234.8</em><p>→ 記憶體：群聯、晶豪科｜隨存儲鏈回調，偏情緒面</p></div>
+<div class="tv z"><i>3</i><span><b>亞馬遜</b><small>AMZN</small></span><s></s><b class="d">0.00%</b><em>145.8</em><p>→ Trainium：世芯、台積電｜發 130 億美元可轉債、加碼衛星廠</p></div>
+<div class="tv p"><i>4</i><span><b>Anthropic</b><small>ANT</small></span><s><u style="width:11.5%"></u></s><b class="u">+0.92%</b><em>141.4</em><p>→ AI 需求情緒｜5 連漲、再創收盤新高</p></div>
+<div class="tv n"><i>5</i><span><b>蘋果</b><small>AAPL</small></span><s><u style="width:.9%"></u></s><b class="g">−0.07%</b><em>107.7</em><p>→ 蘋概：鴻海｜iPhone Duo 維修零件短缺</p></div>
+<div class="tv p"><i>6</i><span><b>特斯拉</b><small>TSLA</small></span><s><u style="width:.4%"></u></s><b class="u">+0.03%</b><em>106.3</em><p>→ Terafab（E02）｜與 SpaceX 合併預期升溫</p></div>
+<div class="tv p"><i>7</i><span><b>微軟</b><small>MSFT</small></span><s><u style="width:2.9%"></u></s><b class="u">+0.23%</b><em>104.9</em><p>→ 雲端資本支出｜Snowflake 擴大 Azure 承諾</p></div>
+<div class="tv n"><i>8</i><span><b>AMD</b><small>AMD</small></span><s><u style="width:16%"></u></s><b class="g">−1.28%</b><em>104.5</em><p>→ 台積電｜稱記憶體短缺或延續至 2030</p></div>
+<div class="tv n"><i>9</i><span><b>晟碟</b><small>SNDK</small></span><s><u style="width:50%"></u></s><b class="g">−4.05%</b><em>103.7</em><p>→ NAND：群聯｜CEO 警告 NAND 現貨價下跌（呼應 E05）</p></div>
+<div class="tv n"><i>10</i><span><b>Google</b><small>GOOGL</small></span><s><u style="width:34.8%"></u></s><b class="g">−2.78%</b><em>102.3</em><p>→ TPU：聯發科｜Meta 洽談 TPU 與算力租賃</p></div>
+<h3>11～20 名中的台股相關股</h3>
+<div class="cons" style="padding-bottom:10px"><div><b>SpaceX</b><span class="u">+1.72%</span><small>11 名｜太空算力：高力、鴻海</small></div><div><b>Marvell</b><span class="u">+0.16%</span><small>13 名｜光通訊：正文、光聖</small></div><div><b>博通</b><span class="g">−0.44%</span><small>15 名｜ASIC、網通</small></div><div><b>英特爾</b><span class="g">−3.26%</span><small>16 名｜Terafab 14A</small></div><div><b>Bloom</b><span class="g">−0.63%</span><small>19 名｜SOFC：高力</small></div><div><b>台積電 ADR</b><span class="g">−2.04%</span><small>20 名｜台積電</small></div></div>
+<p class="pad d">刻度以 0 為中線，兩側各 ±4%。前 10 名 6 跌 4 漲，跌幅集中在晶片與記憶體；第 17 名禮來 +2.44%，資金轉向醫療等防禦股。台股對應為常見供應鏈關聯，非個股直接利多。</p>
 <h3>台股 12/02 回顧</h3>
 <div class="rk"><b>加權</b>41,252.01（−0.69%），盤中高低震盪 1,771 點，開高走低</div>
 <div class="rk"><b>結構</b>台積電收 2,310（+1.32%）撐盤，近八成個股收黑，櫃買 −2.06%</div>
@@ -248,7 +273,7 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <div class="ql"><span><b class="ok">■</b> 查證 3（E01・E07・E10）</span><span><b class="fix">■</b> 修正 4（E02・E03・E04・E09）</span><span><b class="pd">■</b> 待查 3（E05・E06・E08）</span></div>
 <div class="tl">
 <div class="hot"><b>12/03</b>黃仁勳出席參院銀行委員會公開聽證（美國時間）</div>
-<div><b>12/17</b>商務部長盧特尼克閉門作證（原文說法，未查證）</div>
+<div><b>12/17</b>商務部長盧特尼克就輝達接受參院問詢（富途報導）</div>
 <div><b>12 月</b>Bloom／SpaceX 是否從許可申請轉為正式合約</div>
 <div><b>12 月上旬</b>11 月營收公布季：記憶體、光通訊、封測個股</div>
 <div><b>2027 年初</b>鴻海德州廠量產 Vera Rubin AI 貨櫃（未查證）</div>
@@ -256,7 +281,7 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <div><b>2028～2029</b>正文光模組年產能破千萬支（公司目標）</div>
 </div></section>
 </main>
-<footer><p class="warn">本頁為資訊整理，非投資建議。族群分數與風險等級為主觀整理；標「觀點」與「未查證」者僅供追蹤。由 Claude 協助整理。</p><details><summary>資料來源（26）</summary><ul><li><a href="https://news.pts.org.tw/article/838341" target="_blank" rel="noopener">公視：黃仁勳閉門質詢</a></li><li><a href="https://udn.com/news/story/125066/9915519" target="_blank" rel="noopener">聯合新聞網：黃仁勳閉門作證五大重點</a></li><li><a href="https://udn.com/news/story/125066/9916707" target="_blank" rel="noopener">聯合新聞網：黃仁勳改口承認晶片遭走私</a></li><li><a href="https://udn.com/news/story/7251/9915825" target="_blank" rel="noopener">聯合新聞網：台股 12/2 收盤</a></li><li><a href="https://udn.com/news/story/7251/9916666" target="_blank" rel="noopener">聯合新聞網：台股高低點震盪與後市變數</a></li><li><a href="https://www.prnewswire.com/news-releases/adp-national-employment-report-private-sector-employment-increased-by-76-000-jobs-in-november-302955374.html" target="_blank" rel="noopener">ADP 11 月就業報告</a></li><li><a href="http://www.kitco.com/news/off-the-wire/2026-12-02/us-private-payroll-gains-below-expectations-november-october-data" target="_blank" rel="noopener">路透（Kitco 轉載）：ADP 低於預期</a></li><li><a href="https://econotimes.com/Markets-Put-90-9-Odds-on-a-25-Basis-Point-Fed-Hike-in-December-1782565" target="_blank" rel="noopener">EconoTimes：12 月升息機率（僅讀標題）</a></li><li><a href="https://www.marketbeat.com/instant-alerts/transcript-what-marvell-technology-mrvl-said-on-its-q3-earnings-call-2026-12-01/" target="_blank" rel="noopener">MarketBeat：Marvell Q3 財報會議</a></li><li><a href="https://www.tomshardware.com/tech-industry/semiconductors/elon-musk-says-terafab-will-use-intels-14a-process-technology-to-make-ai-chips-spacex-will-be-responsible-for-high-volume-chip-manufacturing-in-liekly-intel-tech-licensing-deal" target="_blank" rel="noopener">Tom's Hardware：Terafab 採用 Intel 14A</a></li><li><a href="https://www.moneyweekly.com.tw/_Article?AID=262060" target="_blank" rel="noopener">理周：高力前三季財報</a></li><li><a href="https://udn.com/news/story/7252/9796390" target="_blank" rel="noopener">聯合新聞網：高力前三季營收年增 120%</a></li><li><a href="https://ec.ltn.com.tw/article/breakingnews/5661334" target="_blank" rel="noopener">自由財經：美股 12/2 收盤</a></li><li><a href="https://money.udn.com/money/story/123398/9916941" target="_blank" rel="noopener">經濟日報：美股 12/2 收盤與個股</a></li><li><a href="https://udn.com/news/story/7252/9916331" target="_blank" rel="noopener">經濟日報：正文光模組擴產</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/0001633978/000110465926133342/tm2630233d4_425.htm" target="_blank" rel="noopener">SEC：Marvell／Lumentum 申報</a></li><li><a href="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=7bc8e359-879a-4ffd-ad7a-dfafb047d506" target="_blank" rel="noopener">MoneyDJ：晶豪科 11 月營收</a></li><li><a href="https://www.ctee.com.tw/news/20261202700209-430204" target="_blank" rel="noopener">工商時報：光聖連兩日漲停</a></li><li><a href="https://udn.com/news/story/7252/9916365" target="_blank" rel="noopener">經濟日報：千附精密法說</a></li><li><a href="https://news.cnyes.com/news/id/6678503" target="_blank" rel="noopener">鉅亨：宏捷科 11 月營收</a></li><li><a href="https://finance.technews.tw/2026/12/02/jemic" target="_blank" rel="noopener">科技新報：玖鼎電力法說</a></li><li><a href="https://www.cna.com.tw/news/afe/202612020281.aspx" target="_blank" rel="noopener">中央社：鴻海資安事件</a></li><li><a href="https://eetimes.itmedia.co.jp/ee/spv/2611/18/news054.html" target="_blank" rel="noopener">EE Times Japan：鴻海收購車用相機模組</a></li><li><a href="https://www.cna.com.tw/news/afe/202612030037.aspx" target="_blank" rel="noopener">中央社：聯發科與 Ayar Labs</a></li><li><a href="https://www.cna.com.tw/news/afe/202612020241.aspx" target="_blank" rel="noopener">中央社：信邦 11 月營收</a></li><li><a href="https://www.ctee.com.tw/news/20261203700342-430502" target="_blank" rel="noopener">工商時報：晶豪科營收與記憶體報價</a></li></ul></details></footer>
+<footer><p class="warn">本頁為資訊整理，非投資建議。族群分數與風險等級為主觀整理；標「觀點」與「未查證」者僅供追蹤。由 Claude 協助整理。</p><details><summary>資料來源（27）</summary><ul><li><a href="https://news.futunn.com/en/post/1006296496/top-20-by-trading-volume-jensen-huang-made-a-surprise" target="_blank" rel="noopener">富途：12/02 美股成交額 TOP20</a></li><li><a href="https://news.pts.org.tw/article/838341" target="_blank" rel="noopener">公視：黃仁勳閉門質詢</a></li><li><a href="https://udn.com/news/story/125066/9915519" target="_blank" rel="noopener">聯合新聞網：黃仁勳閉門作證五大重點</a></li><li><a href="https://udn.com/news/story/125066/9916707" target="_blank" rel="noopener">聯合新聞網：黃仁勳改口承認晶片遭走私</a></li><li><a href="https://udn.com/news/story/7251/9915825" target="_blank" rel="noopener">聯合新聞網：台股 12/2 收盤</a></li><li><a href="https://udn.com/news/story/7251/9916666" target="_blank" rel="noopener">聯合新聞網：台股高低點震盪與後市變數</a></li><li><a href="https://www.prnewswire.com/news-releases/adp-national-employment-report-private-sector-employment-increased-by-76-000-jobs-in-november-302955374.html" target="_blank" rel="noopener">ADP 11 月就業報告</a></li><li><a href="http://www.kitco.com/news/off-the-wire/2026-12-02/us-private-payroll-gains-below-expectations-november-october-data" target="_blank" rel="noopener">路透（Kitco 轉載）：ADP 低於預期</a></li><li><a href="https://econotimes.com/Markets-Put-90-9-Odds-on-a-25-Basis-Point-Fed-Hike-in-December-1782565" target="_blank" rel="noopener">EconoTimes：12 月升息機率（僅讀標題）</a></li><li><a href="https://www.marketbeat.com/instant-alerts/transcript-what-marvell-technology-mrvl-said-on-its-q3-earnings-call-2026-12-01/" target="_blank" rel="noopener">MarketBeat：Marvell Q3 財報會議</a></li><li><a href="https://www.tomshardware.com/tech-industry/semiconductors/elon-musk-says-terafab-will-use-intels-14a-process-technology-to-make-ai-chips-spacex-will-be-responsible-for-high-volume-chip-manufacturing-in-liekly-intel-tech-licensing-deal" target="_blank" rel="noopener">Tom's Hardware：Terafab 採用 Intel 14A</a></li><li><a href="https://www.moneyweekly.com.tw/_Article?AID=262060" target="_blank" rel="noopener">理周：高力前三季財報</a></li><li><a href="https://udn.com/news/story/7252/9796390" target="_blank" rel="noopener">聯合新聞網：高力前三季營收年增 120%</a></li><li><a href="https://ec.ltn.com.tw/article/breakingnews/5661334" target="_blank" rel="noopener">自由財經：美股 12/2 收盤</a></li><li><a href="https://money.udn.com/money/story/123398/9916941" target="_blank" rel="noopener">經濟日報：美股 12/2 收盤與個股</a></li><li><a href="https://udn.com/news/story/7252/9916331" target="_blank" rel="noopener">經濟日報：正文光模組擴產</a></li><li><a href="https://www.sec.gov/Archives/edgar/data/0001633978/000110465926133342/tm2630233d4_425.htm" target="_blank" rel="noopener">SEC：Marvell／Lumentum 申報</a></li><li><a href="https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=7bc8e359-879a-4ffd-ad7a-dfafb047d506" target="_blank" rel="noopener">MoneyDJ：晶豪科 11 月營收</a></li><li><a href="https://www.ctee.com.tw/news/20261202700209-430204" target="_blank" rel="noopener">工商時報：光聖連兩日漲停</a></li><li><a href="https://udn.com/news/story/7252/9916365" target="_blank" rel="noopener">經濟日報：千附精密法說</a></li><li><a href="https://news.cnyes.com/news/id/6678503" target="_blank" rel="noopener">鉅亨：宏捷科 11 月營收</a></li><li><a href="https://finance.technews.tw/2026/12/02/jemic" target="_blank" rel="noopener">科技新報：玖鼎電力法說</a></li><li><a href="https://www.cna.com.tw/news/afe/202612020281.aspx" target="_blank" rel="noopener">中央社：鴻海資安事件</a></li><li><a href="https://eetimes.itmedia.co.jp/ee/spv/2611/18/news054.html" target="_blank" rel="noopener">EE Times Japan：鴻海收購車用相機模組</a></li><li><a href="https://www.cna.com.tw/news/afe/202612030037.aspx" target="_blank" rel="noopener">中央社：聯發科與 Ayar Labs</a></li><li><a href="https://www.cna.com.tw/news/afe/202612020241.aspx" target="_blank" rel="noopener">中央社：信邦 11 月營收</a></li><li><a href="https://www.ctee.com.tw/news/20261203700342-430502" target="_blank" rel="noopener">工商時報：晶豪科營收與記憶體報價</a></li></ul></details></footer>
 <script>
 const R=document.documentElement,btn=document.getElementById('th');
 function theme(m){R.dataset.theme=m;btn.textContent=m==='light'?'深色':'淺色'}
