@@ -42,12 +42,10 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 <div class="note" id="inh" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
 <div class="blk" id="cmp" hidden></div>
-<div class="blk" id="up" hidden></div>
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
 <footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
-<script src="watch.js"></script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -133,19 +131,8 @@ row(en?'New events':'全新事件',ev.filter(e=>!tp[1].has(e.k)).map(et));
 const fy=(y.focus||[]).map(code),ft=(t.focus||[]).map(code),lbl=c=>{const s=(t.focus||[]).concat(y.focus||[]).find(z=>code(z)===c);return en?sname(s):s};
 row(en?'Focus kept':'焦點個股延續',ft.filter(x=>fy.includes(x)).map(lbl));row(en?'Focus added':'焦點個股新增',ft.filter(x=>!fy.includes(x)).map(lbl));row(en?'Focus removed':'焦點個股移出',fy.filter(x=>!ft.includes(x)).map(lbl));
 box.appendChild(el('p','sub',en?'Continuing events are matched by topic code and counted in editions; sectors are merged by theme (e.g. "space compute / green energy" and "power / cooling" count as one).':'延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false}
-/* ---- 待追蹤事件 ---- */
-function renderUp(){const box=document.getElementById('up');box.textContent='';box.hidden=true;if(typeof WATCH==='undefined')return;const en=LANG==='en';
-const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),dd=x=>Math.round((Date.parse(x+'T00:00:00Z')-Date.parse(td+'T00:00:00Z'))/864e5);
-const open=WATCH.filter(w=>!w.done),lb=w=>w.label||(w.p==='d'?w.d.slice(5).replace('-','/'):w.d);
-const due=w=>w.p==='d'?w.d<td:w.p==='m'?w.d<td.slice(0,7):w.d<td.slice(0,4);
-let L=open.filter(w=>w.p==='d'&&w.d>=td).sort((x,z)=>x.d<z.d?-1:1).slice(0,4);if(!L.length)L=open.filter(w=>w.p==='m'&&w.d===td.slice(0,7)).slice(0,4);
-const h=el('h3','',en?'Upcoming (Chinese notes)':'待追蹤事件');const lk=el('a','',en?'Full calendar →':'完整日曆 →');lk.href='calendar.html';h.appendChild(lk);box.appendChild(h);
-const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span','dt',lb(w)));li.appendChild(el('span','',w.t+'　（'+w.ref+'）'));li.appendChild(el('span','cd',w.p==='d'?(dd(w.d)===0?(en?'today':'今天'):(en?'in '+dd(w.d)+' d':dd(w.d)+' 天後')):(en?'this month':'本月內')));ul.appendChild(li)});
-box.appendChild(L.length?ul:el('p','sub',en?'Nothing scheduled soon.':'近期沒有已排定的事件。'));
-const od=open.filter(due).length;if(od){const p=el('p','warn',en?'⚠ '+od+' item(s) overdue — see the ':'⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','',en?'calendar':'待追蹤日曆');a.href='calendar.html';p.appendChild(a);p.appendChild(document.createTextNode(en?'.':' 查看。'));box.appendChild(p)}
-box.hidden=false}
 function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
-lgb.textContent=tr('lg');lgb.lang=LANG==='en'?'zh-Hant':'en';lab();tick();renderHero(rows[0]);renderList(rows.slice(1));renderCmp();renderUp()}
+lgb.textContent=tr('lg');lgb.lang=LANG==='en'?'zh-Hant':'en';lab();tick();renderHero(rows[0]);renderList(rows.slice(1));renderCmp()}
 lgb.onclick=()=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('brief-lang',LANG)}catch(e){}renderAll()};
 renderAll();
 

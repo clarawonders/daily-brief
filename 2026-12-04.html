@@ -17,7 +17,7 @@ nav a{flex:1;white-space:nowrap;text-align:center;text-decoration:none;color:var
 nav a:hover{border-color:var(--ac)}nav b{color:var(--sd);margin-right:5px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac2);outline-offset:-2px}
 main{padding:16px;display:grid;gap:16px}
-.r1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,.85fr);gap:16px;align-items:start}
+.r1{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
 .r2{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:16px;align-items:start}
 section{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;min-width:0;scroll-margin-top:var(--off,110px);box-shadow:var(--glow)}
 h2{margin:0;font-size:16.5px;padding:15px 18px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--ln)}
@@ -129,13 +129,25 @@ td:first-child,th:first-child{padding-left:16px}
 .tl div.hot:before{background:var(--up);box-shadow:0 0 0 4px color-mix(in srgb,var(--up) 22%,transparent)}.tl b{color:var(--sd);margin-right:8px}
 footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow-wrap:anywhere}footer summary{padding-inline:0}
 .warn{color:var(--rd)}
-@media(max-width:1100px){.r1{grid-template-columns:repeat(2,minmax(0,1fr))}.r1>#s1{grid-column:1/-1}.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.r2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.r1{grid-template-columns:minmax(0,1fr)}.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.r2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:760px){.r1{grid-template-columns:minmax(0,1fr);gap:12px}main{padding:12px;gap:12px}nav a{flex:none}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.fcs,.stks,.rs,.imp{grid-template-columns:minmax(0,1fr)}.thesis q{font-size:16px}.mx{font-size:12px}.mx td:first-child,.mx th:first-child{padding-left:10px}.mx .ft{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .lg{border:1px solid var(--ln);border-radius:8px;padding:0 10px;font-size:12.5px;color:var(--tx);background:var(--pn)}.lg:hover{border-color:var(--ac)}
+details.ev{scroll-margin-top:var(--off,120px)}details.ev.flash{box-shadow:0 0 0 3px var(--ac);transition:box-shadow .4s}
+.r2.one{grid-template-columns:minmax(0,1fr)}
+.xg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}.xg>div{padding:0 0 10px;border-right:1px solid var(--ln);min-width:0}.xg>div:last-child{border:0}
+.xg h3{margin:0;border-top:0;padding:12px 18px 6px;font-size:12.5px;font-weight:600;color:var(--mu);letter-spacing:.04em}
+.xh{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:7px 18px;font-size:13px;align-items:center}
+.xh .bar{grid-column:1/-1;height:6px;border-radius:6px;background:var(--alt);overflow:hidden}.xh .bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.xh small{color:var(--mu);font-size:11.5px}.xh a,.xv a,.xn a{color:var(--ac);text-decoration:none}
+.lu{color:var(--up)}.ld{color:var(--dn)}.lm{color:var(--mu)}
+.xv{padding:8px 18px;border-bottom:1px solid var(--ln);font-size:13px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px}.xv:last-child{border:0}.xv p{grid-column:1/-1;margin:0;color:var(--mu);font-size:12px}
+.xo{padding:8px 18px;font-size:13px;border-bottom:1px solid var(--ln)}.xo:last-child{border:0}.xo b{color:var(--ac);font-weight:600;margin-right:6px}
+#s3 h2>span{white-space:nowrap}.xn{padding:10px 18px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln);background:var(--alt)}
+@media(max-width:760px){.xg{grid-template-columns:minmax(0,1fr)}.xg>div{border-right:0;border-bottom:1px solid var(--ln)}}
 </style></head><body>
 <div class="hdr"><div class="bar1"><a href="./">← 回首頁</a><span class="t">盤前決策儀表板</span><span id="ck">2026/12/04（五）</span><span id="st">—</span><a class="lg" href="2026-12-04-en.html" hreflang="en">EN</a><button id="th" type="button">深色</button></div>
-<nav><a href="#s1"><b>1</b> 催化事件</a><a href="#s2"><b>2</b> 族群熱力圖</a><a href="#s3"><b>3</b> 隔夜行情</a><a href="#s4"><b>4</b> 事件×族群</a><a href="#s5"><b>5</b> 個股</a><a href="#s6"><b>6</b> 風險與意涵</a><a href="#s7"><b>7</b> 日程／查核</a><a href="2026-12-04-wordcloud.html"><b>＋</b> 文字雲 ↗</a></nav></div>
+<nav><a href="#s1"><b>1</b> 催化事件</a><a href="#s2"><b>2</b> 隔夜行情</a><a href="#s3"><b>3</b> X 風向</a><a href="#s4"><b>4</b> 個股</a><a href="#s5"><b>5</b> 風險與意涵</a><a href="#s6"><b>6</b> 日程／查核</a><a href="2026-12-04-wordcloud.html"><b>＋</b> 文字雲 ↗</a></nav></div>
 <main>
 <div class="pad d" style="padding:0 4px">內容日期 2026/12/04 盤前，整理自使用者文字筆記，保留原文結論與觀點並附查核。10 則事件：查證 4、修正 4、待查 2（待查不代表屬實或有誤）。7 則延續前幾日題材，已在查核欄註明。時鐘即時，報價為 12/03 收盤靜態數據。</div>
 
@@ -144,42 +156,35 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <ol><li><b>隔夜轉強：</b>費半 +3.90% 收 10,002.29 重回萬點；美光 +5.78%（高盛升評）、晟碟 +12.27%、AMD +7.14%。</li><li><b>台股 12/03 大漲：</b>加權 +791 點收 42,043；14 檔漲停集中被動元件與 PCB，台達電漲停收 1,235。</li><li><b>聽證落幕但未結案：</b>黃仁勳參院聽證後輝達收 −0.76%；民主黨表示將加強審查，「利空出盡」屬原文觀點。</li></ol>
 <p class="d" style="font-size:12.5px;margin:8px 0 0">注意：主軸提到的「科技巨頭 PQC 安控升級」前提有誤（見 E06）；原文的「擇優布局」等用語為筆記原話，本頁不提供買賣建議。</p></div>
 
-<div class="kpi"><div><small>費半 12/03</small><b class="u">10,002</b><em class="u">+3.90%</em></div><div><small>美光 MU</small><b class="u">761.10</b><em class="u">+5.78%</em></div><div><small>加權指數 12/03</small><b class="u">42,043</b><em class="u">+1.92%</em></div><div><small>那指 12/03</small><b class="u">24,773</b><em class="u">+0.34%</em></div><div><small>最強族群</small><b class="u">記憶體 +2</b></div><div><small>查證／修正／待查</small><b>4／4／2</b></div></div>
+<div class="kpi"><div><small>費半 12/03</small><b class="u">10,002</b><em class="u">+3.90%</em></div><div><small>美光 MU</small><b class="u">761.10</b><em class="u">+5.78%</em></div><div><small>加權指數 12/03</small><b class="u">42,043</b><em class="u">+1.92%</em></div><div><small>那指 12/03</small><b class="u">24,773</b><em class="u">+0.34%</em></div><div><small>最多事件族群</small><b class="u">記憶體 ×3</b></div><div><small>查證／修正／待查</small><b>4／4／2</b></div></div>
 
 <div class="r1">
 <section id="s1"><h2><span><b>1</b> 10 大催化事件</span><small>點開看原因與查核</small></h2>
 
-<details class="ev"><summary><b>E01</b><span>南亞科 11 月營收連 13 月創新高<small>記憶體基本面動能強，為短線多頭提供支撐</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>11 月合併營收 473.28 億元，月增 1.8%、年增 365.4%，連續 13 個月創單月新高。</p><p><span class="lb v">觀點</span>AI 伺服器帶動 DRAM／HBM 需求，現貨價短線修正，但原廠產能排擠仍支撐合約價。</p><p class="ck">查核：中央社、經濟日報證實 473 億元、年增 365%、連 13 個月新高；月增 1.8% 未另核。延續 12/03 E05 記憶體題材。</p><span class="chip k">南亞科 2408</span><span class="chip">華邦電 2344</span></div></details>
+<details class="ev" id="E01"><summary><b>E01</b><span>南亞科 11 月營收連 13 月創新高<small>記憶體基本面動能強，為短線多頭提供支撐</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>11 月合併營收 473.28 億元，月增 1.8%、年增 365.4%，連續 13 個月創單月新高。</p><p><span class="lb v">觀點</span>AI 伺服器帶動 DRAM／HBM 需求，現貨價短線修正，但原廠產能排擠仍支撐合約價。</p><p class="ck">查核：中央社、經濟日報證實 473 億元、年增 365%、連 13 個月新高；月增 1.8% 未另核。延續 12/03 E05 記憶體題材。</p><span class="chip k">南亞科 2408</span><span class="chip">華邦電 2344</span></div></details>
 
-<details class="ev"><summary><b>E02</b><span>三星電機拒降價，被動元件漲停潮<small>被動元件成為盤面最新輪動主線</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>韓媒報導三星電機拒絕科技大廠降價要求；禾伸堂、華新科、信昌電爆量漲停。</p><p><span class="lb v">觀點</span>被動元件轉向賣方市場，AI 伺服器高階 MLCC 吃緊，1Q27 議價看漲。</p><p class="ck">查核：12/03 華新科、禾伸堂、信昌電、天二科漲停屬實（Yahoo 股市）；拒降價報導見自由財經、數位時代。延續 12/01 E07（三星電機 MLCC 議價）。1Q27 議價看漲為觀點，未查證。</p><span class="chip k">禾伸堂 3026</span><span class="chip k">華新科 2492</span><span class="chip">信昌電 6173</span><span class="chip">國巨 2327</span></div></details>
+<details class="ev" id="E02"><summary><b>E02</b><span>三星電機拒降價，被動元件漲停潮<small>被動元件成為盤面最新輪動主線</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>韓媒報導三星電機拒絕科技大廠降價要求；禾伸堂、華新科、信昌電爆量漲停。</p><p><span class="lb v">觀點</span>被動元件轉向賣方市場，AI 伺服器高階 MLCC 吃緊，1Q27 議價看漲。</p><p class="ck">查核：12/03 華新科、禾伸堂、信昌電、天二科漲停屬實（Yahoo 股市）；拒降價報導見自由財經、數位時代。延續 12/01 E07（三星電機 MLCC 議價）。1Q27 議價看漲為觀點，未查證。</p><span class="chip k">禾伸堂 3026</span><span class="chip k">華新科 2492</span><span class="chip">信昌電 6173</span><span class="chip">國巨 2327</span></div></details>
 
-<details class="ev"><summary><b>E03</b><span>台達電漲停 1,235，AI 電源與液冷<small>權值股亮燈，帶動 AI 電網與散熱比價</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>受惠兆瓦級 AI 資料中心 HVDC、BBU 與液冷量產出貨，三大法人買超，漲停收 1,235 元。</p><p><span class="lb v">觀點</span>營運最壞時刻已過，新世代 AI 平台電源與水冷升級推升長期獲利。</p><p class="ck">查核：12/03 漲停收 1,235 元屬實（自由財經、CMoney）；三大法人買超 3,225 張未另核；HVDC、BBU 量產出貨為原文說法。</p><span class="chip k">台達電 2308</span><span class="chip">雙鴻 3324</span><span class="chip">奇鋐 3017</span></div></details>
+<details class="ev" id="E03"><summary><b>E03</b><span>台達電漲停 1,235，AI 電源與液冷<small>權值股亮燈，帶動 AI 電網與散熱比價</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>受惠兆瓦級 AI 資料中心 HVDC、BBU 與液冷量產出貨，三大法人買超，漲停收 1,235 元。</p><p><span class="lb v">觀點</span>營運最壞時刻已過，新世代 AI 平台電源與水冷升級推升長期獲利。</p><p class="ck">查核：12/03 漲停收 1,235 元屬實（自由財經、CMoney）；三大法人買超 3,225 張未另核；HVDC、BBU 量產出貨為原文說法。</p><span class="chip k">台達電 2308</span><span class="chip">雙鴻 3324</span><span class="chip">奇鋐 3017</span></div></details>
 
-<details class="ev"><summary><b>E04</b><span>美光獲升評、晟碟大漲，費半重回萬點<small>美股儲存鏈強勢，激勵台股記憶體與模組</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>高盛將美光上調至買進，美光 +5.78%、晟碟 +12.27%，費半重回萬點。</p><p><span class="lb v">觀點</span>資料中心對 enterprise SSD 與 HBM 的剛性需求抵銷消費端疲軟。</p><p class="ck">查核：美光收 761.10、晟碟收 101.12、費半 +3.90% 收 10,002.29 皆屬實。原文未提：高盛同時把目標價由 1,250 下修至 1,100；晟碟 11/19 起 8 比 1 分割。延續 12/03 E05。</p><span class="chip k">南亞科 2408</span><span class="chip">威剛 3260</span><span class="chip">群聯 8299</span></div></details>
+<details class="ev" id="E04"><summary><b>E04</b><span>美光獲升評、晟碟大漲，費半重回萬點<small>美股儲存鏈強勢，激勵台股記憶體與模組</small></span><i class="tg ok">查證</i></summary><div class="body"><p><span class="lb">事實</span>高盛將美光上調至買進，美光 +5.78%、晟碟 +12.27%，費半重回萬點。</p><p><span class="lb v">觀點</span>資料中心對 enterprise SSD 與 HBM 的剛性需求抵銷消費端疲軟。</p><p class="ck">查核：美光收 761.10、晟碟收 101.12、費半 +3.90% 收 10,002.29 皆屬實。原文未提：高盛同時把目標價由 1,250 下修至 1,100；晟碟 11/19 起 8 比 1 分割。延續 12/03 E05。</p><span class="chip k">南亞科 2408</span><span class="chip">威剛 3260</span><span class="chip">群聯 8299</span></div></details>
 
-<details class="ev"><summary><b>E05</b><span>精測 11 月營收連 9 月新高<small>測試介面與先進封裝檢測族群受關注</small></span><i class="tg pd">待查</i></summary><div class="body"><p><span class="lb">事實</span>11 月營收 8.01 億元，月增 14%、年增 101%，連 9 個月新高；旺矽、穎崴亮燈漲停。</p><p><span class="lb v">觀點</span>CoWoS 與高階晶片測試需求提升，產能滿載推升獲利結構。</p><p class="ck">查核：自由時報 12/04 標題寫精測 11 月營收再創高，但金額、增幅與「連 9 月」未核；旺矽、穎崴不在 Yahoo 12/03 漲停報導名單內。延續 12/01 E10、12/02 E07 測試介面題材。</p><span class="chip k">精測 6510</span><span class="chip">旺矽 6223</span><span class="chip">穎崴 6515</span></div></details>
+<details class="ev" id="E05"><summary><b>E05</b><span>精測 11 月營收連 9 月新高<small>測試介面與先進封裝檢測族群受關注</small></span><i class="tg pd">待查</i></summary><div class="body"><p><span class="lb">事實</span>11 月營收 8.01 億元，月增 14%、年增 101%，連 9 個月新高；旺矽、穎崴亮燈漲停。</p><p><span class="lb v">觀點</span>CoWoS 與高階晶片測試需求提升，產能滿載推升獲利結構。</p><p class="ck">查核：自由時報 12/04 標題寫精測 11 月營收再創高，但金額、增幅與「連 9 月」未核；旺矽、穎崴不在 Yahoo 12/03 漲停報導名單內。延續 12/01 E10、12/02 E07 測試介面題材。</p><span class="chip k">精測 6510</span><span class="chip">旺矽 6223</span><span class="chip">穎崴 6515</span></div></details>
 
-<details class="ev"><summary><b>E06</b><span>量子／PQC 資安題材升溫<small>原文：資安股大漲、加密貨幣跳水，台股資安與光通訊受催化</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>原文稱 OpenAI 與 Anthropic 披露 AI 破解加密新演算法，美八大科技巨頭聯合呼籲遷移 PQC，比特幣重挫 14%、PANW 飆 14%。</p><p><span class="lb v">觀點</span>RSA-2048 尚未失守，但 Y2K 式網安升級潮將釋出大量訂單。</p><p class="ck">查核：不是「AI 破解加密」。Anthropic 12/01 發表量子演算法研究，挑戰後量子格密碼的部分假設；Coinbase 表示並非實際破解、無立即威脅（The Block）。未見 OpenAI 參與或「八大巨頭聯合聲明」的報導。12/03 Strategy（MSTR）−15.49%；比特幣 −14%、PANW +14% 未核。延續 12/01 E03 的「後量子加密傳聞」。</p><p class="ck">補充（使用者筆記）：力旺 3529 可能是 PQC 題材最直接的受惠股，原文未列。報導指力旺有 PUF 安全 IP 與後量子密碼方案，但多家分析提到新案 2026～27 年定案，權利金貢獻有時間差；12/03 股價未查。</p><span class="chip k">力旺 3529</span><span class="chip">華星光 4979</span><span class="chip">普鴻 資安</span></div></details>
+<details class="ev" id="E06"><summary><b>E06</b><span>量子／PQC 資安題材升溫<small>原文：資安股大漲、加密貨幣跳水，台股資安與光通訊受催化</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>原文稱 OpenAI 與 Anthropic 披露 AI 破解加密新演算法，美八大科技巨頭聯合呼籲遷移 PQC，比特幣重挫 14%、PANW 飆 14%。</p><p><span class="lb v">觀點</span>RSA-2048 尚未失守，但 Y2K 式網安升級潮將釋出大量訂單。</p><p class="ck">查核：不是「AI 破解加密」。Anthropic 12/01 發表量子演算法研究，挑戰後量子格密碼的部分假設；Coinbase 表示並非實際破解、無立即威脅（The Block）。未見 OpenAI 參與或「八大巨頭聯合聲明」的報導。12/03 Strategy（MSTR）−15.49%；比特幣 −14%、PANW +14% 未核。延續 12/01 E03 的「後量子加密傳聞」。</p><p class="ck">補充（使用者筆記）：力旺 3529 可能是 PQC 題材最直接的受惠股，原文未列。報導指力旺有 PUF 安全 IP 與後量子密碼方案，但多家分析提到新案 2026～27 年定案，權利金貢獻有時間差；12/03 股價未查。</p><span class="chip k">力旺 3529</span><span class="chip">華星光 4979</span><span class="chip">普鴻 資安</span></div></details>
 
-<details class="ev"><summary><b>E07</b><span>黃仁勳參院聽證落幕，川普發文力挺<small>原文：利空出盡，晶片股回升</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>黃仁勳出席參院聽證，川普發文稱查無重大問題就應結案；AMD 大漲 7%、Marvell 大漲 4.8%。</p><p><span class="lb v">觀點</span>最壞時間點已過，台股 AI 伺服器概念股買盤可望回流。</p><p class="ck">查核：12/3 參院銀行委員會聽證、川普貼文屬實（半島電視台、The Hill）。輝達收 −0.76%，盤中一度 −3.7%；AMD +7.14% 屬實；Marvell 約 +4%（原文 4.8%）。民主黨表示將加強審查，舒默稱「只是開始」，並考慮傳喚商務部長，因此「利空出盡」只是觀點。延續 12/03 E01。</p><span class="chip">鴻海 2317</span><span class="chip">廣達 2382</span></div></details>
+<details class="ev" id="E07"><summary><b>E07</b><span>黃仁勳參院聽證落幕，川普發文力挺<small>原文：利空出盡，晶片股回升</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>黃仁勳出席參院聽證，川普發文稱查無重大問題就應結案；AMD 大漲 7%、Marvell 大漲 4.8%。</p><p><span class="lb v">觀點</span>最壞時間點已過，台股 AI 伺服器概念股買盤可望回流。</p><p class="ck">查核：12/3 參院銀行委員會聽證、川普貼文屬實（半島電視台、The Hill）。輝達收 −0.76%，盤中一度 −3.7%；AMD +7.14% 屬實；Marvell 約 +4%（原文 4.8%）。民主黨表示將加強審查，舒默稱「只是開始」，並考慮傳喚商務部長，因此「利空出盡」只是觀點。延續 12/03 E01。</p><span class="chip">鴻海 2317</span><span class="chip">廣達 2382</span></div></details>
 
-<details class="ev"><summary><b>E08</b><span>高階 CCL 緊缺外溢，聯茂、富喬漲停<small>CCL 與玻纖布族群連袂大漲</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>聯茂、富喬、台玻亮燈漲停；騰輝 11 月營收年增 2.6 倍。</p><p><span class="lb v">觀點</span>聯茂成 AI 伺服器 CCL 黑馬；南亞高階 M9 CCL 送樣順利，低基期 PCB 材料補漲。</p><p class="ck">查核：聯茂、富喬漲停屬實，台燿、台光電、金居亦漲停；台玻為玻纖布股成交量冠軍，但報導未列為漲停。騰輝營收未核。南亞代號為 1303（原文寫 8046，那是南電）。延續 12/02 E03 玻纖布漲價。</p><span class="chip k">聯茂 6213</span><span class="chip">富喬 1815</span><span class="chip">台光電 2383</span><span class="chip">台燿 6274</span><span class="chip">南亞 1303</span></div></details>
+<details class="ev" id="E08"><summary><b>E08</b><span>高階 CCL 緊缺外溢，聯茂、富喬漲停<small>CCL 與玻纖布族群連袂大漲</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>聯茂、富喬、台玻亮燈漲停；騰輝 11 月營收年增 2.6 倍。</p><p><span class="lb v">觀點</span>聯茂成 AI 伺服器 CCL 黑馬；南亞高階 M9 CCL 送樣順利，低基期 PCB 材料補漲。</p><p class="ck">查核：聯茂、富喬漲停屬實，台燿、台光電、金居亦漲停；台玻為玻纖布股成交量冠軍，但報導未列為漲停。騰輝營收未核。南亞代號為 1303（原文寫 8046，那是南電）。延續 12/02 E03 玻纖布漲價。</p><span class="chip k">聯茂 6213</span><span class="chip">富喬 1815</span><span class="chip">台光電 2383</span><span class="chip">台燿 6274</span><span class="chip">南亞 1303</span></div></details>
 
-<details class="ev"><summary><b>E09</b><span>KYC 合規：美光桃園廠警訊、DayOne 切割 Megaspeed<small>地緣合規與在地生產風險升溫</small></span><i class="tg pd">待查</i></summary><div class="body"><p><span class="lb">事實</span>美光銅鑼新廠產能釋出，但桃園廠傳勞資警訊；DayOne 因美方限制終止與 Megaspeed 子公司的合約。</p><p><span class="lb v">觀點</span>KYC 成供應鏈關鍵字，台廠需承擔更嚴的合規成本以免觸犯實體清單。</p><p class="ck">查核：兩件都未查到報導。另有報導指 Bain Capital 旗下資料中心業者與遭走私調查的租戶切割，是否為同一事件待查。延續 12/03 E01 合規主題。</p></div></details>
+<details class="ev" id="E09"><summary><b>E09</b><span>KYC 合規：美光桃園廠警訊、DayOne 切割 Megaspeed<small>地緣合規與在地生產風險升溫</small></span><i class="tg pd">待查</i></summary><div class="body"><p><span class="lb">事實</span>美光銅鑼新廠產能釋出，但桃園廠傳勞資警訊；DayOne 因美方限制終止與 Megaspeed 子公司的合約。</p><p><span class="lb v">觀點</span>KYC 成供應鏈關鍵字，台廠需承擔更嚴的合規成本以免觸犯實體清單。</p><p class="ck">查核：兩件都未查到報導。另有報導指 Bain Capital 旗下資料中心業者與遭走私調查的租戶切割，是否為同一事件待查。延續 12/03 E01 合規主題。</p></div></details>
 
-<details class="ev"><summary><b>E10</b><span>特斯拉 AI4.5 調整、Nscale IPO 延後<small>原文：記憶體頻寬成 AI 硬體瓶頸，算力租賃業者承壓</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>原文稱特斯拉因記憶體頻寬取消 AI4.5，改用 AI5／AI6；Nscale 因 300 億美元融資壓力將 IPO 延到 2027。</p><p><span class="lb v">觀點</span>HBM／LPDDR 頻寬成升級瓶頸，伺服器供應商高庫存與負現金流風險浮現。</p><p class="ck">查核：集邦 11/23 報導特斯拉因成本把 AI4.5 記憶體由 32GB 降為 24GB，未見「取消」。Nscale IPO 傳延到 2027 是 11/11 的舊聞（科技新報）；300 億美元融資未核。與 Intel 洽談 14A 屬 Terafab 計畫（見 12/03 E02）。</p></div></details>
+<details class="ev" id="E10"><summary><b>E10</b><span>特斯拉 AI4.5 調整、Nscale IPO 延後<small>原文：記憶體頻寬成 AI 硬體瓶頸，算力租賃業者承壓</small></span><i class="tg fix">修正</i></summary><div class="body"><p><span class="lb">事實</span>原文稱特斯拉因記憶體頻寬取消 AI4.5，改用 AI5／AI6；Nscale 因 300 億美元融資壓力將 IPO 延到 2027。</p><p><span class="lb v">觀點</span>HBM／LPDDR 頻寬成升級瓶頸，伺服器供應商高庫存與負現金流風險浮現。</p><p class="ck">查核：集邦 11/23 報導特斯拉因成本把 AI4.5 記憶體由 32GB 降為 24GB，未見「取消」。Nscale IPO 傳延到 2027 是 11/11 的舊聞（科技新報）；300 億美元融資未核。與 Intel 洽談 14A 屬 Terafab 計畫（見 12/03 E02）。</p></div></details>
 </section>
 
-<section id="s2"><h2><span><b>2</b> 族群熱力圖</span><small>淨分數＝相關事件方向加總</small></h2><div class="heat">
-<div class="tile h2 wide"><div class="tt"><span>記憶體／儲存</span><b>+2</b></div><small>原文：偏多（個股分化）｜E01・E04・E10</small><details><summary>影響邏輯</summary><p>南亞科營收創新高，美光、晟碟大漲；但現貨價短線拉回，模組廠依低價庫存消化程度分化。點序傳卡位旺宏 eMMC 主控（未查證）。</p></details><span class="chip k">南亞科 2408</span><span class="chip">華邦電 2344</span><span class="chip">旺宏 2337</span><span class="chip">威剛 3260</span><span class="chip">群聯 8299</span><span class="chip">點序 3575</span></div>
-<div class="tile h1"><div class="tt"><span>被動元件／MLCC</span><b>+1</b></div><small>原文：偏多｜E02</small><details><summary>影響邏輯</summary><p>三星電機拒降價，原文認為賣方市場確立；12/03 多檔漲停已證實，漲價幅度待公司公告。</p></details><span class="chip k">禾伸堂 3026</span><span class="chip">華新科 2492</span><span class="chip">信昌電 6173</span><span class="chip">國巨 2327</span></div>
-<div class="tile h1"><div class="tt"><span>CCL／玻纖</span><b>+1</b></div><small>原文：偏多｜E08</small><details><summary>影響邏輯</summary><p>M6／M9 高階材料吃緊外溢，玻纖布漲價、ABF 大尺寸需求走強；12/03 PCB 族群多檔漲停。</p></details><span class="chip k">聯茂 6213</span><span class="chip">台光電 2383</span><span class="chip">台燿 6274</span><span class="chip">富喬 1815</span><span class="chip">欣興 3037</span></div>
-<div class="tile h1"><div class="tt"><span>電力／散熱</span><b>+1</b></div><small>原文：偏多｜E03</small><details><summary>影響邏輯</summary><p>兆瓦級 AI 資料中心推升 HVDC、BBU 與水冷規格，台達電漲停帶動比價。</p></details><span class="chip k">台達電 2308</span><span class="chip">雙鴻 3324</span><span class="chip">奇鋐 3017</span><span class="chip">健策 3653</span><span class="chip">光寶科 2301</span></div>
-<div class="tile h1"><div class="tt"><span>光通訊／PQC</span><b>+1</b></div><small>原文：偏多｜E06</small><details><summary>影響邏輯</summary><p>原文以 PQC 網安題材加上台積電 COUPE、聯發科與 Ayar Labs 定案為依據；PQC 的前提已修正（E06），題材性大於基本面。</p></details><span class="chip k">力旺 3529</span><span class="chip">華星光 4979</span><span class="chip">光聖 6442</span><span class="chip">波若威 3163</span><span class="chip">聯亞 3081</span><span class="chip">聯發科 2454</span></div>
-<div class="tile h1 wide"><div class="tt"><span>測試／封測</span><b>+1</b></div><small>原文：偏多｜E05</small><details><summary>影響邏輯</summary><p>精測營收創高（金額待查），CoWoS 與高階晶片測試介面需求；連續三天出現的測試介面題材。</p></details><span class="chip k">精測 6510</span><span class="chip">旺矽 6223</span><span class="chip">穎崴 6515</span></div>
-</div><p class="pad d">分數只計方向（利多 +1、壓力 −1），不代表影響幅度。E07、E09 與 E10 的負現金流屬系統性因素，列在第 4 區「系統」欄。</p></section>
 
-<section id="s3"><h2><span><b>3</b> 美股隔夜</span><small>12/03 收盤</small></h2>
+
+<section id="s2"><h2><span><b>2</b> 美股隔夜</span><small>12/03 收盤</small></h2>
 <div class="gl"><span>◀ 下跌</span><span>0</span><span>上漲 ▶</span></div>
 <div class="hb p"><span><b>費半</b><small>SOX</small></span><s><u style="width:48.8%"></u></s><b class="u">+3.90%</b></div>
 <div class="hb p"><span><b>那指</b><small>Nasdaq</small></span><s><u style="width:4.3%"></u></s><b class="u">+0.34%</b></div>
@@ -205,23 +210,14 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 </section>
 </div>
 
-<div class="r2">
-<section id="s4"><h2><span><b>4</b> 事件×族群矩陣</span><small>+1 利多／−1 壓力／± 分化</small></h2>
-<table class="mx"><tr><th>事件</th><th>記憶</th><th>被動</th><th>CCL</th><th>電源</th><th>光通</th><th>測試</th><th>系統</th></tr>
-<tr><td>E01 南亞科</td><td class="p">+1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td>E02 被動元件</td><td>·</td><td class="p">+1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td>E03 台達電</td><td>·</td><td>·</td><td>·</td><td class="p">+1</td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td>E04 美光／晟碟</td><td class="p">+1</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td>E05 精測</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td class="p">+1</td><td>·</td></tr>
-<tr><td>E06 PQC</td><td>·</td><td>·</td><td>·</td><td>·</td><td class="p">+1</td><td>·</td><td>·</td></tr>
-<tr><td>E07 聽證落幕</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td class="p">+1</td></tr>
-<tr><td>E08 CCL</td><td>·</td><td>·</td><td class="p">+1</td><td>·</td><td>·</td><td>·</td><td>·</td></tr>
-<tr><td>E09 KYC 合規</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td class="n">−1</td></tr>
-<tr><td>E10 特斯拉／Nscale</td><td class="x">±</td><td>·</td><td>·</td><td>·</td><td>·</td><td>·</td><td class="n">−1</td></tr>
-<tr class="sum"><td>淨分數</td><td>+2</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>+1</td><td>−1</td></tr></table>
-<p class="pad d">「系統」指政策、合規與資金面等全面性因素。E07 依原文記 +1，但民主黨表示續查，方向未定。</p></section>
+<div class="r2 one">
+<section id="s3"><h2><span><b>3</b> X 討論風向</span><small>Grok 整理 50 個帳號（35 個有發文）｜反映熱度，不是查核</small></h2><div class="xg"><div><h3>熱度（提及帳號數）</h3><div class="xh"><span>記憶體 HBM／DRAM <small><a href="#E01">E01</a> <a href="#E04">E04</a></small></span><span><b>12</b> <i class="tg lu">偏多</i></span><div class="bar"><i style="width:100%"></i></div></div><div class="xh"><span>量子／PQC <small><a href="#E06">E06</a></small></span><span><b>12</b> <i class="tg lm">題材</i></span><div class="bar"><i style="width:100%"></i></div></div><div class="xh"><span>黃仁勳聽證／出口管制 <small><a href="#E07">E07</a> <a href="#E09">E09</a></small></span><span><b>10</b> <i class="tg ld">偏謹慎</i></span><div class="bar"><i style="width:83%"></i></div></div><div class="xh"><span>Anthropic（ANT） <small>—</small></span><span><b>7</b> <i class="tg lu">偏多</i></span><div class="bar"><i style="width:58%"></i></div></div><div class="xh"><span>特斯拉 AI 晶片 <small><a href="#E10">E10</a></small></span><span><b>5</b> <i class="tg lm">中性</i></span><div class="bar"><i style="width:42%"></i></div></div><div class="xh"><span>CPO／CCL／MLCC <small><a href="#E02">E02</a> <a href="#E08">E08</a></small></span><span><b>2</b> <i class="tg lu">偏多</i></span><div class="bar"><i style="width:17%"></i></div></div></div><div><h3>X 上的說法 vs 本站查核</h3><div class="xv"><span>「AI4.5 因記憶體頻寬取消」@NEWS2082680</span><i class="tg fix">修正</i><p>TrendForce：記憶體由 32GB 降到 24GB，並非取消（<a href="#E10">E10</a>）</p></div><div class="xv"><span>「九大科技巨頭聯合聲明轉向 PQC」@WSTAnalystApe</span><i class="tg pd">待查</i><p>未找到此聲明；查到的是 Linux 基金會 PQCA（8 家成員），日期未確認（<a href="#E06">E06</a>）</p></div><div class="xv"><span>「輝達伺服器出貨停滯、須 100% 預付、審查最長 8 週」@jukan05</span><i class="tg pd">部分</i><p>日經 11/20 報導至少兩家伺服器夥伴暫停對東南亞出貨；預付與 8 週未證實（<a href="#E09">E09</a>）</p></div><div class="xv"><span>「華倫呼籲拆分輝達」@wccftech</span><i class="tg pd">待查</i><p>未找到 12 月的相關聲明</p></div><div class="xv"><span>「輝達伺服器供應商 1Q–3Q26 負自由現金流」@trendforce</span><i class="tg pd">待查</i><p>未獨立查核</p></div><div class="xv"><span>「三星電機拒絕 Apple 降價」@trendforce</span><i class="tg ok">一致</i><p>與 <a href="#E02">E02</a> 拒降價報導一致；對象是否為 Apple 未另核</p></div><div class="xv"><span>南亞科營收、台達電漲停</span><i class="tg ok">冷門</i><p>已查證（<a href="#E01">E01</a> <a href="#E03">E03</a>），但本次樣本中幾乎沒人討論</p></div></div><div><h3>代表性觀點（未查核）</h3><div class="xo"><b>@pequityresearch</b>引野村：HBM 2027 年漲 70–100%，DRAM 市場成長 62%</div><div class="xo"><b>@The_AI_Investor</b>HBM4 需求翻倍，修正已過</div><div class="xo"><b>@solavia_A・@nikkei</b>引日經：AI 零組件搶貨需求趨緩，價格指數下滑可能減少訂單</div><div class="xo"><b>@statementdog</b>CPO 光學點名 EZconn 6442、上詮 3363、波若威 3163；ABF 2027 毛利率可達 50% 以上</div><div class="xo"><b>@QQ_Timmy</b>聯茂 6213 為 AI 伺服器 CCL 黑馬，材料吃緊外溢訂單</div></div></div><p class="xn">未採用 Grok 的「最受惠台股」推論：35 個有發文帳號中 23 個被對應到聯電 2303，且把 8046（南電）標成南亞塑膠。觀點只代表發文者，非投資建議。</p></section>
+</div>
 
-<section id="s5"><h2><span><b>5</b> 個股</span><small>25 檔｜重點 8 檔附催化劑</small></h2>
+<div class="r2 one">
+
+
+<section id="s4"><h2><span><b>4</b> 個股</span><small>8 檔附催化劑</small></h2>
 <h3>交叉共識（在原文 2 個以上段落出現）</h3>
 <div class="cons"><div><b>南亞科 2408</b>3 處<small>E01・②・③</small></div><div><b>台達電 2308</b>3 處<small>E03・②・③</small></div><div><b>精測 6510</b>3 處<small>E05・②・③</small></div><div><b>聯茂 6213</b>3 處<small>E08・②・③</small></div><div><b>南亞 1303</b>3 處<small>E08・②・③</small></div><div><b>禾伸堂 3026</b>2 處<small>E02・②</small></div><div><b>華新科 2492</b>2 處<small>E02・②</small></div><div><b>富喬 1815</b>2 處<small>E08・②</small></div><div><b>點序 3575</b>2 處<small>②・③</small></div></div>
 <h3>重點個股（原文 ③）</h3>
@@ -235,29 +231,10 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <div class="fc"><div class="hd"><b>美光</b><code>MU</code><small>美股記憶體</small></div><p><span class="cat">催化</span>　高盛升評</p><p><span class="lb">事實</span>12/03 +5.78% 收 761.10；高盛目標價由 1,250 下修至 1,100</p><p><span class="lb v">觀點</span>銅鑼廠產能開出紓解供給，桃園廠警訊反映在地營運風險</p><p class="ck">銅鑼、桃園廠消息未查證（E09）</p></div>
 <div class="fc"><div class="hd"><b>特斯拉</b><code>TSLA</code><small>車用／AI 晶片</small></div><p><span class="cat">催化</span>　AI4.5 規格調整</p><p><span class="lb">事實</span>集邦：AI4.5 記憶體由 32GB 降為 24GB；原文稱「取消」未見報導</p><p><span class="lb v">觀點</span>用戶筆記：記憶體頻寬瓶頸形成 HBM／LPDDR 規格升級催化</p><p class="ck">Intel 14A 洽談屬 Terafab 計畫</p></div>
 </div>
-<h3>其他觀察（點開）</h3>
-<div class="stks">
-<details class="stk"><summary><span><b>3026</b> 禾伸堂<small>被動元件</small></span></summary><ul><li>12/03 漲停</li><li>原文：三星電機拒降價後的賣方市場受惠股</li></ul></details>
-<details class="stk"><summary><span><b>2492</b> 華新科<small>被動元件</small></span></summary><ul><li>12/03 漲停</li><li>自由財經焦點股：三星電機拒降價，MLCC 族群全面點火</li></ul></details>
-<details class="stk"><summary><span><b>6173</b> 信昌電<small>被動元件</small></span></summary><ul><li>12/03 漲停</li></ul></details>
-<details class="stk"><summary><span><b>2327</b> 國巨<small>被動元件</small></span><i class="uv">未查證</i></summary><ul><li>原文列入族群；12/03 表現未查</li></ul></details>
-<details class="stk"><summary><span><b>1815</b> 富喬<small>玻纖布</small></span></summary><ul><li>12/03 漲停；延續 12/02 玻纖布漲價題材</li></ul></details>
-<details class="stk"><summary><span><b>2383</b> 台光電<small>CCL</small></span></summary><ul><li>12/03 漲停</li></ul></details>
-<details class="stk"><summary><span><b>6274</b> 台燿<small>CCL</small></span></summary><ul><li>12/03 漲停</li></ul></details>
-<details class="stk"><summary><span><b>3037</b> 欣興<small>ABF 載板</small></span><i class="uv">未查證</i></summary><ul><li>原文：ABF 大尺寸需求走強</li></ul></details>
-<details class="stk"><summary><span><b>6223</b> 旺矽<small>測試介面</small></span><i class="uv">未查證</i></summary><ul><li>原文稱亮燈漲停，不在 Yahoo 12/03 漲停報導名單</li></ul></details>
-<details class="stk"><summary><span><b>6515</b> 穎崴<small>測試介面</small></span><i class="uv">未查證</i></summary><ul><li>原文稱亮燈漲停，不在 Yahoo 12/03 漲停報導名單</li></ul></details>
-<details class="stk"><summary><span><b>3324</b> 雙鴻<small>水冷散熱</small></span><i class="uv">未查證</i></summary><ul><li>原文：台達電漲停帶動散熱比價</li></ul></details>
-<details class="stk"><summary><span><b>3529</b> 力旺<small>安全 IP／PQC</small></span></summary><ul><li>使用者補充：PQC 題材可能最受惠，原文未列</li><li>PUF 安全 IP 與後量子密碼方案；報導指營收貢獻要等 2026～27 年定案後的權利金</li><li>12/03 股價表現未查</li></ul></details>
-<details class="stk"><summary><span><b>4979</b> 華星光<small>光通訊</small></span><i class="uv">未查證</i></summary><ul><li>原文列入矽光子／PQC 族群</li></ul></details>
-<details class="stk"><summary><span><b>2454</b> 聯發科<small>矽光子</small></span></summary><ul><li>與 Ayar Labs 完成 COUPE 平台光學引擎設計定案（12/03 已查證）</li></ul></details>
-<details class="stk"><summary><span><b>2337</b> 旺宏<small>記憶體</small></span><i class="uv">未查證</i></summary><ul><li>原文：96 層 3D NAND eMMC，主控傳由點序卡位</li></ul></details>
-<details class="stk"><summary><span><b>2344</b> 華邦電<small>記憶體</small></span><i class="uv">未查證</i></summary><ul><li>原文列入記憶體族群</li></ul></details>
-<details class="stk"><summary><span><b>8046</b> 南電<small>ABF 載板</small></span><i class="uv">未查證</i></summary><ul><li>原文稱 11 月營收創新高；原文誤把代號 8046 寫成南亞塑膠</li></ul></details>
-</div></section>
+</section>
 </div>
 
-<section id="s6"><h2><span><b>6</b> 風險與投資意涵</span><small>意涵整理自原文觀點，非建議</small></h2>
+<section id="s5"><h2><span><b>5</b> 風險與投資意涵</span><small>意涵整理自原文觀點，非建議</small></h2>
 <div class="rs">
 <div class="rc" style="--c:var(--up)"><div class="hd"><b>政策與 KYC 合規</b><i class="tg hi">高</i></div><div class="lv"><u style="width:85%"></u></div><dl><dt>內容</dt><dd>聽證後民主黨表示將加強審查、考慮傳喚商務部長；東南亞轉運審查轉嚴，KYC 成台廠合規門檻</dd><dt>觸發</dt><dd>傳票、立法或商務部新規；12/17 盧特尼克參院問詢</dd><dt>影響</dt><dd>AI 伺服器組裝、GPU 鏈</dd><dt>查核</dt><dd>「主張以反壟斷法拆分輝達」未見報導；DayOne／Megaspeed 待查</dd></dl></div>
 <div class="rc" style="--c:var(--rose)"><div class="hd"><b>供應商負現金流與成本擠壓</b><i class="tg md">中</i></div><div class="lv"><u style="width:60%"></u></div><dl><dt>內容</dt><dd>用戶筆記：輝達伺服器供應商 1Q–3Q26 負自由現金流、庫存創高；被動元件與 CCL 原料全面喊漲</dd><dt>觸發</dt><dd>CSP 拉貨節奏延遲</dd><dt>影響</dt><dd>中小型代工廠毛利與流動性</dd><dt>查核</dt><dd>現金流與庫存數據未查證</dd></dl></div>
@@ -271,7 +248,7 @@ footer{padding:4px 18px 34px;color:var(--mu);font-size:12.5px}footer li{overflow
 <div class="im" style="--c:var(--dn)"><h4>逢高留意</h4><ul><li>連續漲停的被動元件與 PCB 小型股</li><li>現貨敏感的記憶體模組股</li><li>PQC／資安純題材股（前提已修正；力旺營收貢獻有時間差）</li><li>政策審查未結：GPU 伺服器鏈</li></ul></div>
 </div></section>
 
-<section id="s7"><h2><span><b>7</b> 事件日程與查核品質</span></h2>
+<section id="s6"><h2><span><b>6</b> 事件日程與查核品質</span></h2>
 <div class="q"><span style="flex:4;background:var(--ac)"></span><span style="flex:4;background:var(--rose)"></span><span style="flex:2;background:var(--ln)"></span></div>
 <div class="ql"><span><b class="ok">■</b> 查證 4（E01・E02・E03・E04）</span><span><b class="fix">■</b> 修正 4（E06・E07・E08・E10）</span><span><b class="pd">■</b> 待查 2（E05・E09）</span></div>
 <div class="tl">
@@ -299,6 +276,7 @@ ck.textContent=`台北 ${p.year}/${p.month}/${p.day} ${String(h).padStart(2,'0')
 if(wk)st.textContent='休市';else if(t<540){const r=540-t;st.textContent=`距開盤 ${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`}else if(t<810)st.textContent='盤中';else st.textContent='已收盤'}
 tick();setInterval(tick,1000);
 document.querySelectorAll('#s1 details.ev').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#s1 details.ev').forEach(o=>{if(o!==d)o.open=false})}));
-addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-7]$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))document.getElementById('s'+e.key).scrollIntoView()});
+addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-6]$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))document.getElementById('s'+e.key).scrollIntoView()});
 document.querySelectorAll('a.lg').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('brief-lang',a.hreflang==='en'?'en':'zh')}catch(e){}}));
+(function(){function go(){const m=location.hash.match(/^#(E\d\d)$/);if(!m)return;const d=document.getElementById(m[1]);if(!d)return;d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),60);d.classList.add('flash');setTimeout(()=>d.classList.remove('flash'),1800)}go();addEventListener('hashchange',go)})();
 </script></body></html>

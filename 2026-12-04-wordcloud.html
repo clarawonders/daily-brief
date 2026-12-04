@@ -103,7 +103,11 @@ h1{font-size:clamp(22px,3.4vw,38px);font-weight:900;letter-spacing:.02em;margin-
 .blk p{font-size:13.5px;line-height:1.7;color:#E2E8F0}
 .blk.view h4{color:#F59E0B}
 .src{border-top:1px dashed rgba(148,163,184,.3);padding-top:10px;font:400 11.5px/1.6 var(--mono);color:#94A3B8}
+#panel.pin{pointer-events:auto}.evl{color:var(--c);text-decoration:none;border-bottom:1px dotted var(--c)}.evl:hover{border-bottom-style:solid}
 .src b{color:#CBD5E1}
+.sum{font-size:14.5px;line-height:1.7;color:#F1F5F9;margin-bottom:12px}
+.ck{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;font-size:12.5px;line-height:1.6;color:#CBD5E1}
+.st{flex:none;font:700 11px/1 var(--mono);padding:4px 7px;border-radius:2px;color:#0B0F19;background:var(--s)}
 #close{display:none;position:absolute;top:8px;right:10px;font:700 22px/1 var(--mono);color:#94A3B8;background:none;border:0;cursor:pointer;padding:4px 8px}
 
 footer{margin-top:14px;font:400 11px/1.7 var(--mono);color:#64748B}
@@ -136,7 +140,7 @@ footer{margin-top:14px;font:400 11px/1.7 var(--mono);color:#64748B}
     </div>
   </header>
   <div class="legend" id="legend"></div>
-  <div class="hint">▸ 滑鼠懸停（手機點擊）關鍵字查看【事實】與【市場觀點】；點選上方色塊可聚焦單一類別，再點一次取消。</div>
+  <div class="hint">▸ 滑鼠懸停（手機點擊）關鍵字查看重點與查核狀態，點一下可固定面板，再點事件編號跳到儀表板；點選上方色塊可聚焦單一類別，再點一次取消。</div>
   <div id="stage" role="list" aria-label="財經關鍵字文字雲"></div>
   <footer>關鍵字與權重取自當日原始資料；說明只取自盤前速覽原文，原文沒提到的詞不補內容。僅供研究參考，不構成投資建議。「對應事件與查核」依 12/04 盤前儀表板標註，資料截至 12/03 美股收盤。</footer>
 </div>
@@ -146,9 +150,8 @@ footer{margin-top:14px;font:400 11px/1.7 var(--mono);color:#64748B}
   <div class="p-top"><span class="badge" id="pc"></span><span class="wt">WEIGHT <b id="pw"></b></span></div>
   <h3 id="pt"></h3>
   <div class="bar"><i id="pb"></i></div>
-  <div class="blk fact"><h4>▍【事實】 FACT</h4><p id="pf"></p></div>
-  <div class="blk view"><h4>▍【市場觀點】 VIEW</h4><p id="pv"></p></div>
-  <div class="blk chk"><h4>▍對應事件與查核 CHECK</h4><p id="pk"></p></div>
+  <p class="sum" id="pf"></p>
+  <div class="ck"><span class="st" id="pst"></span><span id="pk"></span></div>
   <div class="src"><b>SOURCE ›</b> <span id="ps"></span></div>
 </aside>
 
@@ -422,7 +425,7 @@ const DATA = [
 }
 ];
 
-const CHK = {"AI伺服器": "E01（查證）：南亞科 11 月營收 473 億元、年增 365%、連 13 個月新高，中央社與經濟日報證實。 E02（查證）：12/03 華新科、禾伸堂、信昌電漲停屬實；延續 12/01 E07 三星電機 MLCC 議價。1Q27 議價看漲為觀點。", "DRAM/HBM": "E01（查證）：南亞科 11 月營收 473 億元、年增 365%、連 13 個月新高，中央社與經濟日報證實。 E04（查證）：美光 +5.78%、晟碟 +12.27%、費半收 10,002.29 屬實；高盛目標價同時由 1,250 下修至 1,100。", "銅箔基板(CCL)": "E08（修正）：聯茂、富喬漲停屬實；台玻未列漲停；南亞代號應為 1303（8046 是南電）。", "被動元件(MLCC)": "E02（查證）：12/03 華新科、禾伸堂、信昌電漲停屬實；延續 12/01 E07 三星電機 MLCC 議價。1Q27 議價看漲為觀點。", "矽光子(CPO)": "原文 ②③ 提及，未對應 10 大事件，未查核。", "黃仁勳": "E07（修正）：12/3 參院聽證與川普貼文屬實；輝達收 −0.76%，Marvell 約 +4%（原文 4.8%）；民主黨表示續查，「利空出盡」屬觀點。", "台達電": "E03（查證）：台達電 12/03 漲停收 1,235 元屬實；法人買超張數未另核。", "先進封裝(CoWoS)": "E05（待查）：報導標題稱精測 11 月營收再創高，但 8.01 億、年增 101% 與旺矽、穎崴漲停未核。", "後量子加密(PQC)": "使用者補充：力旺 3529 可能最受惠（原文未列；報導指營收貢獻有時間差）。E06（修正）：不是 AI 破解加密；Anthropic 12/01 量子演算法研究被 Coinbase 評為非實際破解。OpenAI 參與、八大巨頭聯合聲明、比特幣 −14% 均未見報導或未核。", "美光(Micron)": "E04（查證）：美光 +5.78%、晟碟 +12.27%、費半收 10,002.29 屬實；高盛目標價同時由 1,250 下修至 1,100。 E09（待查）：美光桃園廠警訊、DayOne 終止 Megaspeed 子公司合約均未查到報導。", "南亞科": "E01（查證）：南亞科 11 月營收 473 億元、年增 365%、連 13 個月新高，中央社與經濟日報證實。", "比特幣(Bitcoin)": "E06（修正）：不是 AI 破解加密；Anthropic 12/01 量子演算法研究被 Coinbase 評為非實際破解。OpenAI 參與、八大巨頭聯合聲明、比特幣 −14% 均未見報導或未核。", "特斯拉(Tesla)": "E10（修正）：集邦報導 AI4.5 記憶體由 32GB 降為 24GB，未見「取消」；Nscale IPO 延後為 11/11 舊聞。", "三星電機": "E02（查證）：12/03 華新科、禾伸堂、信昌電漲停屬實；延續 12/01 E07 三星電機 MLCC 議價。1Q27 議價看漲為觀點。", "測試介面(精測)": "E05（待查）：報導標題稱精測 11 月營收再創高，但 8.01 億、年增 101% 與旺矽、穎崴漲停未核。", "玻纖布(富喬)": "E08（修正）：聯茂、富喬漲停屬實；台玻未列漲停；南亞代號應為 1303（8046 是南電）。", "ABF載板(欣興)": "E08（修正）：聯茂、富喬漲停屬實；台玻未列漲停；南亞代號應為 1303（8046 是南電）。", "聯茂": "E08（修正）：聯茂、富喬漲停屬實；台玻未列漲停；南亞代號應為 1303（8046 是南電）。", "聯發科": "原文 ②③ 提及，未對應 10 大事件，未查核。", "出口管制": "E07（修正）：12/3 參院聽證與川普貼文屬實；輝達收 −0.76%，Marvell 約 +4%（原文 4.8%）；民主黨表示續查，「利空出盡」屬觀點。 E09（待查）：美光桃園廠警訊、DayOne 終止 Megaspeed 子公司合約均未查到報導。", "KYC合規審查": "E09（待查）：美光桃園廠警訊、DayOne 終止 Megaspeed 子公司合約均未查到報導。", "兆瓦級電網": "E03（查證）：台達電 12/03 漲停收 1,235 元屬實；法人買超張數未另核。", "雙鴻/水冷": "E03（查證）：台達電 12/03 漲停收 1,235 元屬實；法人買超張數未另核。", "華星光/光通訊": "E06（修正）：不是 AI 破解加密；Anthropic 12/01 量子演算法研究被 Coinbase 評為非實際破解。OpenAI 參與、八大巨頭聯合聲明、比特幣 −14% 均未見報導或未核。", "Open Shell": "無對應事件，未查核。", "Anthropic": "E06（修正）：不是 AI 破解加密；Anthropic 12/01 量子演算法研究被 Coinbase 評為非實際破解。OpenAI 參與、八大巨頭聯合聲明、比特幣 −14% 均未見報導或未核。", "OpenAI": "E06（修正）：不是 AI 破解加密；Anthropic 12/01 量子演算法研究被 Coinbase 評為非實際破解。OpenAI 參與、八大巨頭聯合聲明、比特幣 −14% 均未見報導或未核。", "旺宏": "原文 ②③ 提及，未對應 10 大事件，未查核。", "點序": "原文 ②③ 提及，未對應 10 大事件，未查核。", "桃園廠警訊": "E09（待查）：美光桃園廠警訊、DayOne 終止 Megaspeed 子公司合約均未查到報導。", "Nscale IPO延遲": "E10（修正）：集邦報導 AI4.5 記憶體由 32GB 降為 24GB，未見「取消」；Nscale IPO 延後為 11/11 舊聞。", "AI4.5取消": "E10（修正）：集邦報導 AI4.5 記憶體由 32GB 降為 24GB，未見「取消」；Nscale IPO 延後為 11/11 舊聞。", "負現金流": "原文 ②③ 提及，未對應 10 大事件，未查核。", "現貨價拉回": "E01（查證）：南亞科 11 月營收 473 億元、年增 365%、連 13 個月新高，中央社與經濟日報證實。", "龍科三期": "無對應事件，未查核。", "華新科": "E02（查證）：12/03 華新科、禾伸堂、信昌電漲停屬實；延續 12/01 E07 三星電機 MLCC 議價。1Q27 議價看漲為觀點。", "禾伸堂": "E02（查證）：12/03 華新科、禾伸堂、信昌電漲停屬實；延續 12/01 E07 三星電機 MLCC 議價。1Q27 議價看漲為觀點。", "普鴻/資安": "無對應事件，未查核。"};
+const SUM = {"AI伺服器": ["AI 伺服器需求帶動記憶體、MLCC、CCL、電源散熱多條供應鏈。", "查證", "南亞科營收、被動元件漲停已證實", "E01・E02"], "DRAM/HBM": ["南亞科 11 月營收年增 365%，美光隔夜 +5.78%。", "查證", "數字皆已核對", "E01・E04"], "銅箔基板(CCL)": ["聯茂、台燿、台光電 12/03 漲停，高階材料吃緊外溢。", "修正", "漲停屬實；台玻未漲停、南亞代號應為 1303", "E08"], "被動元件(MLCC)": ["三星電機拒降價，華新科、禾伸堂、信昌電漲停。", "查證", "漲停屬實；1Q27 漲價仍是預期", "E02"], "矽光子(CPO)": ["台積電 COUPE、聯發科與 Ayar Labs 定案，原文看 2H27 放量。", "未查核", "未對應 10 大事件", "原文 ②"], "黃仁勳": ["12/3 參院聽證，川普發文力挺；原文認為利空出盡。", "修正", "民主黨仍續查；輝達收 −0.76%", "E07"], "台達電": ["12/03 漲停收 1,235 元，AI 電源與液冷題材。", "查證", "漲停屬實；法人買超張數未核", "E03"], "先進封裝(CoWoS)": ["CoWoS 與高階測試介面需求滿載。", "待查", "精測營收數字未核", "E05"], "後量子加密(PQC)": ["原文稱 AI 破解加密引爆 PQC 潮；力旺 3529 可能最受惠（使用者補充）。", "修正", "實為 Anthropic 量子研究，非實際破解", "E06"], "美光(Micron)": ["高盛升評買進，隔夜 +5.78% 收 761.10。", "查證", "目標價同時下修至 1,100", "E04"], "南亞科": ["11 月營收 473 億元，連 13 個月創新高。", "查證", "中央社、經濟日報證實", "E01"], "比特幣(Bitcoin)": ["原文稱比特幣重挫 14%，連結 PQC 題材。", "修正", "−14% 未核；MSTR 當日 −15.49%", "E06"], "特斯拉(Tesla)": ["AI4.5 晶片因記憶體成本調整規格。", "修正", "是記憶體 32GB 減到 24GB，不是取消", "E10"], "三星電機": ["拒絕大廠降價要求，被動元件轉向賣方市場。", "查證", "延續 12/01 MLCC 議價", "E02"], "測試介面(精測)": ["精測 11 月營收創新高，旺矽、穎崴受關注。", "待查", "8.01 億等數字未核", "E05"], "玻纖布(富喬)": ["富喬 12/03 漲停，玻纖布漲價題材延續。", "修正", "富喬漲停屬實；台玻未漲停", "E08"], "ABF載板(欣興)": ["原文：大尺寸 ABF 載板需求走強。", "未查核", "未單獨查證", "E08"], "聯茂": ["12/03 漲停，被視為 AI 伺服器 CCL 黑馬。", "查證", "漲停屬實", "E08"], "聯發科": ["與 Ayar Labs 完成 COUPE 光學引擎定案。", "查證", "12/03 已查證", "原文 ②"], "出口管制": ["美方收緊出口限制，東南亞轉運審查轉嚴。", "修正", "聽證屬實；審查仍在進行", "E07・E09"], "KYC合規審查": ["KYC 成為台廠供應鏈的合規門檻。", "待查", "相關個案未查到報導", "E09"], "兆瓦級電網": ["兆瓦級 AI 資料中心推升 HVDC、BBU、水冷規格。", "查證", "台達電漲停已證實", "E03"], "雙鴻/水冷": ["台達電漲停帶動散熱族群比價。", "未查核", "個股表現未查", "E03"], "華星光/光通訊": ["原文列入矽光子／PQC 族群。", "未查核", "個股表現未查", "E06"], "Open Shell": ["原始資料只有關鍵字，原文沒有提到。", "未查核", "不補充內容", "—"], "Anthropic": ["12/01 發表量子演算法研究，股價 +8.28%。", "修正", "原文「破解加密」說法有誤", "E06"], "OpenAI": ["原文稱與 Anthropic 共同披露破解加密。", "修正", "未見 OpenAI 參與的報導", "E06"], "旺宏": ["96 層 eMMC 主控傳由點序卡位。", "未查核", "傳聞未證實", "原文 ②"], "點序": ["傳卡位旺宏 eMMC 主控大單，1H27 放量。", "未查核", "傳聞未證實", "原文 ③"], "桃園廠警訊": ["原文稱美光桃園廠出現勞資警訊。", "待查", "查無報導", "E09"], "Nscale IPO延遲": ["AI 算力業者 Nscale IPO 延到 2027。", "修正", "11/11 舊聞；融資金額未核", "E10"], "AI4.5取消": ["原文稱特斯拉取消 AI4.5 晶片。", "修正", "實為記憶體減量，不是取消", "E10"], "負現金流": ["伺服器供應商負現金流、庫存創高（用戶筆記）。", "未查核", "數據未核", "原文 ④"], "現貨價拉回": ["記憶體現貨價 3 週跌 20%，模組廠分化。", "待查", "NAND 走弱有報導；20% 未核", "原文 ④"], "龍科三期": ["原始資料只有關鍵字，原文沒有提到。", "未查核", "不補充內容", "—"], "華新科": ["12/03 漲停，被動元件賣方市場受惠。", "查證", "漲停屬實", "E02"], "禾伸堂": ["12/03 漲停，被動元件賣方市場受惠。", "查證", "漲停屬實", "E02"], "普鴻/資安": ["原始資料只有關鍵字，原文沒有提到。", "未查核", "不補充內容", "—"]};
 
 /* ---------- 配色分組 ---------- */
 const GROUPS = {
@@ -538,15 +541,17 @@ const $ = id => document.getElementById(id);
 function show(d,el){
   if(activeEl) activeEl.classList.remove('active');
   activeEl = el; el.classList.add('active');
-  const m = d.description.match(/【事實】([\s\S]*?)(?:【市場觀點】([\s\S]*))?$/);
+  const x = SUM[d.text] || [d.text,'未查核','',''];
   panel.style.setProperty('--c', d.color);
   $('pc').textContent = d.category;
   $('pw').textContent = d.weight;
   $('pt').textContent = d.text;
-  $('pf').textContent = (m && m[1] ? m[1] : d.description).trim();
-  $('pv').textContent = (m && m[2] ? m[2] : '—').trim();
-  $('ps').textContent = d.source;
-  $('pk').textContent = CHK[d.text] || '無對應事件，尚未查核。';
+  $('pf').textContent = x[0];
+  $('pst').textContent = x[1];
+  $('pst').style.setProperty('--s', {"查證": "#22D3EE", "修正": "#FB7185", "待查": "#FBBF24", "未查核": "#64748B"}[x[1]] || '#64748B');
+  $('pk').textContent = x[2];
+  const ps=$('ps'); ps.textContent='';
+  String(x[3]).split(/(E\d\d)/).forEach(t=>{ if(/^E\d\d$/.test(t)){ const a=document.createElement('a'); a.href='2026-12-04.html#'+t; a.textContent=t+' ↗'; a.className='evl'; ps.appendChild(a);} else if(t) ps.appendChild(document.createTextNode(t)); });
   $('pb').style.width = '0';
   const r = el.getBoundingClientRect();
   panel.classList.toggle('left', r.left + r.width/2 > innerWidth/2);
@@ -554,12 +559,12 @@ function show(d,el){
   requestAnimationFrame(()=>{ $('pb').style.width = d.weight+'%'; });
 }
 function hide(){
-  panel.classList.remove('show');
+  panel.classList.remove('show','pin');
   if(activeEl){ activeEl.classList.remove('active'); activeEl=null; }
 }
 function pin(d,el){
   if(pinned && activeEl===el){ pinned=false; hide(); return; }
-  pinned = true; show(d,el);
+  pinned = true; show(d,el); panel.classList.add('pin');
 }
 document.addEventListener('click',()=>{ pinned=false; hide(); });
 $('close').addEventListener('click',e=>{ e.stopPropagation(); pinned=false; hide(); });
