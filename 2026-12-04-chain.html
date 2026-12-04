@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>供應鏈關係圖 2026/12/04</title>
+<meta name="description" content="12/04 盤前：消息怎麼傳到台股——事件與 X 點名 → 族群 → 個股，附查核狀態。">
+<meta property="og:title" content="供應鏈關係圖 2026/12/04"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-2026-12-04.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--rose:#f59e0b;--sd:#2f49d1;--rd:#9a5b00;--up:#d92d45;--dn:#07875f;--hdr:#eef1f8e0;--glow:0 10px 30px -18px #26336b55;--fix:#c2410c;--xc:#0e9fc4}
+:root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--rose:#fbbf4a;--sd:#8fd8ff;--rd:#ffc766;--up:#ff6678;--dn:#3ddc9f;--hdr:#080c17d9;--glow:0 18px 40px -24px #000;--fix:#fb923c;--xc:#35d0f0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 480px at 12% -5%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),radial-gradient(800px 420px at 95% 0,color-mix(in srgb,var(--ac2) 13%,transparent),transparent 70%),var(--bg);color:var(--tx);font:15px/1.7 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.hdr{position:sticky;top:0;z-index:9;background:var(--hdr);backdrop-filter:blur(14px);border-bottom:1px solid var(--ln)}
+.bar1,main{max-width:1320px;margin:auto}
+.bar1{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:11px 16px 9px}
+.bar1 .t{margin-right:auto;font-weight:900;font-size:19px;letter-spacing:.04em}
+.bar1 a{text-decoration:none;font-size:13px;color:var(--sd)}
+button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:2px 14px;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ac2);outline-offset:-1px}
+main{padding:16px;display:grid;gap:16px}
+section{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;min-width:0;box-shadow:var(--glow)}
+.intro{padding:14px 18px;font-size:13.5px;color:var(--mu)}
+.intro b{color:var(--tx)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:10px 18px;border-top:1px solid var(--ln);background:var(--alt)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border-radius:999px;padding:2px 12px}
+.chips button[aria-pressed=true]{background:var(--ac);color:#fff;border-color:var(--ac)}
+.lgd{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12px;color:var(--mu);margin-left:auto}
+.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.lgd u{display:inline-block;width:18px;border-top:2px dashed var(--xc);margin-right:5px;vertical-align:3px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 340px;align-items:start}
+.gw{overflow-x:auto;border-right:1px solid var(--ln)}
+svg{display:block}
+.cap text{font-size:12px;fill:var(--mu);font-weight:700;letter-spacing:.06em}
+.lk{fill:none;stroke-width:1.6;transition:opacity .2s}
+.nd{cursor:pointer;transition:opacity .2s}
+.nd text{fill:var(--tx)}
+.nd .cd{fill:var(--mu);font-size:.88em}
+.nd:focus{outline:none}.nd:focus-visible rect.hit{stroke:var(--ac2);stroke-width:2}
+.sec rect.pill{fill:var(--alt);stroke:var(--ln)}
+.sec text{font-weight:700}
+.sec .n{font-weight:400;fill:var(--mu);font-size:11.5px}
+.dim{opacity:.13}
+.on .sec rect.pill,.sec.sel rect.pill{stroke:var(--ac);stroke-width:1.6}
+.side{padding:16px 18px;position:sticky;top:70px;max-height:calc(100vh - 90px);overflow:auto}
+.side h3{margin:0 0 2px;font-size:16px}
+.side .k{font-size:12px;color:var(--mu)}
+.side p{margin:8px 0;font-size:13.5px;line-height:1.7}
+.side ul{margin:6px 0;padding-left:18px;font-size:13.5px}
+.side li{margin:3px 0}
+.side li a{color:var(--sd);cursor:pointer;text-decoration:none}
+.tg{font-style:normal;font-size:11.5px;border-radius:6px;padding:0 8px;white-space:nowrap;background:color-mix(in srgb,currentColor 13%,transparent);margin-left:6px}
+.ok{color:var(--sd)}.fix{color:var(--fix)}.pd{color:var(--mu)}.xx{color:var(--xc)}
+.hint{color:var(--mu);font-size:13px}
+.how{padding:12px 18px;font-size:12.5px;color:var(--mu);border-top:1px solid var(--ln);line-height:1.7}
+footer{max-width:1320px;margin:auto;padding:4px 16px 30px;font-size:12px;color:var(--mu)}
+@media(max-width:900px){.lay{grid-template-columns:minmax(0,1fr)}.gw{border-right:0;border-bottom:1px solid var(--ln)}.side{position:static;max-height:none}.lgd{margin-left:0}}
+</style></head><body>
+<div class="hdr"><div class="bar1"><a href="index.html">← 回首頁</a><span class="t">供應鏈關係圖</span><a href="2026-12-04.html">儀表板 12/04 ↗</a><button id="th" type="button">深色</button></div></div>
+<main>
+<section>
+<div class="intro"><b>12/04 的消息怎麼傳到台股。</b>左邊是消息來源（新聞事件與 X 點名），中間是族群，右邊是個股。點任一節點，會亮出它牽動的整條鏈；右側顯示查核狀態與依據。</div>
+<div class="ctl"><div class="chips" role="group" aria-label="篩選">
+<button type="button" data-f="all" aria-pressed="true">全部</button>
+<button type="button" data-f="ok" aria-pressed="false">已查證事件</button>
+<button type="button" data-f="fix" aria-pressed="false">有修正</button>
+<button type="button" data-f="x" aria-pressed="false">X 點名</button>
+<button type="button" data-f="multi" aria-pressed="false">多來源牽動</button></div>
+<div class="lgd"><span><i style="background:var(--sd)"></i>查證</span><span><i style="background:var(--fix)"></i>修正</span><span><i style="background:var(--mu)"></i>待查／推論</span><span><u></u>X 點名</span></div></div>
+<div class="lay"><div class="gw"><svg id="g" role="img" aria-label="事件、族群、個股關係圖"></svg></div>
+<aside class="side" id="side" aria-live="polite"></aside></div>
+<div class="how">顏色規則：事件依查核狀態著色；個股的圓點，藍色＝當日有查證過的事實，灰色＝原文推論或待查，青色＝只有 X 點名；外圈青色＝也被 X 點名。X 點名只列貼文原文提到的公司，不含 Grok 推論。本頁為資訊整理，非投資建議。</div>
+</section>
+</main>
+<footer>本頁為資訊整理，非投資建議。由 Claude 協助整理；事件與查核內容同 <a href="2026-12-04.html" style="color:var(--sd)">12/04 儀表板</a>。</footer>
+<script>
+const SRC=[
+ {id:'E01',l:'南亞科營收連 13 月新高',s:'ok',sec:['mem'],d:'11 月營收 473 億元、年增 365%，連 13 個月新高（中央社、經濟日報證實）。'},
+ {id:'E02',l:'三星電機拒降價、被動元件漲停',s:'ok',sec:['pas'],d:'華新科、禾伸堂、信昌電 12/03 漲停屬實；拒降價有韓媒與自由財經報導。'},
+ {id:'E03',l:'台達電漲停 1,235',s:'ok',sec:['pwr'],d:'漲停收 1,235 屬實；HVDC、BBU 量產出貨為原文說法。'},
+ {id:'E04',l:'美光升評、費半重回萬點',s:'ok',sec:['mem'],d:'美光 +5.78%、晟碟 +12.27%、費半收 10,002 屬實；高盛同時下修目標價。'},
+ {id:'E05',l:'精測營收新高',s:'pd',sec:['tst'],d:'標題證實「再創高」，金額與增幅未核；旺矽、穎崴不在 12/03 漲停名單。'},
+ {id:'E06',l:'量子／PQC 資安題材',s:'fix',sec:['pqc','opt'],d:'八大科技公司聯合聲明屬實，但「AI 破解加密」言過其實。'},
+ {id:'E07',l:'黃仁勳聽證落幕',s:'fix',sec:['srv'],d:'聽證與川普貼文屬實；但民主黨表示續查，「利空出盡」說法需保留。'},
+ {id:'E08',l:'高階 CCL 緊缺、聯茂漲停',s:'fix',sec:['ccl'],d:'聯茂、富喬、台燿、台光電漲停屬實；原文把南亞代號寫成 8046（那是南電）。'},
+ {id:'E09',l:'KYC 合規風險',s:'pd',sec:['srv','mem'],d:'美光桃園廠、DayOne 兩件都未查到報導。'},
+ {id:'E10',l:'特斯拉 AI4.5 調整',s:'fix',sec:['mem'],d:'集邦：記憶體由 32GB 降為 24GB，並非「取消」。'},
+ {id:'Xsd',l:'@statementdog',s:'x',sec:['opt','abf'],d:'把光聖、上詮、波若威列為 CPO 高獲益；ABF 載板 2027 毛利率可達 50% 以上（預測，未找到出處）。'},
+ {id:'Xqq',l:'@QQ_Timmy',s:'x',sec:['ccl','pwr'],d:'聯茂成 AI 伺服器 CCL 黑馬；台達電與施耐德合作運動控制（未找到出處）。'},
+ {id:'Xlw',l:'@LIWEI_TWCapital',s:'x',sec:['sip'],d:'采鈺、精材受惠台積電 COUPE 矽光子平台（站外資料只列為概念股）。'},
+ {id:'Xdm',l:'@dmjk001',s:'x',sec:['fab'],d:'台積電對中國客戶代工管控比三星嚴，核心 AI 晶片代工已暫停（未找到報導）。偏空。'},
+];
+const SEC=[['mem','記憶體'],['pas','被動元件'],['pwr','AI 電源散熱'],['tst','測試介面'],['pqc','資安／PQC'],['opt','CPO 光通訊'],['ccl','CCL／PCB 材料'],['abf','ABF 載板'],['sip','矽光子封裝'],['srv','AI 伺服器組裝'],['fab','晶圓代工']];
+// t: f=當日事實 i=推論/待查 x=只有X
+const STK=[
+ ['南亞科','2408','mem',['E01','E04'],'f','11 月營收創新高已查證；也受美光升評帶動。'],
+ ['華邦電','2344','mem',['E01'],'i','原文列為記憶體同族群，當日無個別事實。'],
+ ['威剛','3260','mem',['E04'],'i','原文列為美股儲存鏈對應，未查當日股價。'],
+ ['群聯','8299','mem',['E04'],'i','原文列為 NAND／模組對應，未查當日股價。'],
+ ['禾伸堂','3026','pas',['E02'],'f','12/03 漲停屬實。'],
+ ['華新科','2492','pas',['E02'],'f','12/03 漲停屬實。'],
+ ['信昌電','6173','pas',['E02'],'f','12/03 漲停屬實。'],
+ ['國巨','2327','pas',['E02'],'i','原文列名，當日股價未查。'],
+ ['台達電','2308','pwr',['E03','Xqq'],'f','漲停收 1,235 屬實；X 上談的是運動控制，不是 AI 電源。'],
+ ['雙鴻','3324','pwr',['E03'],'i','原文列為台達電比價族群，當日股價未查。'],
+ ['奇鋐','3017','pwr',['E03'],'i','原文列為台達電比價族群，當日股價未查。'],
+ ['精測','6510','tst',['E05'],'i','營收創高有標題，數字待查。'],
+ ['旺矽','6223','tst',['E05'],'i','原文稱漲停，但不在 12/03 漲停報導名單。'],
+ ['穎崴','6515','tst',['E05'],'i','原文稱漲停，但不在 12/03 漲停報導名單。'],
+ ['力旺','3529','pqc',['E06'],'i','使用者筆記：PQC 最直接受惠；權利金貢獻有時間差。'],
+ ['普鴻','—','pqc',['E06'],'i','原文列為資安股，未查證。'],
+ ['華星光','4979','opt',['E06'],'i','原文把光通訊與 PQC 放在同段，兩者是不同題材。'],
+ ['光聖','6442','opt',['Xsd'],'x','只有 X 點名；站外資料指 10 月時尚在客戶認證。'],
+ ['上詮','3363','opt',['Xsd'],'x','只有 X 點名；FAU 光纖陣列，已進入營收初期（站外資料）。'],
+ ['波若威','3163','opt',['Xsd'],'x','只有 X 點名；Shuffle Box 剛跨入出貨（站外資料）。'],
+ ['聯茂','6213','ccl',['E08','Xqq'],'f','12/03 漲停屬實；今天 X 與新聞唯一的交集。'],
+ ['台光電','2383','ccl',['E08'],'f','12/03 漲停屬實。'],
+ ['台燿','6274','ccl',['E08'],'f','12/03 漲停屬實。'],
+ ['富喬','1815','ccl',['E08'],'f','12/03 漲停屬實。'],
+ ['南亞','1303','ccl',['E08'],'i','原文代號寫錯（8046）；M9 CCL 送樣為原文說法。'],
+ ['欣興','3037','abf',['Xsd'],'x','只有 X 點名；11/17 距高點跌 55%，12/01 盤中漲停（經濟日報）。'],
+ ['景碩','3189','abf',['Xsd'],'x','只有 X 點名；11/17 距高點跌 53%，12/01 盤中漲停（經濟日報）。'],
+ ['南電','8046','abf',['Xsd'],'x','只有 X 點名；Grok 誤標為南亞塑膠。'],
+ ['采鈺','6789','sip',['Xlw'],'x','只有 X 點名；站外資料只列為 COUPE 概念股。'],
+ ['精材','3374','sip',['Xlw'],'x','只有 X 點名；站外資料只列為 COUPE 概念股。'],
+ ['鴻海','2317','srv',['E07'],'i','原文列為 AI 伺服器鏈，政策審查未結。'],
+ ['廣達','2382','srv',['E07'],'i','原文列為 AI 伺服器鏈，政策審查未結。'],
+ ['台積電','2330','fab',['Xdm'],'x','只有 X 點名（偏空）；說法未找到報導。'],
+].map(([n,c,sec,src,t,d])=>({id:'S'+c+n,n,c,sec,src,t,d,xn:src.some(s=>s[0]==='X')}));
+const STC={ok:'var(--sd)',fix:'var(--fix)',pd:'var(--mu)',x:'var(--xc)'},TC={f:'var(--sd)',i:'var(--mu)',x:'var(--xc)'},STL={ok:'查證',fix:'修正',pd:'待查',x:'X 點名'};
+const svg=document.getElementById('g'),side=document.getElementById('side'),NS='http://www.w3.org/2000/svg';
+const RH=26,TOP=40,pos={},nodes={},links=[];
+function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function curve(x1,y1,x2,y2){const m=(x1+x2)/2;return `M${x1},${y1} C${m},${y1} ${m},${y2} ${x2},${y2}`}
+function mk(id,g,kind){g.setAttribute('tabindex','0');g.setAttribute('role','button');g.dataset.id=id;g.addEventListener('click',()=>pick(id));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(id)}});nodes[id]={g,kind}}
+let NAR=null;
+function build(){const cw=document.querySelector('.gw').clientWidth,nar=cw<700;if(nar===NAR)return;NAR=nar;
+ svg.innerHTML='';links.length=0;for(const k in nodes)delete nodes[k];
+ const W=nar?Math.max(340,cw):900,PW=nar?92:150,X0=nar?80:212,X1=nar?Math.round(W*0.44):450,X2=nar?Math.round(W*0.44)+PW/2+44:660,FS=nar?11.5:13;
+ STK.forEach((s,i)=>pos[s.id]=TOP+10+i*RH+SEC.findIndex(x=>x[0]===s.sec)*8);
+ const H=Math.max(...STK.map(s=>pos[s.id]))+30;
+ SEC.forEach(([k])=>{const ys=STK.filter(s=>s.sec===k).map(s=>pos[s.id]);pos[k]=(Math.min(...ys)+Math.max(...ys))/2});
+ const bc=SRC.map(s=>({s,b:s.sec.reduce((a,k)=>a+pos[k],0)/s.sec.length})).sort((a,b)=>a.b-b.b);
+ const sp=(H-TOP-30)/(SRC.length-1);bc.forEach((o,i)=>pos[o.s.id]=TOP+10+i*sp);
+ svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.setAttribute('width',W);svg.setAttribute('height',H);
+ const cap=el('g',{class:'cap'},svg);
+ [[nar?'來源':'消息來源',X0,'end'],['族群',X1,'middle'],['個股',X2,'start']].forEach(([t,x,a])=>el('text',{x,y:18,'text-anchor':a},cap).textContent=t);
+ const LK=el('g',{},svg),ND=el('g',{},svg);
+ SRC.forEach(s=>s.sec.forEach(k=>{const p=el('path',{class:'lk',d:curve(X0+8,pos[s.id],X1-PW/2,pos[k]),stroke:STC[s.s],'stroke-dasharray':s.s==='x'?'5 4':'','stroke-opacity':.55},LK);links.push({a:s.id,b:k,p})}));
+ STK.forEach(s=>{const p=el('path',{class:'lk',d:curve(X1+PW/2,pos[s.sec],X2-8,pos[s.id]),stroke:'var(--mu)','stroke-opacity':.35},LK);links.push({a:s.sec,b:s.id,p})});
+ SRC.forEach(s=>{const g=el('g',{class:'nd src',transform:`translate(${X0},${pos[s.id]})`},ND);el('rect',{class:'hit',x:nar?-78:-200,y:-11,width:nar?90:212,height:22,rx:6,fill:'transparent'},g);
+  el('circle',{r:6.5,fill:STC[s.s]},g);const t=el('text',{x:-12,y:4.5,'text-anchor':'end','font-size':FS},g);
+  if(nar){t.textContent=s.id.startsWith('X')?'@'+s.l.slice(1,6)+(s.l.length>6?'…':''):s.id}
+  else{if(s.s!=='x'){const a=el('tspan',{class:'cd'},t);a.textContent=s.id+' '}const b=el('tspan',{},t);b.textContent=s.l.length>12?s.l.slice(0,12)+'…':s.l}
+  g.setAttribute('aria-label',s.id+' '+s.l+'，'+STL[s.s]);mk(s.id,g,'src')});
+ SEC.forEach(([k,n])=>{const g=el('g',{class:'nd sec',transform:`translate(${X1},${pos[k]})`},ND);el('rect',{class:'pill hit',x:-PW/2,y:-13,width:PW,height:26,rx:13},g);
+  const t=el('text',{y:4.5,'text-anchor':'middle','font-size':nar?11:13},g);t.textContent=nar?n.replace('／PCB 材料','').replace('AI 電源散熱','電源散熱').replace('AI 伺服器組裝','伺服器').replace('CPO ',''):n;const c=STK.filter(s=>s.sec===k).length,u=SRC.filter(s=>s.sec.includes(k)).length;
+  if(!nar){const m=el('tspan',{class:'n',dx:5},t);m.textContent=u+'→'+c}g.setAttribute('aria-label',n+'，'+u+' 個來源、'+c+' 檔個股');mk(k,g,'sec')});
+ STK.forEach(s=>{const g=el('g',{class:'nd stk',transform:`translate(${X2},${pos[s.id]})`},ND);el('rect',{class:'hit',x:-10,y:-11,width:nar?W-X2+8:200,height:22,rx:6,fill:'transparent'},g);
+  if(s.xn&&s.t!=='x')el('circle',{r:9,fill:'none',stroke:'var(--xc)','stroke-width':2},g);
+  el('circle',{r:5.5,fill:TC[s.t]},g);const t=el('text',{x:14,y:4.5,'font-size':FS},g);const a=el('tspan',{},t);a.textContent=s.n+' ';const b=el('tspan',{class:'cd'},t);b.textContent=s.c==='—'?'':s.c;
+  g.setAttribute('aria-label',s.n+' '+s.c);mk(s.id,g,'stk')});
+ if(cur)paint(rel(cur))}
+// selection
+function rel(id){const set=new Set([id]);const k=nodes[id].kind;
+ if(k==='src'){const s=SRC.find(x=>x.id===id);s.sec.forEach(c=>{set.add(c);STK.filter(t=>t.sec===c&&t.src.includes(id)).forEach(t=>set.add(t.id))})}
+ if(k==='sec'){SRC.filter(s=>s.sec.includes(id)).forEach(s=>set.add(s.id));STK.filter(t=>t.sec===id).forEach(t=>set.add(t.id))}
+ if(k==='stk'){const t=STK.find(x=>x.id===id);set.add(t.sec);t.src.forEach(s=>set.add(s))}
+ return set}
+function paint(set){for(const id in nodes)nodes[id].g.classList.toggle('dim',!!set&&!set.has(id));links.forEach(l=>l.p.classList.toggle('dim',!!set&&!(set.has(l.a)&&set.has(l.b))));for(const id in nodes)nodes[id].g.classList.toggle('sel',!!set&&set.has(id)&&nodes[id].kind==='sec')}
+function A(id,txt){return `<a data-go="${id}">${txt}</a>`}
+function pick(id){if(cur===id){cur=null;paint(null);intro();return}cur=id;setF('all',false);paint(rel(id));const k=nodes[id].kind;let h='';
+ if(k==='src'){const s=SRC.find(x=>x.id===id);const ss=STK.filter(t=>s.sec.includes(t.sec)&&t.src.includes(id));
+  h=`<div class="k">${id.startsWith('X')?'X 帳號':'催化事件 '+id}</div><h3>${s.l}<i class="tg ${s.s==='x'?'xx':s.s}">${STL[s.s]}</i></h3><p>${s.d}</p><div class="k">牽動族群</div><ul>${s.sec.map(c=>'<li>'+A(c,SEC.find(x=>x[0]===c)[1])+'</li>').join('')}</ul>${ss.length?'<div class="k">相關個股</div><ul>'+ss.map(t=>'<li>'+A(t.id,t.n+' '+(t.c==='—'?'':t.c))+'</li>').join('')+'</ul>':''}${id.startsWith('E')?`<p><a href="2026-12-04.html#${id}" style="color:var(--sd)">看儀表板完整內容 ↗</a></p>`:''}`}
+ if(k==='sec'){const n=SEC.find(x=>x[0]===id)[1],srcs=SRC.filter(s=>s.sec.includes(id)),ss=STK.filter(t=>t.sec===id);const f=ss.filter(t=>t.t==='f').length;
+  h=`<div class="k">族群</div><h3>${n}</h3><p>${srcs.length} 個來源牽動、${ss.length} 檔個股；其中 ${f} 檔有當日查證的事實。</p><div class="k">消息來源</div><ul>${srcs.map(s=>'<li>'+A(s.id,(s.id.startsWith('X')?'':s.id+' ')+s.l)+`<i class="tg ${s.s==='x'?'xx':s.s}">${STL[s.s]}</i></li>`).join('')}</ul><div class="k">個股</div><ul>${ss.map(t=>'<li>'+A(t.id,t.n+' '+(t.c==='—'?'':t.c))+'</li>').join('')}</ul>`}
+ if(k==='stk'){const t=STK.find(x=>x.id===id);const tl={f:['ok','有事實支撐'],i:['pd','推論／待查'],x:['xx','只有 X 點名']}[t.t];
+  h=`<div class="k">個股・${SEC.find(x=>x[0]===t.sec)[1]}</div><h3>${t.n} ${t.c==='—'?'':t.c}<i class="tg ${tl[0]}">${tl[1]}</i></h3><p>${t.d}</p><div class="k">消息來源</div><ul>${t.src.map(s=>{const o=SRC.find(x=>x.id===s);return '<li>'+A(s,(s.startsWith('X')?'':s+' ')+o.l)+`<i class="tg ${o.s==='x'?'xx':o.s}">${STL[o.s]}</i></li>`}).join('')}</ul>`}
+ side.innerHTML=h}
+side.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a){cur=null;pick(a.dataset.go);const g=nodes[a.dataset.go].g;g.focus({preventScroll:true})}});
+function intro(){const f=STK.filter(t=>t.t==='f').length,x=STK.filter(t=>t.t==='x').length,m=STK.filter(t=>t.src.length>1);
+ side.innerHTML=`<div class="k">今日概況</div><h3>14 個來源 → 11 個族群 → ${STK.length} 檔</h3><p><span class="hint">點左邊的事件、中間的族群或右邊的個股，看它牽動的整條鏈。</span></p><ul><li>有當日查證事實的個股 <b>${f}</b> 檔，集中在被動元件與 CCL。</li><li>只有 X 點名、新聞沒提的 <b>${x}</b> 檔：光通訊、ABF 載板、矽光子封裝、台積電。</li><li>被兩個以上來源牽動：${m.map(t=>A(t.id,t.n)).join('、')}。</li><li>記憶體族群有 4 個來源（E01、E04、E09、E10），是今天最多線交會的族群，但 E09、E10 是修正或待查。</li></ul>`}
+// filters
+const FB=[...document.querySelectorAll('.chips button')];
+function setF(f,apply=true){FB.forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===f));if(!apply)return;cur=null;intro();
+ if(f==='all'){paint(null);return}let set=new Set();
+ if(f==='ok'||f==='fix'){SRC.filter(s=>s.s===f).forEach(s=>rel(s.id).forEach(i=>set.add(i)))}
+ if(f==='x'){SRC.filter(s=>s.s==='x').forEach(s=>rel(s.id).forEach(i=>set.add(i)))}
+ if(f==='multi'){STK.filter(t=>t.src.length>1).forEach(t=>rel(t.id).forEach(i=>set.add(i)))}
+ paint(set)}
+FB.forEach(b=>b.addEventListener('click',()=>setF(b.dataset.f)));
+let cur=null;
+build();intro();addEventListener('resize',build);
+// theme
+const R=document.documentElement,btn=document.getElementById('th');
+function theme(m){R.dataset.theme=m;btn.textContent=m==='light'?'深色':'淺色'}
+let s='light';try{s=localStorage.getItem('brief-theme-v2')||'light'}catch(e){}theme(s);
+btn.onclick=()=>{const m=R.dataset.theme==='light'?'dark':'light';theme(m);try{localStorage.setItem('brief-theme-v2',m)}catch(e){}};
+</script></body></html>
