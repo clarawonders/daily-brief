@@ -37,16 +37,16 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 .ul{list-style:none;margin:0;padding:0}.ul li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13.5px;align-items:baseline}.ul li:last-child{border:0}.ul .dt{min-width:72px;color:var(--sd);font-weight:700}.ul .cd{margin-left:auto;color:var(--mu);white-space:nowrap;font-size:12.5px}
 .warn{color:var(--up);font-size:13px;margin:6px 0 0}.warn a{color:inherit}
 </style></head><body><div class="w">
-<div class="top"><h1>每日盤前股票速覽</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
-<p class="sub">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
+<div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="lg" type="button" lang="en">EN</button><button id="th" type="button">深色</button></div>
+<p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
 <div class="note" id="inh" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
 <div class="blk" id="cmp" hidden></div>
 <div class="blk" id="up" hidden></div>
-<h3>歷史速覽</h3>
+<h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
-<div class="note">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
-<footer>本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
+<div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
+<footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
 <script src="watch.js"></script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
@@ -54,16 +54,28 @@ function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.test(u)}
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
-function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub','目前還沒有速覽資料。'));return}
-const a=el(okUrl(x.url)?'a':'div','hero');if(okUrl(x.url)){a.href=x.url;if(/^https:/.test(x.url)){a.target='_blank';a.rel='noopener'}}
-a.appendChild(el('span','tag','最新'));a.appendChild(el('h2','',fmt(x.d)+'（'+(x.w||'')+'）'+(x.title||'盤前決策儀表板')));
-if(x.summary)a.appendChild(el('p','',x.summary));
-if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:g.n,s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':parseInt(t.s)<0?'dn':''));
-if(x.focus&&x.focus.length)a.appendChild(chips(x.focus));
-a.appendChild(el('span','go','進入當日速覽 →'));hero.appendChild(a);if(x.extra&&x.extra.length){const e=el('div','chips');x.extra.forEach(l=>{const k=el('a','chip',l.t);k.href=l.u;k.style.cssText='text-decoration:none;color:inherit';e.appendChild(k)});hero.appendChild(e)}}
-function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off','目前沒有更早的紀錄'));return}
-rows.forEach(x=>{const r=el(okUrl(x.url)?'a':'div','row'+(okUrl(x.url)?'':' off'));if(okUrl(x.url)){r.href=x.url;if(/^https:/.test(x.url)){r.target='_blank';r.rel='noopener'}}
-r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',x.summary||x.title||''));r.appendChild(el('i','',(x.w||'')+' ›'));ar.appendChild(r)})}
+let LANG='zh';try{LANG=localStorage.getItem('brief-lang')==='en'?'en':'zh'}catch(e){}
+const T={zh:{t1:'每日盤前股票速覽',t2:'每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'本頁為資訊整理，非投資建議。由 Claude 協助整理。',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'每日盤前股票速覽｜首頁'},
+en:{t1:'Daily Pre-market Brief',t2:'Catalysts, sector heat and watchlists before the Taiwan open — on one page.',t3:'Archive',t4:'Older editions are in Chinese only; English versions start from 2026/12/04.',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open dashboard →',older:'No earlier editions',title:'Daily Pre-market Brief | Home'}};
+const tr=k=>T[LANG][k];
+const WK={'週一':'Mon','週二':'Tue','週三':'Wed','週四':'Thu','週五':'Fri','週六':'Sat','週日':'Sun'};
+const GN={'代工／ASIC／封測':'Foundry / ASIC / OSAT','ASIC／先進封裝':'ASIC / adv. packaging','MLCC／ABF':'MLCC / ABF','燃料電池／電力':'Fuel cells / power','電力／散熱':'Power / cooling','太空算力／綠能':'Space compute / green energy','記憶體':'Memory','伺服器／連接':'Servers / connectivity','伺服器／合規':'Servers / compliance','光通訊／CPO':'Optical / CPO','光通訊／矽光子／CPO':'Optical / SiPh / CPO','ASIC／封裝':'ASIC / packaging','消費電子／PA':'Consumer / PA','消費電子／平價手機 PA':'Consumer / budget-phone PA','被動元件／MLCC':'Passives / MLCC','光通訊／PQC':'Optical / PQC','CCL／玻纖':'CCL / glass fabric','測試／封測':'Test / packaging','總經／利率':'Macro / rates'};
+const SN={'2330':'TSMC','8996':'Kaori','4906':'Gemtek','2317':'Hon Hai','8299':'Phison','3661':'Alchip','3131':'Grand Process','2454':'MediaTek','3711':'ASE','1815':'Fulltech','2383':'EMC','6223':'MPI'};
+const E=x=>LANG==='en'&&x.en?x.en:{};
+const gname=n=>LANG==='en'?(GN[n]||n):n;
+const code=s=>String(s).split(' ').pop();
+function sname(s){if(LANG!=='en')return s;const c=code(s);for(const d of DAYS){const f=(d.en&&d.en.focus)||[];const m=f.find(z=>code(z)===c);if(m)return m}return SN[c]?SN[c]+' '+c:s}
+function wk(w){return LANG==='en'?(WK[w]||w):w}
+function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub',tr('none')));return}
+const e=E(x),url=e.url||x.url;const a=el(okUrl(url)?'a':'div','hero');if(okUrl(url)){a.href=url;if(/^https:/.test(url)){a.target='_blank';a.rel='noopener'}}
+a.appendChild(el('span','tag',tr('latest')));a.appendChild(el('h2','',LANG==='en'?fmt(x.d)+' ('+wk(x.w)+') '+(e.title||tr('dflt')):fmt(x.d)+'（'+(x.w||'')+'）'+(x.title||tr('dflt'))));
+const sm=e.summary||x.summary;if(sm)a.appendChild(el('p','',sm));
+if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:gname(g.n),s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':parseInt(t.s)<0?'dn':''));
+const fc=e.focus||(x.focus||[]).map(sname);if(fc.length)a.appendChild(chips(fc));
+a.appendChild(el('span','go',tr('go')));hero.appendChild(a);const ex=e.extra||x.extra;if(ex&&ex.length){const w=el('div','chips');ex.forEach(l=>{const k=el('a','chip',l.t);k.href=l.u;k.style.cssText='text-decoration:none;color:inherit';w.appendChild(k)});hero.appendChild(w)}}
+function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
+rows.forEach(x=>{const e=E(x),url=e.url||x.url;const r=el(okUrl(url)?'a':'div','row'+(okUrl(url)?'':' off'));if(okUrl(url)){r.href=url;if(/^https:/.test(url)){r.target='_blank';r.rel='noopener'}}
+r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',(e.summary||x.summary||x.title||'')+(LANG==='en'&&!x.en?' (中文)':'')));r.appendChild(el('i','',wk(x.w||'')+' ›'));ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
 {d:'2026-12-04',w:'週五',title:'盤前決策儀表板',url:'2026-12-04.html',
@@ -71,6 +83,11 @@ const DAYS=[
  summary:'南亞科營收連 13 月新高、三星電機拒降價帶動被動元件漲停、台達電漲停、美光升評與費半重回萬點等 10 大事件；查證 4、修正 4、待查 2。PQC「AI 破解加密」與特斯拉「取消 AI4.5」經查核修正。主軸：被動元件、高階 CCL、記憶體與測試介面。',
  groups:[{n:'記憶體',s:2},{n:'被動元件／MLCC',s:1},{n:'CCL／玻纖',s:1},{n:'電力／散熱',s:1},{n:'光通訊／PQC',s:1},{n:'測試／封測',s:1},{n:'伺服器／合規',s:-1}],
  focus:['南亞科 2408','台達電 2308','聯茂 6213','華新科 2492','精測 6510','力旺 3529'],
+ en:{title:'Pre-market Dashboard',url:'2026-12-04-en.html',extra:[{t:'📊 Market Word Cloud',u:'2026-12-04-wordcloud-en.html'}],
+  summary:'10 catalysts incl. Nanya Tech\'s 13th straight record month, passive-component limit-ups after SEMCO refused price cuts, Delta limit-up, a Micron upgrade and SOX back above 10,000; 4 verified, 4 corrected, 2 unchecked. The "AI encryption break" (PQC) and Tesla "cancelling AI4.5" were corrected. Themes: passives, high-end CCL, memory and test interfaces.',
+  focus:['Nanya Tech 2408','Delta 2308','ITEQ 6213','Walsin Tech 2492','CHPT 6510','eMemory 3529'],
+  ev:{E01:'Nanya Tech Nov revenue',E02:'Passives limit-up wave',E03:'Delta limit-up',E04:'Micron upgrade / SOX 10k',E05:'CHPT Nov revenue',E06:'Quantum / PQC security',E07:'Huang Senate hearing',E08:'CCL / glass fabric limit-ups',E09:'KYC / Taoyuan fab',E10:'Tesla AI4.5 / Nscale'}},
+ 
  events:[{id:'E01',t:'南亞科 11 月營收',k:'memory',c:'查證'},{id:'E02',t:'被動元件漲停潮',k:'mlcc',c:'查證'},{id:'E03',t:'台達電漲停',k:'delta-power',c:'查證'},{id:'E04',t:'美光升評／費半萬點',k:'micron',c:'查證'},{id:'E05',t:'精測 11 月營收',k:'test-interface',c:'待查'},{id:'E06',t:'量子／PQC 資安',k:'pqc',c:'修正'},{id:'E07',t:'黃仁勳參院聽證',k:'nvidia-compliance',c:'修正'},{id:'E08',t:'CCL／玻纖布漲停',k:'glass-cloth',c:'修正'},{id:'E09',t:'KYC／桃園廠',k:'kyc',c:'待查'},{id:'E10',t:'特斯拉 AI4.5／Nscale',k:'tesla-ai',c:'修正'}]},
 {d:'2026-12-03',w:'週四',title:'盤前決策儀表板',url:'2026-12-03.html',
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-03-wordcloud.html'}],
@@ -91,42 +108,46 @@ const DAYS=[
  focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454'],
  events:[{id:'E01',t:'SpaceX 燃料電池',k:'spacex',c:'修正'},{id:'E02',t:'亞馬遜 Trainium 外銷',k:'trainium',c:'修正'},{id:'E03',t:'Anthropic 收漲',k:'anthropic',c:'查證'},{id:'E04',t:'NVIDIA 出口管制合規',k:'nvidia-compliance',c:'修正'},{id:'E05',t:'美光 DRAM 供需',k:'memory',c:'修正'},{id:'E06',t:'三星調產／台積電德州',k:'tsmc-texas',c:'查證'},{id:'E07',t:'三星電機 MLCC 議價',k:'mlcc',c:'查證'},{id:'E08',t:'ABF 載板瓶頸',k:'abf',c:'查證'},{id:'E09',t:'聯發科聯貸',k:'mediatek',c:'查證'},{id:'E10',t:'弘塑／精測法說',k:'test-interface',c:'修正'}]}
 ];
-const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);renderHero(rows[0]);renderList(rows.slice(1));
-const R=document.documentElement,btn=document.getElementById('th');
+const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);
+const R=document.documentElement,btn=document.getElementById('th'),lgb=document.getElementById('lg');
 function dark(){return R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
-function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();
+function lab(){btn.textContent=dark()?tr('light'):tr('dark')}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}
 btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()};
 const F=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
-function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.value);document.getElementById('ck').textContent=o.year+'/'+o.month+'/'+o.day+' '+o.hour+':'+o.minute+' 台北'}tick();setInterval(tick,30000);
+function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.value);document.getElementById('ck').textContent=o.year+'/'+o.month+'/'+o.day+' '+o.hour+':'+o.minute+' '+tr('tpe')}setInterval(tick,30000);
 
 /* ---- 今天 vs 昨天 ---- */
-(function(){const box=document.getElementById('cmp');if(rows.length<2)return;
+function renderCmp(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;const en=LANG==='en';
 const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
-const h=el('h3','','今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）');box.appendChild(h);
+box.appendChild(el('h3','',en?'Today vs yesterday ('+fmt(t.d).slice(5)+' vs '+fmt(y.d).slice(5)+')':'今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）'));
 function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));if(!items.length)k.appendChild(el('span','','—'));else items.forEach(x=>k.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));box.appendChild(k)}
-const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
-row('查核結果',['昨日 '+q(a),'今日 '+q(b)]);
+const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>en?o.查證+' verified · '+o.修正+' corrected · '+o.待查+' unchecked':'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
+row(en?'Checks':'查核結果',[(en?'Yesterday ':'昨日 ')+q(a),(en?'Today ':'今日 ')+q(b)]);
 const gm=g=>{const m={};(g||[]).forEach(x=>m[GK[x.n]||x.n]=x);return m},gy=gm(y.groups),gt=gm(t.groups);
-row('共同族群',Object.keys(gt).filter(k=>gy[k]).map(k=>{const d=gt[k].s-gy[k].s;return{t:gt[k].n+' '+fs(gy[k].s)+' → '+fs(gt[k].s)+(d?'（'+fs(d)+'）':'（持平）'),d}}),x=>x.d>0?'up':x.d<0?'dn':'');
-row('今日新增族群',Object.keys(gt).filter(k=>!gy[k]).map(k=>gt[k].n+' '+fs(gt[k].s)));
-row('昨日有、今日無',Object.keys(gy).filter(k=>!gt[k]).map(k=>gy[k].n+' '+fs(gy[k].s)));
-const tp=rows.map(r=>new Set((r.events||[]).map(e=>e.k))),ev=t.events||[];
-row('延續事件',ev.filter(e=>tp[1].has(e.k)).map(e=>{let n=1;for(let j=1;j<rows.length&&tp[j].has(e.k);j++)n++;return e.t+'（第 '+n+' 天）'}),()=>'up');
-row('全新事件',ev.filter(e=>!tp[1].has(e.k)).map(e=>e.t));
-const fy=y.focus||[],ft=t.focus||[];
-row('焦點個股延續',ft.filter(x=>fy.includes(x)));row('焦點個股新增',ft.filter(x=>!fy.includes(x)));row('焦點個股移出',fy.filter(x=>!ft.includes(x)));
-box.appendChild(el('p','sub','延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false})();
+row(en?'Shared sectors':'共同族群',Object.keys(gt).filter(k=>gy[k]).map(k=>{const d=gt[k].s-gy[k].s;return{t:gname(gt[k].n)+' '+fs(gy[k].s)+' → '+fs(gt[k].s)+(d?(en?' ('+fs(d)+')':'（'+fs(d)+'）'):(en?' (flat)':'（持平）')),d}}),x=>x.d>0?'up':x.d<0?'dn':'');
+row(en?'New today':'今日新增族群',Object.keys(gt).filter(k=>!gy[k]).map(k=>gname(gt[k].n)+' '+fs(gt[k].s)));
+row(en?'Dropped today':'昨日有、今日無',Object.keys(gy).filter(k=>!gt[k]).map(k=>gname(gy[k].n)+' '+fs(gy[k].s)));
+const tp=rows.map(r=>new Set((r.events||[]).map(e=>e.k))),ev=t.events||[],et=e=>(en&&t.en&&t.en.ev&&t.en.ev[e.id])||e.t;
+row(en?'Continuing':'延續事件',ev.filter(e=>tp[1].has(e.k)).map(e=>{let n=1;for(let j=1;j<rows.length&&tp[j].has(e.k);j++)n++;return et(e)+(en?' (day '+n+')':'（第 '+n+' 天）')}),()=>'up');
+row(en?'New events':'全新事件',ev.filter(e=>!tp[1].has(e.k)).map(et));
+const fy=(y.focus||[]).map(code),ft=(t.focus||[]).map(code),lbl=c=>{const s=(t.focus||[]).concat(y.focus||[]).find(z=>code(z)===c);return en?sname(s):s};
+row(en?'Focus kept':'焦點個股延續',ft.filter(x=>fy.includes(x)).map(lbl));row(en?'Focus added':'焦點個股新增',ft.filter(x=>!fy.includes(x)).map(lbl));row(en?'Focus removed':'焦點個股移出',fy.filter(x=>!ft.includes(x)).map(lbl));
+box.appendChild(el('p','sub',en?'Continuing events are matched by topic code and counted in editions; sectors are merged by theme (e.g. "space compute / green energy" and "power / cooling" count as one).':'延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false}
 /* ---- 待追蹤事件 ---- */
-(function(){const box=document.getElementById('up');if(typeof WATCH==='undefined')return;
+function renderUp(){const box=document.getElementById('up');box.textContent='';box.hidden=true;if(typeof WATCH==='undefined')return;const en=LANG==='en';
 const td=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date()),dd=x=>Math.round((Date.parse(x+'T00:00:00Z')-Date.parse(td+'T00:00:00Z'))/864e5);
 const open=WATCH.filter(w=>!w.done),lb=w=>w.label||(w.p==='d'?w.d.slice(5).replace('-','/'):w.d);
 const due=w=>w.p==='d'?w.d<td:w.p==='m'?w.d<td.slice(0,7):w.d<td.slice(0,4);
 let L=open.filter(w=>w.p==='d'&&w.d>=td).sort((x,z)=>x.d<z.d?-1:1).slice(0,4);if(!L.length)L=open.filter(w=>w.p==='m'&&w.d===td.slice(0,7)).slice(0,4);
-const h=el('h3','','待追蹤事件');const lk=el('a','','完整日曆 →');lk.href='calendar.html';h.appendChild(lk);box.appendChild(h);
-const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span','dt',lb(w)));li.appendChild(el('span','',w.t+'　（'+w.ref+'）'));li.appendChild(el('span','cd',w.p==='d'?(dd(w.d)===0?'今天':dd(w.d)+' 天後'):'本月內'));ul.appendChild(li)});
-box.appendChild(L.length?ul:el('p','sub','近期沒有已排定的事件。'));
-const od=open.filter(due).length;if(od){const p=el('p','warn','⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','','待追蹤日曆');a.href='calendar.html';p.appendChild(a);p.appendChild(document.createTextNode(' 查看。'));box.appendChild(p)}
-box.hidden=false})();
+const h=el('h3','',en?'Upcoming (Chinese notes)':'待追蹤事件');const lk=el('a','',en?'Full calendar →':'完整日曆 →');lk.href='calendar.html';h.appendChild(lk);box.appendChild(h);
+const ul=el('ul','ul');L.forEach(w=>{const li=el('li');li.appendChild(el('span','dt',lb(w)));li.appendChild(el('span','',w.t+'　（'+w.ref+'）'));li.appendChild(el('span','cd',w.p==='d'?(dd(w.d)===0?(en?'today':'今天'):(en?'in '+dd(w.d)+' d':dd(w.d)+' 天後')):(en?'this month':'本月內')));ul.appendChild(li)});
+box.appendChild(L.length?ul:el('p','sub',en?'Nothing scheduled soon.':'近期沒有已排定的事件。'));
+const od=open.filter(due).length;if(od){const p=el('p','warn',en?'⚠ '+od+' item(s) overdue — see the ':'⚠ 有 '+od+' 項已到期，請到 ');const a=el('a','',en?'calendar':'待追蹤日曆');a.href='calendar.html';p.appendChild(a);p.appendChild(document.createTextNode(en?'.':' 查看。'));box.appendChild(p)}
+box.hidden=false}
+function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
+lgb.textContent=tr('lg');lgb.lang=LANG==='en'?'zh-Hant':'en';lab();tick();renderHero(rows[0]);renderList(rows.slice(1));renderCmp();renderUp()}
+lgb.onclick=()=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('brief-lang',LANG)}catch(e){}renderAll()};
+renderAll();
 
 /* ---- 加到主畫面 ---- */
 (function(){const b=document.getElementById('ins'),h=document.getElementById('inh');let dp=null;
@@ -136,6 +157,6 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=fals
 addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
 if(ios)b.hidden=false;
 b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.finally(()=>{dp=null;b.hidden=true});return}
-h.textContent=ios?'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。';h.hidden=!h.hidden};
+const en=LANG==='en';h.textContent=ios?(en?'iPhone / iPad: tap the browser\'s Share button, choose "Add to Home Screen", then "Add".':'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。'):(en?'Use the browser menu: "Install app" or "Add to Home screen".':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。');h.hidden=!h.hidden};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script></body></html>

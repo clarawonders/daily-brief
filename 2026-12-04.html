@@ -300,4 +300,5 @@ if(wk)st.textContent='休市';else if(t<540){const r=540-t;st.textContent=`距�
 tick();setInterval(tick,1000);
 document.querySelectorAll('#s1 details.ev').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)document.querySelectorAll('#s1 details.ev').forEach(o=>{if(o!==d)o.open=false})}));
 addEventListener('keydown',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[1-7]$/.test(e.key)&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName))document.getElementById('s'+e.key).scrollIntoView()});
+document.querySelectorAll('a.lg').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('brief-lang',a.hreflang==='en'?'en':'zh')}catch(e){}}));
 </script></body></html>
