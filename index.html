@@ -155,6 +155,15 @@ a.ev:hover{transform:translateY(-1px);border-color:var(--ac);border-left-color:v
 #t3{font-size:16px;margin:30px 0 12px}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.hr{border-left:0;border-top:1px solid var(--ln)}}
 @media(max-width:480px){.mk{grid-template-columns:repeat(2,minmax(0,1fr))}.evg{gap:6px}.ev{grid-template-columns:30px minmax(0,1fr) auto;align-items:center;padding:8px 10px}.ev .st{grid-column:auto;margin:0}.ev code{padding:0}}
+
+.row .rd,.row .rs{text-decoration:none;color:inherit}
+.row.lnk:hover{background:var(--alt)}
+.row.lnk:hover .rs{color:var(--tx)}
+.rmid{min-width:0;display:grid;gap:6px}
+.rx{display:flex;flex-wrap:wrap;gap:6px}
+.rxl{font-size:12px;font-weight:700;text-decoration:none;color:var(--sd);border:1px solid var(--ln);background:var(--pn);border-radius:7px;padding:0 9px}
+.rxl:hover{border-color:var(--ac)}
+.rxl.cl{color:#fff;background:linear-gradient(135deg,#4a5cf0,#7c3aed);border-color:transparent}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
@@ -214,9 +223,11 @@ const evs=document.getElementById('evs');evs.textContent='';if(ev.length){const 
 ev.forEach(e=>{const k=el(ok?'a':'div','ev');if(ok)k.href=url+'#'+e.id;k.style.setProperty('--c',STC[e.c]||'var(--pd)');k.appendChild(el('code','',e.id));k.appendChild(el('b','',e.t));k.appendChild(stTag(e.c));g.appendChild(k)});evs.appendChild(g)}
 }
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
-rows.forEach(x=>{const e=E(x),url=e.url||x.url;const r=el(okUrl(url)?'a':'div','row'+(okUrl(url)?'':' off'));if(okUrl(url)){r.href=url;if(/^https:/.test(url)){r.target='_blank';r.rel='noopener'}}
-const d=el('div','rd');d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',wk(x.w||'')));r.appendChild(d);
-r.appendChild(el('div','rs',(e.summary||x.summary||x.title||'')+(LANG==='en'&&!x.en?' (中文)':'')));
+rows.forEach(x=>{const url=x.url,ok=okUrl(url);const r=el('div','row'+(ok?' lnk':' off'));
+const d=el(ok?'a':'div','rd');if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')));r.appendChild(d);
+const mid=el('div','rmid');const sm=el(ok?'a':'div','rs',x.summary||x.title||'');if(ok)sm.href=url;mid.appendChild(sm);
+const lk=(x.extra||[]).filter(l=>okUrl(l.u));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
+r.appendChild(mid);
 const m=el('div','rm');
 const cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;if(ct){const mb=el('div','mb');mb.title='查證 '+cc.查證+'・修正 '+cc.修正+'・待查 '+cc.待查;[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{if(cc[n]){const i=el('i');i.style.cssText='background:'+col+';flex:'+cc[n];mb.appendChild(i)}});m.appendChild(mb)}
 const gs=el('div','gs');(x.groups||[]).forEach(g=>{const i=el('i');i.style.background=g.s>0?'var(--up)':g.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(g.s)/3);i.title=g.n+' '+g.s;gs.appendChild(i)});m.appendChild(gs);r.appendChild(m);ar.appendChild(r)})}
