@@ -1,41 +1,76 @@
 <!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>每日盤前股票速覽｜首頁</title><meta name="description" content="台股盤前速覽：每日 10 大催化事件、族群熱力圖、美股隔夜與查核標註。"><meta property="og:type" content="website"><meta property="og:site_name" content="克拉拉漫遊筆記・每日盤前速覽"><meta property="og:title" content="每日盤前股票速覽"><meta property="og:description" content="台股盤前速覽：每日 10 大催化事件、族群熱力圖、美股隔夜與查核標註。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@clarawondersx"><meta name="twitter:title" content="每日盤前股票速覽"><meta name="twitter:description" content="台股盤前速覽：每日 10 大催化事件、族群熱力圖、美股隔夜與查核標註。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og.png">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="theme-color" content="#3b5bfd"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="盤前速覽"><meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--sd:#2f49d1;--up:#d92d45;--dn:#07875f;--glow:0 10px 30px -18px #26336b55;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-:root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--sd:#8fd8ff;--up:#ff6678;--dn:#3ddc9f;--glow:0 18px 40px -24px #000}
+/* layout: masthead → latest edition split (story | checks + sector heat) → focus tickers → tool tiles → today vs yesterday → archive timeline */
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--sd:#2f49d1;--up:#d92d45;--dn:#07875f;--ok:#3b5bfd;--fx:#e8870b;--pd:#a3abc2;--glow:0 14px 34px -22px #26336b66;--mono:"JetBrains Mono",ui-monospace,monospace;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--sd:#8fd8ff;--up:#ff6678;--dn:#3ddc9f;--ok:#6d83ff;--fx:#ffad4a;--pd:#4b5575;--glow:0 18px 40px -24px #000}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(900px 480px at 12% -5%,color-mix(in srgb,var(--ac) 18%,transparent),transparent 70%),radial-gradient(800px 420px at 95% 0,color-mix(in srgb,var(--ac2) 13%,transparent),transparent 70%),var(--bg);min-height:100vh;color:var(--tx);font:15px/1.7 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-.w{max-width:960px;margin:auto;padding:28px 16px 48px}
-.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.top h1{margin:0 auto 0 0;font-size:25px;font-weight:900;letter-spacing:.04em}
-#ck{font-size:13px;color:var(--mu)}
-button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:2px 14px;cursor:pointer}
+body{margin:0;background:radial-gradient(900px 480px at 12% -5%,color-mix(in srgb,var(--ac) 16%,transparent),transparent 70%),radial-gradient(800px 420px at 95% 0,color-mix(in srgb,var(--ac2) 12%,transparent),transparent 70%),var(--bg);min-height:100vh;color:var(--tx);font:15px/1.7 "Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:1040px;margin:auto;padding-block:26px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0 auto 0 0;font-size:24px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.top h1::before{content:"";width:12px;height:26px;border-radius:4px;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+#ck{font:500 12.5px var(--mono);color:var(--mu)}
+button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:3px 13px;cursor:pointer}
+button:hover{border-color:var(--ac)}
 a:focus-visible,button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
-.sub{color:var(--mu);margin:4px 0 22px}
-.hero{display:block;text-decoration:none;color:inherit;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:24px;box-shadow:var(--glow);transition:border-color .15s}
+.sub{color:var(--mu);margin:2px 0 20px;font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);text-decoration:none;color:inherit;background:var(--pn);border:1px solid var(--ln);border-radius:20px;box-shadow:var(--glow);overflow:hidden;transition:border-color .15s}
 a.hero:hover{border-color:var(--ac)}
-.tag{display:inline-block;color:#fff;background:linear-gradient(135deg,#4a5cf0,#0b7fa8);border-radius:8px;padding:0 11px;font-size:12.5px}
-.hero h2{margin:12px 0 4px;font-size:21px;line-height:1.45}.hero p{margin:0;color:var(--mu)}
-.chips{margin-top:12px}
-.chip{display:inline-block;border:1px solid var(--ln);background:var(--alt);border-radius:8px;padding:1px 11px;margin:5px 6px 0 0;font-size:12.5px}
-.chip.up{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent);background:color-mix(in srgb,var(--up) 9%,transparent);font-weight:700}
-.chip.dn{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent);background:color-mix(in srgb,var(--dn) 9%,transparent);font-weight:700}
-a.chip{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent);padding:5px 14px}
-a.chip:hover{background:color-mix(in srgb,var(--ac) 20%,transparent)}
-.go{display:inline-block;margin-top:18px;color:var(--sd);font-weight:700}
-h3{font-size:16.5px;margin:32px 0 10px}
+.hl{padding:24px 26px;min-width:0}
+.hr{padding:22px 24px;background:var(--alt);border-left:1px solid var(--ln);display:grid;gap:16px;align-content:start;min-width:0}
+.dt{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tag{display:inline-block;color:#fff;background:linear-gradient(135deg,#4a5cf0,#0b7fa8);border-radius:7px;padding:0 10px;font-size:12px;align-self:center}
+.dt b{font:700 40px/1 var(--mono);letter-spacing:-.02em}
+.dt i{font-style:normal;color:var(--mu);font-size:14px}
+.hero h2{margin:12px 0 6px;font-size:19px;line-height:1.45}
+.hero p{margin:0;color:var(--mu);font-size:14.5px}
+.go{display:inline-flex;margin-top:16px;color:#fff;background:var(--ac);border-radius:10px;padding:6px 16px;font-weight:700;font-size:14px}
+a.hero:hover .go{filter:brightness(1.08)}
+h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;color:var(--mu);font-weight:700}
+.tally{display:flex;height:10px;border-radius:5px;overflow:hidden;gap:2px}
+.tally i{display:block}
+.tl{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:6px;color:var(--mu)}
+.tl b{font:700 15px var(--mono);color:var(--tx);margin-right:3px}
+.tl span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--c);margin-right:6px}
+.heat{display:grid;gap:5px}
+.hb{display:grid;grid-template-columns:minmax(0,1fr) 120px 30px;align-items:center;gap:8px;font-size:13px}
+.hb span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .tr{position:relative;height:9px;background:color-mix(in srgb,var(--mu) 14%,transparent);border-radius:5px}
+.hb .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mu);opacity:.5}
+.hb .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
+.hb b{font:700 13px var(--mono);text-align:right}
+.u{color:var(--up)}.d{color:var(--dn)}.z{color:var(--mu)}
+.fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 26px;border-top:1px solid var(--ln)}
+.fc h4{margin:0 8px 0 0}
+.tk{font:500 12.5px var(--mono);border:1px solid var(--ln);background:var(--pn);border-radius:7px;padding:1px 9px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+.tile:hover{border-color:var(--ac);transform:translateY(-1px)}
+.tile b{font-size:14.5px}.tile small{color:var(--mu);font-size:12px}
+h3{font-size:16px;margin:32px 0 10px;display:flex;align-items:center;gap:8px}
 .list{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:var(--glow)}
-.row{display:flex;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit}.row:last-child{border:0}
-a.row:hover{background:var(--alt)}.row b{min-width:96px;color:var(--sd)}.row span{flex:1}.row i{font-style:normal;color:var(--mu);font-size:12.5px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit}.row:last-child{border:0}
+a.row:hover{background:var(--alt)}
+.rd b{display:block;font:700 18px/1.1 var(--mono);color:var(--sd)}.rd i{font-style:normal;font-size:12px;color:var(--mu)}
+.rs{font-size:13.5px;color:var(--tx);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rm{display:grid;gap:5px;justify-items:end}
+.dots{display:flex;gap:3px}.dots i{width:8px;height:8px;border-radius:2px;background:var(--c)}
+.gs{display:flex;gap:3px}.gs i{width:16px;height:8px;border-radius:3px}
 .row.off{color:var(--mu)}
 .note{margin-top:22px;padding:12px 16px;border:1px dashed var(--ln);border-radius:12px;color:var(--mu);font-size:13px}
 footer{margin-top:28px;color:var(--mu);font-size:12.5px}
+.chips{margin-top:8px}
+.chip{display:inline-block;border:1px solid var(--ln);background:var(--alt);border-radius:8px;padding:1px 10px;margin:4px 6px 0 0;font-size:12.5px}
+.chip.up{color:var(--up);border-color:color-mix(in srgb,var(--up) 45%,transparent);background:color-mix(in srgb,var(--up) 9%,transparent);font-weight:700}
+.chip.dn{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent);background:color-mix(in srgb,var(--dn) 9%,transparent);font-weight:700}
+.blk{margin-top:28px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:16px 20px;box-shadow:var(--glow)}
+.blk h3{margin:0 0 8px;font-size:16px}
+.kv{display:grid;grid-template-columns:110px minmax(0,1fr);gap:4px 10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--ln);font-size:13.5px}.kv:first-of-type{border:0}
+.kv>b{color:var(--mu);font-weight:500}.kv>div{min-width:0}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.hr{border-left:0;border-top:1px solid var(--ln)}.fc{padding:12px 20px}.hl{padding:20px}.row{grid-template-columns:64px minmax(0,1fr)}.rm{display:none}.kv{grid-template-columns:1fr}.dt b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.blk{margin-top:16px;background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 18px;box-shadow:var(--glow)}
-.blk h3{margin:0 0 6px;font-size:16px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}.blk h3 a{font-size:12.5px;font-weight:400;color:var(--sd);text-decoration:none}
-.kv{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:baseline;margin:4px 0;font-size:13.5px}.kv>b{min-width:92px;color:var(--mu);font-weight:500}
-.ul{list-style:none;margin:0;padding:0}.ul li{display:flex;gap:12px;padding:7px 0;border-bottom:1px solid var(--ln);font-size:13.5px;align-items:baseline}.ul li:last-child{border:0}.ul .dt{min-width:72px;color:var(--sd);font-weight:700}.ul .cd{margin-left:auto;color:var(--mu);white-space:nowrap;font-size:12.5px}
-.warn{color:var(--up);font-size:13px;margin:6px 0 0}.warn a{color:inherit}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="lg" type="button" lang="en">EN</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
@@ -64,16 +99,25 @@ const gname=n=>LANG==='en'?(GN[n]||n):n;
 const code=s=>String(s).split(' ').pop();
 function sname(s){if(LANG!=='en')return s;const c=code(s);for(const d of DAYS){const f=(d.en&&d.en.focus)||[];const m=f.find(z=>code(z)===c);if(m)return m}return SN[c]?SN[c]+' '+c:s}
 function wk(w){return LANG==='en'?(WK[w]||w):w}
-function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub',tr('none')));return}
+function cnt(e){const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o}
+const CL={查證:['var(--ok)','Verified'],修正:['var(--fx)','Corrected'],待查:['var(--pd)','Unchecked']};
+function renderHero(x){hero.textContent='';if(!x){hero.appendChild(el('p','sub',tr('none')));return}const en=LANG==='en';
 const e=E(x),url=e.url||x.url;const a=el(okUrl(url)?'a':'div','hero');if(okUrl(url)){a.href=url;if(/^https:/.test(url)){a.target='_blank';a.rel='noopener'}}
-a.appendChild(el('span','tag',tr('latest')));a.appendChild(el('h2','',LANG==='en'?fmt(x.d)+' ('+wk(x.w)+') '+(e.title||tr('dflt')):fmt(x.d)+'（'+(x.w||'')+'）'+(x.title||tr('dflt'))));
-const sm=e.summary||x.summary;if(sm)a.appendChild(el('p','',sm));
-if(x.groups&&x.groups.length)a.appendChild(chips(x.groups.map(g=>({n:gname(g.n),s:(g.s>0?'+':'')+g.s})),t=>parseInt(t.s)>0?'up':parseInt(t.s)<0?'dn':''));
-const fc=e.focus||(x.focus||[]).map(sname);if(fc.length)a.appendChild(chips(fc));
-a.appendChild(el('span','go',tr('go')));hero.appendChild(a);const ex=e.extra||x.extra;if(ex&&ex.length){const w=el('div','chips');ex.forEach(l=>{const k=el('a','chip',l.t);k.href=l.u;k.style.cssText='text-decoration:none;color:inherit';w.appendChild(k)});hero.appendChild(w)}}
+const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',wk(x.w||'')+' · '+x.d.slice(0,4)));L.appendChild(dt);
+L.appendChild(el('h2','',en?(e.title||tr('dflt')):(x.title||tr('dflt'))));const sm=e.summary||x.summary;if(sm)L.appendChild(el('p','',sm));L.appendChild(el('span','go',tr('go')));a.appendChild(L);
+const Rt=el('div','hr');const c=cnt(x.events),tot=c.查證+c.修正+c.待查;
+if(x.groups&&x.groups.length){const b=el('div');b.appendChild(el('h4','',en?'SECTOR HEAT':'族群方向'));const h=el('div','heat'),mx=Math.max(2,...x.groups.map(g=>Math.abs(g.s)));
+x.groups.forEach(g=>{const r=el('div','hb');r.appendChild(el('span','',gname(g.n)));const tr_=el('span','tr'),i=el('i'),w=Math.abs(g.s)/mx*50;i.style.cssText=g.s>=0?'left:50%;width:'+w+'%;background:var(--up)':'right:50%;width:'+w+'%;background:var(--dn)';tr_.appendChild(i);r.appendChild(tr_);r.appendChild(el('b',g.s>0?'u':g.s<0?'d':'z',(g.s>0?'+':'')+g.s));h.appendChild(r)});b.appendChild(h);Rt.appendChild(b)}
+a.appendChild(Rt);
+const fc=e.focus||(x.focus||[]).map(sname);if(fc.length){const f=el('div','fc');f.appendChild(el('h4','',en?'FOCUS':'焦點個股'));fc.forEach(z=>f.appendChild(el('span','tk',z)));a.appendChild(f)}
+hero.appendChild(a);
+const ex=e.extra||x.extra;if(ex&&ex.length){const w=el('div','tiles');ex.forEach(l=>{if(!okUrl(l.u))return;const k=el('a','tile');k.href=l.u;const m=String(l.t).match(/^(\S+)\s+(.*)$/);k.appendChild(el('b','',l.t));k.appendChild(el('small','',LANG==='en'?'Open →':'開啟 →'));w.appendChild(k)});hero.appendChild(w)}}
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 rows.forEach(x=>{const e=E(x),url=e.url||x.url;const r=el(okUrl(url)?'a':'div','row'+(okUrl(url)?'':' off'));if(okUrl(url)){r.href=url;if(/^https:/.test(url)){r.target='_blank';r.rel='noopener'}}
-r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',(e.summary||x.summary||x.title||'')+(LANG==='en'&&!x.en?' (中文)':'')));r.appendChild(el('i','',wk(x.w||'')+' ›'));ar.appendChild(r)})}
+const d=el('div','rd');d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',wk(x.w||'')));r.appendChild(d);
+r.appendChild(el('div','rs',(e.summary||x.summary||x.title||'')+(LANG==='en'&&!x.en?' (中文)':'')));
+const m=el('div','rm');
+const gs=el('div','gs');(x.groups||[]).forEach(g=>{const i=el('i');i.style.background=g.s>0?'var(--up)':g.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(g.s)/3);i.title=g.n+' '+g.s;gs.appendChild(i)});m.appendChild(gs);r.appendChild(m);ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
 {d:'2026-12-05',w:'週六',title:'盤前決策儀表板',url:'2026-12-05.html',
@@ -128,8 +172,8 @@ function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.va
 function renderCmp(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;const en=LANG==='en';
 const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
 box.appendChild(el('h3','',en?'Today vs yesterday ('+fmt(t.d).slice(5)+' vs '+fmt(y.d).slice(5)+')':'今天 vs 昨天（'+fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)+'）'));
-function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));if(!items.length)k.appendChild(el('span','','—'));else items.forEach(x=>k.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));box.appendChild(k)}
-const cnt=e=>{const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o},a=cnt(y.events),b=cnt(t.events),q=o=>en?o.查證+' verified · '+o.修正+' corrected · '+o.待查+' unchecked':'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
+function row(l,items,cls){const k=el('div','kv');k.appendChild(el('b','',l));const v=el('div');if(!items.length)v.appendChild(el('span','','—'));else items.forEach(x=>v.appendChild(el('span','chip'+(cls?' '+cls(x):''),typeof x==='string'?x:x.t)));k.appendChild(v);box.appendChild(k)}
+const a=cnt(y.events),b=cnt(t.events),q=o=>en?o.查證+' verified · '+o.修正+' corrected · '+o.待查+' unchecked':'查證 '+o.查證+'・修正 '+o.修正+'・待查 '+o.待查;
 row(en?'Checks':'查核結果',[(en?'Yesterday ':'昨日 ')+q(a),(en?'Today ':'今日 ')+q(b)]);
 const gm=g=>{const m={};(g||[]).forEach(x=>m[GK[x.n]||x.n]=x);return m},gy=gm(y.groups),gt=gm(t.groups);
 row(en?'Shared sectors':'共同族群',Object.keys(gt).filter(k=>gy[k]).map(k=>{const d=gt[k].s-gy[k].s;return{t:gname(gt[k].n)+' '+fs(gy[k].s)+' → '+fs(gt[k].s)+(d?(en?' ('+fs(d)+')':'（'+fs(d)+'）'):(en?' (flat)':'（持平）')),d}}),x=>x.d>0?'up':x.d<0?'dn':'');
