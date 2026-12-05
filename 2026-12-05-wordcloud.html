@@ -91,7 +91,7 @@ h1{font-size:clamp(22px,3.4vw,38px);font-weight:900;letter-spacing:.02em;margin-
   box-shadow:0 0 28px -4px var(--c),inset 0 0 30px -18px var(--c);
 }
 #panel.left{right:auto;left:24px;transform:translate(-36px,-50%)}
-#panel.show{opacity:1;transform:translate(0,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
 .p-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .badge{font:700 11px/1 var(--mono);letter-spacing:.08em;color:#0B0F19;background:var(--c);padding:5px 8px;border-radius:2px;box-shadow:0 0 12px var(--c)}
 .wt{font:400 11px/1 var(--mono);color:#94A3B8}.wt b{color:var(--c);font-size:16px}
@@ -579,11 +579,12 @@ function render(){
       `left:${r.cx+offX-r.tw/2}px;top:${r.cy+offY-r.th/2}px;width:${r.tw}px;height:${r.th}px;`+
       `font-size:${r.size}px;--c:${d.color};--r:${r.rot?-90:0}deg;--d:${(i*0.03).toFixed(2)}s;`;
     el.addEventListener('click',e=>{e.stopPropagation(); pin(d,el)});
-    el.addEventListener('focus',()=>show(d,el));
-    el.addEventListener('blur',()=>{ if(!pinned) hide() });
+    el.addEventListener('focus',()=>{ if(!pinned) show(d,el) });
+    el.addEventListener('blur',()=>{ if(!pinned && !panel.matches(':hover')) later() });
     if(canHover){
-      el.addEventListener('mouseenter',()=>show(d,el));
-      el.addEventListener('mouseleave',()=>{ if(!pinned) hide() });
+      el.addEventListener('mouseenter',()=>{ clearTimeout(hideT); clearTimeout(swT); if(pinned) return;
+        if(panel.classList.contains('show') && activeEl!==el) swT=setTimeout(()=>show(d,el),220); else show(d,el); });
+      el.addEventListener('mouseleave',()=>{ clearTimeout(swT); if(!pinned) later() });
     }
     stage.appendChild(el);
   });
@@ -626,6 +627,11 @@ function pin(d,el){
 document.addEventListener('click',()=>{ pinned=false; hide(); });
 $('close').addEventListener('click',e=>{ e.stopPropagation(); pinned=false; hide(); });
 panel.addEventListener('click',e=>e.stopPropagation());
+/* 滑鼠可移進面板：離開關鍵字後延遲收起，移進面板就保留；途中經過其他詞要停一下才切換 */
+let hideT,swT;
+function later(){ clearTimeout(hideT); hideT=setTimeout(()=>{ if(!pinned && !panel.matches(':hover')) hide() },320) }
+panel.addEventListener('mouseenter',()=>{ clearTimeout(hideT); clearTimeout(swT) });
+panel.addEventListener('mouseleave',()=>{ if(!pinned) later() });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ pinned=false; hide(); } });
 
 /* ---------- 圖例 / 聚焦篩選 ---------- */
