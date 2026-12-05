@@ -44,6 +44,18 @@ h1 small{font-size:.5em;color:var(--mu);font-weight:700;margin-left:8px}
 .v.n{color:var(--mu);background:var(--chip)}
 .hint{color:var(--mu);font-size:15px;margin:0}
 @media (max-width:600px){#c{height:72vh}}
+
+.w{max-width:1280px}
+.main{display:grid;gap:14px;min-width:0}.lft{display:grid;gap:14px;min-width:0}
+.px{display:none;position:absolute;top:10px;right:12px;border:1px solid var(--ln);background:var(--pn);color:var(--mu);border-radius:50%;width:32px;height:32px;font-size:15px;cursor:pointer}
+#p{position:relative}
+@media (min-width:900px){.main{grid-template-columns:minmax(0,1fr) 400px;align-items:start}
+#p{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;overscroll-behavior:contain}#p h2{font-size:20px}}
+@media (max-width:899px){
+#p{position:fixed;left:0;right:0;bottom:0;z-index:50;max-height:72vh;overflow:auto;overscroll-behavior:contain;border-radius:18px 18px 0 0;border-bottom:0;box-shadow:0 -12px 40px -12px #0007;transform:translateY(105%);transition:transform .25s ease;padding:22px 18px calc(18px + env(safe-area-inset-bottom,0px))}
+#p.open{transform:none}#p::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--ln)}
+#p h2{padding-right:40px}.px{display:block}
+#sh{position:fixed;inset:0;z-index:40;background:#0006}}
 footer{font-size:12.5px;color:var(--mu);line-height:1.6}
 </style></head><body>
 <div class="w">
@@ -51,6 +63,7 @@ footer{font-size:12.5px;color:var(--mu);line-height:1.6}
 <header><h1><span data-i="h1">X 熱詞雲</span><small id="dt"></small></h1><div class="meta" id="mt"></div></header>
 <div class="bar" id="days"><span class="lab" data-i="date">日期</span></div>
 <div class="bar" id="tms"><span class="lab" data-i="time">時間</span></div>
+<div class="main"><div class="lft">
 <div class="card" id="c" role="group" aria-label="熱詞，點一下看貼文"></div>
 <div class="bar"><span class="lab" data-i="color">顏色</span>
 <button class="chip" data-f="all" aria-pressed="true" data-i="all">全部</button>
@@ -58,7 +71,9 @@ footer{font-size:12.5px;color:var(--mu);line-height:1.6}
 <button class="chip" data-f="d" aria-pressed="false" style="--c:var(--dn)"><i></i><span data-i="fd">偏空多於偏多</span></button>
 <button class="chip" data-f="n" aria-pressed="false" style="--c:var(--nt)"><i></i><span data-i="fn">中性／持平</span></button>
 <span class="lab" style="margin-left:auto" data-i="size">字越大＝越多帳號提到</span></div>
-<section class="card" id="p" aria-live="polite"></section>
+</div>
+<section class="card" id="p" aria-live="polite"></section></div>
+<div id="sh" hidden></div>
 <footer data-i="foot">資料：Grok 撈取的 X 貼文，不定時更新，每次更新加一筆，保留最近 7 天，先選日期再選時間。帳號數以「提到該詞的帳號」計，同一帳號只算一次；多空以每個帳號在該詞的主要看法計。X 說法未經查證，觀點歸原作者。本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer>
 </div>
 <script>
@@ -82,14 +97,18 @@ for(let i=0;i<30000&&!ok;i++){const a=i*.12,r=a*1.0;const x=cw/2+r*Math.cos(a)*(
 if(x<8||y<8||x+bw>cw-8||y+bh>ch-8)continue;
 if(placed.every(p=>x+bw+4<p.x||p.x+p.w+4<x||y+bh+2<p.y||p.y+p.h+2<y)){b.style.left=x+'px';b.style.top=y+'px';placed.push({x,y,w:bw,h:bh});ok=true}}}
 if(!ok){b.remove();return}
-b.onclick=()=>show(idx);btns[idx]=b});apply()}
+b.onclick=()=>show(idx,1);btns[idx]=b});apply()}
 function apply(){btns.forEach((b,i)=>{if(!b)return;b.classList.toggle('dim',flt!=='all'&&D[i].s!==flt);b.classList.toggle('on',i===sel)})}
 function esc(s){return s.replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
-function show(i){sel=i;apply();const o=D[i],t=o.c['偏多']+o.c['中性']+o.c['偏空'];
+function show(i,open){sel=i;apply();const o=D[i],t=o.c['偏多']+o.c['中性']+o.c['偏空'];
 const vc={'偏多':'u','偏空':'d','中性':'n'};
-P.innerHTML=`<h2>${esc(EN()?o.te:o.t)}<span>${o.n} ${tt('acc')}・${o.p.length} ${tt('posts')}・${tt('bull')} ${o.c['偏多']}／${tt('neu')} ${o.c['中性']}／${tt('bear')} ${o.c['偏空']}</span></h2>
+P.innerHTML=`<button class="px" type="button" aria-label="close">✕</button><h2>${esc(EN()?o.te:o.t)}<span>${o.n} ${tt('acc')}・${o.p.length} ${tt('posts')}・${tt('bull')} ${o.c['偏多']}／${tt('neu')} ${o.c['中性']}／${tt('bear')} ${o.c['偏空']}</span></h2>
 <div class="sb"><i style="width:${o.c['偏多']/t*100}%;background:var(--up)"></i><i style="width:${o.c['中性']/t*100}%;background:var(--mu)"></i><i style="width:${o.c['偏空']/t*100}%;background:var(--dn)"></i></div>
-<ul class="ps">${o.p.map(p=>`<li><div class="h"><b>@${esc(p.a)}</b><span>${esc(String(p.t).slice(5).replace('-','/'))}</span><span class="v ${vc[p.v]||'n'}">${esc(tt(vl[p.v]||'neu'))}</span></div><p>${esc(EN()?p.xe:p.x)}</p>${/^https:\/\/x\.com\//.test(p.u)?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${tt('orig')}</a>`:''}</li>`).join('')}</ul>`}
+<ul class="ps">${o.p.map(p=>`<li><div class="h"><b>@${esc(p.a)}</b><span>${esc(String(p.t).slice(5).replace('-','/'))}</span><span class="v ${vc[p.v]||'n'}">${esc(tt(vl[p.v]||'neu'))}</span></div><p>${esc(EN()?p.xe:p.x)}</p>${/^https:\/\/x\.com\//.test(p.u)?`<a href="${esc(p.u)}" target="_blank" rel="noopener">${tt('orig')}</a>`:''}</li>`).join('')}</ul>`;P.querySelector('.px').onclick=closeSh;P.scrollTop=0;if(open&&mob())openSh()}
+const sh=document.getElementById('sh'),mob=()=>matchMedia('(max-width:899px)').matches;
+function openSh(){P.classList.add('open');sh.hidden=false;document.body.style.overflow='hidden'}
+function closeSh(){P.classList.remove('open');sh.hidden=true;document.body.style.overflow=''}
+sh.onclick=closeSh;addEventListener('keydown',e=>{if(e.key==='Escape')closeSh()});
 document.querySelectorAll('.chip[data-f]').forEach(b=>b.onclick=()=>{flt=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));apply()});
 function pick(dk){cur=dk;D=DAYS[dk].d;sel=null;document.getElementById('dt').textContent=dk.replace(/-/g,'/');document.getElementById('mt').textContent=(EN()?DAYS[dk].meta_en:DAYS[dk].meta)+'・'+tt('upd')+DAYS[dk].upd;
 document.querySelectorAll('#days .chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===dk0(dk)));
