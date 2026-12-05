@@ -71,6 +71,7 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 .kv>b{color:var(--mu);font-weight:500}.kv>div{min-width:0}
 @media(max-width:720px){.hero{grid-template-columns:1fr}.hr{border-left:0;border-top:1px solid var(--ln)}.fc{padding:12px 20px}.hl{padding:20px}.row{grid-template-columns:64px minmax(0,1fr)}.rm{display:none}.kv{grid-template-columns:1fr}.dt b{font-size:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.xl{margin:6px 0 0;font-size:12.5px}.xl a{color:var(--mu);text-decoration:none;border-bottom:1px dotted var(--mu)}.xl a:hover{color:var(--ac);border-color:var(--ac)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="lg" type="button" lang="en">EN</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
@@ -80,7 +81,7 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
-<footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
+<footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer><p class="xl"><a id="t6" href="x-hotwords.html">X 熱詞雲（不定時更新）→</a></p></div>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -88,8 +89,8 @@ function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.t
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 let LANG='zh';try{LANG=localStorage.getItem('brief-lang')==='en'?'en':'zh'}catch(e){}
-const T={zh:{t1:'每日盤前股票速覽',t2:'每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'本頁為資訊整理，非投資建議。由 Claude 協助整理。',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'每日盤前股票速覽｜首頁'},
-en:{t1:'Daily Pre-market Brief',t2:'Catalysts, sector heat and watchlists before the Taiwan open — on one page.',t3:'Archive',t4:'Older editions are in Chinese only. English dashboards ran 2026/12/04–12/05; from 12/05 the English edition is the X chatter page (dashboards stay in Chinese).',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open →',older:'No earlier editions',title:'Daily Pre-market Brief | Home'}};
+const T={zh:{t1:'每日盤前股票速覽',t2:'每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'本頁為資訊整理，非投資建議。由 Claude 協助整理。',t6:'X 熱詞雲（不定時更新）→',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'每日盤前股票速覽｜首頁'},
+en:{t1:'Daily Pre-market Brief',t2:'Catalysts, sector heat and watchlists before the Taiwan open — on one page.',t3:'Archive',t4:'Older editions are in Chinese only. English dashboards ran 2026/12/04–12/05; from 12/05 the English edition is the X chatter page (dashboards stay in Chinese).',t6:'X Hot Words (updated irregularly) →',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open →',older:'No earlier editions',title:'Daily Pre-market Brief | Home'}};
 const tr=k=>T[LANG][k];
 const WK={'週一':'Mon','週二':'Tue','週三':'Wed','週四':'Thu','週五':'Fri','週六':'Sat','週日':'Sun'};
 const GN={'代工／ASIC／封測':'Foundry / ASIC / OSAT','ASIC／先進封裝':'ASIC / adv. packaging','MLCC／ABF':'MLCC / ABF','燃料電池／電力':'Fuel cells / power','電力／散熱':'Power / cooling','太空算力／綠能':'Space compute / green energy','記憶體':'Memory','伺服器／連接':'Servers / connectivity','伺服器／合規':'Servers / compliance','光通訊／CPO':'Optical / CPO','光通訊／矽光子／CPO':'Optical / SiPh / CPO','ASIC／封裝':'ASIC / packaging','消費電子／PA':'Consumer / PA','消費電子／平價手機 PA':'Consumer / budget-phone PA','被動元件／MLCC':'Passives / MLCC','光通訊／PQC':'Optical / PQC','CCL／玻纖':'CCL / glass fabric','測試／封測':'Test / packaging','總經／利率':'Macro / rates'};
@@ -185,7 +186,7 @@ row(en?'New events':'全新事件',ev.filter(e=>!tp[1].has(e.k)).map(et));
 const fy=(y.focus||[]).map(code),ft=(t.focus||[]).map(code),lbl=c=>{const s=(t.focus||[]).concat(y.focus||[]).find(z=>code(z)===c);return en?sname(s):s};
 row(en?'Focus kept':'焦點個股延續',ft.filter(x=>fy.includes(x)).map(lbl));row(en?'Focus added':'焦點個股新增',ft.filter(x=>!fy.includes(x)).map(lbl));row(en?'Focus removed':'焦點個股移出',fy.filter(x=>!ft.includes(x)).map(lbl));
 box.appendChild(el('p','sub',en?'Continuing events are matched by topic code and counted in editions; sectors are merged by theme (e.g. "space compute / green energy" and "power / cooling" count as one).':'延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false}
-function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
+function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','t6','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
 lgb.textContent=tr('lg');lgb.lang=LANG==='en'?'zh-Hant':'en';lab();tick();renderHero(rows[0]);renderList(rows.slice(1));renderCmp()}
 lgb.onclick=()=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('brief-lang',LANG)}catch(e){}renderAll()};
 renderAll();
