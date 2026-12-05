@@ -164,13 +164,13 @@ a.ev:hover{transform:translateY(-1px);border-color:var(--ac);border-left-color:v
 .rxl{font-size:12px;font-weight:700;text-decoration:none;color:var(--sd);border:1px solid var(--ln);background:var(--pn);border-radius:7px;padding:0 9px}
 .rxl:hover{border-color:var(--ac)}
 .rxl.cl{color:#fff;background:linear-gradient(135deg,#4a5cf0,#7c3aed);border-color:transparent}
+.go2.cdb{color:var(--sd);border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--pn))}
 </style></head><body><div class="w">
-<div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
+<div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
 <div class="note" id="inh" hidden></div>
 <div class="mk" id="mk" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
-<div id="evs"></div>
 <div class="blk" id="cmp" hidden></div>
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
@@ -210,7 +210,7 @@ const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('late
 L.appendChild(el('h2','',x.title||tr('dflt')));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
-const acts=el('div','acts');if(ok){const g=el('a','go',tr('go'));g.href=url;acts.appendChild(g)}
+const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 台股卡');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go',tr('go'));g.href=url;acts.appendChild(g)}
 (x.extra||[]).forEach(l=>{if(!okUrl(l.u))return;const k=el('a','go2',l.t);k.href=l.u;acts.appendChild(k)});L.appendChild(acts);a.appendChild(L);
 const Rt=el('div','hr');const c=cnt(ev),tot=c.查證+c.修正+c.待查;
 if(tot){const b=el('div');b.appendChild(el('h4','','查核結果'));const k=el('div','ck');const sv=el('div');sv.innerHTML=ring(c);k.appendChild(sv);const lg=el('div','lg2');[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{const s=el('span','',n);s.style.setProperty('--c',col);s.appendChild(el('b','',String(c[n])));lg.appendChild(s)});k.appendChild(lg);b.appendChild(k);Rt.appendChild(b)}
@@ -219,21 +219,19 @@ x.groups.forEach(g=>{const r=el('div','hb');r.appendChild(el('span','',g.n));con
 a.appendChild(Rt);
 const fc=x.focus||[];if(fc.length){const f=el('div','fc');f.appendChild(el('h4','','焦點個股'));fc.forEach(z=>{const p=String(z).split(' '),cd=p.pop();const t=el('span','tk',p.join(' '));t.appendChild(el('i','',cd));f.appendChild(t)});a.appendChild(f)}
 hero.appendChild(a);
-const evs=document.getElementById('evs');evs.textContent='';if(ev.length){const hd=el('div','sec');hd.appendChild(el('h3','',(ev.length)+' 大催化事件'));hd.appendChild(el('small','','點卡片看原因與查核'));evs.appendChild(hd);const g=el('div','evg');
-ev.forEach(e=>{const k=el(ok?'a':'div','ev');if(ok)k.href=url+'#'+e.id;k.style.setProperty('--c',STC[e.c]||'var(--pd)');k.appendChild(el('code','',e.id));k.appendChild(el('b','',e.t));k.appendChild(stTag(e.c));g.appendChild(k)});evs.appendChild(g)}
 }
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 rows.forEach(x=>{const url=x.url,ok=okUrl(url);const r=el('div','row'+(ok?' lnk':' off'));
 const d=el(ok?'a':'div','rd');if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')));r.appendChild(d);
 const mid=el('div','rmid');const sm=el(ok?'a':'div','rs',x.summary||x.title||'');if(ok)sm.href=url;mid.appendChild(sm);
-const lk=(x.extra||[]).filter(l=>okUrl(l.u));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
+const lk=(okUrl(x.card)?[{t:'🖼 台股卡',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
 r.appendChild(mid);
 const m=el('div','rm');
 const cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;if(ct){const mb=el('div','mb');mb.title='查證 '+cc.查證+'・修正 '+cc.修正+'・待查 '+cc.待查;[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{if(cc[n]){const i=el('i');i.style.cssText='background:'+col+';flex:'+cc[n];mb.appendChild(i)}});m.appendChild(mb)}
 const gs=el('div','gs');(x.groups||[]).forEach(g=>{const i=el('i');i.style.background=g.s>0?'var(--up)':g.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(g.s)/3);i.title=g.n+' '+g.s;gs.appendChild(i)});m.appendChild(gs);r.appendChild(m);ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
-{d:'2026-12-05',w:'週六',title:'盤前決策儀表板',url:'2026-12-05.html',
+{d:'2026-12-05',w:'週六',title:'盤前決策儀表板',url:'2026-12-05.html',card:'2026-12-05-card.html',
  mkt:[{n:'加權指數 12/04',v:'40,963',p:-2.57},{n:'費半 12/04',p:-6.40,x:'AI 晶片賣壓'},{n:'輝達 NVDA',p:-7.81,x:'10-Q 延遲'},{n:'那指 12/04',v:'24,187',p:-2.4},{n:'10 年期美債',v:'5.01%',x:'非農後回落'}],
  mktNote:'12/04 收盤靜態數據；下一個台股交易日 12/07（一）。',
  top:['E01','E02','E09'],
