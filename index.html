@@ -210,7 +210,7 @@ const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('late
 L.appendChild(el('h2','',x.title||tr('dflt')));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
-const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 台股卡');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go',tr('go'));g.href=url;acts.appendChild(g)}
+const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 今日重點圖');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go',tr('go'));g.href=url;acts.appendChild(g)}
 (x.extra||[]).forEach(l=>{if(!okUrl(l.u))return;const k=el('a','go2',l.t);k.href=l.u;acts.appendChild(k)});L.appendChild(acts);a.appendChild(L);
 const Rt=el('div','hr');const c=cnt(ev),tot=c.查證+c.修正+c.待查;
 if(tot){const b=el('div');b.appendChild(el('h4','','查核結果'));const k=el('div','ck');const sv=el('div');sv.innerHTML=ring(c);k.appendChild(sv);const lg=el('div','lg2');[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{const s=el('span','',n);s.style.setProperty('--c',col);s.appendChild(el('b','',String(c[n])));lg.appendChild(s)});k.appendChild(lg);b.appendChild(k);Rt.appendChild(b)}
@@ -224,7 +224,7 @@ function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('
 rows.forEach(x=>{const url=x.url,ok=okUrl(url);const r=el('div','row'+(ok?' lnk':' off'));
 const d=el(ok?'a':'div','rd');if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')));r.appendChild(d);
 const mid=el('div','rmid');const sm=el(ok?'a':'div','rs',x.summary||x.title||'');if(ok)sm.href=url;mid.appendChild(sm);
-const lk=(okUrl(x.card)?[{t:'🖼 台股卡',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
+const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
 r.appendChild(mid);
 const m=el('div','rm');
 const cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;if(ct){const mb=el('div','mb');mb.title='查證 '+cc.查證+'・修正 '+cc.修正+'・待查 '+cc.待查;[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{if(cc[n]){const i=el('i');i.style.cssText='background:'+col+';flex:'+cc[n];mb.appendChild(i)}});m.appendChild(mb)}
@@ -236,14 +236,14 @@ const DAYS=[
  mktNote:'12/04 收盤靜態數據；下一個台股交易日 12/07（一）。',
  top:['E01','E02','E09'],
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-05-wordcloud.html'},{t:'🔗 供應鏈關係圖',u:'2026-12-05-chain.html'}],
- summary:'輝達 10-Q 延遲並揭露內控重大缺陷、OpenAI 營收未達目標、非農負成長、PQC 資安股漲停、台積電美國投資擴至 3,650 億美元等 10 大事件；查證 6、修正 3、待查 1。台積電收盤價（實為 2,260）、資安股大漲日期與 Anthropic「獲確認」納入指數經查核修正。',
+ summary:'輝達 10-Q 延遲並揭露內控重大缺陷、OpenAI 營收未達目標、非農負成長、PQC 資安股漲停、台積電美國投資 2,650 億美元等 10 大事件；查證 6、修正 3、待查 1。台積電收盤價（實為 2,260）、資安股大漲日期與 Anthropic「獲確認」納入指數經查核修正。',
  groups:[{n:'資安／PQC',s:2},{n:'記憶體',s:1},{n:'封測',s:1},{n:'晶圓代工',s:0},{n:'ABF／MLCC',s:0},{n:'AI 伺服器',s:-2}],
  focus:['華邦電 2344','中華資安 7765','零壹 3029','日月光投控 3711','台積電 2330','神盾 6462'],
  en:{title:'Pre-market Dashboard (zh)',url:'2026-12-05.html',extra:[{t:'☁️ Word cloud (zh)',u:'2026-12-05-wordcloud.html'},{t:'🔗 Supply-chain map (zh)',u:'2026-12-05-chain.html'}],
-  summary:'10 catalysts incl. Nvidia\'s delayed 10-Q and material weakness, OpenAI missing revenue targets, negative US payrolls, a PQC security-stock rally and TSMC lifting US investment to $365bn; 6 verified, 3 corrected, 1 unchecked. TSMC\'s close (actually NT$2,260), the date of the security-stock jump and Anthropic\'s "confirmed" index entry were corrected.',
+  summary:'10 catalysts incl. Nvidia\'s delayed 10-Q and material weakness, OpenAI missing revenue targets, negative US payrolls, a PQC security-stock rally and TSMC US investment at $265bn; 6 verified, 3 corrected, 1 unchecked. TSMC\'s close (actually NT$2,260), the date of the security-stock jump and Anthropic\'s "confirmed" index entry were corrected.',
   focus:['Winbond 2344','Chunghwa Security 7765','Zero One 3029','ASE 3711','TSMC 2330','Egis 6462'],
-  ev:{E01:'Nvidia 10-Q / material weakness',E02:'OpenAI revenue miss',E03:'Payrolls −6,000',E04:'PQC / security rally',E05:'Anthropic Nasdaq-100',E06:'ASE unit NT$115.8bn',E07:'Micron Taoyuan mediation',E08:'ABF gap / MLCC prices',E09:'TSMC $365bn US',E10:'Winbond revenue / Egis deal'}},
- events:[{id:'E01',t:'輝達 10-Q／內控缺陷',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'OpenAI 營收未達標',k:'openai',c:'查證'},{id:'E03',t:'非農 −6,000',k:'macro',c:'查證'},{id:'E04',t:'PQC／資安股漲停',k:'pqc',c:'修正'},{id:'E05',t:'Anthropic 進 Nasdaq-100',k:'anthropic',c:'修正'},{id:'E06',t:'福雷 1,158 億',k:'ase',c:'查證'},{id:'E07',t:'美光桃園調解',k:'micron',c:'查證'},{id:'E08',t:'ABF 缺口／MLCC',k:'mlcc',c:'待查'},{id:'E09',t:'台積電美國 3,650 億',k:'tsmc',c:'修正'},{id:'E10',t:'華邦電營收／神盾併購',k:'memory',c:'查證'}]},
+  ev:{E01:'Nvidia 10-Q / material weakness',E02:'OpenAI revenue miss',E03:'Payrolls −6,000',E04:'PQC / security rally',E05:'Anthropic Nasdaq-100',E06:'ASE unit NT$115.8bn',E07:'Micron Taoyuan mediation',E08:'ABF gap / MLCC prices',E09:'TSMC $265bn US',E10:'Winbond revenue / Egis deal'}},
+ events:[{id:'E01',t:'輝達 10-Q／內控缺陷',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'OpenAI 營收未達標',k:'openai',c:'查證'},{id:'E03',t:'非農 −6,000',k:'macro',c:'查證'},{id:'E04',t:'PQC／資安股漲停',k:'pqc',c:'修正'},{id:'E05',t:'Anthropic 進 Nasdaq-100',k:'anthropic',c:'修正'},{id:'E06',t:'福雷 1,158 億',k:'ase',c:'查證'},{id:'E07',t:'美光桃園調解',k:'micron',c:'查證'},{id:'E08',t:'ABF 缺口／MLCC',k:'mlcc',c:'待查'},{id:'E09',t:'台積電美國 2,650 億',k:'tsmc',c:'修正'},{id:'E10',t:'華邦電營收／神盾併購',k:'memory',c:'查證'}]},
 {d:'2026-12-04',w:'週五',title:'盤前決策儀表板',url:'2026-12-04.html',
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-04-wordcloud.html'},{t:'🔗 供應鏈關係圖',u:'2026-12-04-chain.html'},{t:'🌙 盤後資金地圖',u:'2026-12-04-close.html'}],
  summary:'南亞科營收連 13 月新高、三星電機拒降價帶動被動元件漲停、台達電漲停、美光升評與費半重回萬點等 10 大事件；查證 4、修正 4、待查 2。PQC「AI 破解加密」與特斯拉「取消 AI4.5」經查核修正。主軸：被動元件、高階 CCL、記憶體與測試介面。',
