@@ -48,7 +48,7 @@ h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;color:var(--mu);font-weight
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
 .tile{display:flex;flex-direction:column;gap:2px;padding:12px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 .tile:hover{border-color:var(--ac);transform:translateY(-1px)}
-.tile b{font-size:14.5px}.tile small{color:var(--mu);font-size:12px}
+.tile.fixed{border:1.5px dashed color-mix(in srgb,var(--ac) 50%,transparent);background:var(--alt)}.tile b{font-size:14.5px}.tile small{color:var(--mu);font-size:12px}
 h3{font-size:16px;margin:32px 0 10px;display:flex;align-items:center;gap:8px}
 .list{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:var(--glow)}
 .row{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--ln);text-decoration:none;color:inherit}.row:last-child{border:0}
@@ -81,7 +81,7 @@ footer{margin-top:28px;color:var(--mu);font-size:12.5px}
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
-<footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer><p class="xl"><a id="t6" href="x-hotwords.html">X 熱詞雲（不定時更新）→</a></p></div>
+<footer id="t5">本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer></div>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -112,7 +112,7 @@ x.groups.forEach(g=>{const r=el('div','hb');r.appendChild(el('span','',gname(g.n
 a.appendChild(Rt);
 const fc=e.focus||(x.focus||[]).map(sname);if(fc.length){const f=el('div','fc');f.appendChild(el('h4','',en?'FOCUS':'焦點個股'));fc.forEach(z=>f.appendChild(el('span','tk',z)));a.appendChild(f)}
 hero.appendChild(a);
-const ex=e.extra||x.extra;if(ex&&ex.length){const w=el('div','tiles');ex.forEach(l=>{if(!okUrl(l.u))return;const k=el('a','tile');k.href=l.u;const m=String(l.t).match(/^(\S+)\s+(.*)$/);k.appendChild(el('b','',l.t));k.appendChild(el('small','',LANG==='en'?'Open →':'開啟 →'));w.appendChild(k)});hero.appendChild(w)}}
+const ex=e.extra||x.extra;if(ex&&ex.length){const w=el('div','tiles');ex.forEach(l=>{if(!okUrl(l.u))return;const k=el('a','tile');k.href=l.u;const m=String(l.t).match(/^(\S+)\s+(.*)$/);k.appendChild(el('b','',l.t));k.appendChild(el('small','',LANG==='en'?'Open →':'開啟 →'));w.appendChild(k)});const xk=el('a','tile fixed');xk.href='x-hotwords.html';xk.appendChild(el('b','',LANG==='en'?'☁️ X Hot Words':'☁️ X 熱詞雲'));xk.appendChild(el('small','',LANG==='en'?'Standing page · updated irregularly →':'常設頁・不定時更新 →'));w.appendChild(xk);hero.appendChild(w)}}
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 rows.forEach(x=>{const e=E(x),url=e.url||x.url;const r=el(okUrl(url)?'a':'div','row'+(okUrl(url)?'':' off'));if(okUrl(url)){r.href=url;if(/^https:/.test(url)){r.target='_blank';r.rel='noopener'}}
 const d=el('div','rd');d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',wk(x.w||'')));r.appendChild(d);
@@ -186,7 +186,7 @@ row(en?'New events':'全新事件',ev.filter(e=>!tp[1].has(e.k)).map(et));
 const fy=(y.focus||[]).map(code),ft=(t.focus||[]).map(code),lbl=c=>{const s=(t.focus||[]).concat(y.focus||[]).find(z=>code(z)===c);return en?sname(s):s};
 row(en?'Focus kept':'焦點個股延續',ft.filter(x=>fy.includes(x)).map(lbl));row(en?'Focus added':'焦點個股新增',ft.filter(x=>!fy.includes(x)).map(lbl));row(en?'Focus removed':'焦點個股移出',fy.filter(x=>!ft.includes(x)).map(lbl));
 box.appendChild(el('p','sub',en?'Continuing events are matched by topic code and counted in editions; sectors are merged by theme (e.g. "space compute / green energy" and "power / cooling" count as one).':'延續事件依每期速覽的主題編碼，連續天數以速覽期數計；族群依主題歸併（如「太空算力／綠能」與「電力／散熱」視為同一族群），未歸併的名稱視為不同族群。'));box.hidden=false}
-function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','t6','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
+function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
 lgb.textContent=tr('lg');lgb.lang=LANG==='en'?'zh-Hant':'en';lab();tick();renderHero(rows[0]);renderList(rows.slice(1));renderCmp()}
 lgb.onclick=()=>{LANG=LANG==='en'?'zh':'en';try{localStorage.setItem('brief-lang',LANG)}catch(e){}renderAll()};
 renderAll();
