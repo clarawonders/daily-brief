@@ -165,6 +165,9 @@ a.ev:hover{transform:translateY(-1px);border-color:var(--ac);border-left-color:v
 .rxl:hover{border-color:var(--ac)}
 .rxl.cl{color:#fff;background:linear-gradient(135deg,#4a5cf0,#7c3aed);border-color:transparent}
 .go2.cdb{color:var(--sd);border-color:color-mix(in srgb,var(--ac) 45%,transparent);background:color-mix(in srgb,var(--ac) 8%,var(--pn))}
+.dt .off{font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:7px;padding:1px 9px;align-self:center}
+.nx{margin:-2px 0 8px;font-size:14px;font-weight:600;color:var(--ac2)}
+.rd.we b{color:var(--mu)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">每日盤前股票速覽</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。</p>
@@ -204,13 +207,15 @@ const TIP={wordcloud:'今日關鍵字熱度',chain:'題材與個股關聯',close
 function renderMk(x){const mk=document.getElementById('mk');mk.textContent='';if(!x||!x.mkt||!x.mkt.length){mk.hidden=true;return}
 x.mkt.forEach(m=>{const t=el('div','mt');t.style.setProperty('--c',m.p==null?'var(--ac2)':m.p>0?'var(--up)':m.p<0?'var(--dn)':'var(--pd)');t.appendChild(el('small','',m.n));const v=el('b','',m.v||'');if(m.p!=null){const e2=el('em',m.p>0?'u':m.p<0?'d':'z',(m.p>0?'+':m.p<0?'−':'')+Math.abs(m.p).toFixed(2)+'%');if(m.v){v.appendChild(document.createTextNode(' '))}t.appendChild(v);if(m.v)t.appendChild(e2);else{v.textContent='';v.appendChild(e2);v.firstChild.style.fontSize='20px'}}else t.appendChild(v);if(m.x)t.appendChild(el('span','',m.x));mk.appendChild(t)});
 mk.style.setProperty('--n',x.mkt.length);if(x.mktNote)mk.appendChild(el('p','mkn',x.mktNote));mk.hidden=false}
+const WE=w=>/週[六日]/.test(w||'');
+function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6);return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
 function renderHero(x){hero.textContent='';renderMk(x);if(!x){hero.appendChild(el('p','sub',tr('none')));return}
 const url=x.url,ok=okUrl(url);const a=el('div','hero');
-const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));L.appendChild(dt);
-L.appendChild(el('h2','',x.title||tr('dflt')));if(x.summary)L.appendChild(el('p','sm',x.summary));
+const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
+const we=WE(x.w);L.appendChild(el('h2','',we?'週末整理':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
-const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 今日重點圖');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go',tr('go'));g.href=url;acts.appendChild(g)}
+const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 今日重點圖');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go',WE(x.w)?'進入週末整理 →':tr('go'));g.href=url;acts.appendChild(g)}
 (x.extra||[]).forEach(l=>{if(!okUrl(l.u))return;const k=el('a','go2',l.t);k.href=l.u;acts.appendChild(k)});L.appendChild(acts);a.appendChild(L);
 const Rt=el('div','hr');const c=cnt(ev),tot=c.查證+c.修正+c.待查;
 if(tot){const b=el('div');b.appendChild(el('h4','','查核結果'));const k=el('div','ck');const sv=el('div');sv.innerHTML=ring(c);k.appendChild(sv);const lg=el('div','lg2');[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{const s=el('span','',n);s.style.setProperty('--c',col);s.appendChild(el('b','',String(c[n])));lg.appendChild(s)});k.appendChild(lg);b.appendChild(k);Rt.appendChild(b)}
@@ -222,7 +227,7 @@ hero.appendChild(a);
 }
 function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 rows.forEach(x=>{const url=x.url,ok=okUrl(url);const r=el('div','row'+(ok?' lnk':' off'));
-const d=el(ok?'a':'div','rd');if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')));r.appendChild(d);
+const d=el(ok?'a':'div','rd'+(WE(x.w)?' we':''));if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')+(WE(x.w)?'・休市':'')));r.appendChild(d);
 const mid=el('div','rmid');const sm=el(ok?'a':'div','rs',x.summary||x.title||'');if(ok)sm.href=url;mid.appendChild(sm);
 const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
 r.appendChild(mid);
