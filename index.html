@@ -54,7 +54,7 @@ function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 let LANG='zh';try{LANG=localStorage.getItem('brief-lang')==='en'?'en':'zh'}catch(e){}
 const T={zh:{t1:'每日盤前股票速覽',t2:'每天開盤前的催化事件、族群熱力與觀察清單，一頁看完。',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'本頁為資訊整理，非投資建議。由 Claude 協助整理。',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'每日盤前股票速覽｜首頁'},
-en:{t1:'Daily Pre-market Brief',t2:'Catalysts, sector heat and watchlists before the Taiwan open — on one page.',t3:'Archive',t4:'Older editions are in Chinese only; English versions start from 2026/12/04.',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open dashboard →',older:'No earlier editions',title:'Daily Pre-market Brief | Home'}};
+en:{t1:'Daily Pre-market Brief',t2:'Catalysts, sector heat and watchlists before the Taiwan open — on one page.',t3:'Archive',t4:'Older editions are in Chinese only. English dashboards ran 2026/12/04–12/05; from 12/05 the English edition is the X chatter page (dashboards stay in Chinese).',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open →',older:'No earlier editions',title:'Daily Pre-market Brief | Home'}};
 const tr=k=>T[LANG][k];
 const WK={'週一':'Mon','週二':'Tue','週三':'Wed','週四':'Thu','週五':'Fri','週六':'Sat','週日':'Sun'};
 const GN={'代工／ASIC／封測':'Foundry / ASIC / OSAT','ASIC／先進封裝':'ASIC / adv. packaging','MLCC／ABF':'MLCC / ABF','燃料電池／電力':'Fuel cells / power','電力／散熱':'Power / cooling','太空算力／綠能':'Space compute / green energy','記憶體':'Memory','伺服器／連接':'Servers / connectivity','伺服器／合規':'Servers / compliance','光通訊／CPO':'Optical / CPO','光通訊／矽光子／CPO':'Optical / SiPh / CPO','ASIC／封裝':'ASIC / packaging','消費電子／PA':'Consumer / PA','消費電子／平價手機 PA':'Consumer / budget-phone PA','被動元件／MLCC':'Passives / MLCC','光通訊／PQC':'Optical / PQC','CCL／玻纖':'CCL / glass fabric','測試／封測':'Test / packaging','總經／利率':'Macro / rates'};
@@ -77,11 +77,11 @@ r.appendChild(el('b','',fmt(x.d)));r.appendChild(el('span','',(e.summary||x.summ
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
 {d:'2026-12-05',w:'週六',title:'盤前決策儀表板',url:'2026-12-05.html',
- extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-05-wordcloud.html'},{t:'🔗 供應鏈關係圖',u:'2026-12-05-chain.html'}],
+ extra:[{t:'💬 X 討論風向（中英）',u:'2026-12-05-x.html'},{t:'📊 全球財經熱詞雲',u:'2026-12-05-wordcloud.html'},{t:'🔗 供應鏈關係圖',u:'2026-12-05-chain.html'}],
  summary:'輝達 10-Q 延遲並揭露內控重大缺陷、OpenAI 營收未達目標、非農負成長、PQC 資安股漲停、台積電美國投資擴至 3,650 億美元等 10 大事件；查證 6、修正 3、待查 1。台積電收盤價（實為 2,260）、資安股大漲日期與 Anthropic「獲確認」納入指數經查核修正。',
  groups:[{n:'資安／PQC',s:2},{n:'記憶體',s:1},{n:'封測',s:1},{n:'晶圓代工',s:0},{n:'ABF／MLCC',s:0},{n:'AI 伺服器',s:-2}],
  focus:['華邦電 2344','中華資安 7765','零壹 3029','日月光投控 3711','台積電 2330','神盾 6462'],
- en:{title:'Pre-market Dashboard',url:'2026-12-05-en.html',extra:[{t:'📊 Word cloud (zh)',u:'2026-12-05-wordcloud.html'},{t:'🔗 Supply-chain map (zh)',u:'2026-12-05-chain.html'}],
+ en:{title:'X chatter',url:'2026-12-05-x.html',extra:[{t:'📊 Dashboard (zh)',u:'2026-12-05.html'},{t:'☁️ Word cloud (zh)',u:'2026-12-05-wordcloud.html'},{t:'🔗 Supply-chain map (zh)',u:'2026-12-05-chain.html'}],
   summary:'10 catalysts incl. Nvidia\'s delayed 10-Q and material weakness, OpenAI missing revenue targets, negative US payrolls, a PQC security-stock rally and TSMC lifting US investment to $365bn; 6 verified, 3 corrected, 1 unchecked. TSMC\'s close (actually NT$2,260), the date of the security-stock jump and Anthropic\'s "confirmed" index entry were corrected.',
   focus:['Winbond 2344','Chunghwa Security 7765','Zero One 3029','ASE 3711','TSMC 2330','Egis 6462'],
   ev:{E01:'Nvidia 10-Q / material weakness',E02:'OpenAI revenue miss',E03:'Payrolls −6,000',E04:'PQC / security rally',E05:'Anthropic Nasdaq-100',E06:'ASE unit NT$115.8bn',E07:'Micron Taoyuan mediation',E08:'ABF gap / MLCC prices',E09:'TSMC $365bn US',E10:'Winbond revenue / Egis deal'}},
