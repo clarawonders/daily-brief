@@ -1,0 +1,152 @@
+<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>事件日曆｜市場觀察筆記</title><meta name="description" content="盤前速覽提到的未來日期：偏多、偏空、看結果，附來源與查核。">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#3b5bfd">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--nt:#8a93ad;--fx:#e8870b;--glow:0 14px 34px -22px #26336b66;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--up:#ff6678;--dn:#3ddc9f;--nt:#7d88a8;--fx:#ffad4a;--glow:0 18px 40px -24px #000;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 480px at 12% -5%,color-mix(in srgb,var(--ac) 14%,transparent),transparent 70%),var(--bg);color:var(--tx);font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;min-height:100vh}
+.w{max-width:1040px;margin:auto;padding-block:26px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top h1{margin:0 auto 0 0;font-size:24px;font-weight:900;letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.top h1::before{content:"";width:12px;height:26px;border-radius:4px;background:linear-gradient(180deg,var(--ac),var(--ac2))}
+a{color:var(--ac)}
+.home{font-size:12.5px;font-weight:700;text-decoration:none;border:1px solid var(--ln);background:var(--pn);border-radius:8px;padding:3px 13px;color:var(--tx)}
+button{font:inherit;font-size:12.5px;background:var(--pn);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:3px 13px;cursor:pointer}
+button:hover,.home:hover{border-color:var(--ac)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+.sub{color:var(--mu);margin:4px 0 18px;font-size:14px}
+.lg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mu);margin-bottom:14px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.u{background:var(--up)}.d{background:var(--dn)}.n{background:var(--nt)}
+.flt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.flt button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff}
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.pn{background:var(--pn);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--glow);padding:18px 18px 16px;min-width:0}
+.pn h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.pn h2 small{font-weight:500;color:var(--mu);font-size:12.5px}
+.mh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.mh b{font:700 18px var(--mono);margin-right:auto}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{font-size:12px;color:var(--mu);text-align:center;padding-bottom:2px}
+.cell{min-height:58px;border:1px solid var(--ln);border-radius:10px;background:var(--alt);padding:4px 5px;text-align:left;display:flex;flex-direction:column;gap:3px;cursor:pointer;color:var(--tx)}
+.cell.out{visibility:hidden}
+.cell .num{font:500 12.5px var(--mono)}
+.cell .ds{display:flex;flex-wrap:wrap;gap:3px}
+.cell.has{background:var(--pn)}
+.cell.past .num{color:var(--mu)}
+.cell.today{border-color:var(--ac2);box-shadow:inset 0 0 0 1px var(--ac2)}
+.cell.sel{border-color:var(--ac);box-shadow:inset 0 0 0 2px var(--ac)}
+.cell:not(.has){cursor:default}
+.per{margin-top:12px;display:grid;gap:6px}
+.per .pi{font-size:13px;display:flex;gap:8px;align-items:baseline;border-top:1px dashed var(--ln);padding-top:6px}
+.per .pi .dot{transform:translateY(-1px)}
+.per .pi em{font-style:normal;color:var(--mu);font:500 12px var(--mono);white-space:nowrap}
+.ev{border-top:1px solid var(--ln);padding:11px 0 10px;display:grid;gap:5px}
+.ev:first-of-type{border-top:0;padding-top:2px}
+.ev .hd{display:flex;gap:8px;align-items:baseline}
+.ev .when{font:700 13px var(--mono);color:var(--mu);white-space:nowrap;min-width:64px}
+.ev .tt{font-weight:700;font-size:14.5px;line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:5px;font-size:12px;padding-left:72px}
+.chip{border-radius:6px;padding:0 7px;border:1px solid var(--ln);color:var(--mu);background:var(--alt);white-space:nowrap}
+.chip.vu{color:#fff;background:var(--up);border-color:var(--up)}
+.chip.vd{color:#fff;background:var(--dn);border-color:var(--dn)}
+.chip.vn{color:var(--tx);background:color-mix(in srgb,var(--nt) 22%,transparent);border-color:color-mix(in srgb,var(--nt) 45%,transparent)}
+.chip.c1{color:var(--dn);border-color:color-mix(in srgb,var(--dn) 45%,transparent)}
+.chip.c2{color:var(--fx);border-color:color-mix(in srgb,var(--fx) 50%,transparent)}
+.chip.c3{color:var(--mu);border-style:dashed}
+.meta{padding-left:72px;font-size:12.5px;color:var(--mu)}
+.meta a{text-decoration:none;font-weight:700}
+.res{margin-left:72px;font-size:13px;border-left:3px solid var(--ac);padding:2px 0 2px 9px;background:color-mix(in srgb,var(--ac) 7%,transparent);border-radius:0 6px 6px 0}
+.res.none{border-left-color:var(--ln);color:var(--mu);background:none}
+.note{padding-left:72px;font-size:12.5px;color:var(--fx)}
+.sec{margin-top:16px}
+.yr{font:700 13px var(--mono);color:var(--ac);margin:14px 0 0;letter-spacing:.04em}
+.empty{color:var(--mu);font-size:13.5px;padding:6px 0}
+.foot{color:var(--mu);font-size:12.5px;margin-top:22px;line-height:1.7}
+@media(max-width:820px){.grid2{grid-template-columns:1fr}}
+@media(max-width:480px){.cell{min-height:44px;padding:3px}.cell .num{font-size:11.5px}.dot{width:7px;height:7px}.chips,.meta,.note{padding-left:0}.res{margin-left:0}.ev .hd{flex-direction:column;gap:0}.top h1{font-size:21px}.pn{padding:14px 12px}}
+</style></head><body><div class="w">
+<div class="top"><h1>事件日曆</h1><a class="home" href="index.html">← 首頁</a><button id="th" type="button">深色</button></div>
+<p class="sub">盤前速覽裡提到的未來日期。顏色是<strong>來源的說法</strong>（原文觀點、X 說法或新聞），不是本站判斷，也不是買賣建議。</p>
+<div class="lg"><span><i class="dot u"></i>偏多</span><span><i class="dot d"></i>偏空</span><span><i class="dot n"></i>看結果（方向未定）</span><span>查證／修正／待查＝這則說法的查核狀態</span></div>
+<div class="flt" id="flt" role="group" aria-label="篩選方向"></div>
+<div class="grid2">
+ <section class="pn"><div class="mh"><b id="mt"></b><button id="pv" type="button" aria-label="上個月">‹</button><button id="tdy" type="button">本月</button><button id="nx" type="button" aria-label="下個月">›</button></div>
+  <div class="cal" id="cal"></div>
+  <div class="per" id="per"></div></section>
+ <section class="pn" id="dayp"><h2 id="dh"></h2><div id="dl"></div></section>
+</div>
+<section class="pn sec"><h2>接下來 14 天 <small id="r14"></small></h2><div id="nl"></div></section>
+<section class="pn sec"><h2>長期追蹤 <small>月、季、年等級的時程</small></h2><div id="ll"></div></section>
+<section class="pn sec"><h2>已過日期 <small>結果對照</small></h2><div id="pl"></div></section>
+<p class="foot">資料來自每天的盤前速覽日程區，新日期在做速覽時加入；日期過了會補上結果，沒補的顯示「結果待補」。「出現於」列出這件事出現過的速覽日期，多天表示延續題材。點「看速覽」可回到原本那則事件。</p>
+</div>
+<script src="watch.js"></script>
+<script>
+const R=document.documentElement,tb=document.getElementById('th');
+function paint(){tb.textContent=R.dataset.theme==='dark'?'淺色':'深色'}
+try{R.dataset.theme=localStorage.getItem('brief-theme-v2')||'light'}catch(e){R.dataset.theme='light'}paint();
+tb.onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}paint()};
+
+const $=id=>document.getElementById(id);
+const tpe=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
+const TODAY=tpe();
+const VN={u:'偏多',d:'偏空',n:'看結果'},SN={'原文':'原文觀點','X':'X 說法','新聞':'新聞'},CN={'查證':'c1','修正':'c2','待查':'c3'};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let F='all';
+const on=e=>F==='all'||e.v===F;
+const md=d=>{const [y,m,dd]=d.split('-');return (+m)+'/'+(+dd)};
+const wk='日一二三四五六';
+function when(e){if(e.label)return e.label;if(e.p==='d'){const dt=new Date(e.d+'T00:00:00Z');return md(e.d)+'（'+wk[dt.getUTCDay()]+'）'}return e.d}
+function endOf(e){ // last day this item could fall on, for past/future split
+ if(e.p==='d')return e.d;
+ if(e.p==='w'){const t=new Date(e.d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+6);return t.toISOString().slice(0,10)}
+ if(e.p==='m'){const [y,m]=e.d.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
+ return e.d+'-12-31'}
+function card(e,showRes){
+ const past=endOf(e)<TODAY;
+ let h='<div class="ev"><div class="hd"><span class="when">'+esc(when(e))+'</span><span class="tt">'+esc(e.t)+'</span></div>';
+ h+='<div class="chips"><span class="chip v'+e.v+'">'+VN[e.v]+'</span><span class="chip">'+(SN[e.s]||esc(e.s))+'</span><span class="chip '+(CN[e.c]||'')+'">'+esc(e.c)+'</span>'+(e.g?'<span class="chip">'+esc(e.g)+'</span>':'')+'</div>';
+ if(e.note)h+='<div class="note">⚠ '+esc(e.note)+'</div>';
+ h+='<div class="meta">出現於 '+esc(e.from)+(e.from.includes('、')?'（延續）':'')+(e.ref?'　<a href="'+esc(e.ref)+'">看速覽 ↗</a>':'')+'</div>';
+ if(e.res)h+='<div class="res">結果：'+esc(e.res)+'</div>';
+ else if(past||showRes)h+='<div class="res none">結果待補</div>';
+ return h+'</div>'}
+const list=(arr,el,empty,showRes)=>{$(el).innerHTML=arr.length?arr.map(e=>card(e,showRes)).join(''):'<div class="empty">'+empty+'</div>'};
+
+const sk=e=>e.p==='y'?e.d+'-13':e.d;const W=WATCH.slice().sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
+let ym=TODAY.slice(0,7),sel=TODAY;
+const dayItems=d=>W.filter(e=>on(e)&&((e.p==='d'&&e.d===d)));
+function drawCal(){
+ const [y,m]=ym.split('-').map(Number);$('mt').textContent=y+' / '+String(m).padStart(2,'0');
+ const first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate();
+ let h=[...wk].map(c=>'<div class="wd">'+c+'</div>').join('');
+ for(let i=0;i<first;i++)h+='<div class="cell out"></div>';
+ for(let d=1;d<=n;d++){const k=ym+'-'+String(d).padStart(2,'0'),it=dayItems(k);
+  const cls=['cell'];if(it.length)cls.push('has');if(k<TODAY)cls.push('past');if(k===TODAY)cls.push('today');if(k===sel)cls.push('sel');
+  h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+k+'" aria-label="'+md(k)+(it.length?'，'+it.length+' 件':'')+'"><span class="num">'+d+'</span><span class="ds">'+it.map(e=>'<i class="dot '+e.v+'"></i>').join('')+'</span></button>'}
+ $('cal').innerHTML=h;
+ $('cal').querySelectorAll('.cell[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;drawCal();drawDay()});
+ const per=W.filter(e=>on(e)&&(e.p==='m'||e.p==='w')&&e.d.slice(0,7)===ym);
+ $('per').innerHTML=per.length?'<div style="font-size:12.5px;color:var(--mu)">本月但沒有確切日期</div>'+per.map(e=>'<div class="pi"><i class="dot '+e.v+'"></i><em>'+esc(when(e))+'</em><span>'+esc(e.t)+'</span></div>').join(''):'';
+}
+function drawDay(){
+ $('dh').innerHTML=md(sel)+'（'+wk[new Date(sel+'T00:00:00Z').getUTCDay()]+'）'+(sel===TODAY?' <small>今天</small>':'');
+ const it=dayItems(sel);list(it,'dl','這天沒有記錄的事件。點有圓點的日期查看。',false)}
+function drawLists(){
+ const t=new Date(TODAY+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+14);const lim=t.toISOString().slice(0,10);
+ $('r14').textContent=md(TODAY)+'–'+md(lim);
+ list(W.filter(e=>on(e)&&(e.p==='d'||e.p==='w')&&e.d>=TODAY&&e.d<=lim),'nl','14 天內沒有確切日期的事件。');
+ const long=W.filter(e=>on(e)&&(e.p==='m'||e.p==='y')&&endOf(e)>=TODAY);
+ let h='',cy='';long.forEach(e=>{const y=e.d.slice(0,4);if(y!==cy){h+='<div class="yr">'+y+'</div>';cy=y}h+=card(e)});
+ $('ll').innerHTML=h||'<div class="empty">沒有符合的項目。</div>';
+ list(W.filter(e=>on(e)&&endOf(e)<TODAY).reverse(),'pl','還沒有已過的日期。',true)}
+const FL=[['all','全部'],['u','偏多'],['d','偏空'],['n','看結果']];
+$('flt').innerHTML=FL.map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===F)+'">'+(k==='all'?'':'<i class="dot '+k+'" style="margin-right:5px"></i>')+l+'</button>').join('');
+$('flt').querySelectorAll('button').forEach(b=>b.onclick=()=>{F=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
+function shift(n){let [y,m]=ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+String(m).padStart(2,'0');drawCal()}
+$('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('tdy').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;drawCal();drawDay()};
+function all(){drawCal();drawDay();drawLists()}all();
+</script></body></html>
