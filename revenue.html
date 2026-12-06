@@ -8,7 +8,7 @@ main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
 .top{display:flex;align-items:center;justify-content:space-between}.top a{color:var(--ac);text-decoration:none;font-size:13px}
 .top button{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:4px 14px;font:inherit;font-size:13px;cursor:pointer}
 h1{font-size:26px;margin:10px 0 2px;letter-spacing:.4px;font-weight:800}.sub{color:var(--mu);font-size:13px}
-.kpi{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:18px 0 14px}
+.kpi{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin:18px 0 14px}
 .k{position:relative;background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:11px 14px 10px;box-shadow:var(--sh);cursor:pointer;text-align:left;color:var(--tx);font:inherit;overflow:hidden;transition:transform .15s}
 .k:hover{transform:translateY(-1px)}
 .k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--ln)}
@@ -16,7 +16,15 @@ h1{font-size:26px;margin:10px 0 2px;letter-spacing:.4px;font-weight:800}.sub{col
 .k b{display:block;font-size:25px;line-height:1.15;font-weight:800}.k span{font-size:12px;color:var(--mu)}
 .note{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:7px 14px;margin:0 0 12px;font-size:13px;box-shadow:var(--sh)}
 .note summary{cursor:pointer;color:var(--am);font-weight:700;font-size:13px}.note p{margin:6px 0 2px;color:var(--mu);line-height:1.7}
-.bar{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.bar{display:flex;gap:10px;margin-bottom:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:10px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.btn.on{border-color:var(--ac);color:var(--ac)}.btn b{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:999px;background:var(--ac);color:#fff;font-size:11.5px;line-height:18px;text-align:center}.btn b:empty{display:none}
+.lk{border:0;background:none;color:var(--mu);font:inherit;font-size:12.5px;cursor:pointer;text-decoration:underline;padding:0 4px}
+.chips{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap;align-items:center}.chips>span{color:var(--mu);font-size:12.5px;margin-right:2px}
+.chip{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:3px 13px;font:inherit;font-size:13px;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.adv{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 10px;padding:12px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:var(--sh)}.adv[hidden]{display:none}
+.adv label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mu)}.adv select{min-width:150px}
 input,select{padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--tx);font:inherit;font-size:13.5px;outline:none}
 input:focus,select:focus{border-color:var(--ac)}input{flex:1;min-width:200px}
 .def{color:var(--mu);font-size:12.5px;margin:0 2px 10px}.def b{color:var(--tx)}
@@ -31,7 +39,7 @@ tr.r{cursor:pointer}tr.r:hover td{background:var(--alt)}
 .nm{font-weight:700;font-size:14.5px}.cd{color:var(--mu);font-size:12px;margin-left:5px;font-weight:400}
 .in{display:flex;gap:5px;align-items:center;margin-top:3px;flex-wrap:wrap}.in i{font-style:normal;color:var(--mu);font-size:11.5px}
 .pl{font-style:normal;font-size:11px;font-weight:700;padding:0 7px;border-radius:999px;line-height:19px;border:1px solid transparent}
-.pl.st{background:var(--bl);color:var(--ac)}.pl.sp{background:var(--amb);color:var(--am)}.pl.sk{border-color:var(--ln);color:var(--mu)}.pl.no{background:var(--alt);color:var(--mu)}
+.pl.hg{background:var(--amb);color:var(--am);border-color:color-mix(in srgb,var(--am) 35%,transparent)}.pl.st{background:var(--bl);color:var(--ac)}.pl.sp{background:var(--amb);color:var(--am)}.pl.sk{border-color:var(--ln);color:var(--mu)}.pl.no{background:var(--alt);color:var(--mu)}
 .y{font-weight:600;min-width:62px}.y3{font-weight:800;border-left:1px solid var(--ln);border-right:1px solid var(--ln);background-image:linear-gradient(var(--alt),var(--alt))}
 .u{color:var(--up)}.d{color:var(--dn)}.mu{color:var(--mu)}
 .mo{display:inline-block;font-size:11.5px;padding:0 7px;border-radius:999px;line-height:19px;margin-left:5px;background:var(--alt);color:var(--mu)}
@@ -39,21 +47,23 @@ tr.r{cursor:pointer}tr.r:hover td{background:var(--alt)}
 tr.n td{white-space:normal;text-align:left;color:var(--mu);font-size:12.5px;background:var(--alt);padding:8px 16px 8px 16px;left:0}
 footer{color:var(--mu);font-size:12px;margin:18px 2px}
 svg{display:block;margin-left:auto}
-@media(max-width:900px){.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.hm{display:none}}
-@media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.k b{font-size:22px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.y{min-width:0;font-size:11.5px}select{max-width:48%}.in i:not(.sp){display:none}td:first-child,th:first-child{min-width:86px}.y3{font-size:12px}td.y,th{padding-left:3px;padding-right:3px}}
+@media(max-width:900px){.kpi{grid-template-columns:repeat(4,minmax(0,1fr))}.hm{display:none}}
+@media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}.k{flex:0 0 118px}.k b{font-size:22px}.adv label,.adv select{width:100%}.adv label{flex:1 1 140px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.y{min-width:0;font-size:11.5px}select{max-width:48%}.in i:not(.sp):not(.hg){display:none}td:first-child,th:first-child{min-width:86px}.y3{font-size:12px}td.y,th{padding-left:3px;padding-right:3px}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>月營收轉折整理</h1><div class="sub" id="sub"></div>
 <div class="kpi" id="kpi"></div>
-<details class="note"><summary>欄位怎麼算、資料還不完整</summary><p><b>性質</b>（程式依數字判斷，不是查證）：<b>突起</b>＝最新月營收 ≥ 過去 12 個月中位數的 2 倍，且前一個月仍在 1.3 倍以內，疑似一次性；<b>墊高</b>＝最近 3 個月營收都 ≥ 更早月份中位數的 1.2 倍。<br><b>近3月年增</b>＝最近 3 個月營收合計 ÷ 去年同期合計 −1；<b>動能</b>＝它減去前 3 個月同樣算法的值，差 ≥ +10 個百分點（pp）為加速，≤ −10 為放緩。「放緩」不一定是營收下滑，去年基期墊高時年增會自然變小。<br><b>最新月份未公布</b>的公司，趨勢與標籤都算到前一個月；歷史不足 13 個月的新上市櫃公司不列入。</p><p id="w"></p></details>
-<div class="bar"><input id="q" placeholder="搜尋代號、公司或產業（會包含最新月份未公布的公司）"><select id="fk"><option value="">性質：全部</option><option value="step">墊高</option><option value="spike">突起（疑似一次性）</option><option value="flat">一般</option></select><select id="fm"><option value="">動能：全部</option><option value="acc">加速</option><option value="keep">持平</option><option value="dec">放緩</option></select><select id="fr"><option value="0">營收：不限</option><option value="100">≥ 1 億</option><option value="300">≥ 3 億</option><option value="1000">≥ 10 億</option><option value="5000">≥ 50 億</option></select><select id="fi"><option value="">產業：全部</option></select><select id="ft" class="trf" hidden><option value="0">成交值：不限</option><option value="1">≥ 1 億</option><option value="5">≥ 5 億</option><option value="10">≥ 10 億</option><option value="30">≥ 30 億</option></select><select id="fq" class="trf" hidden><option value="0">成交量：不限</option><option value="1000">≥ 1,000 張</option><option value="5000">≥ 5,000 張</option><option value="20000">≥ 2 萬張</option><option value="50000">≥ 5 萬張</option></select><select id="fs"><option value="0">連續成長：不限</option><option value="3">≥ 3 月</option><option value="6">≥ 6 月</option><option value="12">12 月</option></select></div>
+<details class="note"><summary>欄位怎麼算、資料還不完整</summary><p><b>性質</b>（程式依數字判斷，不是查證）：<b>突起</b>＝最新月營收 ≥ 過去 12 個月中位數的 2 倍，且前一個月仍在 1.3 倍以內，疑似一次性；<b>墊高</b>＝最近 3 個月營收都 ≥ 更早月份中位數的 1.2 倍。<br><b>創 13 月新高</b>＝最新月營收 ≥ 前 12 個月中任何一個月（只有 13 個月資料，不是歷史新高；旺季或一次性大單也會創高，建議搭配「突起」標籤看）。<br><b>近3月年增</b>＝最近 3 個月營收合計 ÷ 去年同期合計 −1；<b>動能</b>＝它減去前 3 個月同樣算法的值，差 ≥ +10 個百分點（pp）為加速，≤ −10 為放緩。「放緩」不一定是營收下滑，去年基期墊高時年增會自然變小。<br><b>最新月份未公布</b>的公司，趨勢與標籤都算到前一個月；歷史不足 13 個月的新上市櫃公司不列入。</p><p id="w"></p></details>
+<div class="bar"><input id="q" placeholder="搜尋代號、公司或產業（會包含最新月份未公布的公司）"><button class="btn" id="ab" type="button">進階篩選<b id="ac"></b></button><button class="lk" id="clr" type="button" hidden>清除篩選</button></div>
+<div class="chips" id="chips"><span>快速篩選</span><button class="chip" data-c="step" type="button">墊高</button><button class="chip" data-c="acc" type="button">加速</button><button class="chip" data-c="dec" type="button">放緩</button><button class="chip" data-c="nospike" type="button">隱藏突起</button></div>
+<div class="adv" id="adv" hidden><label>營收（最新月）<select id="fr"><option value="0">不限</option><option value="100">≥ 1 億</option><option value="300">≥ 3 億</option><option value="1000">≥ 10 億</option><option value="5000">≥ 50 億</option></select></label><label>產業<select id="fi"><option value="">全部</option></select></label><label class="trf" hidden>單日成交值<select id="ft"><option value="0">不限</option><option value="1">≥ 1 億</option><option value="5">≥ 5 億</option><option value="10">≥ 10 億</option><option value="30">≥ 30 億</option></select></label><label class="trf" hidden>單日成交量<select id="fq"><option value="0">不限</option><option value="1000">≥ 1,000 張</option><option value="5000">≥ 5,000 張</option><option value="20000">≥ 2 萬張</option><option value="50000">≥ 5 萬張</option></select></label></div>
 <p class="def" id="def"></p>
 <div class="card"><table><thead><tr id="hd"></tr></thead><tbody id="ls"></tbody></table></div>
-<footer>資料：公開資訊觀測站月營收彙總（115/12/06 下載）。本頁為資料整理，非投資建議；備註為公司原文，未經查證。</footer>
+<footer>資料：證交所、櫃買中心公開月營收與成交資料，每個交易日自動更新。本頁為資料整理，非投資建議；備註為公司原文，未經查證。</footer>
 </main><script src="revenue-data.js"></script><script src="revenue-trade.js" onerror="void 0"></script><script>
 const M=META.m4,mn=i=>M[i]+'月';
-const T={all:['全部已公布',META.lbl.split(' ')[2]+'月已公布的全部公司（不含金融業）'],turn:['YoY 轉正',mn(2)+'年增 ≤0%，'+mn(3)+'轉為正成長'],long:['連續 12 月正成長',META.span+' 每個月年增都為正'],up3:['營收連 3 月月增',M[0]+'→'+M[1]+'→'+M[2]+'→'+M[3]+'月營收逐月增加，且'+mn(3)+'年增為正'],acc:['YoY 連續加速',M[0]+'～'+M[3]+'月年增率逐月上升（'+mn(0)+'起即為正）'],neg:['YoY 轉負',mn(2)+'年增為正，'+mn(3)+'轉為 ≤0%']};
-const ORD=['all','turn','long','up3','acc','neg'];let cur='all',sk='m3',asc=false,ld=0;
+const T={hi:['營收創 13 月新高','最新月營收 ≥ 前 12 個月任何一個月（近 13 個月新高，不是歷史新高）'],all:['全部已公布',META.lbl.split(' ')[2]+'月已公布的全部公司（不含金融業）'],turn:['YoY 轉正',mn(2)+'年增 ≤0%，'+mn(3)+'轉為正成長'],long:['連續 12 月正成長',META.span+' 每個月年增都為正'],up3:['營收連 3 月月增',M[0]+'→'+M[1]+'→'+M[2]+'→'+M[3]+'月營收逐月增加，且'+mn(3)+'年增為正'],acc:['YoY 連續加速',M[0]+'～'+M[3]+'月年增率逐月上升（'+mn(0)+'起即為正）'],neg:['YoY 轉負',mn(2)+'年增為正，'+mn(3)+'轉為 ≤0%']};
+const ORD=['all','hi','turn','long','up3','acc','neg'];let cur='all',sk='m3',asc=false,ld=0;
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
@@ -72,16 +82,17 @@ const val=(t,k)=>/^m[0-3]$/.test(k)?t.y[t.y.length-4+ +k[1]]:k=='tv'?tr_(t)[0]:k
 const HAS=typeof TR!=='undefined'&&TR.v;
 document.getElementById('hd').innerHTML=COLS.filter(c=>!c[4]||HAS).map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'hm ':'')+(c[3]?'':'ns')+'">'+c[1]+'</th>').join('');
 if(HAS){document.querySelectorAll('.trf').forEach(e=>e.hidden=false)}
+const CH={step:0,acc:0,dec:0,nospike:0};
 const tr_=t=>HAS?(TR.v[t.c]||[null,null]):[null,null];
 document.getElementById('hd').onclick=e=>{const k=e.target.dataset.k;if(!k||k=='sp')return;asc=sk==k?!asc:(k=='n');sk=k;render()};
 const MN={acc:['↗ 加速','a'],dec:['↘ 放緩','s'],keep:['→ 持平','']};
-function render(){const q=document.getElementById('q').value.trim().toLowerCase(),fk=document.getElementById('fk').value,fm=document.getElementById('fm').value;
+function render(){const q=document.getElementById('q').value.trim().toLowerCase();
  const src=q?D.all.concat(window.DA||[]):D[cur];
- const ft=HAS?+document.getElementById('ft').value:0,fq=HAS?+document.getElementById('fq').value:0,fr=+document.getElementById('fr').value,fi=document.getElementById('fi').value,fs=+document.getElementById('fs').value;let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!fk||t.k==fk)&&(!fm||t.mo==fm)&&t.rv>=fr&&(!fi||t.i==fi)&&t.s>=fs&&(!HAS||((!ft||(tr_(t)[0]??-1)>=ft)&&(!fq||(tr_(t)[1]??-1)>=fq))));
+ const ft=HAS?+document.getElementById('ft').value:0,fq=HAS?+document.getElementById('fq').value:0,fr=+document.getElementById('fr').value,fi=document.getElementById('fi').value;let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!CH.step||t.k=='step')&&(!CH.acc||t.mo=='acc')&&(!CH.dec||t.mo=='dec')&&(!CH.nospike||t.k!='spike')&&t.rv>=fr&&(!fi||t.i==fi)&&(!HAS||((!ft||(tr_(t)[0]??-1)>=ft)&&(!fq||(tr_(t)[1]??-1)>=fq))));
  r=[...r].sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(sk=='n')return asc?String(x).localeCompare(y):String(y).localeCompare(x);return ((x??-1e9)-(y??-1e9))*(asc?1:-1)});
  const cell=(v,c)=>'<td class="y '+c+' '+cl(v)+'" style="'+heat(v)+'" title="'+(v==null?'':v+'%')+'">'+pc(v)+'</td>';
  document.getElementById('ls').innerHTML=r.map((t,i)=>{
-  const pills=(t.k=='spike'?'<i class="pl sp">⚠ 突起</i>':t.k=='step'?'<i class="pl st">墊高</i>':'')+(t.s>=3?'<i class="pl sk" title="年增連續為正">連'+t.s+'月</i>':'')+(t.u?'<i class="pl no">'+mn(3)+'未公布</i>':'');
+  const pills=(t.hi&&!t.u?'<i class="pl hg" title="最新月營收創近 13 個月新高">創高</i>':'')+(t.k=='spike'?'<i class="pl sp">⚠ 突起</i>':t.k=='step'?'<i class="pl st">墊高</i>':'')+(t.s>=3?'<i class="pl sk" title="年增連續為正">連'+t.s+'月</i>':'')+(t.u?'<i class="pl no">'+mn(3)+'未公布</i>':'');
   return '<tr class="r" data-i="'+i+'"><td><span class="nm">'+t.n+'</span><span class="cd">'+t.c+(t.o?' ⓘ':'')+'</span><div class="in"><i>'+t.i+'</i>'+pills+'</div></td><td class="hm" style="padding:6px 10px">'+sp(t.y)+'</td>'+cell(t.y[t.y.length-4],'')+cell(t.y[t.y.length-3],'')+cell(t.y[t.y.length-2],'')+cell(t.y[t.y.length-1],'y3')+'<td>'+(t.c3==null?'–':'<b>'+pc(t.c3)+'</b>'+(t.mo?'<span class="mo '+MN[t.mo][1]+'">'+MN[t.mo][0]+(t.d3!=null?' '+(t.d3>0?'+':'')+Math.round(t.d3):'')+'</span>':''))+'</td><td class="hm" title="'+(t.u?mn(2)+'營收':mn(3)+'營收')+'">'+t.rv.toLocaleString()+(t.u?'<span class="mu" style="font-size:11px"> ('+mn(2)+')</span>':'')+'</td>'+(HAS?'<td class="hm">'+(tr_(t)[0]==null?'<span class="mu">–</span>':tr_(t)[0].toLocaleString(undefined,{maximumFractionDigits:2}))+'</td><td class="hm">'+(tr_(t)[1]==null?'<span class="mu">–</span>':tr_(t)[1].toLocaleString())+'</td>':'')+'<td class="'+cl(t.m)+'">'+pc(t.m)+'</td><td class="'+cl(t.a)+'">'+pc(t.a)+'</td></tr>'}).join('')||'<tr><td colspan="12" style="text-align:left;padding:18px 16px;color:var(--mu)">沒有符合的公司</td></tr>';
  window._r=r;
  document.querySelectorAll('#hd th').forEach(h=>h.classList.toggle('on',h.dataset.k==sk));
@@ -89,7 +100,11 @@ function render(){const q=document.getElementById('q').value.trim().toLowerCase(
  document.querySelectorAll('.k').forEach(b=>b.classList.toggle('on',!q&&b.dataset.k==cur));if(HAS)document.getElementById('def').innerHTML+=' 成交值、成交量為 <b>'+TR.d+'</b> 單日資料（營收與成交是兩種資訊，成交量大不代表營收好）。'}
 document.getElementById('ls').onclick=e=>{const tr=e.target.closest('tr.r');if(!tr)return;const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('n')){nx.remove();return}const t=window._r[+tr.dataset.i];if(!t.o)return;const n=document.createElement('tr');n.className='n';n.innerHTML='<td colspan="12">公司備註：'+t.o+'</td>';tr.after(n)};
 document.getElementById('q').oninput=()=>{if(document.getElementById('q').value.trim()&&!window.DA&&!ld){ld=1;const sc=document.createElement('script');sc.src='revenue-all.js';sc.onload=()=>{inds();render()};document.head.appendChild(sc)}render()};
-['fk','fm','fr','fi','fs','ft','fq'].forEach(i=>document.getElementById(i).onchange=render);
-function inds(){const f=document.getElementById('fi'),v=f.value,L=[...new Set(D.all.concat(window.DA||[]).map(t=>t.i))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));f.innerHTML='<option value="">產業：全部</option>'+L.map(x=>'<option>'+x+'</option>').join('');f.value=v}
+function badge(){const n=(+document.getElementById('fr').value?1:0)+(document.getElementById('fi').value?1:0)+(HAS&&+document.getElementById('ft').value?1:0)+(HAS&&+document.getElementById('fq').value?1:0);const c=n+Object.values(CH).reduce((a,b)=>a+b,0);document.getElementById('ac').textContent=n||'';document.getElementById('ab').classList.toggle('on',!!n);document.getElementById('clr').hidden=!c}
+['fr','fi','ft','fq'].forEach(i=>document.getElementById(i).onchange=()=>{badge();render()});
+document.getElementById('ab').onclick=()=>{const a=document.getElementById('adv');a.hidden=!a.hidden};
+document.getElementById('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;CH[k]=CH[k]?0:1;b.classList.toggle('on',!!CH[k]);badge();render()};
+document.getElementById('clr').onclick=()=>{Object.keys(CH).forEach(k=>CH[k]=0);document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));document.getElementById('fr').value='0';document.getElementById('fi').value='';['ft','fq'].forEach(i=>document.getElementById(i).value='0');badge();render()};
+function inds(){const f=document.getElementById('fi'),v=f.value,L=[...new Set(D.all.concat(window.DA||[]).map(t=>t.i))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));f.innerHTML='<option value="">全部</option>'+L.map(x=>'<option>'+x+'</option>').join('');f.value=v}
 inds();render();
 </script></body></html>
