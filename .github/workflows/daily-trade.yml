@@ -19,5 +19,5 @@ jobs:
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
-          git add revenue-trade.js
-          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git push)
+          git add revenue-trade.js data/prices.json
+          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
