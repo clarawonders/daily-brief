@@ -127,7 +127,8 @@ def build(hist):
         if cur3 is not None and pre3 is not None:
             d = cur3 - pre3
             mo = "acc" if d >= 10 else ("dec" if d <= -10 else "keep")
-        return dict(k=kind, c3=None if cur3 is None else r1(cur3), p3=None if pre3 is None else r1(pre3),
+        hi = int(pd.notna(cur) and pd.notna(hist_r.max()) and cur >= hist_r.max())   # 近 13 個月新高（含持平）
+        return dict(hi=hi, k=kind, c3=None if cur3 is None else r1(cur3), p3=None if pre3 is None else r1(pre3),
                     d3=None if d is None else r1(d), mo=mo)
 
     def row(c, src, ys, n, unreported=False):
@@ -149,6 +150,7 @@ def build(hist):
     g["acc"] = list(y.index[(y[c4] > 0) & (y[c4] < y[c3]) & (y[c3] < y[b]) & (y[b] < y[a])])
     g["neg"] = list(y.index[(y[b] > 0) & (y[a] <= 0)])
     D = {k: [row(c, last, [r1(v) for v in Y.loc[c]], 13) for c in v] for k, v in g.items()}
+    D["hi"] = [r for r in D["all"] if r["hi"]]       # 營收創 13 個月新高
 
     un = [c for c, v in prev.items() if c not in last and v[1] != "金融業" and v[2] is not None and v[2] > 0
           and c in Y.index and not R0.loc[c, ALL[:12]].isna().any()]
