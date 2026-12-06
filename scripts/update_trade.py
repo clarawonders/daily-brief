@@ -1,19 +1,31 @@
 #!/usr/bin/env python3
-"""每日更新「最近一個交易日」的成交值、成交量，輸出 revenue-trade.js。
+"""每日更新「最近一個交易日」的成交值、成交量、收盤價，並累積收盤價歷史、算出股價創新高。
 
 資料來源（官方開放資料，免金鑰）：
   上市：證交所  https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL
   上櫃：櫃買中心 https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes
-輸出：revenue-trade.js  →  var TR={d:'2026-12-05',v:{'2330':[成交值(億),成交量(張)],...}};
+輸出：
+  revenue-trade.js  →  var TR={d,n,w,v:{'2330':[成交值(億),成交量(張),收盤價,創高旗標],...}};
+  data/prices.json  →  每天收盤價歷史（最多保留 250 個交易日）
+創高旗標（位元）：1=1 個月新高 2=3 個月新高 4=半年新高 8=1 年新高
+  定義：今天收盤價 ≥ 前 N 個交易日的最高收盤價（20/60/120/240 日）。未還原除權息，除權息日前後可能有誤差。
+
+用法：
+  python scripts/update_trade.py             每天跑一次（排程用）
+  python scripts/update_trade.py --backfill  一次性補過去約一年的收盤價（手動執行，約 30～40 分鐘）
 
 本機測試：把 TWSE_FILE / TPEX_FILE 環境變數指到 json 檔，就不會連網。
 """
-import json, os, sys, datetime as dt
+import json, os, sys, time, datetime as dt
 import requests
 
 TWSE = "https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL"
 TPEX = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes"
 OUT = os.environ.get("OUT_FILE", "revenue-trade.js")
+PRICES = os.environ.get("PRICES_FILE", "data/prices.json")
+KEEP = 250                                   # 最多保留幾個交易日（1 年新高需要約 240 日）
+WIN = [("1M", 20), ("3M", 60), ("6M", 120), ("1Y", 240)]   # 旗標位元依序 1,2,4,8
+HDR = {"User-Agent": "Mozilla/5.0"}
 
 # 欄位名稱可能因官方調整而改變，這裡列出每個欄位可能的名稱，找到第一個存在的就用。
 KEYS = {
@@ -21,6 +33,7 @@ KEYS = {
     "date":   ["Date", "日期"],
     "volume": ["TradeVolume", "TradingShares", "成交股數", "成交數量"],
     "value":  ["TradeValue", "TransactionAmount", "TradingAmount", "成交金額", "成交值"],
+    "price":  ["ClosingPrice", "Close", "收盤價"],      # 收盤價（找不到不會中斷，只是沒有股價）
 }
 
 def load(url, local_env):
@@ -28,7 +41,7 @@ def load(url, local_env):
     if p:
         with open(p, encoding="utf-8") as f:
             return json.load(f)
-    r = requests.get(url, timeout=60, headers={"User-Agent": "Mozilla/5.0"})
+    r = requests.get(url, timeout=60, headers=HDR)
     r.raise_for_status()
     return r.json()
 
@@ -60,17 +73,145 @@ def parse(rows, label):
     missing = [k for k in ("code", "volume", "value") if pick(first, KEYS[k]) is None]
     if missing:
         sys.exit(f"[錯誤] {label} 找不到欄位 {missing}；實際欄位：{list(first.keys())}")
+    if pick(first, KEYS["price"]) is None:
+        print(f"[提醒] {label} 找不到收盤價欄位，股價篩選會停用；實際欄位：{list(first.keys())}")
     out, date = {}, None
     for r in rows:
         code = str(pick(r, KEYS["code"]) or "").strip()
         v, a = num(pick(r, KEYS["volume"])), num(pick(r, KEYS["value"]))
         if not code or v is None or a is None:
             continue
-        out[code] = [round(a / 1e8, 2), round(v / 1000)]   # 億元、張
+        px = num(pick(r, KEYS["price"]))                  # 無成交時官方可能寫 "--"
+        out[code] = [round(a / 1e8, 2), round(v / 1000), px if px and px > 0 else None]   # 億元、張、收盤價
         date = date or roc_to_iso(pick(r, KEYS["date"]) or "")
     print(f"{label}: {len(out)} 檔，日期 {date}")
     return out, date
 
+# ───────────── 收盤價歷史 ─────────────
+def load_prices():
+    if os.path.exists(PRICES):
+        with open(PRICES, encoding="utf-8") as f:
+            return json.load(f)
+    return {"dates": [], "c": {}, "off": []}
+
+def to_daymap(P):
+    dm = {}
+    for i, d in enumerate(P["dates"]):
+        dm[d] = {c: arr[i] for c, arr in P["c"].items() if arr[i] is not None}
+    return dm
+
+def from_daymap(dm, off):
+    dates = sorted(dm)[-KEEP:]
+    codes = sorted({c for d in dates for c in dm[d]})
+    c = {code: [dm[d].get(code) for d in dates] for code in codes}
+    return {"dates": dates, "c": c, "off": sorted(set(off))[-400:]}
+
+def save_prices(P):
+    os.makedirs(os.path.dirname(PRICES) or ".", exist_ok=True)
+    with open(PRICES, "w", encoding="utf-8") as f:
+        json.dump(P, f, ensure_ascii=False, separators=(",", ":"))
+
+def add_day(P, date, closes):
+    dm = to_daymap(P)
+    dm[date] = {c: p for c, p in closes.items() if p}
+    return from_daymap(dm, P.get("off", []))
+
+def flags(P):
+    """回傳 ({code: 旗標}, 各視窗是否有足夠歷史 [1,1,0,0])"""
+    n = len(P["dates"])
+    avail = [1 if n - 1 >= int(N * 0.9) else 0 for _, N in WIN]
+    res = {}
+    for code, L in P["c"].items():
+        today = L[-1] if L else None
+        if not today:
+            continue
+        f = 0
+        for j, (_, N) in enumerate(WIN):
+            if not avail[j]:
+                continue
+            w = [x for x in L[-N - 1:-1] if x]
+            if len(w) >= 0.7 * min(N, n - 1) and today >= max(w):
+                f |= 1 << j
+        res[code] = f
+    return res, avail
+
+# ───────────── 補歷史（一次性） ─────────────
+def get_json(url, tries=4):
+    for k in range(tries):
+        try:
+            r = requests.get(url, timeout=60, headers=HDR)
+            if r.status_code == 200:
+                return r.json()
+        except Exception as e:      # 連線失敗、被擋、回傳不是 json
+            err = e
+        time.sleep(15 * (k + 1))
+    return None
+
+def _col(fields, names):
+    for i, f in enumerate(fields):
+        if any(n == str(f).strip() for n in names):
+            return i
+    return None
+
+def twse_day(d):
+    """d=date → {code: 收盤價}；沒開市回 {}；抓失敗回 None"""
+    j = get_json(f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={d:%Y%m%d}&type=ALLBUT0999&response=json")
+    if j is None:
+        return None
+    tables = j.get("tables") or []
+    if not tables and j.get("fields9"):
+        tables = [{"fields": j["fields9"], "data": j.get("data9", [])}]
+    for t in tables:
+        fl = t.get("fields") or []
+        ic, ip = _col(fl, ["證券代號"]), _col(fl, ["收盤價"])
+        if ic is not None and ip is not None:
+            return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip])}
+    return {}
+
+def tpex_day(d):
+    roc = f"{d.year - 1911}/{d:%m/%d}"
+    j = get_json(f"https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={d:%Y/%m/%d}&type=EW&response=json")
+    if j is not None:
+        for t in j.get("tables") or []:
+            fl = t.get("fields") or []
+            ic, ip = _col(fl, ["代號", "股票代號"]), _col(fl, ["收盤", "收盤價"])
+            if ic is not None and ip is not None:
+                return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip])}
+    j = get_json(f"https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d={roc}")
+    if j is None:
+        return None
+    return {str(r[0]).strip(): num(r[2]) for r in j.get("aaData", []) if len(r) > 2 and num(r[2])}
+
+def backfill():
+    P = load_prices()
+    dm, off = to_daymap(P), set(P.get("off", []))
+    today = dt.date.today()
+    days = [today - dt.timedelta(days=k) for k in range(1, 420)]
+    days = [d for d in days if d.weekday() < 5]
+    todo = [d for d in days if d.isoformat() not in off and len(dm.get(d.isoformat(), {})) < 1000]
+    todo = todo[:KEEP + 25]
+    print(f"要補 {len(todo)} 個平日（已有 {len(dm)} 天資料）")
+    ok = fail = 0
+    for i, d in enumerate(todo, 1):
+        a = twse_day(d); time.sleep(4)
+        b = tpex_day(d); time.sleep(4)
+        if a is None or b is None:
+            fail += 1
+            print(f"[失敗] {d} 抓不到（上市 {'失敗' if a is None else '成功'}、上櫃 {'失敗' if b is None else '成功'}）")
+            continue
+        if not a and not b:
+            off.add(d.isoformat()); continue            # 休市日
+        dm[d.isoformat()] = {**b, **a}
+        ok += 1
+        if i % 20 == 0:
+            save_prices(from_daymap(dm, off)); print(f"進度 {i}/{len(todo)}，已補 {ok} 天")
+    P = from_daymap(dm, off)
+    save_prices(P)
+    print(f"完成：補到 {ok} 天、失敗 {fail} 天；歷史共 {len(P['dates'])} 個交易日（{P['dates'][0] if P['dates'] else '-'} ～ {P['dates'][-1] if P['dates'] else '-'}）")
+    if fail > 40:
+        sys.exit("[錯誤] 失敗太多，可能被官方暫時擋住，過一小時再重跑（已補的不會重抓）")
+
+# ───────────── 主流程 ─────────────
 def main():
     a, da = parse(load(TWSE, "TWSE_FILE"), "上市")
     b, db = parse(load(TPEX, "TPEX_FILE"), "上櫃")
@@ -80,9 +221,19 @@ def main():
         print(f"[警告] 上市日期 {da} 與上櫃日期 {db} 不同，以較早者為準")
     d = min(x for x in (da, db) if x)
     v = {**b, **a}
+    P = load_prices()
+    if any(x[2] for x in v.values()):
+        P = add_day(P, d, {c: x[2] for c, x in v.items()})
+        save_prices(P)
+        fl, avail = flags(P)
+    else:
+        fl, avail = {}, [0, 0, 0, 0]
+    for c, x in v.items():
+        x.append(fl.get(c, 0))
+    print(f"收盤價歷史：{len(P['dates'])} 個交易日；視窗可用 {avail}；創高家數 " + "、".join(f"{n} {sum(1 for f in fl.values() if f >> j & 1)}" for j, (n, _) in enumerate(WIN)))
     with open(OUT, "w", encoding="utf-8") as f:
-        f.write("var TR=" + json.dumps({"d": d, "v": v}, ensure_ascii=False, separators=(",", ":")) + ";")
+        f.write("var TR=" + json.dumps({"d": d, "n": len(P["dates"]), "w": avail, "v": v}, ensure_ascii=False, separators=(",", ":")) + ";")
     print(f"已寫入 {OUT}：{len(v)} 檔，交易日 {d}")
 
 if __name__ == "__main__":
-    main()
+    backfill() if "--backfill" in sys.argv else main()
