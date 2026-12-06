@@ -36,6 +36,11 @@ KEYS = {
     "price":  ["ClosingPrice", "Close", "收盤價"],      # 收盤價（找不到不會中斷，只是沒有股價）
 }
 
+import re
+def keep(code):
+    """只留一般股票（4 位數代號，另含 91 開頭的 TDR）；排除權證、ETF、債券等，檔案才不會暴增"""
+    return bool(re.fullmatch(r"\d{4}|91\d{4}", code))
+
 def load(url, local_env):
     p = os.environ.get(local_env)
     if p:
@@ -79,7 +84,7 @@ def parse(rows, label):
     for r in rows:
         code = str(pick(r, KEYS["code"]) or "").strip()
         v, a = num(pick(r, KEYS["volume"])), num(pick(r, KEYS["value"]))
-        if not code or v is None or a is None:
+        if not keep(code) or v is None or a is None:
             continue
         px = num(pick(r, KEYS["price"]))                  # 無成交時官方可能寫 "--"
         out[code] = [round(a / 1e8, 2), round(v / 1000), px if px and px > 0 else None]   # 億元、張、收盤價
@@ -165,7 +170,7 @@ def twse_day(d):
         fl = t.get("fields") or []
         ic, ip = _col(fl, ["證券代號"]), _col(fl, ["收盤價"])
         if ic is not None and ip is not None:
-            return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip])}
+            return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip]) and keep(str(r[ic]).strip())}
     return {}
 
 def tpex_day(d):
@@ -176,11 +181,11 @@ def tpex_day(d):
             fl = t.get("fields") or []
             ic, ip = _col(fl, ["代號", "股票代號"]), _col(fl, ["收盤", "收盤價"])
             if ic is not None and ip is not None:
-                return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip])}
+                return {str(r[ic]).strip(): num(r[ip]) for r in t.get("data", []) if num(r[ip]) and keep(str(r[ic]).strip())}
     j = get_json(f"https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php?l=zh-tw&d={roc}")
     if j is None:
         return None
-    return {str(r[0]).strip(): num(r[2]) for r in j.get("aaData", []) if len(r) > 2 and num(r[2])}
+    return {str(r[0]).strip(): num(r[2]) for r in j.get("aaData", []) if len(r) > 2 and num(r[2]) and keep(str(r[0]).strip())}
 
 def backfill():
     P = load_prices()
@@ -215,7 +220,7 @@ def backfill():
 def main():
     a, da = parse(load(TWSE, "TWSE_FILE"), "上市")
     b, db = parse(load(TPEX, "TPEX_FILE"), "上櫃")
-    if len(a) < 800 or len(b) < 500:
+    if len(a) < 700 or len(b) < 450:   # 過濾後：上市約 1000、上櫃約 800
         sys.exit(f"[錯誤] 檔數太少（上市 {len(a)}、上櫃 {len(b)}），不覆蓋舊檔")
     if da and db and da != db:
         print(f"[警告] 上市日期 {da} 與上櫃日期 {db} 不同，以較早者為準")
