@@ -5,7 +5,7 @@
   上市：證交所  https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL
   上櫃：櫃買中心 https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes
 輸出：
-  revenue-trade.js  →  var TR={d,n,w,v:{'2330':[成交值(億),成交量(張),收盤價,創高旗標],...}};
+  revenue-trade.js  →  var TR={d,n,w,v:{'2330':[成交值(億),成交量(張),收盤價,創高旗標,名稱,漲跌幅%,產業],...}};
   data/prices.json  →  每天收盤價歷史（最多保留 250 個交易日）
 創高旗標（位元）：1=1 個月新高 2=3 個月新高 4=半年新高 8=1 年新高
   定義：今天收盤價 ≥ 前 N 個交易日的最高收盤價（20/60/120/240 日）。未還原除權息，除權息日前後可能有誤差。
@@ -33,6 +33,8 @@ KEYS = {
     "date":   ["Date", "日期"],
     "volume": ["TradeVolume", "TradingShares", "成交股數", "成交數量"],
     "value":  ["TradeValue", "TransactionAmount", "TradingAmount", "成交金額", "成交值"],
+    "name":   ["Name", "CompanyName", "名稱", "公司名稱"],
+    "chg":    ["Change", "漲跌價差", "漲跌"],
     "price":  ["ClosingPrice", "Close", "收盤價"],      # 收盤價（找不到不會中斷，只是沒有股價）
 }
 
@@ -87,7 +89,10 @@ def parse(rows, label):
         if not keep(code) or v is None or a is None:
             continue
         px = num(pick(r, KEYS["price"]))                  # 無成交時官方可能寫 "--"
-        out[code] = [round(a / 1e8, 2), round(v / 1000), px if px and px > 0 else None]   # 億元、張、收盤價
+        px = px if px and px > 0 else None
+        ch = num(pick(r, KEYS["chg"]))                    # 官方漲跌價差（除權息日已用參考價，比自己算準）
+        pct = round(ch / (px - ch) * 100, 2) if (px and ch is not None and px - ch > 0) else None
+        out[code] = [round(a / 1e8, 2), round(v / 1000), px, str(pick(r, KEYS["name"]) or "").strip(), pct]
         date = date or roc_to_iso(pick(r, KEYS["date"]) or "")
     print(f"{label}: {len(out)} 檔，日期 {date}")
     return out, date
@@ -217,6 +222,22 @@ def backfill():
         sys.exit("[錯誤] 失敗太多，可能被官方暫時擋住，過一小時再重跑（已補的不會重抓）")
 
 # ───────────── 主流程 ─────────────
+def load_industry():
+    """從月營收歷史檔取各股產業別（沒有檔案就留空）"""
+    p = os.environ.get("HIST_FILE", "data/history.json")
+    if not os.path.exists(p):
+        return {}
+    try:
+        h = json.load(open(p, encoding="utf-8"))
+    except Exception:
+        return {}
+    res = {}
+    for ym in sorted(h, key=lambda k: tuple(int(x) for x in k.split("/"))):   # 由舊到新，新的覆蓋
+        for c, row in h[ym].items():
+            if row[1]:
+                res[c] = row[1]
+    return res
+
 def main():
     a, da = parse(load(TWSE, "TWSE_FILE"), "上市")
     b, db = parse(load(TPEX, "TPEX_FILE"), "上櫃")
@@ -233,8 +254,16 @@ def main():
         fl, avail = flags(P)
     else:
         fl, avail = {}, [0, 0, 0, 0]
+    ind = load_industry()
+    out = {}
     for c, x in v.items():
-        x.append(fl.get(c, 0))
+        pct = x[4]
+        if pct is None and x[2]:                      # 官方沒給漲跌價差時，用前一個交易日收盤價算
+            prev = (P["c"].get(c) or [None, None])[-2:-1]
+            if prev and prev[0]:
+                pct = round((x[2] / prev[0] - 1) * 100, 2)
+        out[c] = [x[0], x[1], x[2], fl.get(c, 0), x[3], pct, ind.get(c, "")]   # 億、張、收盤價、創高旗標、名稱、漲跌幅%、產業
+    v = out
     print(f"收盤價歷史：{len(P['dates'])} 個交易日；視窗可用 {avail}；創高家數 " + "、".join(f"{n} {sum(1 for f in fl.values() if f >> j & 1)}" for j, (n, _) in enumerate(WIN)))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("var TR=" + json.dumps({"d": d, "n": len(P["dates"]), "w": avail, "v": v}, ensure_ascii=False, separators=(",", ":")) + ";")
