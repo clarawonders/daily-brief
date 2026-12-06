@@ -49,13 +49,21 @@ def parse(rows, label):
         sys.exit(f"[錯誤] {label} 找不到欄位 {miss}；實際欄位：{list(rows[0].keys())}")
     out = {}
     for r in rows:
-        ym = str(r[F["ym"]]).strip()
+        ym = norm_ym(str(r[F["ym"]]).strip())
         note = str(r[F["note"]]).strip()
         out.setdefault(ym, {})[str(r[F["code"]]).strip()] = [
             r[F["name"]], r[F["ind"]], num(r[F["rev"]]), num(r[F["ly"]]),
             num(r[F["yoy"]]), num(r[F["mom"]]), num(r[F["ytd"]]), "" if note in ("-", "無") else note]
     print(f"{label}: " + "、".join(f"{k} 共 {len(v)} 家" for k, v in out.items()))
     return out
+
+def norm_ym(s):
+    s = s.strip()
+    if "/" in s:
+        return s
+    if s.isdigit() and len(s) in (5, 6):      # 11510 -> 115/10
+        return f"{int(s[:-2])}/{int(s[-2:]):02d}"
+    return s
 
 def ym_key(s):
     a, b = s.split("/")
