@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>股價創高整理｜市場觀察筆記</title>
 <style>
-:root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--am:#a66300;--amb:#fff4e0;--bl:#e8edff;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07);--upt:217,45,69;--dnt:7,135,95}
-:root[data-t=dark]{--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--ac2:#35d0f0;--up:#ff6678;--dn:#3ddc9f;--am:#ffc766;--amb:#2a2214;--bl:#1b2447;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);--upt:255,102,120;--dnt:61,220,159}
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--or:#e8730c;--up:#d92d45;--dn:#07875f;--am:#a66300;--amb:#fff4e0;--bl:#e8edff;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07);--upt:217,45,69;--dnt:7,135,95}
+:root[data-t=dark]{--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--ac2:#35d0f0;--or:#ffa24d;--up:#ff6678;--dn:#3ddc9f;--am:#ffc766;--amb:#2a2214;--bl:#1b2447;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);--upt:255,102,120;--dnt:61,220,159}
 *{box-sizing:border-box}
 body{margin:0;color:var(--tx);font:14.5px/1.65 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(900px 380px at 0 -100px,color-mix(in srgb,var(--ac) 13%,transparent),transparent),radial-gradient(900px 380px at 100% -100px,color-mix(in srgb,var(--ac2) 11%,transparent),transparent),var(--bg)}
 main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
@@ -61,7 +61,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <section class="br" id="br" hidden>
 <div class="brh"><b>大盤強弱（市場廣度）</b><span class="sp"></span><div class="seg" id="bw"><button data-w="0" class="on">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div><div class="seg" id="bd"><button data-d="60" class="on">近 60 日</button><button data-d="120">近 120 日</button><button data-d="999">全部</button></div></div>
 <div class="brn" id="brn"></div>
-<div class="brc"><div class="ch"><div class="cap" id="cap1"></div><svg id="c1" viewBox="0 0 720 230"></svg></div><div class="ch"><div class="cap">站上均線的股票比例（藍＝20 日、青＝60 日）</div><svg id="c2" viewBox="0 0 480 230"></svg></div></div>
+<div class="brc"><div class="ch"><div class="cap" id="cap1"></div><svg id="c1" viewBox="0 0 720 230"></svg></div><div class="ch"><div class="cap">站上均線的股票比例（藍＝20 日、橘＝60 日）</div><svg id="c2" viewBox="0 0 480 230"></svg></div></div>
 <div class="tip" id="tip" hidden></div>
 <p class="brf">新高／新低＝收盤價 ≥ 前 N 日最高、≤ 前 N 日最低的家數（上市櫃一般股票）。<b>價格未還原除權息</b>：7～8 月除息旺季，新低家數會因除息價差而偏高，不代表賣壓。歷史由已存的收盤價倒推，期間愈長可用的天數愈少。週期愈長，創新高／新低的門檻愈高，家數愈少。極端日圖表截在一般水準並標示 ▲▼，實際數字看提示框。</p>
 </section>
@@ -165,8 +165,8 @@ function chart2(){const svg=$('c2');svg.innerHTML='';const all=BR.rows.filter(r=
  if(!rows.length){svg.appendChild(mk('text',{x:'50%',y:115,'text-anchor':'middle',fill:'var(--mu)','font-size':13},'歷史還在累積'));return}
  const L=34,R=8,T=10,B=22,Wd=innerWidth<640?400:480,Ht=230,pw=Wd-L-R,ph=Ht-T-B,n=rows.length,yy=v=>T+ph*(1-v/100);svg.setAttribute('viewBox','0 0 '+Wd+' '+Ht);
  [0,25,50,75,100].forEach(v=>{svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:yy(v),y2:yy(v),stroke:'var(--ln)','stroke-width':v==50?1:0.6,'stroke-dasharray':v==50?'4 3':''}));svg.appendChild(mk('text',{x:L-5,y:yy(v)+4,'text-anchor':'end',fill:'var(--mu)','font-size':11},v+'%'))});
- const line=(i,col)=>{const pts=rows.map((r,k)=>r[i]!=null&&r[i+1]?[k,r[i]/r[i+1]*100]:null).filter(Boolean);if(pts.length)svg.appendChild(mk('path',{d:pts.map((p,k)=>(k?'L':'M')+(L+(p[0]+.5)*pw/n).toFixed(1)+' '+yy(p[1]).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':1.8,'stroke-linejoin':'round'}))};
- line(12,'var(--ac2)');line(10,'var(--ac)');axisX(svg,rows,L,pw,Ht-6);
+ const line=(i,col,sw)=>{const pts=rows.map((r,k)=>r[i]!=null&&r[i+1]?[k,r[i]/r[i+1]*100]:null).filter(Boolean);if(pts.length)svg.appendChild(mk('path',{d:pts.map((p,k)=>(k?'L':'M')+(L+(p[0]+.5)*pw/n).toFixed(1)+' '+yy(p[1]).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':sw,'stroke-linejoin':'round'}))};
+ line(12,'var(--or)',1.8);line(10,'var(--ac)',2.2);axisX(svg,rows,L,pw,Ht-6);
  const vl=mk('line',{y1:T,y2:T+ph,stroke:'var(--mu)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(vl);
  const ov=mk('rect',{x:L,y:T,width:pw,height:ph,fill:'transparent'});svg.appendChild(ov);
  const move=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*Wd,i=Math.max(0,Math.min(n-1,Math.floor((px-L)/pw*n)));const x=L+(i+.5)*pw/n;vl.setAttribute('x1',x);vl.setAttribute('x2',x);vl.setAttribute('visibility','visible');
