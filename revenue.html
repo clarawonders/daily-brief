@@ -76,7 +76,7 @@ document.getElementById('hd').onclick=e=>{const k=e.target.dataset.k;if(!k||k=='
 const MN={acc:['↗ 加速','a'],dec:['↘ 放緩','s'],keep:['→ 持平','']};
 function render(){const q=document.getElementById('q').value.trim().toLowerCase(),fk=document.getElementById('fk').value,fm=document.getElementById('fm').value;
  const src=q?D.all.concat(window.DA||[]):D[cur];
- const ft=HAS?+document.getElementById('ft').value:0,fq=HAS?+document.getElementById('fq').value:0,fr=+document.getElementById('fr').value,fi=document.getElementById('fi').value,fs=+document.getElementById('fs').value;let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!fk||t.k==fk)&&(!fm||t.mo==fm)&&t.rv>=fr&&(!fi||t.i==fi)&&t.s>=fs&&(!HAS||((tr_(t)[0]??-1)>=ft&&(tr_(t)[1]??-1)>=fq)));
+ const ft=HAS?+document.getElementById('ft').value:0,fq=HAS?+document.getElementById('fq').value:0,fr=+document.getElementById('fr').value,fi=document.getElementById('fi').value,fs=+document.getElementById('fs').value;let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!fk||t.k==fk)&&(!fm||t.mo==fm)&&t.rv>=fr&&(!fi||t.i==fi)&&t.s>=fs&&(!HAS||((!ft||(tr_(t)[0]??-1)>=ft)&&(!fq||(tr_(t)[1]??-1)>=fq))));
  r=[...r].sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(sk=='n')return asc?String(x).localeCompare(y):String(y).localeCompare(x);return ((x??-1e9)-(y??-1e9))*(asc?1:-1)});
  const cell=(v,c)=>'<td class="y '+c+' '+cl(v)+'" style="'+heat(v)+'" title="'+(v==null?'':v+'%')+'">'+pc(v)+'</td>';
  document.getElementById('ls').innerHTML=r.map((t,i)=>{
