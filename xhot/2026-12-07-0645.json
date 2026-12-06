@@ -1,0 +1,666 @@
+{
+ "meta": "Grok 三批・71 個帳號（41 個有發文）・收錄 57 則・時間已換算台北時間",
+ "meta_en": "Grok, 3 batches · 71 accounts (41 posted) · 57 posts kept · times in Taipei time",
+ "upd": "2026-12-07 06:45",
+ "d": [
+  {
+   "t": "輝達 DOJ／司法部表態",
+   "te": "Nvidia DOJ statement",
+   "n": 10,
+   "s": "u",
+   "c": {
+    "偏多": 8,
+    "中性": 2,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "Reuters",
+     "t": "2026-12-07 06:30",
+     "v": "中性",
+     "x": "國會議員質疑商務部長 Lutnick 在輝達事件中的監督",
+     "xe": "Lawmakers question Commerce Secretary Lutnick's oversight in the Nvidia affair.",
+     "u": "https://x.com/Reuters/status/2129705051895599443"
+    },
+    {
+     "a": "KobeissiLetter",
+     "t": "2026-12-07 05:48",
+     "v": "中性",
+     "x": "公眾情緒曾視輝達為「下一個 Enron」；但司法部已稱沒有犯罪證據",
+     "xe": "Public mood called Nvidia the 'next Enron'; DOJ now says no evidence of crimes.",
+     "u": "https://x.com/KobeissiLetter/status/2129694464234914057"
+    },
+    {
+     "a": "The_AI_Investor",
+     "t": "2026-12-07 05:46",
+     "v": "偏多",
+     "x": "認為黃仁勳面對對手時公開表現，顯示他有「生存意志」",
+     "xe": "Says Huang's public performance against opponents shows a 'will to survive'.",
+     "u": "https://x.com/The_AI_Investor/status/2129693870384685311"
+    },
+    {
+     "a": "DrNHJ",
+     "t": "2026-12-07 05:33",
+     "v": "偏多",
+     "x": "貼文稱司法部長 Blanche 表示無證據顯示輝達與黃仁勳犯罪，並稱輝達是「模範企業公民」",
+     "xe": "Post says AG Blanche sees no evidence of crimes by Nvidia or Jensen Huang and calls Nvidia a 'model corporate citizen'.",
+     "u": "https://x.com/DrNHJ/status/2129690723897524461"
+    },
+    {
+     "a": "CNBC",
+     "t": "2026-12-07 04:15",
+     "v": "偏多",
+     "x": "CNBC：Blanche 稱無證據顯示黃仁勳或輝達犯罪，但調查持續",
+     "xe": "CNBC: Blanche says no evidence Huang or Nvidia committed a crime, but investigations continue.",
+     "u": "https://x.com/CNBC/status/2129671202989805697"
+    },
+    {
+     "a": "InvestingVisual",
+     "t": "2026-12-07 03:45",
+     "v": "偏多",
+     "x": "轉述 Blanche：黃仁勳沒有犯罪證據",
+     "xe": "Relays Blanche: no evidence of crimes by Jensen Huang.",
+     "u": "https://x.com/InvestingVisual/status/2129663651220992185"
+    },
+    {
+     "a": "Kalshi",
+     "t": "2026-12-07 03:42",
+     "v": "偏多",
+     "x": "貼文稱司法部調查輝達是因為「它是誰」，而非潛在犯罪",
+     "xe": "Post says DOJ looked at Nvidia because of 'who it is', not a potential crime.",
+     "u": "https://x.com/Kalshi/status/2129662678516007411"
+    },
+    {
+     "a": "coinbureau",
+     "t": "2026-12-07 03:30",
+     "v": "偏多",
+     "x": "司法部稱無證據顯示黃仁勳違反美國刑法、把 AI 晶片運往中國",
+     "xe": "DOJ says no evidence Huang broke US criminal law by sending AI chips to China.",
+     "u": "https://x.com/coinbureau/status/2129659642691404028"
+    },
+    {
+     "a": "wallstengine",
+     "t": "2026-12-07 00:44",
+     "v": "偏多",
+     "x": "貼文稱司法部無證據顯示輝達或黃仁勳犯罪，輝達迄今高度配合調查",
+     "xe": "Post says DOJ has no evidence of crimes by Nvidia or Huang; Nvidia has cooperated closely so far.",
+     "u": "https://x.com/wallstengine/status/2129618036152013224"
+    },
+    {
+     "a": "pequityresearch",
+     "t": "2026-12-07 00:20",
+     "v": "偏多",
+     "x": "轉述司法部聲明：對輝達與黃仁勳沒有犯罪證據",
+     "xe": "Relays the DOJ statement: no evidence of crimes by Nvidia or Huang.",
+     "u": "https://x.com/pequityresearch/status/2129611924060991642"
+    }
+   ]
+  },
+  {
+   "t": "AI 加密弱點／NSA／PQC",
+   "te": "AI-found crypto flaws / NSA / PQC",
+   "n": 5,
+   "s": "u",
+   "c": {
+    "偏多": 3,
+    "中性": 2,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "business",
+     "t": "2026-12-07 06:20",
+     "v": "中性",
+     "x": "路透：國安局正評估對 AI 公司的加密研究採取廣泛限制",
+     "xe": "Reuters: NSA weighing broad limits on AI firms' cryptography research.",
+     "u": "https://x.com/business/status/2129702464244842839"
+    },
+    {
+     "a": "Polymarket",
+     "t": "2026-12-07 05:53",
+     "v": "偏多",
+     "x": "據報 Google、OpenAI、Anthropic 應 NSA 要求暫停 AI 加密研究",
+     "xe": "Reportedly Google, OpenAI and Anthropic paused AI cryptography research at NSA's request.",
+     "u": "https://x.com/Polymarket/status/2129695644059328555"
+    },
+    {
+     "a": "MelvinInvests",
+     "t": "2026-12-06 23:24",
+     "v": "偏多",
+     "x": "貼文稱 Anthropic、OpenAI、Google 私下警告 NSA：AI 數學能力可能威脅加密，政府要求暫停研究",
+     "xe": "Post says Anthropic, OpenAI, Google privately warned NSA that AI math ability may threaten encryption; government asked for a pause.",
+     "u": "https://x.com/MelvinInvests/status/2129597982592880732"
+    },
+    {
+     "a": "statementdog",
+     "t": "2026-12-06 19:30",
+     "v": "偏多",
+     "x": "AI 股三波漲勢（聊天機器人、AI 編碼、AI 代理），第四波可能是網路安全",
+     "xe": "Sees three AI waves (chatbots, coding, agents); cybersecurity may be the fourth.",
+     "u": "https://x.com/statementdog/status/2129538846295826722"
+    },
+    {
+     "a": "dons_korea",
+     "t": "2026-12-06 17:38",
+     "v": "中性",
+     "x": "Anthropic 與 OpenAI 稱發現加密弱點「非當前威脅」，已加速轉向抗量子標準（計劃 2027 上半年）",
+     "xe": "Anthropic and OpenAI say the flaws are 'not a current threat' and speed a move to quantum-resistant standards (1H27 plan).",
+     "u": "https://x.com/dons_korea/status/2129510712280219670"
+    }
+   ]
+  },
+  {
+   "t": "Fed／川普喊降息",
+   "te": "Fed / Trump rate-cut push",
+   "n": 5,
+   "s": "d",
+   "c": {
+    "偏多": 0,
+    "中性": 3,
+    "偏空": 2
+   },
+   "p": [
+    {
+     "a": "Investingcom",
+     "t": "2026-12-07 04:39",
+     "v": "中性",
+     "x": "川普要求 Fed 大降息，歸咎高利率造成房市低迷",
+     "xe": "Trump demands a big Fed cut, blaming high rates for the housing slump.",
+     "u": "https://x.com/Investingcom/status/2129677112722235546"
+    },
+    {
+     "a": "wallstengine",
+     "t": "2026-12-07 01:18",
+     "v": "偏空",
+     "x": "貼文稱川普呼籲大幅降息，與市場預期 12 月 FOMC 升息 25bp 矛盾",
+     "xe": "Post says Trump's call for a giant cut conflicts with market pricing of a 25bp hike at the December FOMC.",
+     "u": "https://x.com/wallstengine/status/2129626508927152589"
+    },
+    {
+     "a": "Myeongsu_bean",
+     "t": "2026-12-07 00:42",
+     "v": "偏空",
+     "x": "列出 12 月金融風險：FOMC、企業稅款、日本央行政策、國債清算等",
+     "xe": "Lists December financial risks: FOMC, corporate tax payments, BOJ policy, Treasury settlement.",
+     "u": "https://x.com/Myeongsu_bean/status/2129617405756502442"
+    },
+    {
+     "a": "MelvinInvests",
+     "t": "2026-12-07 00:19",
+     "v": "中性",
+     "x": "川普喊「大幅」降息，貼文稱 Kalshi 約 96% 預期下週升息",
+     "xe": "Trump wants a 'giant' cut; post says Kalshi prices ~96% odds of a hike next week.",
+     "u": "https://x.com/MelvinInvests/status/2129611637933973523"
+    },
+    {
+     "a": "TruthTrumpPost",
+     "t": "2026-12-06 21:56",
+     "v": "中性",
+     "x": "川普：美國利率「遠遠太高」，Fed 應負責",
+     "xe": "Trump: US rates are 'far too high' and the Fed is responsible.",
+     "u": "https://x.com/TruthTrumpPost/status/2129575696607424781"
+    }
+   ]
+  },
+  {
+   "t": "以色列組閣（與台股無關）",
+   "te": "Israel government formation (off-topic)",
+   "n": 5,
+   "s": "n",
+   "c": {
+    "偏多": 0,
+    "中性": 5,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "Alisvolatprop12",
+     "t": "2026-12-07 06:19",
+     "v": "中性",
+     "x": "Eisenkot 選擇阿拉伯政黨支持的少數政府，承諾擴大聯盟",
+     "xe": "Eisenkot picks a minority government backed by Arab parties, promises to broaden the coalition.",
+     "u": "https://x.com/Alisvolatprop12/status/2129702178927649165"
+    },
+    {
+     "a": "BullTheoryio",
+     "t": "2026-12-07 05:35",
+     "v": "中性",
+     "x": "稱「Netanyahu 時代正式結束」",
+     "xe": "Says 'the Netanyahu era is officially over'.",
+     "u": "https://x.com/BullTheoryio/status/2129691137971535934"
+    },
+    {
+     "a": "CNBC",
+     "t": "2026-12-07 05:21",
+     "v": "中性",
+     "x": "CNBC：Eisenkot 稱已組成新政府，等待國會批准",
+     "xe": "CNBC: Eisenkot says he formed a government, awaiting parliament's approval.",
+     "u": "https://x.com/CNBC/status/2129687735963136283"
+    },
+    {
+     "a": "Kalshi",
+     "t": "2026-12-07 03:43",
+     "v": "中性",
+     "x": "貼文稱 Eisenkot 宣布組成新政府",
+     "xe": "Post says Eisenkot announces a new government.",
+     "u": "https://x.com/Kalshi/status/2129662929452876012"
+    },
+    {
+     "a": "TruthTrumpPost",
+     "t": "2026-12-07 00:44",
+     "v": "中性",
+     "x": "貼文提醒 Eisenkot 需在以色列時間 12/6 午夜前回報是否組閣",
+     "xe": "Post notes Eisenkot must tell Herzog by midnight Israel time on 12/6 whether he can form a government.",
+     "u": "https://x.com/TruthTrumpPost/status/2129617888260547005"
+    }
+   ]
+  },
+  {
+   "t": "23/5 通宵交易",
+   "te": "23/5 overnight trading",
+   "n": 4,
+   "s": "n",
+   "c": {
+    "偏多": 0,
+    "中性": 4,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "nikkei",
+     "t": "2026-12-07 06:23",
+     "v": "中性",
+     "x": "日經：美股 23 小時交易、日本時間午前 11 時開盤，對日本散戶更方便",
+     "xe": "Nikkei: US 23-hour trading opens 11 am Japan time, easier for Japanese retail investors.",
+     "u": "https://x.com/nikkei/status/2129703404846858319"
+    },
+    {
+     "a": "StockMKTNewz",
+     "t": "2026-12-07 05:48",
+     "v": "中性",
+     "x": "23/5 市場今晚美東 9 時開盤，期貨不受影響",
+     "xe": "23/5 market opens at 9 pm ET tonight; futures unaffected.",
+     "u": "https://x.com/StockMKTNewz/status/2129694545051091446"
+    },
+    {
+     "a": "QQ_Timmy",
+     "t": "2026-12-06 22:56",
+     "v": "中性",
+     "x": "Nasdaq／NYSE 的 23/5 交易 12/6 晚間 9 時（美東）開通",
+     "xe": "Nasdaq/NYSE 23/5 trading opens at 9 pm ET on 12/6.",
+     "u": "https://x.com/QQ_Timmy/status/2129590785716990056"
+    },
+    {
+     "a": "TruthTrumpPost",
+     "t": "2026-12-06 21:56",
+     "v": "中性",
+     "x": "五家美股交易所 12/6 晚間 9 時起開通 23/5 交易",
+     "xe": "Five US exchanges open 23/5 trading from 9 pm on 12/6.",
+     "u": "https://x.com/TruthTrumpPost/status/2129575696607424781"
+    }
+   ]
+  },
+  {
+   "t": "馬斯克／SpaceX／Grok",
+   "te": "Musk / SpaceX / Grok",
+   "n": 4,
+   "s": "u",
+   "c": {
+    "偏多": 3,
+    "中性": 1,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "spcxGOD",
+     "t": "2026-12-07 06:24",
+     "v": "偏多",
+     "x": "稱 Optimus 可利用 Starship 與 Roadster 資料訓練",
+     "xe": "Says Optimus can train on Starship and Roadster data.",
+     "u": "https://x.com/spcxGOD/status/2129703650931212331"
+    },
+    {
+     "a": "The_AI_Investor",
+     "t": "2026-12-07 05:58",
+     "v": "中性",
+     "x": "稱 SpaceX 示範的方法，會讓業界學會加快資料中心建置",
+     "xe": "Says SpaceX's approach will teach the industry to build data centers faster.",
+     "u": "https://x.com/The_AI_Investor/status/2129696905664040970"
+    },
+    {
+     "a": "elonmusk",
+     "t": "2026-12-07 03:21",
+     "v": "偏多",
+     "x": "Grok Bot 可在回家途中以文字預熱烤箱",
+     "xe": "Grok Bot can preheat an oven by text on the way home.",
+     "u": "https://x.com/elonmusk/status/2129657498298675302"
+    },
+    {
+     "a": "XFreeze",
+     "t": "2026-12-07 00:58",
+     "v": "偏多",
+     "x": "SpaceX Starship 43 號完成全程靜態點火（六具 Raptor）",
+     "xe": "SpaceX Starship 43 completes a full-duration static fire (six Raptors).",
+     "u": "https://x.com/XFreeze/status/2129621574424912381"
+    }
+   ]
+  },
+  {
+   "t": "AI 代理／算力成本效益",
+   "te": "AI agents / compute value",
+   "n": 4,
+   "s": "u",
+   "c": {
+    "偏多": 3,
+    "中性": 1,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "mindmoon_108",
+     "t": "2026-12-07 05:35",
+     "v": "偏多",
+     "x": "引 Nadella：下一戰場是「智能的成本效益」，要問任務值得多少智能",
+     "xe": "Quotes Nadella: the next battleground is the cost-benefit of intelligence.",
+     "u": "https://x.com/mindmoon_108/status/2129691283644195107"
+    },
+    {
+     "a": "rohanpaul_ai",
+     "t": "2026-12-07 05:30",
+     "v": "中性",
+     "x": "引 Nadella：許多企業辦公室工作已飽和，模型邊際回報小",
+     "xe": "Quotes Nadella: many office tasks are saturated; marginal model returns are small.",
+     "u": "https://x.com/rohanpaul_ai/status/2129689920575033656"
+    },
+    {
+     "a": "a16z",
+     "t": "2026-12-07 04:50",
+     "v": "偏多",
+     "x": "引 Altman：現在能把大量算力投入有價值的問題並有效利用",
+     "xe": "Quotes Altman: large compute can now be put into valuable problems and used effectively.",
+     "u": "https://x.com/a16z/status/2129679824444887298"
+    },
+    {
+     "a": "Polymarket",
+     "t": "2026-12-07 04:19",
+     "v": "偏多",
+     "x": "轉述 Altman 呼籲限制 AI 相對於人類的進步程度",
+     "xe": "Relays Altman's call to limit how far AI advances relative to humans.",
+     "u": "https://x.com/Polymarket/status/2129671972091245052"
+    }
+   ]
+  },
+  {
+   "t": "華碩・仁寶否認輝達停出貨",
+   "te": "ASUS / Compal deny Nvidia halt",
+   "n": 3,
+   "s": "u",
+   "c": {
+    "偏多": 3,
+    "中性": 0,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "paurooteri",
+     "t": "2026-12-06 19:23",
+     "v": "偏多",
+     "x": "仁寶回覆：否認要求台灣廠商暫停出貨，合規運作正常",
+     "xe": "Compal replies: denies any request to halt shipments; compliance operations normal.",
+     "u": "https://x.com/paurooteri/status/2129537126303965279"
+    },
+    {
+     "a": "statementdog",
+     "t": "2026-12-06 19:22",
+     "v": "偏多",
+     "x": "華碩（2357）、仁寶（2324）回覆否認輝達要求暫停；僅有個別訂單延遲疑慮",
+     "xe": "ASUS (2357) and Compal (2324) deny a halt request; only isolated order-delay concerns.",
+     "u": "https://x.com/statementdog/status/2129536942803149215"
+    },
+    {
+     "a": "jukan05",
+     "t": "2026-12-06 14:40",
+     "v": "偏多",
+     "x": "華碩與仁寶否認日經報導：輝達要求暫停 AI 伺服器出貨，稱營運正常",
+     "xe": "ASUS and Compal deny Nikkei's report that Nvidia asked for an AI-server shipment halt; say operations are normal.",
+     "u": "https://x.com/jukan05/status/2129465904568394083"
+    }
+   ]
+  },
+  {
+   "t": "記憶體／DRAM 漲價",
+   "te": "Memory / DRAM prices",
+   "n": 3,
+   "s": "u",
+   "c": {
+    "偏多": 2,
+    "中性": 0,
+    "偏空": 1
+   },
+   "p": [
+    {
+     "a": "TradexWhisperer",
+     "t": "2026-12-07 06:26",
+     "v": "偏多",
+     "x": "華邦電 11 月營收 305 億元（年增 254%）、南亞科 473 億元（年增 365%）",
+     "xe": "Winbond Nov revenue NT$30.5B (+254% y/y); Nanya NT$47.3B (+365%).",
+     "u": "https://x.com/TradexWhisperer/status/2129704145326350527"
+    },
+    {
+     "a": "statementdog",
+     "t": "2026-12-06 20:00",
+     "v": "偏空",
+     "x": "DRAM 最大風險在 2028：美國資料中心延誤與中國訂單削減",
+     "xe": "Biggest DRAM risk is 2028: US data-center delays and cuts in China orders.",
+     "u": "https://x.com/statementdog/status/2129546415395471832"
+    },
+    {
+     "a": "jukan05",
+     "t": "2026-12-06 19:17",
+     "v": "偏多",
+     "x": "三星同意為 DDR5 封裝基板多付約 15%；SK hynix 仍在談更高漲幅",
+     "xe": "Samsung agrees to pay ~15% more for DDR5 package substrates; SK hynix still negotiating.",
+     "u": "https://x.com/jukan05/status/2129535795107389527"
+    }
+   ]
+  },
+  {
+   "t": "OpenAI 營收停滯／AI 競爭",
+   "te": "OpenAI revenue stall / AI rivalry",
+   "n": 3,
+   "s": "d",
+   "c": {
+    "偏多": 0,
+    "中性": 1,
+    "偏空": 2
+   },
+   "p": [
+    {
+     "a": "MelvinInvests",
+     "t": "2026-12-07 01:46",
+     "v": "中性",
+     "x": "貼文稱 OpenAI 需要推出真正強的模型才能追上並帶動營收",
+     "xe": "Post says OpenAI needs a truly strong model to catch up and lift revenue.",
+     "u": "https://x.com/MelvinInvests/status/2129633585552330836"
+    },
+    {
+     "a": "Myeongsu_bean",
+     "t": "2026-12-07 00:32",
+     "v": "偏空",
+     "x": "Google Gemini 4 Neon 推出，貼文稱競爭加劇可能損害 OpenAI 與 Anthropic 營收",
+     "xe": "Google launches Gemini 4 Neon; post says rivalry may hurt OpenAI and Anthropic revenue.",
+     "u": "https://x.com/Myeongsu_bean/status/2129615087019454703"
+    },
+    {
+     "a": "dons_korea",
+     "t": "2026-12-06 18:59",
+     "v": "偏空",
+     "x": "OpenAI 年化營收停在約 500 億美元（連續兩個月）",
+     "xe": "OpenAI annualized revenue stuck near $50B for two months.",
+     "u": "https://x.com/dons_korea/status/2129531101127307726"
+    }
+   ]
+  },
+  {
+   "t": "中國 AI／記憶體硬體",
+   "te": "China AI / memory hardware",
+   "n": 3,
+   "s": "d",
+   "c": {
+    "偏多": 0,
+    "中性": 2,
+    "偏空": 1
+   },
+   "p": [
+    {
+     "a": "paurooteri",
+     "t": "2026-12-07 06:13",
+     "v": "中性",
+     "x": "長鑫（CXMT）製程落後三星、SK hynix、美光，差距將拉大；HBM 疊層技術領先",
+     "xe": "CXMT trails Samsung, SK hynix and Micron on process, gap to widen; ahead in HBM stacking.",
+     "u": "https://x.com/paurooteri/status/2129700709289595348"
+    },
+    {
+     "a": "wccftech",
+     "t": "2026-12-07 00:50",
+     "v": "偏空",
+     "x": "摩爾線程交付 2 萬顆 S5000 GPU 給單一 AI 叢集，稱中國持續推進本土 AI 硬體",
+     "xe": "Moore Threads delivers 20,000 S5000 GPUs to one AI cluster; China keeps pushing domestic AI hardware.",
+     "u": "https://x.com/wccftech/status/2129619375804051550"
+    },
+    {
+     "a": "pequityresearch",
+     "t": "2026-12-06 13:04",
+     "v": "中性",
+     "x": "稱中國對晶片上癮被視為侮辱",
+     "xe": "Says China's chip addiction is seen as an insult.",
+     "u": "https://x.com/pequityresearch/status/2129441944095039834"
+    }
+   ]
+  },
+  {
+   "t": "美軍 F-16 誤擊",
+   "te": "US F-16 friendly fire",
+   "n": 3,
+   "s": "n",
+   "c": {
+    "偏多": 0,
+    "中性": 3,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "Reuters",
+     "t": "2026-12-07 05:50",
+     "v": "中性",
+     "x": "路透：另一架美機誤擊中東 F-16",
+     "xe": "Reuters: another US aircraft mistakenly hit a Middle East F-16.",
+     "u": "https://x.com/Reuters/status/2129694927835562421"
+    },
+    {
+     "a": "business",
+     "t": "2026-12-07 05:47",
+     "v": "中性",
+     "x": "美軍確認 12/4 在伊朗附近墜毀的 F-16 是友軍誤擊",
+     "xe": "US military confirms the F-16 lost near Iran on 12/4 was friendly fire.",
+     "u": "https://x.com/business/status/2129694156352081964"
+    },
+    {
+     "a": "CNBC",
+     "t": "2026-12-07 05:15",
+     "v": "中性",
+     "x": "CNBC：F-16 墜機係另一架美機「錯誤目標」所致",
+     "xe": "CNBC: F-16 crash was another US aircraft hitting the wrong target.",
+     "u": "https://x.com/CNBC/status/2129686086209155572"
+    }
+   ]
+  },
+  {
+   "t": "ASIC／TPU",
+   "te": "ASIC / TPU",
+   "n": 2,
+   "s": "u",
+   "c": {
+    "偏多": 2,
+    "中性": 0,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "SemiAnalysis_",
+     "t": "2026-12-07 03:20",
+     "v": "偏多",
+     "x": "稱 TPUv7 在代理推論負載優於 GB300 NVL72，性價比高於 GB200 NVL72",
+     "xe": "Says TPUv7 beats GB300 NVL72 on agentic inference with better value than GB200 NVL72.",
+     "u": "https://x.com/SemiAnalysis_/status/2129657234112090589"
+    },
+    {
+     "a": "QQ_Timmy",
+     "t": "2026-12-07 01:37",
+     "v": "偏多",
+     "x": "摩根大通盤點 AI 生態系 21 條商業循環（金額未查證）",
+     "xe": "JPMorgan maps 21 business loops in the AI ecosystem (amounts unverified).",
+     "u": "https://x.com/QQ_Timmy/status/2129631384012832843"
+    }
+   ]
+  },
+  {
+   "t": "光通訊／InP 材料",
+   "te": "Optical / InP materials",
+   "n": 2,
+   "s": "u",
+   "c": {
+    "偏多": 2,
+    "中性": 0,
+    "偏空": 0
+   },
+   "p": [
+    {
+     "a": "aleabitoreddit",
+     "t": "2026-12-06 21:37",
+     "v": "偏多",
+     "x": "2027 年光收發器出貨預計 1.66 億個，雷射短缺將成瓶頸直至 2029",
+     "xe": "2027 optical transceiver shipments seen at 166m; laser shortage a bottleneck until 2029.",
+     "u": "https://x.com/aleabitoreddit/status/2129570968603656671"
+    },
+    {
+     "a": "statementdog",
+     "t": "2026-12-06 15:00",
+     "v": "偏多",
+     "x": "驊陞（6272）從 800G 轉 1.6T AI 伺服器網路，1.6T 模組開始出貨",
+     "xe": "Wieson (6272) moves from 800G to 1.6T AI-server networking; 1.6T modules shipping.",
+     "u": "https://x.com/statementdog/status/2129470902739911092"
+    }
+   ]
+  },
+  {
+   "t": "Bill Gates 爭議（與台股無關）",
+   "te": "Bill Gates (off-topic)",
+   "n": 2,
+   "s": "d",
+   "c": {
+    "偏多": 0,
+    "中性": 1,
+    "偏空": 1
+   },
+   "p": [
+    {
+     "a": "XFreeze",
+     "t": "2026-12-07 04:01",
+     "v": "偏空",
+     "x": "貼文質疑 Gates 在 Economist 專訪談 Epstein 關係的誠意",
+     "xe": "Post doubts Gates' sincerity in an Economist interview on Epstein.",
+     "u": "https://x.com/XFreeze/status/2129667662741684507"
+    },
+    {
+     "a": "tuolaji2024",
+     "t": "2026-12-07 00:50",
+     "v": "中性",
+     "x": "稱 Gates 在中國人心目中是教科書級大聖人",
+     "xe": "Says Gates is seen in China as a textbook saint.",
+     "u": "https://x.com/tuolaji2024/status/2129619375804051550"
+    }
+   ]
+  }
+ ]
+}
