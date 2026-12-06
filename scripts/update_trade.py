@@ -140,10 +140,80 @@ def flags(P):
             if not avail[j]:
                 continue
             w = [x for x in L[-N - 1:-1] if x]
-            if len(w) >= 0.7 * min(N, n - 1) and today >= max(w):
+            if len(w) >= 0.7 * min(N, n - 1) and today >= max(w) > min(w):
                 f |= 1 << j
         res[code] = f
     return res, avail
+
+# ───────────── 市場廣度：每天新高／新低家數、站上均線比例 ─────────────
+BREADTH = os.environ.get("BREADTH_FILE", "data/breadth.json")
+BR_OUT = os.environ.get("BREADTH_JS", "revenue-breadth.js")
+BR_COLS = ["日期", "有收盤價家數", "新高1M", "新高3M", "新高6M", "新高1Y", "新低1M", "新低3M", "新低6M", "新低1Y",
+           "站上20日均線", "可算20日", "站上60日均線", "可算60日"]
+
+def breadth_day(P, t):
+    """第 t 個交易日（0 起算）的市場廣度，回傳一列（欄位見 BR_COLS）；歷史不夠的視窗為 None。"""
+    avail = [t >= int(N * 0.9) for _, N in WIN]
+    n = 0
+    hi, lo = [0] * 4, [0] * 4
+    ab, ms = [0, 0], [0, 0]
+    for L in P["c"].values():
+        today = L[t]
+        if not today:
+            continue
+        n += 1
+        for j, (_, N) in enumerate(WIN):
+            if not avail[j]:
+                continue
+            w = [x for x in L[max(0, t - N):t] if x]
+            if len(w) < 0.7 * min(N, t):
+                continue
+            mx, mn = max(w), min(w)
+            if mx == mn:                    # 價格完全沒動（停牌等）不算
+                continue
+            if today >= mx:
+                hi[j] += 1
+            elif today <= mn:
+                lo[j] += 1
+        for k, M in enumerate((20, 60)):
+            if t + 1 < int(M * 0.9):
+                continue
+            w = [x for x in L[max(0, t - M + 1):t + 1] if x]
+            if len(w) < 0.7 * min(M, t + 1):
+                continue
+            ms[k] += 1
+            if today > sum(w) / len(w):
+                ab[k] += 1
+    h = [hi[j] if avail[j] else None for j in range(4)]
+    l = [lo[j] if avail[j] else None for j in range(4)]
+    return [P["dates"][t], n] + h + l + [ab[0] if ms[0] else None, ms[0], ab[1] if ms[1] else None, ms[1]]
+
+def update_breadth(P):
+    rows = []
+    if os.path.exists(BREADTH):
+        try:
+            rows = json.load(open(BREADTH, encoding="utf-8")).get("rows", [])
+        except Exception:
+            rows = []
+    idx = {r[0]: i for i, r in enumerate(rows)}
+    last = len(P["dates"]) - 1
+    for t, d in enumerate(P["dates"]):
+        if d in idx and t < last:           # 過去的日子算過就固定，只重算最新一天
+            continue
+        r = breadth_day(P, t)
+        if d in idx:
+            rows[idx[d]] = r
+        else:
+            idx[d] = len(rows)
+            rows.append(r)
+    rows.sort(key=lambda r: r[0])
+    os.makedirs(os.path.dirname(BREADTH) or ".", exist_ok=True)
+    obj = {"cols": BR_COLS, "rows": rows}
+    with open(BREADTH, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"))
+    with open(BR_OUT, "w", encoding="utf-8") as f:
+        f.write("var BR=" + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + ";")
+    return rows
 
 # ───────────── 補歷史（一次性） ─────────────
 def get_json(url, tries=4):
@@ -252,6 +322,8 @@ def main():
         P = add_day(P, d, {c: x[2] for c, x in v.items()})
         save_prices(P)
         fl, avail = flags(P)
+        br = update_breadth(P)
+        print(f"市場廣度：共 {len(br)} 天；最新 {br[-1][0]} 有收盤價 {br[-1][1]} 檔，新高 {br[-1][2:6]}、新低 {br[-1][6:10]}（1M/3M/6M/1Y）；站上20日均線 {br[-1][10]}/{br[-1][11]}")
     else:
         fl, avail = {}, [0, 0, 0, 0]
     ind = load_industry()
