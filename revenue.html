@@ -40,17 +40,17 @@ tr.n td{white-space:normal;text-align:left;color:var(--mu);font-size:12.5px;back
 footer{color:var(--mu);font-size:12px;margin:18px 2px}
 svg{display:block;margin-left:auto}
 @media(max-width:900px){.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.hm{display:none}}
-@media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.k b{font-size:22px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.y{min-width:0;font-size:11.5px}.in i:not(.sp){display:none}td:first-child,th:first-child{min-width:86px}.y3{font-size:12px}td.y,th{padding-left:3px;padding-right:3px}}
+@media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{grid-template-columns:repeat(2,minmax(0,1fr))}.k b{font-size:22px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.y{min-width:0;font-size:11.5px}select{max-width:48%}.in i:not(.sp){display:none}td:first-child,th:first-child{min-width:86px}.y3{font-size:12px}td.y,th{padding-left:3px;padding-right:3px}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>月營收轉折整理</h1><div class="sub" id="sub"></div>
 <div class="kpi" id="kpi"></div>
 <details class="note"><summary>欄位怎麼算、資料還不完整</summary><p><b>性質</b>（程式依數字判斷，不是查證）：<b>突起</b>＝11月營收 ≥ 過去12個月中位數的 2 倍，且10月仍在 1.3 倍以內，疑似一次性；<b>墊高</b>＝最近3個月營收都 ≥ 前期中位數的 1.2 倍。<br><b>近3月年增</b>＝最近3個月營收合計 ÷ 去年同期合計 −1；<b>動能</b>＝它減去前3個月同樣算法的值，差 ≥ +10 個百分點（pp）為加速，≤ −10 為放緩。「放緩」不一定是營收下滑，去年基期墊高時年增會自然變小。<br><b>11月未公布</b>的公司，趨勢與標籤都算到 10 月。</p><p id="w"></p></details>
-<div class="bar"><input id="q" placeholder="搜尋代號、公司或產業（會包含 11 月未公布的公司）"><select id="fk"><option value="">性質：全部</option><option value="step">墊高</option><option value="spike">突起（疑似一次性）</option><option value="flat">一般</option></select><select id="fm"><option value="">動能：全部</option><option value="acc">加速</option><option value="keep">持平</option><option value="dec">放緩</option></select></div>
+<div class="bar"><input id="q" placeholder="搜尋代號、公司或產業（會包含 11 月未公布的公司）"><select id="fk"><option value="">性質：全部</option><option value="step">墊高</option><option value="spike">突起（疑似一次性）</option><option value="flat">一般</option></select><select id="fm"><option value="">動能：全部</option><option value="acc">加速</option><option value="keep">持平</option><option value="dec">放緩</option></select><select id="fr"><option value="0">營收：不限</option><option value="100">≥ 1 億</option><option value="300">≥ 3 億</option><option value="1000">≥ 10 億</option><option value="5000">≥ 50 億</option></select><select id="fi"><option value="">產業：全部</option></select><select id="ft" class="trf" hidden><option value="0">成交值：不限</option><option value="1">≥ 1 億</option><option value="5">≥ 5 億</option><option value="10">≥ 10 億</option><option value="30">≥ 30 億</option></select><select id="fq" class="trf" hidden><option value="0">成交量：不限</option><option value="1000">≥ 1,000 張</option><option value="5000">≥ 5,000 張</option><option value="20000">≥ 2 萬張</option><option value="50000">≥ 5 萬張</option></select><select id="fs"><option value="0">連續成長：不限</option><option value="3">≥ 3 月</option><option value="6">≥ 6 月</option><option value="12">12 月</option></select></div>
 <p class="def" id="def"></p>
 <div class="card"><table><thead><tr id="hd"></tr></thead><tbody id="ls"></tbody></table></div>
 <footer>資料：公開資訊觀測站月營收彙總（115/12/06 下載）。本頁為資料整理，非投資建議；備註為公司原文，未經查證。</footer>
-</main><script src="revenue-data.js"></script><script>
+</main><script src="revenue-data.js"></script><script src="revenue-trade.js" onerror="void 0"></script><script>
 const T={all:['全部已公布','11月已公布的全部公司（不含金融業）'],turn:['YoY 轉正','10月年增 ≤0%，11月轉為正成長'],long:['連續 12 月正成長','114/12 到 115/11 每個月年增都為正'],up3:['營收連 3 月月增','8→9→10→11月營收逐月增加，且11月年增為正'],acc:['YoY 連續加速','8～11月年增率逐月上升（8月起即為正）'],neg:['YoY 轉負','10月年增為正，11月轉為 ≤0%']};
 const ORD=['all','turn','long','up3','acc','neg'];let cur='all',sk='y3',asc=false,ld=0;
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
@@ -66,24 +66,29 @@ document.getElementById('sub').textContent='115 年 11 月 · 已公布 '+META.r
 document.getElementById('w').innerHTML='11 月營收要到 12/10 前後才公布完，目前只有約 '+Math.round(META.rep/META.tot*100)+'%，名單不代表全市場；12/10 後會重跑。<b>注意一次性因素：</b>年增率大幅轉正常來自土地處分、建案交屋或基期過低，請看公司備註，不宜只看百分比。';
 document.getElementById('kpi').innerHTML=ORD.map(k=>'<button class="k" data-k="'+k+'"><b>'+D[k].length+'</b><span>'+T[k][0]+'</span></button>').join('');
 document.getElementById('kpi').onclick=e=>{const b=e.target.closest('.k');if(b){cur=b.dataset.k;document.getElementById('q').value='';render()}};
-const COLS=[['n','公司',0,1],['sp','近12月年增走勢',1,0],['y8','8月',0,1],['y9','9月',0,1],['y10','10月',0,1],['y11','11月年增',0,1],['d3','近3月年增 · 動能',0,1],['rv','營收(百萬)',1,1],['m','月增',0,1],['a','累計年增',0,1]];
-const val=(t,k)=>k=='sp'?t.s:k[0]=='y'?t.y[+k.slice(1)+1]:t[k];
-document.getElementById('hd').innerHTML=COLS.map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'hm ':'')+(c[3]?'':'ns')+'">'+c[1]+'</th>').join('');
+const COLS=[['n','公司',0,1],['sp','近12月年增走勢',1,0],['y8','8月',0,1],['y9','9月',0,1],['y10','10月',0,1],['y11','11月年增',0,1],['d3','近3月年增 · 動能',0,1],['rv','營收(百萬)',1,1],['tv','成交值(億)',1,1,'tr'],['tq','成交量(張)',1,1,'tr'],['m','月增',0,1],['a','累計年增',0,1]];
+const val=(t,k)=>k=='tv'?tr_(t)[0]:k=='tq'?tr_(t)[1]:k=='sp'?t.s:k[0]=='y'?t.y[+k.slice(1)+1]:t[k];
+const HAS=typeof TR!=='undefined'&&TR.v;
+document.getElementById('hd').innerHTML=COLS.filter(c=>!c[4]||HAS).map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'hm ':'')+(c[3]?'':'ns')+'">'+c[1]+'</th>').join('');
+if(HAS){document.querySelectorAll('.trf').forEach(e=>e.hidden=false)}
+const tr_=t=>HAS?(TR.v[t.c]||[null,null]):[null,null];
 document.getElementById('hd').onclick=e=>{const k=e.target.dataset.k;if(!k||k=='sp')return;asc=sk==k?!asc:(k=='n');sk=k;render()};
 const MN={acc:['↗ 加速','a'],dec:['↘ 放緩','s'],keep:['→ 持平','']};
 function render(){const q=document.getElementById('q').value.trim().toLowerCase(),fk=document.getElementById('fk').value,fm=document.getElementById('fm').value;
  const src=q?D.all.concat(window.DA||[]):D[cur];
- let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!fk||t.k==fk)&&(!fm||t.mo==fm));
+ const ft=HAS?+document.getElementById('ft').value:0,fq=HAS?+document.getElementById('fq').value:0,fr=+document.getElementById('fr').value,fi=document.getElementById('fi').value,fs=+document.getElementById('fs').value;let r=src.filter(t=>(!q||(t.c+t.n+t.i).toLowerCase().includes(q))&&(!fk||t.k==fk)&&(!fm||t.mo==fm)&&t.rv>=fr&&(!fi||t.i==fi)&&t.s>=fs&&(!HAS||((tr_(t)[0]??-1)>=ft&&(tr_(t)[1]??-1)>=fq)));
  r=[...r].sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(sk=='n')return asc?String(x).localeCompare(y):String(y).localeCompare(x);return ((x??-1e9)-(y??-1e9))*(asc?1:-1)});
  const cell=(v,c)=>'<td class="y '+c+' '+cl(v)+'" style="'+heat(v)+'" title="'+(v==null?'':v+'%')+'">'+pc(v)+'</td>';
  document.getElementById('ls').innerHTML=r.map((t,i)=>{
   const pills=(t.k=='spike'?'<i class="pl sp">⚠ 突起</i>':t.k=='step'?'<i class="pl st">墊高</i>':'')+(t.s>=3?'<i class="pl sk" title="年增連續為正">連'+t.s+'月</i>':'')+(t.u?'<i class="pl no">11月未公布</i>':'');
-  return '<tr class="r" data-i="'+i+'"><td><span class="nm">'+t.n+'</span><span class="cd">'+t.c+(t.o?' ⓘ':'')+'</span><div class="in"><i>'+t.i+'</i>'+pills+'</div></td><td class="hm" style="padding:6px 10px">'+sp(t.y)+'</td>'+cell(t.y[8],'')+cell(t.y[9],'')+cell(t.y[10],'')+cell(t.y[11],'y3')+'<td>'+(t.c3==null?'–':'<b>'+pc(t.c3)+'</b>'+(t.mo?'<span class="mo '+MN[t.mo][1]+'">'+MN[t.mo][0]+(t.d3!=null?' '+(t.d3>0?'+':'')+Math.round(t.d3):'')+'</span>':''))+'</td><td class="hm" title="'+(t.u?'10月營收':'11月營收')+'">'+t.rv.toLocaleString()+(t.u?'<span class="mu" style="font-size:11px"> (10月)</span>':'')+'</td><td class="'+cl(t.m)+'">'+pc(t.m)+'</td><td class="'+cl(t.a)+'">'+pc(t.a)+'</td></tr>'}).join('')||'<tr><td colspan="10" style="text-align:left;padding:18px 16px;color:var(--mu)">沒有符合的公司</td></tr>';
+  return '<tr class="r" data-i="'+i+'"><td><span class="nm">'+t.n+'</span><span class="cd">'+t.c+(t.o?' ⓘ':'')+'</span><div class="in"><i>'+t.i+'</i>'+pills+'</div></td><td class="hm" style="padding:6px 10px">'+sp(t.y)+'</td>'+cell(t.y[8],'')+cell(t.y[9],'')+cell(t.y[10],'')+cell(t.y[11],'y3')+'<td>'+(t.c3==null?'–':'<b>'+pc(t.c3)+'</b>'+(t.mo?'<span class="mo '+MN[t.mo][1]+'">'+MN[t.mo][0]+(t.d3!=null?' '+(t.d3>0?'+':'')+Math.round(t.d3):'')+'</span>':''))+'</td><td class="hm" title="'+(t.u?'10月營收':'11月營收')+'">'+t.rv.toLocaleString()+(t.u?'<span class="mu" style="font-size:11px"> (10月)</span>':'')+'</td>'+(HAS?'<td class="hm">'+(tr_(t)[0]==null?'<span class="mu">–</span>':tr_(t)[0].toLocaleString(undefined,{maximumFractionDigits:2}))+'</td><td class="hm">'+(tr_(t)[1]==null?'<span class="mu">–</span>':tr_(t)[1].toLocaleString())+'</td>':'')+'<td class="'+cl(t.m)+'">'+pc(t.m)+'</td><td class="'+cl(t.a)+'">'+pc(t.a)+'</td></tr>'}).join('')||'<tr><td colspan="12" style="text-align:left;padding:18px 16px;color:var(--mu)">沒有符合的公司</td></tr>';
  window._r=r;
  document.querySelectorAll('#hd th').forEach(h=>h.classList.toggle('on',h.dataset.k==sk));
  document.getElementById('def').innerHTML=q?'<b>搜尋結果</b>（'+r.length+' 家）：包含 11 月未公布的公司，趨勢算到 10 月。'+(window.DA?'':'未公布公司資料載入中…')+(r.length?'':' 找不到可能屬金融業或資料不足。'):'<b>'+T[cur][0]+'</b>：'+T[cur][1]+'（'+r.length+' 家）。走勢圖為 114/12～115/11 的年增，紅上綠下，最近四個月顏色較深；點一列可看公司備註（有 ⓘ 者）。';
- document.querySelectorAll('.k').forEach(b=>b.classList.toggle('on',!q&&b.dataset.k==cur))}
-document.getElementById('ls').onclick=e=>{const tr=e.target.closest('tr.r');if(!tr)return;const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('n')){nx.remove();return}const t=window._r[+tr.dataset.i];if(!t.o)return;const n=document.createElement('tr');n.className='n';n.innerHTML='<td colspan="10">公司備註：'+t.o+'</td>';tr.after(n)};
-document.getElementById('q').oninput=()=>{if(document.getElementById('q').value.trim()&&!window.DA&&!ld){ld=1;const sc=document.createElement('script');sc.src='revenue-all.js';sc.onload=render;document.head.appendChild(sc)}render()};
-document.getElementById('fk').onchange=render;document.getElementById('fm').onchange=render;render();
+ document.querySelectorAll('.k').forEach(b=>b.classList.toggle('on',!q&&b.dataset.k==cur));if(HAS)document.getElementById('def').innerHTML+=' 成交值、成交量為 <b>'+TR.d+'</b> 單日資料（營收與成交是兩種資訊，成交量大不代表營收好）。'}
+document.getElementById('ls').onclick=e=>{const tr=e.target.closest('tr.r');if(!tr)return;const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('n')){nx.remove();return}const t=window._r[+tr.dataset.i];if(!t.o)return;const n=document.createElement('tr');n.className='n';n.innerHTML='<td colspan="12">公司備註：'+t.o+'</td>';tr.after(n)};
+document.getElementById('q').oninput=()=>{if(document.getElementById('q').value.trim()&&!window.DA&&!ld){ld=1;const sc=document.createElement('script');sc.src='revenue-all.js';sc.onload=()=>{inds();render()};document.head.appendChild(sc)}render()};
+['fk','fm','fr','fi','fs','ft','fq'].forEach(i=>document.getElementById(i).onchange=render);
+function inds(){const f=document.getElementById('fi'),v=f.value,L=[...new Set(D.all.concat(window.DA||[]).map(t=>t.i))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));f.innerHTML='<option value="">產業：全部</option>'+L.map(x=>'<option>'+x+'</option>').join('');f.value=v}
+inds();render();
 </script></body></html>
