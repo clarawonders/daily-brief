@@ -1,0 +1,23 @@
+name: 補歷史收盤價（只要手動跑一次）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/update_trade.py --backfill
+      - name: 提交歷史收盤價
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/prices.json
+          git diff --cached --quiet || (git commit -m "補歷史收盤價" && git pull --rebase && git push)
