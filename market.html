@@ -134,13 +134,13 @@ function chart2(){const svg=$('c2');svg.innerHTML='';const all=BR.rows.filter(r=
 if(HASIX){$('ixt').hidden=false;const sync=()=>[...$('ixt').querySelectorAll('.ixb')].forEach(b=>b.classList.toggle('on',!!IXS[b.dataset.k]));sync();
  $('ixt').onclick=e=>{const b=e.target.closest('.ixb');if(!b)return;IXS[b.dataset.k]=IXS[b.dataset.k]?0:1;try{localStorage.setItem('brief-stock-ix',JSON.stringify(IXS))}catch(er){}sync();chart2()}}
 const HASMG=typeof MG!=='undefined'&&MG.days&&MG.days.length;
-if(HASMG){$('mgrow').hidden=false;$('mgn').hidden=false;$('mgf').hidden=false;$('mgh').hidden=false;if(!MG.days.some(d=>d.ol!=null))$('mgm').children[1].hidden=true}
+if(HASMG){$('mgrow').hidden=false;$('mgn').hidden=false;$('mgf').hidden=false;$('mgh').hidden=false}
 let MK='',MN=250;
 const KY=()=>MK?{r:'orr',loan:'ol',mv:'omv',cov:'ocov'}:{r:'r',loan:'loan',mv:'mv',cov:'cov'};
 const MROWS=()=>{const y=KY();return MG.days.filter(d=>d[y.r]!=null)};
 function nice(lo,hi){const sp=hi-lo||1,st=[1,2,5,10,20,50,100,200,500,1000].find(x=>sp/x<=5)||1000;const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+1e-9;v+=st)t.push(v);return t}
 function mnums(){const y=KY(),D=MROWS(),L=D[D.length-1],P=D.length>1?D[D.length-2]:null,n20=D.length>20?D[D.length-21]:null;const sg=(v,n)=>(v>0?'+':'')+v.toFixed(n);
- if(!L){$('mgn').innerHTML='<span class="mu">這個市場的資料還在累積。</span>';return}
+ if(!L){$('mgn').innerHTML='<span class="mu">'+(MK?'櫃買融資資料還沒有。請先上傳新版 margin.py，再到 Actions 手動執行 daily-margin；若執行後仍沒有，代表櫃買資料格式需要調整，請把 log 給克拉拉。':'這個市場的資料還在累積。')+'</span>';return}
  $('mgn').innerHTML='<span class="tag">'+(MK?'櫃買':'上市')+'融資維持率（估算）<b>'+L[y.r].toFixed(1)+'%</b>'+(P?'　較前日 '+sg(L[y.r]-P[y.r],1)+' 點':'')+'</span><span class="tag">融資金額餘額<b>'+L[y.loan].toFixed(0)+' 億</b>'+(P?'　較前日 '+sg(L[y.loan]-P[y.loan],1)+' 億':'')+(n20?'；近 20 日 '+sg(L[y.loan]-n20[y.loan],0)+' 億':'')+'</span><span class="mu">資料日 '+L.d.slice(5).replace('-','/')+'　已累積 '+D.length+' 個交易日'+(D.length<MN&&MN<9999?'（不足所選區間，先顯示全部）':'')+'</span>'}
 let MIX=0;try{MIX=+localStorage.getItem('brief-mg-ix')||0}catch(e){}
 function chartM(){const svg=$('c3');svg.innerHTML='';const y=KY(),D=MROWS(),rows=D.slice(-Math.min(MN,D.length)),n=rows.length;if(!n)return;
