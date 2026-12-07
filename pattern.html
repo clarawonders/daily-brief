@@ -133,7 +133,7 @@ return '<div class="row2"><div><div class="cap">前 100 名內部（%）</div><s
 // ---- 位階 × 動能 ----
 const prow=()=>T.rows.filter(r=>r.r240!=null&&r.r60!=null);
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
-function posInfo(){const R=prow();const mx=med(R.map(r=>r.r240));const low=r=>r.r240<=mx;return {R,mx,low,A:R.filter(r=>low(r)&&up3(r)).sort((a,b)=>b.r60-a.r60),B:R.filter(r=>r.dd!=null&&r.dd>=-5).sort((a,b)=>b.dd-a.dd||b.r60-a.r60)}}
+function posInfo(){const R=prow();const mx=med(R.map(r=>r.r240));const low=r=>r.r240<=mx;return {R,mx,low,A:R.filter(r=>low(r)&&up3(r)&&r.r60<=30&&r.dd!=null&&r.dd<=-10).sort((a,b)=>b.r60-a.r60),B:R.filter(r=>r.dd!=null&&r.dd>=-5).sort((a,b)=>b.dd-a.dd||b.r60-a.r60)}}
 function posChart(){const I=posInfo(),R=I.R;if(R.length<5)return'<div class="empty">價格歷史不足。</div>';
  const el=$('pwrap');const W=Math.max(320,el?el.clientWidth:900),sm=W<620,Ht=sm?420:480,L=sm?44:56,Rr=10,Tp=12,B=34;
  const xmin=-40,xmax=Math.min(300,Math.max(100,Math.ceil(pct(R.map(r=>r.r240),.95)/50)*50)),ymin=-30,ymax=Math.min(150,Math.max(60,Math.ceil(pct(R.map(r=>r.r60),.95)/30)*30));
@@ -155,7 +155,7 @@ function posChart(){const I=posInfo(),R=I.R;if(R.length<5)return'<div class="emp
  return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="位階與動能圖">'+g+'</svg>'}
 const pli=r=>'<div class="li"><div><b>'+r.n+'</b> <small>'+r.c+'</small></div><div style="text-align:right"><b class="'+cs(r.r60)+'">一季 '+sg(r.r60,0)+'%</b> <small>一年 '+sg(r.r240,0)+'%｜離高 '+(r.dd==null?'—':r.dd.toFixed(1)+'%')+'</small></div></div>';
 function plists(){const I=posInfo();const mk=(t,h,a)=>'<div class="pn"><h2>'+t+' <span class="chip">'+a.length+' 檔</span></h2><p class="hint">'+h+'</p>'+(a.length?a.slice(0,10).map(pli).join(''):'<div class="empty">今天沒有</div>')+'</div>';
- return '<div class="row2">'+mk('低基期、短中期轉強','一週、一月、一季都在漲，且一年報酬不高於前 100 名中位數（'+(I.mx>0?'+':'')+I.mx.toFixed(0)+'%），依一季報酬排序。',I.A)+mk('接近一年高點','收盤離近 240 日最高收盤價 5% 以內，由近到遠排序。',I.B)+'</div>'}
+ return '<div class="row2">'+mk('低基期、短中期轉強','一週、一月、一季都在漲；一年報酬不高於前 100 名中位數（'+(I.mx>0?'+':'')+I.mx.toFixed(0)+'%）；一季漲幅不超過 30%（已大漲的不算）；離一年高點至少 10%（已在高檔的不算）。依一季報酬排序。門檻是整理者設的。',I.A)+mk('接近一年高點','收盤離近 240 日最高收盤價 5% 以內，由近到遠排序。',I.B)+'</div>'}
 
 // ---- 均線糾結後站上 ----
 function smaS(S,n){return S.map((_,i)=>{if(i<n-1)return null;const w=S.slice(i-n+1,i+1).filter(x=>x!=null);return w.length>=n*.8?w.reduce((a,b)=>a+b,0)/w.length:null})}
