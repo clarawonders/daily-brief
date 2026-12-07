@@ -50,6 +50,7 @@ tr.r:hover td{background:var(--alt)}
 .brc{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:6px}.ch{position:relative;min-width:0}.cap{font-size:12px;color:var(--mu);margin:4px 0 2px}
 .ch svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--sh);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.55;white-space:nowrap}
+#mgn .tag{white-space:normal}.brc.m2{grid-template-columns:1fr 1fr}@media(max-width:640px){.brc.m2{grid-template-columns:1fr}}
 .brf{color:var(--mu);font-size:12px;margin:8px 0 0}
 @media(max-width:900px){.brc{grid-template-columns:1fr}}
 footer{color:var(--mu);font-size:12px;margin:18px 2px}
@@ -64,8 +65,10 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <div class="brh"><b>大盤強弱（市場廣度）</b><span class="sp"></span><div class="seg" id="bw"><button data-w="0" class="on">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div><div class="seg" id="bd"><button data-d="60" class="on">近 60 日</button><button data-d="120">近 120 日</button><button data-d="999">全部</button></div></div>
 <div class="brn" id="brn"></div>
 <div class="brc"><div class="ch"><div class="cap" id="cap1"></div><svg id="c1" viewBox="0 0 720 230"></svg></div><div class="ch"><div class="cap">站上均線的股票比例（藍＝20 日、橘＝60 日）<span class="ixt" id="ixt" hidden>對照 <button type="button" data-k="t" class="ixb">加權</button><button type="button" data-k="o" class="ixb">櫃買</button></span></div><svg id="c2" viewBox="0 0 480 230"></svg></div></div>
+<div class="brn" id="mgn" hidden></div>
+<div class="brc m2" id="mgrow" hidden><div class="ch"><div class="cap">融資維持率（估算，整體上市）<span class="ixt" style="color:var(--mu)">灰虛線＝加權走勢（縮放）</span></div><svg id="c3" viewBox="0 0 480 230"></svg></div><div class="ch"><div class="cap">融資金額餘額（億元）</div><svg id="c4" viewBox="0 0 480 230"></svg></div></div>
 <div class="tip" id="tip" hidden></div>
-<p class="brf">新高／新低＝收盤價 ≥ 前 N 日最高、≤ 前 N 日最低的家數（上市櫃一般股票）。<b>價格未還原除權息</b>：7～8 月除息旺季，新低家數會因除息價差而偏高，不代表賣壓。歷史由已存的收盤價倒推，期間愈長可用的天數愈少。週期愈長，創新高／新低的門檻愈高，家數愈少。極端日圖表截在一般水準並標示 ▲▼，實際數字看提示框。右圖「對照」按鈕可疊上加權、櫃買指數（虛線，右軸為相對這段區間起點的漲跌幅）。</p>
+<p class="brf">新高／新低＝收盤價 ≥ 前 N 日最高、≤ 前 N 日最低的家數（上市櫃一般股票）。<b>價格未還原除權息</b>：7～8 月除息旺季，新低家數會因除息價差而偏高，不代表賣壓。歷史由已存的收盤價倒推，期間愈長可用的天數愈少。週期愈長，創新高／新低的門檻愈高，家數愈少。極端日圖表截在一般水準並標示 ▲▼，實際數字看提示框。右圖「對照」按鈕可疊上加權、櫃買指數（虛線，右軸為相對這段區間起點的漲跌幅）。<span id="mgf" hidden><br><b>融資維持率是估算值，不是官方數字</b>：以上市個股融資餘額 × 收盤價，除以融資金額餘額；官方個別公司追繳線為 130%，僅供對照。僅含上市，部分 ETF 缺價格未計入。</span></p>
 </section>
 <div class="kpi" id="kpi"></div>
 <details class="note"><summary>怎麼算、有什麼限制</summary><p><b>股價創新高</b>＝最新收盤價 ≥ 前 20／60／120／240 個交易日（約 1 個月／3 個月／半年／1 年）的最高收盤價。範圍是上市櫃的一般股票（4 位數代號），不含 ETF、權證、債券。<br><b>未還原除權息</b>：除權息日前後，股價會被價差影響，可能漏掉或誤判，請當作初篩。<br><b>漲跌幅</b>採官方漲跌價差（有參考價調整）；官方沒提供時，用前一個交易日收盤價計算。<br><b>營收對照</b>：「11月年增」「營收創 13 月新高」「突起」「墊高」來自<a href="revenue.html" style="color:var(--ac)">月營收轉折整理</a>，只有已公布最新月營收的公司才有；未公布者顯示「–」。<br><b>大盤強弱</b>：上方圖表統計每天創新高／新低的家數與站上 20、60 日均線的比例，歷史由已存的收盤價倒推；除息旺季因未還原除權息，新低家數會偏高。<br>創高不代表後續走勢。</p></details>
@@ -75,7 +78,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <p class="def" id="def"></p>
 <div class="card"><table><thead><tr id="hd"></tr></thead><tbody id="ls"></tbody></table></div>
 <footer>資料：證交所、櫃買中心公開成交資料，每個交易日自動更新。</footer><p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</p>
-</main><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="revenue-trade.js"></script><script src="revenue-data.js" onerror="void 0"></script><script>
+</main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="revenue-trade.js"></script><script src="revenue-data.js" onerror="void 0"></script><script>
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
@@ -186,7 +189,27 @@ function chart2(){const svg=$('c2');svg.innerHTML='';const all=BR.rows.filter(r=
  ov.addEventListener('pointermove',move);ov.addEventListener('pointerdown',move);ov.addEventListener('pointerleave',()=>{vl.setAttribute('visibility','hidden');$('tip').hidden=true})}
 if(HASIX){$('ixt').hidden=false;const sync=()=>[...$('ixt').querySelectorAll('.ixb')].forEach(b=>b.classList.toggle('on',!!IXS[b.dataset.k]));sync();
  $('ixt').onclick=e=>{const b=e.target.closest('.ixb');if(!b)return;IXS[b.dataset.k]=IXS[b.dataset.k]?0:1;try{localStorage.setItem('brief-stock-ix',JSON.stringify(IXS))}catch(er){}sync();chart2()}}
-function draw(){nums();chart1();chart2()}
+const HASMG=typeof MG!=='undefined'&&MG.days&&MG.days.length;
+if(HASMG){$('mgrow').hidden=false;$('mgn').hidden=false;$('mgf').hidden=false}
+function nice(lo,hi){const sp=hi-lo||1,st=[1,2,5,10,20,50,100,200,500,1000].find(x=>sp/x<=5)||1000;const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+1e-9;v+=st)t.push(v);return t}
+function mnums(){const D=MG.days,L=D[D.length-1],P=D.length>1?D[D.length-2]:null,n20=D.length>20?D[D.length-21]:null;const sg=(v,n)=>(v>0?'+':'')+v.toFixed(n);
+ $('mgn').innerHTML='<span class="tag">融資維持率（估算）<b>'+L.r.toFixed(1)+'%</b>'+(P?'　較前日 '+sg(L.r-P.r,1)+' 點':'')+'</span><span class="tag">融資金額餘額<b>'+L.loan.toFixed(0)+' 億</b>'+(P?'　較前日 '+sg(L.loan-P.loan,1)+' 億':'')+(n20?'；近 20 日 '+sg(L.loan-n20.loan,0)+' 億':'')+'</span><span class="mu">資料日 '+L.d.slice(5).replace('-','/')+'</span>'}
+function chartM(id,key,o){const svg=$(id);svg.innerHTML='';const D=MG.days,rows=D.slice(-Math.min(DAYS,D.length));
+ const vs=rows.map(d=>d[key]);let lo=Math.min(...vs),hi=Math.max(...vs);const pd=(hi-lo)*.12||1;lo-=pd;hi+=pd;const tk=nice(lo,hi);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);
+ const L=o.pct?38:44,R=8,T=10,B=22,Wd=innerWidth<640?400:480,Ht=230,pw=Wd-L-R,ph=Ht-T-B,n=rows.length,X=i=>L+(i+.5)*pw/n,Y=v=>T+ph*(1-(v-lo)/(hi-lo));svg.setAttribute('viewBox','0 0 '+Wd+' '+Ht);
+ tk.forEach(v=>{svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:Y(v),y2:Y(v),stroke:'var(--ln)','stroke-width':.6}));svg.appendChild(mk('text',{x:L-5,y:Y(v)+4,'text-anchor':'end',fill:'var(--mu)','font-size':11},v+(o.pct?'%':'')))});
+ if(o.ref!=null&&o.ref>=lo&&o.ref<=hi){svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:Y(o.ref),y2:Y(o.ref),stroke:'var(--or)','stroke-dasharray':'5 4'}));svg.appendChild(mk('text',{x:Wd-R-2,y:Y(o.ref)-4,'text-anchor':'end',fill:'var(--or)','font-size':11},o.ref+'%'))}
+ if(o.ix){const xs=rows.map(d=>d.ix).filter(v=>v!=null);if(xs.length>1){const a=Math.min(...xs),b=Math.max(...xs);let p='';rows.forEach((d,i)=>{if(d.ix==null)return;p+=(p?'L':'M')+X(i).toFixed(1)+' '+(T+ph*.1+ph*.8*(1-(d.ix-a)/(b-a||1))).toFixed(1)});svg.appendChild(mk('path',{d:p,fill:'none',stroke:'#94a3b8','stroke-width':1.4,'stroke-dasharray':'4 3',opacity:.85}))}}
+ let p='';rows.forEach((d,i)=>{p+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(d[key]).toFixed(1)});
+ svg.appendChild(mk('path',{d:p,fill:'none',stroke:o.col,'stroke-width':2.2,'stroke-linejoin':'round'}));svg.appendChild(mk('circle',{cx:X(n-1),cy:Y(vs[n-1]),r:3.4,fill:o.col}));
+ axisX(svg,rows.map(d=>[d.d]),L,pw,Ht-6);
+ const vl=mk('line',{y1:T,y2:T+ph,stroke:'var(--mu)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(vl);
+ const ov=mk('rect',{x:L,y:T,width:pw,height:ph,fill:'transparent'});svg.appendChild(ov);
+ const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*Wd,i=Math.max(0,Math.min(n-1,Math.floor((px-L)/pw*n)));vl.setAttribute('x1',X(i));vl.setAttribute('x2',X(i));vl.setAttribute('visibility','visible');const d=rows[i];
+  tip(svg,'<b>'+d.d+'</b><br>'+o.label+' '+(o.pct?d[key].toFixed(1)+'%':d[key].toFixed(0)+' 億')+(o.ix&&d.ix!=null?'<br>加權指數 '+d.ix.toLocaleString('en-US',{maximumFractionDigits:0}):''),e.clientX,e.clientY)};
+ ov.addEventListener('pointermove',mv);ov.addEventListener('pointerdown',mv);ov.addEventListener('pointerleave',()=>{vl.setAttribute('visibility','hidden');$('tip').hidden=true})}
+function drawM(){if(!HASMG)return;mnums();chartM('c3','r',{pct:1,ref:130,ix:1,label:'估算維持率',col:'var(--ac)'});chartM('c4','loan',{label:'融資金額',col:'var(--or)'})}
+function draw(){nums();chart1();chart2();drawM()}
 $('bw').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=+b.dataset.w;[...$('bw').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b)return;DAYS=+b.dataset.d;[...$('bd').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
 draw();let rw=innerWidth<640;addEventListener('resize',()=>{const m=innerWidth<640;if(m!=rw){rw=m;draw()}});
