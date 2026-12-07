@@ -4,6 +4,11 @@ on:
     - cron: "30 13 * * 1-5"     # 台北時間 21:30（週一到週五）：官方約 21:00 公布，留 30 分鐘緩衝（GitHub 排程常會延遲幾分鐘）
     - cron: "30 14 * * 1-5"     # 台北時間 22:30：補跑一次，萬一 21:30 那次官方還沒公布
   workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
+    inputs:
+      redo:
+        description: "要重算櫃買的日期（可留空），例如 2026-12-04"
+        required: false
+        default: ""
 permissions:
   contents: write
 jobs:
@@ -18,7 +23,10 @@ jobs:
       - run: pip install requests
       - name: 大盤融資與維持率（歷史分批回補到約 3 年，每次最多補 200 天）
         run: python scripts/margin.py
+        env:
+          MARGIN_REDO: ${{ inputs.redo }}
       - name: 有變動才提交
+        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
