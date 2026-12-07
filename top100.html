@@ -48,8 +48,8 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 <div id="body"></div>
 <details class="note"><summary>怎麼看、有什麼限制</summary><p>
 <b>範圍</b>：最近一個收盤日成交值前 100 名的一般股票（4 位數代號，不含 ETF、權證），上市櫃合併排名。<br>
-<b>橫軸</b>＝當日漲跌幅。<b>縱軸</b>＝收盤相對當日均價的幅度（均價＝成交值÷成交量，等於當天成交的平均成本）。收在均價之上，代表當天尾盤的價格高於平均成交價。<br>
-<b>四個象限</b>：右上＝漲且收在均價之上；左上＝跌但收在均價之上（跌但走強）；右下＝漲但收在均價之下（漲但轉弱）；左下＝跌且收在均價之下。<br>
+<b>橫軸</b>＝相對加權的漲跌幅（個股漲跌幅 − 加權指數漲跌幅，0＝跟大盤一樣，右邊比大盤強、左邊比大盤弱）。<b>縱軸</b>＝收盤相對當日均價的幅度（均價＝成交值÷成交量，等於當天成交的平均成本）。收在均價之上，代表當天尾盤的價格高於平均成交價。<br>
+<b>四個象限</b>：右上＝強於大盤且收在均價之上；左上＝弱於大盤但收在均價之上；右下＝強於大盤但收在均價之下；左下＝弱於大盤且收在均價之下。大跌天裡，抗跌的股票會在右側。<br>
 <b>限制</b>：只用收盤後資料，看得出整天的「結果」，看不出高低點發生的先後，所以不等於「愈走愈強」的完整過程。超出圖範圍的點會貼在邊上，用虛線圓標示，名字後面附實際數字。<br>
 <b>多週期報酬</b>：一週＝5 個交易日、一月＝20、一季＝60、半年＝120、一年＝240 個交易日前的收盤價到最近收盤價的漲跌幅；「週月季皆漲」是三者都為正，只是描述，不代表之後走勢。<br><b>均線糾結後站上</b>：均線用收盤價計算，沒有還原除權息；各項門檻是整理者設的，換門檻結果會不同。符合條件只是描述股價的位置和型態，不代表會創新高。<br><b>成交值加權上漲比例</b>：上漲股票的成交值，占前 100 名總成交值的比例。<b>新高</b>：收盤高於前 20 個交易日最高收盤價，價格未還原除權息。<br>
 這些指標只描述當天的狀態，沒有經過歷史回測，不能當成預測。名單變動和每日走勢要累積幾天紀錄才會出現。</p></details>
@@ -66,7 +66,7 @@ if(typeof T100==='undefined'){$('body').innerHTML='<div class="pn"><div class="e
 const T=T100,M=T.m,H=T.hist,prev=H.length>1?H[H.length-2]:null;
 const cs=v=>v>0?'u':v<0?'d':'';const sg=(v,d=2)=>v==null?'—':(v>0?'+':'')+v.toFixed(d);
 $('dt').textContent='資料日 '+T.d;
-$('sub').textContent='成交值前 '+M.n+' 名｜橫軸漲跌幅，縱軸收盤相對當日均價｜圓點大小＝成交值';
+$('sub').textContent='成交值前 '+M.n+' 名｜橫軸相對加權漲跌，縱軸收盤相對當日均價｜圓點大小＝成交值';
 const rows=T.rows.filter(r=>r.cv!=null);
 function dl(a,b,d){if(b==null||a==null)return'<span>前一日無紀錄</span>';const x=a-b;if(Math.abs(x)<0.005)return'<span>較前日持平</span>';return'<span class="'+(x>0?'u':'d')+'">'+(x>0?'▲ ':'▼ ')+Math.abs(x).toFixed(d||0)+'</span><span> 較前日</span>'}
 const card=(t,v,u,a)=>'<div class="k"><small>'+t+'</small><b>'+v+(u?'<small style="display:inline;font-size:15px;font-weight:700">'+u+'</small>':'')+'</b>'+a+'</div>';
@@ -76,14 +76,15 @@ card('上漲／下跌家數','<span class="u">'+M.up+'</span> / <span class="d">
 card('收在均價之上',M.avup+' / '+M.n,'檔',dl(M.avup,prev&&prev.avup))+
 card('成交值加權上漲比例',M.wup.toFixed(0),'%',dl(M.wup,prev&&prev.wup,1))+'</div>'}
 // ---- quadrant chart ----
+const rx=r=>r.rel!=null?r.rel:r.chg;
 const QC={ur:'var(--up)',ul:'var(--ac2)',lr:'var(--or)',ll:'var(--dn)'};
-const qk=r=>r.cv>0?(r.chg>0?'ur':'ul'):(r.chg>0?'lr':'ll');
+const qk=r=>r.cv>0?(rx(r)>0?'ur':'ul'):(rx(r)>0?'lr':'ll');
 const pct=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
 const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 function quad(){
  if(!rows.length)return'<div class="empty">今天沒有可用的均價資料。</div>';
  const el=$('qwrap');const W=Math.max(320,el?el.clientWidth:900),sm=W<620,Ht=sm?440:520,L=sm?42:54,Rr=10,Tp=12,B=34;
- const ax=rows.map(r=>Math.abs(r.chg)),ay=rows.map(r=>Math.abs(r.cv));
+ const ax=rows.map(r=>Math.abs(rx(r))),ay=rows.map(r=>Math.abs(r.cv));
  const xm=Math.min(10,Math.max(4,Math.ceil(pct(ax,.95)/2)*2)),ym=Math.min(8,Math.max(2,Math.ceil(pct(ay,.95)/2)*2));
  const X=v=>L+(clamp(v,xm)+xm)/(2*xm)*(W-L-Rr),Y=v=>Tp+(1-(clamp(v,ym)+ym)/(2*ym))*(Ht-Tp-B);
  const vmax=Math.max(...rows.map(r=>r.val));const rad=r=>(sm?3:4)+Math.sqrt(r.val/vmax)*(sm?11:15);
@@ -93,28 +94,28 @@ function quad(){
  g+='<line x1="'+x0+'" x2="'+x0+'" y1="'+yt+'" y2="'+yb+'" stroke="var(--mu)" stroke-opacity=".6"/><line x1="'+xl+'" x2="'+xr+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--mu)" stroke-opacity=".6"/>';
  const xs=xm<=6?1:2;for(let v=-xm;v<=xm;v+=xs){if(v===0||v===-xm)continue;g+='<text class="ax" x="'+X(v)+'" y="'+(Ht-B+15)+'" text-anchor="middle">'+(v>0?'+':'')+v+'%</text>'}
  for(let i=-2;i<=2;i++){if(i===0)continue;const v=ym*i/2;g+='<text class="ax" x="'+(L-5)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v.toFixed(1)+'%</text>'}
- g+='<text class="ax" x="'+((L+W-Rr)/2)+'" y="'+(Ht-4)+'" text-anchor="middle">當日漲跌幅 →　（縱軸：收盤相對當日均價 ↑）</text>';
- const zl=[['ur','漲且強',xr-6,Tp+17,'end'],['ul','跌但走強',xl+6,Tp+17,'start'],['lr','漲但轉弱',xr-6,yb-9,'end'],['ll','跌且弱',xl+6,yb-9,'start']];
+ g+='<text class="ax" x="'+((L+W-Rr)/2)+'" y="'+(Ht-4)+'" text-anchor="middle">相對加權漲跌幅 →　（縱軸：收盤相對當日均價 ↑）</text>';
+ const zl=[['ur','強於大盤・收強',xr-6,Tp+17,'end'],['ul','弱於大盤・收強',xl+6,Tp+17,'start'],['lr','強於大盤・收弱',xr-6,yb-9,'end'],['ll','弱於大盤・收弱',xl+6,yb-9,'start']];
  const placed=[];
  zl.forEach(z=>{g+='<text class="zt" x="'+z[2]+'" y="'+z[3]+'" text-anchor="'+z[4]+'" style="fill:'+QC[z[0]]+'">'+z[1]+'</text>';const w=z[1].length*13+8;placed.push([z[4]==='end'?z[2]-w:z[2],z[3]-14,w,18])});
- rows.slice().sort((a,b)=>b.val-a.val).reverse().forEach(r=>{const c=QC[qk(r)],cl=Math.abs(r.chg)>xm||Math.abs(r.cv)>ym;g+='<circle data-i="'+rows.indexOf(r)+'" cx="'+X(r.chg).toFixed(1)+'" cy="'+Y(r.cv).toFixed(1)+'" r="'+rad(r).toFixed(1)+'" style="fill:'+c+';fill-opacity:'+(cl?.2:.5)+';stroke:'+c+'"'+(cl?' stroke-dasharray="3 2"':'')+'/>'});
+ rows.slice().sort((a,b)=>b.val-a.val).reverse().forEach(r=>{const c=QC[qk(r)],cl=Math.abs(rx(r))>xm||Math.abs(r.cv)>ym;g+='<circle data-i="'+rows.indexOf(r)+'" cx="'+X(rx(r)).toFixed(1)+'" cy="'+Y(r.cv).toFixed(1)+'" r="'+rad(r).toFixed(1)+'" style="fill:'+c+';fill-opacity:'+(cl?.2:.5)+';stroke:'+c+'"'+(cl?' stroke-dasharray="3 2"':'')+'/>'});
  const pri=[],add=a=>a.forEach(r=>{if(!pri.includes(r))pri.push(r)});
- add(rows.filter(r=>Math.abs(r.chg)>xm||Math.abs(r.cv)>ym).sort((a,b)=>b.val-a.val).slice(0,4));
+ add(rows.filter(r=>Math.abs(rx(r))>xm||Math.abs(r.cv)>ym).sort((a,b)=>b.val-a.val).slice(0,4));
  add(rows.slice().sort((a,b)=>b.val-a.val).slice(0,3));
- add(rows.filter(r=>r.chg<=0&&r.cv>0).sort((a,b)=>b.cv-a.cv).slice(0,3));
- add(rows.filter(r=>r.chg>0&&r.cv<=0).sort((a,b)=>a.cv-b.cv).slice(0,3));
- add(rows.filter(r=>r.chg>0&&r.cv>0).sort((a,b)=>b.cv-a.cv).slice(0,2));
+ add(rows.filter(r=>rx(r)<=0&&r.cv>0).sort((a,b)=>b.cv-a.cv).slice(0,3));
+ add(rows.filter(r=>rx(r)>0&&r.cv<=0).sort((a,b)=>a.cv-b.cv).slice(0,3));
+ add(rows.filter(r=>rx(r)>0&&r.cv>0).sort((a,b)=>b.cv-a.cv).slice(0,2));
  const fs=sm?11:12,cw=fs;let n=0;
- pri.forEach(r=>{if(n>=(sm?9:13))return;const cl=Math.abs(r.chg)>xm||Math.abs(r.cv)>ym;const t=r.n+(cl?' '+sg(r.chg,1)+'%':'');const w=t.length*cw*(cl?.8:1)+6,h=fs+4,cx=X(r.chg),cy=Y(r.cv),rr=rad(r);
+ pri.forEach(r=>{if(n>=(sm?9:13))return;const cl=Math.abs(rx(r))>xm||Math.abs(r.cv)>ym;const t=r.n+(cl?' '+sg(rx(r),1)+'%':'');const w=t.length*cw*(cl?.8:1)+6,h=fs+4,cx=X(rx(r)),cy=Y(r.cv),rr=rad(r);
   const opts=[[cx+rr+3,cy-h/2+1],[cx-rr-3-w,cy-h/2+1],[cx-w/2,cy-rr-h-1],[cx-w/2,cy+rr+2]];
   for(const o of opts){const bx=o[0],by=o[1];if(bx<L||bx+w>W-Rr||by<Tp||by+h>Ht-B)continue;if(placed.some(p=>bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1]))continue;placed.push([bx,by,w,h]);n++;g+='<text class="ql" style="font-size:'+fs+'px" x="'+(bx+3)+'" y="'+(by+h-4)+'">'+t+'</text>';break}});
  return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="前 100 名四象限圖">'+g+'</svg>'}
 const cnt=f=>rows.filter(f).length;
-function qlegend(){return '<div class="lgd"><span><i style="background:'+QC.ur+'"></i>漲且強 '+cnt(r=>r.chg>0&&r.cv>0)+'</span><span><i style="background:'+QC.ul+'"></i>跌但走強 '+cnt(r=>r.chg<=0&&r.cv>0)+'</span><span><i style="background:'+QC.lr+'"></i>漲但轉弱 '+cnt(r=>r.chg>0&&r.cv<=0)+'</span><span><i style="background:'+QC.ll+'"></i>跌且弱 '+cnt(r=>r.chg<=0&&r.cv<=0)+'</span></div>'}
+function qlegend(){return '<div class="lgd"><span><i style="background:'+QC.ur+'"></i>強於大盤・收強 '+cnt(r=>rx(r)>0&&r.cv>0)+'</span><span><i style="background:'+QC.ul+'"></i>弱於大盤・收強 '+cnt(r=>rx(r)<=0&&r.cv>0)+'</span><span><i style="background:'+QC.lr+'"></i>強於大盤・收弱 '+cnt(r=>rx(r)>0&&r.cv<=0)+'</span><span><i style="background:'+QC.ll+'"></i>弱於大盤・收弱 '+cnt(r=>rx(r)<=0&&r.cv<=0)+'</span></div>'}
 const topf=(f,asc)=>rows.filter(f).sort((a,b)=>asc?a.cv-b.cv:b.cv-a.cv).slice(0,5);
-const li=r=>'<div class="li"><div><b>'+r.n+'</b> <small>'+r.c+'</small></div><div style="text-align:right"><b class="'+cs(r.chg)+'">'+sg(r.chg)+'%</b> <small>均價差 '+sg(r.cv)+'%</small></div></div>';
+const li=r=>'<div class="li"><div><b>'+r.n+'</b> <small>'+r.c+'</small></div><div style="text-align:right"><b class="'+cs(rx(r))+'">'+sg(rx(r))+'%</b> <small>均價差 '+sg(r.cv)+'%</small></div></div>';
 function lists(){const mk=(t,h,a)=>'<div class="pn"><h2>'+t+'</h2><p class="hint">'+h+'</p>'+(a.length?a.map(li).join(''):'<div class="empty">今天沒有</div>')+'</div>';
- return '<div class="row2">'+mk('跌但走強','跌，但收在當日均價之上，依均價差排序',topf(r=>r.chg<=0&&r.cv>0))+mk('漲但轉弱','漲，但收在當日均價之下，依均價差排序',topf(r=>r.chg>0&&r.cv<=0,1))+'</div>'}
+ return '<div class="row2">'+mk('弱於大盤・收強','比大盤弱，但收在當日均價之上，依均價差排序',topf(r=>rx(r)<=0&&r.cv>0))+mk('強於大盤・收弱','比大盤強，但收在當日均價之下，依均價差排序',topf(r=>rx(r)>0&&r.cv<=0,1))+'</div>'}
 let GM=(T.con&&T.con.length)?'con':'ind';
 function ind(){const L=GM==='con'?T.con.map(x=>({i:x.k,share:x.share,avg:x.avg,cnt:x.cnt,mem:x.mem,un:x.un})):T.ind.slice(0,10).map(x=>({i:x.i.replace('業',''),share:x.share,avg:x.avg,cnt:x.cnt}));
 const mx=Math.max(...L.map(x=>x.share));
@@ -184,7 +185,7 @@ function extTable(){let a=(T.ext||[]).slice();if(EF===1)a=a.filter(e=>{const x=r
  return a.map(e=>'<tr><td>'+e.n+' <small style="color:var(--mu)">'+e.c+'</small>'+xzTag(e)+'</td><td>'+e.k+'</td><td>'+e.val.toFixed(1)+'</td><td>'+spark(e.sp)+'</td><td>'+e.mg.toFixed(1)+'%</td><td class="'+cs(e.r120)+'">'+sg(e.r120,0)+'%</td><td class="'+cs(e.r60)+'">'+sg(e.r60,0)+'%</td><td>'+e.dd.toFixed(0)+'%</td><td style="text-align:left;white-space:normal;min-width:190px">'+rvTxt(e)+'</td><td style="text-align:left;white-space:normal;min-width:210px">'+chTxt(e)+chNote()+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>'}
 function extSec(){const n=(T.ext||[]).length;if(!n)return'';return '<div class="pn"><h2>成交值前 100 名之外（成交值 1 億以上、股價 30 元以上），也符合同樣條件的 '+n+' 檔 <span class="chip">依成交值排名</span></h2><p class="hint">條件和上面相同，範圍擴大到全市場，但只收當日成交值 1 億以上、股價 30 元以上的。標「鈊象型」的是更嚴的一組：均線差距 5% 以內、近 120 日收盤區間 25% 以內、離一年高點 8% 以內。「營收」欄取自本站的月營收歷史（上市櫃公司，不含金融業）；「連 N 月創高」是該月營收高於前面所有月份（至多近 13 個月），不是歷史新高。</p><div class="bar"><button class="btn on" data-ef="0">全部</button><button class="btn" data-ef="1">營收年增連續為正 6 個月以上</button><button class="btn" data-ef="2">營收連 2 月以上創高</button><button class="btn" data-ef="3">外資投信近 20 日都買超</button></div><div class="wrap"><table><thead><tr><th>名稱</th><th>成交值排名</th><th>成交值(億)</th><th>一年走勢</th><th>均線差距</th><th>半年</th><th>一季</th><th>離一年高</th><th style="text-align:left">營收</th><th style="text-align:left">籌碼（張）</th></tr></thead><tbody id="eb">'+extTable()+'</tbody></table></div></div>'}
 let FL=new Set(),SK='val',SD=-1,CF='';
-const isUS=r=>r.chg<=0&&r.cv!=null&&r.cv>0,isRW=r=>r.chg>0&&r.cv!=null&&r.cv<=0;
+const isUS=r=>rx(r)<=0&&r.cv!=null&&r.cv>0,isRW=r=>rx(r)>0&&r.cv!=null&&r.cv<=0;
 const up3=r=>r.r5!=null&&r.r20!=null&&r.r60!=null&&r.r5>0&&r.r20>0&&r.r60>0,dn3=r=>r.r5!=null&&r.r20!=null&&r.r60!=null&&r.r5<0&&r.r20<0&&r.r60<0;
 const MED240=(()=>{const a=T.rows.map(x=>x.r240).filter(v=>v!=null).sort((x,y)=>x-y);return a.length?a[Math.floor(a.length/2)]:0})();
 const pos=r=>{if(r.r240==null||r.dd==null)return['—','pm'];if(r.r60!=null&&(r.r60>50||r.r240>150))return['已大漲','pb'];if(r.dd>=-5)return['近高點','ph'];if(r.r240<=MED240&&r.dd<=-10&&(r.r60==null||r.r60<=30))return['低基期','pl'];return['中間','pm']};
@@ -199,7 +200,7 @@ function table(){let r=T.rows.slice().map(x=>{const c=chOf(x);return Object.assi
 r.sort((a,b)=>((a[SK]??-1e9)-(b[SK]??-1e9))*SD);
 $('tb').innerHTML=r.map(x=>{const p=pos(x);return '<tr><td>'+x.n+' <small style="color:var(--mu)">'+x.c+'</small>'+tnb(x)+'<span class="spm">'+spk(x,96,26)+'</span></td><td class="'+cs(x.chg)+'">'+sg(x.chg)+'%</td><td class="l spd">'+spk(x,110,30)+'</td><td class="l">'+dot(x.r5,'週')+dot(x.r20,'月')+dot(x.r60,'季')+'</td><td class="'+cs(x.r60)+'">'+sg(x.r60,0)+'%</td><td class="l"><span class="ps '+p[1]+'">'+p[0]+'</span><small class="pd">半年 '+sg(x.r120,0)+'%｜一年 '+sg(x.r240,0)+'%｜離高 '+(x.dd==null?'—':x.dd.toFixed(0)+'%')+'</small></td><td class="l">'+chd2(x)+'</td><td>'+x.val.toFixed(0)+'</td></tr>'}).join('')||'<tr><td colspan="8" class="empty">沒有符合的股票</td></tr>';$('cnt').textContent=r.length+' 檔'}
 $('body').innerHTML=kpi()+
-'<div class="pn"><h2>整天的強弱，一張圖看完</h2><div class="qbox"><div id="qwrap"></div><div id="qtip" class="qtip"></div></div>'+qlegend()+'<p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際漲跌幅。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值、位階和概念。</p></div>'+
+'<div class="pn"><h2>整天的強弱，一張圖看完</h2><div class="qbox"><div id="qwrap"></div><div id="qtip" class="qtip"></div></div>'+qlegend()+'<p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際相對加權數字。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值、位階和概念。</p></div>'+
 '<div class="row2"><div class="pn"><h2>族群資金流向</h2>'+gpanel()+'</div><div class="pn"><h2>名單變動</h2>'+turn()+'</div></div>'+
 '<div class="pn"><h2>每日走勢</h2>'+trend()+'</div>'+
 '<div class="pn"><h2>每檔一行：短期強弱 × 位階 <span class="chip" id="cnt"></span></h2><p class="hint">短期強弱、位階、籌碼一次看；名稱旁的標籤是上榜天數，點欄位標題可排序；上方篩選可以多選（同時符合）。</p><details class="hd"><summary>欄位怎麼算、有什麼限制</summary><p><b>短期</b>：週、月、季三顆點，紅色＝上漲、綠色＝下跌，三顆全紅代表短中期都在漲。<b>位階</b>：已大漲＝一季漲超過 50% 或一年漲超過 150%；近高點＝離一年高 5% 以內；低基期＝一年報酬不高於前 100 名中位數、離一年高至少 10%、一季漲幅不超過 30%；其餘為中間。門檻是整理者設的，不是官方定義；報酬以收盤價計算，未還原除權息。<b>一年走勢</b>：近 250 個交易日收盤價，圓點是最新一天（紅＝今日上漲、綠＝下跌）；各檔縮放不同，只看形狀，不能比高低。<b>上榜備註</b>：名稱旁的「新進榜」＝前一個交易日不在前 100 名，今天才進來（含曾經掉出又回來）；「連 N 日」＝連續在榜的交易日數，最多算到 20 日；滑鼠停在上面可看近 20 日內共上榜幾天。歷史從有紀錄的那天起累積，天數不足時不顯示。<b>籌碼</b>：外資、投信近 20 日合計買超（紅）或賣超（綠）。點欄位標題可排序。</p></details><div class="bar"><button class="btn on" data-f="all">全部</button><button class="btn" data-f="u3">週月季皆漲</button><button class="btn" data-f="lo">低基期</button><button class="btn" data-f="cb">外資投信近 20 日都買超</button><button class="btn" data-f="nh">創新高</button>'+(T.con&&T.con.length?'<select class="btn" id="cf"><option value="">全部概念</option>'+T.con.map(x=>'<option>'+x.k+'</option>').join('')+'</select>':'')+'</div><div class="wrap"><table class="t2"><thead><tr><th>名稱</th><th data-k="chg">今日</th><th class="l spd">一年走勢</th><th class="l">短期（週月季）</th><th data-k="r60">一季</th><th class="l" data-k="dd">位階（離一年高）</th><th class="l" data-k="f20">籌碼（20日）</th><th data-k="val">成交值(億)</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
@@ -207,7 +208,7 @@ document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GM=b.dataset.gm
 document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EF=+b.dataset.ef;document.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x==b));$('eb').innerHTML=extTable()});
 const qtipShow=e=>{const tp=$('qtip'),bx=$('qwrap').parentNode;const c=e.target.closest?e.target.closest('circle[data-i]'):null;if(!c){tp.style.display='none';return}
 const r=rows[+c.getAttribute('data-i')],p=pos(r);
-tp.innerHTML='<b>'+r.n+'</b> <small>'+r.c+'</small><div>今日 <span class="'+cs(r.chg)+'">'+sg(r.chg)+'%</span>｜均價差 <span class="'+cs(r.cv)+'">'+sg(r.cv)+'%</span></div><div>成交值 '+r.val.toFixed(0)+' 億｜位階 '+p[0]+'</div>'+(r.cc&&r.cc.length?'<div>概念：'+r.cc.join('、')+'</div>':'');
+tp.innerHTML='<b>'+r.n+'</b> <small>'+r.c+'</small><div>今日 <span class="'+cs(r.chg)+'">'+sg(r.chg)+'%</span>｜相對加權 <span class="'+cs(rx(r))+'">'+sg(rx(r))+'%</span>｜均價差 <span class="'+cs(r.cv)+'">'+sg(r.cv)+'%</span></div><div>成交值 '+r.val.toFixed(0)+' 億｜位階 '+p[0]+'</div>'+(r.cc&&r.cc.length?'<div>概念：'+r.cc.join('、')+'</div>':'');
 tp.style.display='block';const w=bx.getBoundingClientRect(),x=e.clientX-w.left,y=e.clientY-w.top,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+14,ly=y+14;if(lx+tw>w.width)lx=x-tw-14;if(lx<0)lx=4;if(ly+th>w.height)ly=y-th-14;if(ly<0)ly=4;tp.style.left=lx+'px';tp.style.top=ly+'px'};
 if($('qwrap')){['mousemove','click'].forEach(t=>$('qwrap').addEventListener(t,qtipShow));$('qwrap').addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)$('qtip').style.display='none'})}
 document.addEventListener('click',e=>{if($('qtip')&&!(e.target.closest&&e.target.closest('#qwrap')))$('qtip').style.display='none'});
