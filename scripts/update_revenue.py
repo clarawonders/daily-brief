@@ -71,6 +71,24 @@ def ym_key(s):
     a, b = s.split("/")
     return int(a), int(b)
 
+MANUAL_DIR = os.environ.get("MANUAL_DIR", "data/manual")
+
+def load_manual():
+    """備援：開放資料 API 比公開資訊觀測站慢更新時，把從觀測站下載的 t21sc03_*.csv 放進 data/manual/，
+    腳本會把裡面「API 還沒有的公司」補進來（已有的不動）。檔案可以一直留著，不會重複計算。"""
+    import csv, glob
+    out = {}
+    for f in sorted(glob.glob(os.path.join(MANUAL_DIR, "*.csv"))):
+        try:
+            rows = list(csv.DictReader(open(f, encoding="utf-8-sig")))
+        except Exception as e:
+            print(f"[略過] {f} 讀不了：{e}"); continue
+        if not rows or any(v not in rows[0] for v in F.values()):
+            print(f"[略過] {f} 欄位不符（不是觀測站的月營收彙總表 CSV）"); continue
+        for ym, d in parse(rows, "手動 " + os.path.basename(f)).items():
+            out.setdefault(ym, {}).update(d)
+    return out
+
 def update_history():
     hist = json.load(open(HIST, encoding="utf-8")) if os.path.exists(HIST) else {}
     new = {}
@@ -78,6 +96,16 @@ def update_history():
         for ym, d in part.items():
             new.setdefault(ym, {}).update(d)
     before = {ym: set(d) for ym, d in hist.items()}
+    for ym, d in load_manual().items():
+        for ym2, d2 in {ym: d}.items():
+            new.setdefault(ym2, {})
+            added = 0
+            for c, v in d2.items():
+                if c not in new[ym2] and c not in hist.get(ym2, {}):
+                    new[ym2][c] = v; added += 1
+            print(f"[手動 CSV] {ym2}：補進 {added} 家（官方開放資料沒有、手動檔有的）")
+            for c, v in hist.get(ym2, {}).items():
+                new[ym2].setdefault(c, v)
     for ym, d in new.items():
         if len(d) < len(hist.get(ym, {})):
             print(f"[略過] {ym} 這次只有 {len(d)} 家，比已存的 {len(hist[ym])} 家少，不覆蓋")
