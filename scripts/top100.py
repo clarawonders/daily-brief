@@ -181,6 +181,18 @@ def med(a):
     a = [x for x in a if x is not None]
     return round(st.median(a), 2) if a else None
 
+def appear_stats(day_sets, code):
+    """day_sets：由舊到新，每天前 100 名代號的集合。回傳 [連續在榜天數, 近 20 天在榜天數, 近 20 天實際天數]"""
+    streak = 0
+    for st_ in reversed(day_sets):
+        if code in st_:
+            streak += 1
+        else:
+            break
+    win = day_sets[-20:]
+    return [streak, sum(1 for st_ in win if code in st_), len(win)]
+
+
 def run():
     TR = jsvar(TRADE)
     D = TR["d"]
@@ -325,8 +337,12 @@ def run():
         chg_list = dict(new=sorted(b - a), out=sorted(a - b), turn=len(b - a))
     hist = [dict(d=x["d"], tse=x["m"].get("tse"), a20=x["m"]["a20"], a60=x["m"]["a60"], wup=x["m"]["wup"], rel=x["m"].get("rel"),
                  nh=x["m"]["nh"][0], nl=x["m"]["nl"][0], up=x["m"]["up"], n=x["m"]["n"], top10=x["m"]["top10"]) for x in H["days"]]
+    # 上榜備註：tn = [連續在榜天數, 近 20 個交易日內在榜天數, 這個統計實際用了幾天]；歷史不足 2 天時前端不顯示
+    day_sets = [set(x["top"]) for x in H["days"]]
+    for r in rows_sorted:
+        r["tn"] = appear_stats(day_sets, r["c"])
     names = {r["c"]: r["n"] for r in rows}
-    obj = dict(d=D, m=m, rows=rows_sorted, ind=ind, con=con, ext=ext, chd=CHIP_LAST, hist=hist, turn=chg_list, hasohlc=bool(ohlc))
+    obj = dict(d=D, hn=len(H["days"]), hf=H["days"][0]["d"], m=m, rows=rows_sorted, ind=ind, con=con, ext=ext, chd=CHIP_LAST, hist=hist, turn=chg_list, hasohlc=bool(ohlc))
     if chg_list:
         pr = {c: TR["v"][c][4] for c in chg_list["out"] if c in TR["v"]}
         obj["turn"]["names"] = {**names, **pr}
