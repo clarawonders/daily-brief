@@ -228,8 +228,7 @@ def run():
         mf = ma_feat(L, close)
         if mf:
             r.update({kk: vv for kk, vv in mf.items() if kk != "sp"})
-            if mf["mg"] <= 10:
-                r["sp"] = mf["sp"]
+            r["sp"] = [None if v is None else round(v, 1 if v >= 100 else 2) for v in mf["sp"]]   # 前 100 名每檔都存一年收盤，給「一年走勢」小圖
         if k in REV:
             r["rv"] = REV[k]
         if k in CHIP:
