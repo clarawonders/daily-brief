@@ -188,7 +188,7 @@ def breadth_day(P, t):
     l = [lo[j] if avail[j] else None for j in range(4)]
     return [P["dates"][t], n] + h + l + [ab[0] if ms[0] else None, ms[0], ab[1] if ms[1] else None, ms[1]]
 
-def update_breadth(P):
+def update_breadth(P, force=()):
     rows = []
     if os.path.exists(BREADTH):
         try:
@@ -198,7 +198,7 @@ def update_breadth(P):
     idx = {r[0]: i for i, r in enumerate(rows)}
     last = len(P["dates"]) - 1
     for t, d in enumerate(P["dates"]):
-        if d in idx and t < last:           # 過去的日子算過就固定，只重算最新一天
+        if d in idx and t < last and d not in force:           # 過去的日子算過就固定，只重算最新一天（force＝指定要重算的日子）
             continue
         r = breadth_day(P, t)
         if d in idx:
@@ -314,7 +314,9 @@ def main():
     if len(a) < 700 or len(b) < 450:   # 過濾後：上市約 1000、上櫃約 800
         sys.exit(f"[錯誤] 檔數太少（上市 {len(a)}、上櫃 {len(b)}），不覆蓋舊檔")
     if da and db and da != db:
-        print(f"[警告] 上市日期 {da} 與上櫃日期 {db} 不同，以較早者為準")
+        # 兩個市場的資料日期不同（通常是證交所還沒公布）：不混用、也不寫檔，等兩邊都到齊的下一次再更新
+        print(f"[提醒] 上市日期 {da} 與上櫃日期 {db} 不同，今天先不更新（避免把不同天的收盤價混在一起）。請晚點再跑。")
+        return
     d = min(x for x in (da, db) if x)
     v = {**b, **a}
     P = load_prices()
@@ -341,5 +343,31 @@ def main():
         f.write("var TR=" + json.dumps({"d": d, "n": len(P["dates"]), "w": avail, "v": v}, ensure_ascii=False, separators=(",", ":")) + ";")
     print(f"已寫入 {OUT}：{len(v)} 檔，交易日 {d}")
 
+def fix_otc(date_s):
+    """修復：把某一天「上櫃」的收盤價換成那天真正的價格（用在曾經混到別天價格的日子），並重算那天的市場廣度。
+    用法：python scripts/update_trade.py --fix-otc 2026-12-04"""
+    d = dt.date.fromisoformat(date_s)
+    P = load_prices()
+    if date_s not in P["dates"]:
+        sys.exit(f"[錯誤] 收盤價歷史裡沒有 {date_s}")
+    t = P["dates"].index(date_s)
+    new = tpex_day(d)
+    if not new or len(new) < 450:
+        sys.exit(f"[錯誤] 抓不到櫃買 {date_s} 的收盤價（檔數 {len(new or {})}），不修改")
+    n = 0
+    for c, p in new.items():
+        arr = P["c"].get(c)
+        if arr is not None and t < len(arr) and arr[t] != p:
+            arr[t] = p
+            n += 1
+    save_prices(P)
+    br = update_breadth(P, {date_s})
+    print(f"已修正 {date_s} 的櫃買收盤價：{n} 檔有變動（櫃買共 {len(new)} 檔）；已重算 {date_s} 的市場廣度")
+
 if __name__ == "__main__":
-    backfill() if "--backfill" in sys.argv else main()
+    if "--fix-otc" in sys.argv:
+        fix_otc(sys.argv[sys.argv.index("--fix-otc") + 1])
+    elif "--backfill" in sys.argv:
+        backfill()
+    else:
+        main()
