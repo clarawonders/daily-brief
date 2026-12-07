@@ -49,7 +49,7 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 <details class="note"><summary>怎麼看、有什麼限制</summary><p>
 <b>範圍</b>：最近一個收盤日成交值前 100 名的一般股票（4 位數代號，不含 ETF、權證），上市櫃合併排名。<br>
 <b>橫軸</b>＝相對加權的漲跌幅（個股漲跌幅 − 加權指數漲跌幅，0＝跟大盤一樣，右邊比大盤強、左邊比大盤弱）。<b>縱軸</b>＝收盤相對當日均價的幅度（均價＝成交值÷成交量，等於當天成交的平均成本）。收在均價之上，代表當天尾盤的價格高於平均成交價。<br>
-<b>四個象限</b>：右上＝強於大盤且收在均價之上；左上＝弱於大盤但收在均價之上；右下＝強於大盤但收在均價之下；左下＝弱於大盤且收在均價之下。大跌天裡，抗跌的股票會在右側。<br>
+<b>四個象限</b>：右上＝強於大盤且收在均價之上；左上＝弱於大盤但收在均價之上；右下＝強於大盤但收在均價之下；左下＝弱於大盤且收在均價之下。大跌天裡，抗跌的股票會在右側。按圖上的切換鈕可改回當日漲跌幅（右上＝漲且強…）。收盤與均價差在 ±0.15% 內的點顯示為灰色，不分強弱。<br>
 <b>限制</b>：只用收盤後資料，看得出整天的「結果」，看不出高低點發生的先後，所以不等於「愈走愈強」的完整過程。超出圖範圍的點會貼在邊上，用虛線圓標示，名字後面附實際數字。<br>
 <b>多週期報酬</b>：一週＝5 個交易日、一月＝20、一季＝60、半年＝120、一年＝240 個交易日前的收盤價到最近收盤價的漲跌幅；「週月季皆漲」是三者都為正，只是描述，不代表之後走勢。<br><b>均線糾結後站上</b>：均線用收盤價計算，沒有還原除權息；各項門檻是整理者設的，換門檻結果會不同。符合條件只是描述股價的位置和型態，不代表會創新高。<br><b>成交值加權上漲比例</b>：上漲股票的成交值，占前 100 名總成交值的比例。<b>新高</b>：收盤高於前 20 個交易日最高收盤價，價格未還原除權息。<br>
 這些指標只描述當天的狀態，沒有經過歷史回測，不能當成預測。名單變動和每日走勢要累積幾天紀錄才會出現。</p></details>
@@ -66,7 +66,7 @@ if(typeof T100==='undefined'){$('body').innerHTML='<div class="pn"><div class="e
 const T=T100,M=T.m,H=T.hist,prev=H.length>1?H[H.length-2]:null;
 const cs=v=>v>0?'u':v<0?'d':'';const sg=(v,d=2)=>v==null?'—':(v>0?'+':'')+v.toFixed(d);
 $('dt').textContent='資料日 '+T.d;
-$('sub').textContent='成交值前 '+M.n+' 名｜橫軸相對加權漲跌，縱軸收盤相對當日均價｜圓點大小＝成交值';
+$('sub').textContent='成交值前 '+M.n+' 名｜橫軸漲跌（可切換相對加權／當日漲跌幅），縱軸收盤相對當日均價｜圓點大小＝成交值';
 const rows=T.rows.filter(r=>r.cv!=null);
 function dl(a,b,d){if(b==null||a==null)return'<span>前一日無紀錄</span>';const x=a-b;if(Math.abs(x)<0.005)return'<span>較前日持平</span>';return'<span class="'+(x>0?'u':'d')+'">'+(x>0?'▲ ':'▼ ')+Math.abs(x).toFixed(d||0)+'</span><span> 較前日</span>'}
 const card=(t,v,u,a)=>'<div class="k"><small>'+t+'</small><b>'+v+(u?'<small style="display:inline;font-size:15px;font-weight:700">'+u+'</small>':'')+'</b>'+a+'</div>';
@@ -76,9 +76,11 @@ card('上漲／下跌家數','<span class="u">'+M.up+'</span> / <span class="d">
 card('收在均價之上',M.avup+' / '+M.n,'檔',dl(M.avup,prev&&prev.avup))+
 card('成交值加權上漲比例',M.wup.toFixed(0),'%',dl(M.wup,prev&&prev.wup,1))+'</div>'}
 // ---- quadrant chart ----
-const rx=r=>r.rel!=null?r.rel:r.chg;
-const QC={ur:'var(--up)',ul:'var(--ac2)',lr:'var(--or)',ll:'var(--dn)'};
-const qk=r=>r.cv>0?(rx(r)>0?'ur':'ul'):(rx(r)>0?'lr':'ll');
+let XM='rel';try{XM=localStorage.getItem('brief-xm')==='chg'?'chg':'rel'}catch(e){}
+const rx=r=>XM==='chg'||r.rel==null?r.chg:r.rel,BAND=.15;
+const ZN=()=>XM==='chg'?{ur:'漲且強',ul:'跌但走強',lr:'漲但轉弱',ll:'跌且弱'}:{ur:'強於大盤・收強',ul:'弱於大盤・收強',lr:'強於大盤・收弱',ll:'弱於大盤・收弱'};
+const QC={ur:'var(--up)',ul:'var(--ac2)',lr:'var(--or)',ll:'var(--dn)',fl:'var(--mu)'};
+const qk=r=>Math.abs(r.cv)<=BAND?'fl':r.cv>0?(rx(r)>0?'ur':'ul'):(rx(r)>0?'lr':'ll');
 const pct=(a,p)=>{const s=a.slice().sort((x,y)=>x-y);return s[Math.min(s.length-1,Math.floor(p*s.length))]};
 const clamp=(v,m)=>Math.max(-m,Math.min(m,v));
 function quad(){
@@ -94,8 +96,8 @@ function quad(){
  g+='<line x1="'+x0+'" x2="'+x0+'" y1="'+yt+'" y2="'+yb+'" stroke="var(--mu)" stroke-opacity=".6"/><line x1="'+xl+'" x2="'+xr+'" y1="'+y0+'" y2="'+y0+'" stroke="var(--mu)" stroke-opacity=".6"/>';
  const xs=xm<=6?1:2;for(let v=-xm;v<=xm;v+=xs){if(v===0||v===-xm)continue;g+='<text class="ax" x="'+X(v)+'" y="'+(Ht-B+15)+'" text-anchor="middle">'+(v>0?'+':'')+v+'%</text>'}
  for(let i=-2;i<=2;i++){if(i===0)continue;const v=ym*i/2;g+='<text class="ax" x="'+(L-5)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v.toFixed(1)+'%</text>'}
- g+='<text class="ax" x="'+((L+W-Rr)/2)+'" y="'+(Ht-4)+'" text-anchor="middle">相對加權漲跌幅 →　（縱軸：收盤相對當日均價 ↑）</text>';
- const zl=[['ur','強於大盤・收強',xr-6,Tp+17,'end'],['ul','弱於大盤・收強',xl+6,Tp+17,'start'],['lr','強於大盤・收弱',xr-6,yb-9,'end'],['ll','弱於大盤・收弱',xl+6,yb-9,'start']];
+ g+='<text class="ax" x="'+((L+W-Rr)/2)+'" y="'+(Ht-4)+'" text-anchor="middle">'+(XM==='chg'?'當日漲跌幅':'相對加權漲跌幅')+' →　（縱軸：收盤相對當日均價 ↑）</text>';
+ const zn=ZN(),zl=[['ur',zn.ur,xr-6,Tp+17,'end'],['ul',zn.ul,xl+6,Tp+17,'start'],['lr',zn.lr,xr-6,yb-9,'end'],['ll',zn.ll,xl+6,yb-9,'start']];
  const placed=[];
  zl.forEach(z=>{g+='<text class="zt" x="'+z[2]+'" y="'+z[3]+'" text-anchor="'+z[4]+'" style="fill:'+QC[z[0]]+'">'+z[1]+'</text>';const w=z[1].length*13+8;placed.push([z[4]==='end'?z[2]-w:z[2],z[3]-14,w,18])});
  rows.slice().sort((a,b)=>b.val-a.val).reverse().forEach(r=>{const c=QC[qk(r)],cl=Math.abs(rx(r))>xm||Math.abs(r.cv)>ym;g+='<circle data-i="'+rows.indexOf(r)+'" cx="'+X(rx(r)).toFixed(1)+'" cy="'+Y(r.cv).toFixed(1)+'" r="'+rad(r).toFixed(1)+'" style="fill:'+c+';fill-opacity:'+(cl?.2:.5)+';stroke:'+c+'"'+(cl?' stroke-dasharray="3 2"':'')+'/>'});
@@ -111,7 +113,7 @@ function quad(){
   for(const o of opts){const bx=o[0],by=o[1];if(bx<L||bx+w>W-Rr||by<Tp||by+h>Ht-B)continue;if(placed.some(p=>bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1]))continue;placed.push([bx,by,w,h]);n++;g+='<text class="ql" style="font-size:'+fs+'px" x="'+(bx+3)+'" y="'+(by+h-4)+'">'+t+'</text>';break}});
  return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="前 100 名四象限圖">'+g+'</svg>'}
 const cnt=f=>rows.filter(f).length;
-function qlegend(){return '<div class="lgd"><span><i style="background:'+QC.ur+'"></i>強於大盤・收強 '+cnt(r=>rx(r)>0&&r.cv>0)+'</span><span><i style="background:'+QC.ul+'"></i>弱於大盤・收強 '+cnt(r=>rx(r)<=0&&r.cv>0)+'</span><span><i style="background:'+QC.lr+'"></i>強於大盤・收弱 '+cnt(r=>rx(r)>0&&r.cv<=0)+'</span><span><i style="background:'+QC.ll+'"></i>弱於大盤・收弱 '+cnt(r=>rx(r)<=0&&r.cv<=0)+'</span></div>'}
+function qlegend(){const z=ZN(),k=t=>rows.filter(r=>qk(r)===t).length,sp=(t,l)=>'<span><i style="background:'+QC[t]+'"></i>'+l+' '+k(t)+'</span>';return '<div class="lgd" id="qlg">'+sp('ur',z.ur)+sp('ul',z.ul)+sp('lr',z.lr)+sp('ll',z.ll)+sp('fl','持平（均價差 ±'+BAND+'% 內）')+'</div>'}
 const topf=(f,asc)=>rows.filter(f).sort((a,b)=>asc?a.cv-b.cv:b.cv-a.cv).slice(0,5);
 const li=r=>'<div class="li"><div><b>'+r.n+'</b> <small>'+r.c+'</small></div><div style="text-align:right"><b class="'+cs(rx(r))+'">'+sg(rx(r))+'%</b> <small>均價差 '+sg(r.cv)+'%</small></div></div>';
 function lists(){const mk=(t,h,a)=>'<div class="pn"><h2>'+t+'</h2><p class="hint">'+h+'</p>'+(a.length?a.map(li).join(''):'<div class="empty">今天沒有</div>')+'</div>';
@@ -200,10 +202,11 @@ function table(){let r=T.rows.slice().map(x=>{const c=chOf(x);return Object.assi
 r.sort((a,b)=>((a[SK]??-1e9)-(b[SK]??-1e9))*SD);
 $('tb').innerHTML=r.map(x=>{const p=pos(x);return '<tr><td>'+x.n+' <small style="color:var(--mu)">'+x.c+'</small>'+tnb(x)+'<span class="spm">'+spk(x,96,26)+'</span></td><td class="'+cs(x.chg)+'">'+sg(x.chg)+'%</td><td class="l spd">'+spk(x,110,30)+'</td><td class="l">'+dot(x.r5,'週')+dot(x.r20,'月')+dot(x.r60,'季')+'</td><td class="'+cs(x.r60)+'">'+sg(x.r60,0)+'%</td><td class="l"><span class="ps '+p[1]+'">'+p[0]+'</span><small class="pd">半年 '+sg(x.r120,0)+'%｜一年 '+sg(x.r240,0)+'%｜離高 '+(x.dd==null?'—':x.dd.toFixed(0)+'%')+'</small></td><td class="l">'+chd2(x)+'</td><td>'+x.val.toFixed(0)+'</td></tr>'}).join('')||'<tr><td colspan="8" class="empty">沒有符合的股票</td></tr>';$('cnt').textContent=r.length+' 檔'}
 $('body').innerHTML=kpi()+
-'<div class="pn"><h2>整天的強弱，一張圖看完</h2><div class="qbox"><div id="qwrap"></div><div id="qtip" class="qtip"></div></div>'+qlegend()+'<p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際相對加權數字。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值、位階和概念。</p></div>'+
+'<div class="pn"><h2>整天的強弱，一張圖看完</h2><div class="bar" id="xmb" style="margin-bottom:6px"><button class="btn'+(XM==='rel'?' on':'')+'" data-xm="rel">橫軸：相對加權</button><button class="btn'+(XM==='chg'?' on':'')+'" data-xm="chg">橫軸：當日漲跌幅</button></div><div class="qbox"><div id="qwrap"></div><div id="qtip" class="qtip"></div></div>'+qlegend()+'<p class="hint" id="qht">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值、位階和概念。</p></div>'+
 '<div class="row2"><div class="pn"><h2>族群資金流向</h2>'+gpanel()+'</div><div class="pn"><h2>名單變動</h2>'+turn()+'</div></div>'+
 '<div class="pn"><h2>每日走勢</h2>'+trend()+'</div>'+
 '<div class="pn"><h2>每檔一行：短期強弱 × 位階 <span class="chip" id="cnt"></span></h2><p class="hint">短期強弱、位階、籌碼一次看；名稱旁的標籤是上榜天數，點欄位標題可排序；上方篩選可以多選（同時符合）。</p><details class="hd"><summary>欄位怎麼算、有什麼限制</summary><p><b>短期</b>：週、月、季三顆點，紅色＝上漲、綠色＝下跌，三顆全紅代表短中期都在漲。<b>位階</b>：已大漲＝一季漲超過 50% 或一年漲超過 150%；近高點＝離一年高 5% 以內；低基期＝一年報酬不高於前 100 名中位數、離一年高至少 10%、一季漲幅不超過 30%；其餘為中間。門檻是整理者設的，不是官方定義；報酬以收盤價計算，未還原除權息。<b>一年走勢</b>：近 250 個交易日收盤價，圓點是最新一天（紅＝今日上漲、綠＝下跌）；各檔縮放不同，只看形狀，不能比高低。<b>上榜備註</b>：名稱旁的「新進榜」＝前一個交易日不在前 100 名，今天才進來（含曾經掉出又回來）；「連 N 日」＝連續在榜的交易日數，最多算到 20 日；滑鼠停在上面可看近 20 日內共上榜幾天。歷史從有紀錄的那天起累積，天數不足時不顯示。<b>籌碼</b>：外資、投信近 20 日合計買超（紅）或賣超（綠）。點欄位標題可排序。</p></details><div class="bar"><button class="btn on" data-f="all">全部</button><button class="btn" data-f="u3">週月季皆漲</button><button class="btn" data-f="lo">低基期</button><button class="btn" data-f="cb">外資投信近 20 日都買超</button><button class="btn" data-f="nh">創新高</button>'+(T.con&&T.con.length?'<select class="btn" id="cf"><option value="">全部概念</option>'+T.con.map(x=>'<option>'+x.k+'</option>').join('')+'</select>':'')+'</div><div class="wrap"><table class="t2"><thead><tr><th>名稱</th><th data-k="chg">今日</th><th class="l spd">一年走勢</th><th class="l">短期（週月季）</th><th data-k="r60">一季</th><th class="l" data-k="dd">位階（離一年高）</th><th class="l" data-k="f20">籌碼（20日）</th><th data-k="val">成交值(億)</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
+document.querySelectorAll('[data-xm]').forEach(b=>b.onclick=()=>{XM=b.dataset.xm;try{localStorage.setItem('brief-xm',XM)}catch(e){}document.querySelectorAll('[data-xm]').forEach(x=>x.classList.toggle('on',x==b));drawQ();$('qlg').outerHTML=qlegend();$('qtip').style.display='none'});
 document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GM=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x==b));$('gbody').innerHTML=ind();gbind()});gbind();
 document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EF=+b.dataset.ef;document.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x==b));$('eb').innerHTML=extTable()});
 const qtipShow=e=>{const tp=$('qtip'),bx=$('qwrap').parentNode;const c=e.target.closest?e.target.closest('circle[data-i]'):null;if(!c){tp.style.display='none';return}
