@@ -181,6 +181,49 @@ def med(a):
     a = [x for x in a if x is not None]
     return round(st.median(a), 2) if a else None
 
+SECRET_ROW_FIELDS = ("mg", "m20", "m60", "m120", "m240", "s20", "rg", "rv")   # 型態篩選用到的指標，不放在公開檔案裡
+SECRET_FILE = os.environ.get("PSEC_FILE", "pattern-secret.js")
+
+
+def split_secret(obj):
+    """把型態篩選的結果（100 名外的名單、各檔均線指標、營收）從公開資料拿出來，回傳要加密的內容。"""
+    rx = {}
+    for r in obj["rows"]:
+        d = {k: r.pop(k) for k in SECRET_ROW_FIELDS if k in r}
+        if d:
+            rx[r["c"]] = d
+    ext = obj.get("ext") or []
+    obj["ext"] = []
+    return {"ext": ext, "rx": rx}
+
+
+def encrypt_secret(payload, password, iters=200000):
+    """AES-256-GCM；金鑰由密碼經 PBKDF2-SHA256 產生。瀏覽器端用 WebCrypto 解開。"""
+    import base64
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive(password.encode("utf-8"))
+    ct = AESGCM(key).encrypt(iv, json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), None)
+    b = lambda x: base64.b64encode(x).decode()
+    return {"v": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
+
+
+def write_secret(payload):
+    pwd = os.environ.get("PAGE_PASSWORD", "")
+    if not pwd:
+        print("[提醒] 沒有設定 PAGE_PASSWORD，型態篩選資料不會發佈（公開檔案裡也已拿掉）")
+        return
+    try:
+        enc = encrypt_secret(payload, pwd)
+        with open(SECRET_FILE, "w", encoding="utf-8") as f:
+            f.write("var PSEC=" + json.dumps(enc, separators=(",", ":")) + ";")
+        print("型態篩選資料已加密：", SECRET_FILE)
+    except Exception as e:
+        print("[提醒] 加密失敗，型態篩選資料不會發佈：", e)
+
+
 def appear_stats(day_sets, code):
     """day_sets：由舊到新，每天前 100 名代號的集合。回傳 [連續在榜天數, 近 20 天在榜天數, 近 20 天實際天數]"""
     streak = 0
@@ -346,6 +389,7 @@ def run():
     if chg_list:
         pr = {c: TR["v"][c][4] for c in chg_list["out"] if c in TR["v"]}
         obj["turn"]["names"] = {**names, **pr}
+    write_secret(split_secret(obj))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("var T100=" + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + ";")
     print("OK", D, "前", n, "名；歷史", len(H["days"]), "天；開高低", len(ohlc), "檔")
