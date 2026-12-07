@@ -28,7 +28,7 @@ SLEEP = float(os.environ.get("MARGIN_SLEEP", "1.5"))
 HDR = {"User-Agent": "Mozilla/5.0"}
 
 
-def rget(url, params=None):
+def rget(url, params=None, **_ignored):
     """requests.get 加上重試：逾時（連線 15 秒、讀取 45 秒）、5xx 錯誤會重試 3 次，避免卡住或被對方暫時性錯誤（如 525）打斷。"""
     last = None
     for i in range(3):
@@ -344,6 +344,14 @@ def main():
 
 
 def save(hist, added):
+    if not any("loan" in h for h in hist.values() if isinstance(h, dict)) and os.path.exists(HIST):
+        try:
+            old = json.load(open(HIST, encoding="utf-8"))
+        except Exception:
+            old = {}
+        if any("loan" in h for h in old.values()):         # 這次一天都沒抓到，但原本有資料：不覆蓋，避免把好的歷史清空
+            print("[警告] 這次沒有任何有效資料，保留原本的檔案不覆蓋")
+            return
     keys = [k for k in sorted(hist) if not hist[k].get("x") and "loan" in hist[k]][-KEEP:]
     keep = set(keys) | {k for k in hist if hist[k].get("x")}
     hist2 = {k: hist[k] for k in sorted(keep) if k >= (keys[0] if keys else "")}
