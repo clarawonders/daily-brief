@@ -35,7 +35,7 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 .tag.u{background:color-mix(in srgb,var(--up) 14%,transparent);color:var(--up)}.tag.a{background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--am)}
 .li{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--ln)}.li:last-child{border:0}.li b{font-weight:700}.li small{color:var(--mu)}
 .hint{color:var(--mu);font-size:12.5px;margin:4px 0 0}
-.qd{touch-action:manipulation}.ql{font-size:12px;fill:var(--tx);paint-order:stroke;stroke:var(--pn);stroke-width:3px;stroke-linejoin:round}.ax{font-size:11px;fill:var(--mu)}.zt{font-size:13px;font-weight:700}
+.qbox{position:relative}.qtip{display:none;position:absolute;z-index:5;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(20,26,46,.18);white-space:nowrap}.qtip b{font-size:14px}.qtip small{color:var(--mu)}#pwrap circle[data-i]{cursor:pointer}.qd{touch-action:manipulation}.ql{font-size:12px;fill:var(--tx);paint-order:stroke;stroke:var(--pn);stroke-width:3px;stroke-linejoin:round}.ax{font-size:11px;fill:var(--mu)}.zt{font-size:13px;font-weight:700}
 .wrap td:first-child,.wrap th:first-child{position:sticky;left:0;background:var(--pn);z-index:1}.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--alt)}.bc small{color:var(--mu);font-size:12px}@media(max-width:820px){.bgrid{grid-template-columns:1fr}}.gm{font-size:12.5px;color:var(--mu);line-height:1.9;padding:2px 4px 6px 4px}.lgd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:6px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 @media(max-width:820px){.zt{font-size:12px}}
 .sn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}.sn span{color:var(--mu);font-size:12.5px;margin-right:2px}.sn a{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 14px;font-size:13.5px;text-decoration:none}.sn a.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;pointer-events:none}
@@ -155,6 +155,7 @@ return '<div class="row2"><div><div class="cap">前 100 名內部（%）</div><s
 const prow=()=>T.rows.filter(r=>r.r240!=null&&r.r60!=null);
 const med=a=>{const s=a.slice().sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0};
 function posInfo(){const R=prow();const mx=med(R.map(r=>r.r240));const low=r=>r.r240<=mx;return {R,mx,low,A:R.filter(r=>low(r)&&up3(r)&&r.r60<=30&&r.dd!=null&&r.dd<=-10).sort((a,b)=>b.r60-a.r60),B:R.filter(r=>r.dd!=null&&r.dd>=-5).sort((a,b)=>b.dd-a.dd||b.r60-a.r60)}}
+let PR=[];
 function posChart(){const I=posInfo(),R=I.R;if(R.length<5)return'<div class="empty">價格歷史不足。</div>';
  const el=$('pwrap');const W=Math.max(320,el?el.clientWidth:900),sm=W<620,Ht=sm?420:480,L=sm?44:56,Rr=10,Tp=12,B=34;
  const xmin=-40,xmax=Math.min(300,Math.max(100,Math.ceil(pct(R.map(r=>r.r240),.95)/50)*50)),ymin=-30,ymax=Math.min(150,Math.max(60,Math.ceil(pct(R.map(r=>r.r60),.95)/30)*30));
@@ -169,11 +170,8 @@ function posChart(){const I=posInfo(),R=I.R;if(R.length<5)return'<div class="emp
  g+='<text class="ax" x="'+((L+W-Rr)/2)+'" y="'+(Ht-4)+'" text-anchor="middle">一年報酬（越左，基期越低）→　縱軸：一季報酬 ↑　虛線＝前 100 名一年報酬中位數 '+(I.mx>0?'+':'')+I.mx.toFixed(0)+'%</text>';
  const zl=[['基期較低，近期轉強',xl+6,Tp+17,'start',QC.ur],['已漲較多，仍強',xr-6,Tp+17,'end','var(--ac)'],['基期較低，仍弱',xl+6,yb-9,'start','var(--mu)'],['已漲較多，轉弱',xr-6,yb-9,'end',QC.lr]];
  const placed=[];zl.forEach(z=>{g+='<text class="zt" x="'+z[1]+'" y="'+z[2]+'" text-anchor="'+z[3]+'" style="fill:'+z[4]+'">'+z[0]+'</text>';const w=z[0].length*13+8;placed.push([z[3]==='end'?z[1]-w:z[1],z[2]-14,w,18])});
- R.slice().sort((a,b)=>b.val-a.val).reverse().forEach(r=>{const a=up3(r),out=r.r240>xmax||r.r60>ymax||r.r240<xmin||r.r60<ymin;const c=a?'var(--up)':'var(--mu)';g+='<circle cx="'+X(r.r240).toFixed(1)+'" cy="'+Y(r.r60).toFixed(1)+'" r="'+rad(r).toFixed(1)+'" style="fill:'+c+';fill-opacity:'+(a?.5:.22)+';stroke:'+c+'"'+(out?' stroke-dasharray="3 2"':'')+'/>'});
- const pri=[];const add=a=>a.forEach(r=>{if(!pri.includes(r))pri.push(r)});add(I.A.slice(0,6));add(I.B.slice(0,3));add(R.filter(up3).sort((a,b)=>b.val-a.val).slice(0,3));
- const fs=sm?11:12;let n=0;pri.forEach(r=>{if(n>=(sm?8:12))return;const t=r.n,w=t.length*fs+6,h=fs+4,cx=X(r.r240),cy=Y(r.r60),rr=rad(r);
-  for(const o of [[cx+rr+3,cy-h/2+1],[cx-rr-3-w,cy-h/2+1],[cx-w/2,cy-rr-h-1],[cx-w/2,cy+rr+2]]){const bx=o[0],by=o[1];if(bx<L||bx+w>W-Rr||by<Tp||by+h>Ht-B)continue;if(placed.some(p=>bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1]))continue;placed.push([bx,by,w,h]);n++;g+='<text class="ql" style="font-size:'+fs+'px" x="'+(bx+3)+'" y="'+(by+h-4)+'">'+t+'</text>';break}});
- return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="位階與動能圖">'+g+'</svg>'}
+ PR=R;R.map((r,i)=>[r,i]).sort((a,b)=>b[0].val-a[0].val).reverse().forEach(([r,ix])=>{const a=up3(r),out=r.r240>xmax||r.r60>ymax||r.r240<xmin||r.r60<ymin;const c=a?'var(--up)':'var(--mu)';g+='<circle data-i="'+ix+'" cx="'+X(r.r240).toFixed(1)+'" cy="'+Y(r.r60).toFixed(1)+'" r="'+rad(r).toFixed(1)+'" style="fill:'+c+';fill-opacity:'+(a?.5:.22)+';stroke:'+c+'"'+(out?' stroke-dasharray="3 2"':'')+'/>'});
+  return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="位階與動能圖">'+g+'</svg>'}
 const pli=r=>'<div class="li"><div><b>'+r.n+'</b> <small>'+r.c+'</small></div><div style="text-align:right"><b class="'+cs(r.r60)+'">一季 '+sg(r.r60,0)+'%</b> <small>一年 '+sg(r.r240,0)+'%｜離高 '+(r.dd==null?'—':r.dd.toFixed(1)+'%')+'</small></div></div>';
 function plists(){const I=posInfo();const mk=(t,h,a)=>'<div class="pn"><h2>'+t+' <span class="chip">'+a.length+' 檔</span></h2><p class="hint">'+h+'</p>'+(a.length?a.slice(0,10).map(pli).join(''):'<div class="empty">今天沒有</div>')+'</div>';
  return '<div class="row2">'+mk('低基期、短中期轉強','一週、一月、一季都在漲；一年報酬不高於前 100 名中位數（'+(I.mx>0?'+':'')+I.mx.toFixed(0)+'%）；一季漲幅不超過 30%（已大漲的不算）；離一年高點至少 10%（已在高檔的不算）。依一季報酬排序。門檻是整理者設的。',I.A)+mk('接近一年高點','收盤離近 240 日最高收盤價 5% 以內，由近到遠排序。',I.B)+'</div>'}
@@ -216,10 +214,16 @@ function table(){let r=T.rows.slice().map(x=>{const c=chOf(x);return Object.assi
 r.sort((a,b)=>((a[SK]??-1e9)-(b[SK]??-1e9))*SD);
 $('tb').innerHTML=r.map(x=>'<tr><td>'+x.n+' <small style="color:var(--mu)">'+x.c+'</small></td><td class="'+cs(x.chg)+'">'+sg(x.chg)+'%</td>'+hc(x.r5,'r5')+hc(x.r20,'r20')+hc(x.r60,'r60')+hc(x.r120,'r120')+hc(x.r240,'r240')+'<td>'+(x.dd==null?'—':x.dd.toFixed(1)+'%')+'</td><td class="'+cs(x.cv)+'">'+sg(x.cv)+'%</td>'+chc(x,'f20')+chc(x,'t20')+'<td>'+x.val.toFixed(0)+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>';$('cnt').textContent=r.length+' 檔'}
 $('body').innerHTML=pkpi()+
-'<div class="pn"><h2>位階與動能：誰從低基點轉強</h2><p class="hint">橫軸是一年報酬（越左，一年來漲得越少，基期越低），縱軸是一季報酬。紅色圓點＝一週、一月、一季都在漲。</p><div id="pwrap"></div></div>'+plists()+baseSec()+extSec()+''
+'<div class="pn"><h2>位階與動能：誰從低基點轉強</h2><p class="hint">橫軸是一年報酬（越左，一年來漲得越少，基期越低），縱軸是一季報酬。紅色圓點＝一週、一月、一季都在漲。滑鼠移到圓點上看資訊（手機點一下）。</p><div class="qbox"><div id="pwrap"></div><div id="ptip" class="qtip"></div></div></div>'+plists()+baseSec()+extSec()+''
 ;
 document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GM=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x==b));$('gbody').innerHTML=ind();gbind()});gbind();
 document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EF=+b.dataset.ef;document.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x==b));$('eb').innerHTML=extTable()});
+const ptipShow=e=>{const tp=$('ptip'),bx=$('pwrap').parentNode;const c=e.target.closest?e.target.closest('circle[data-i]'):null;if(!c){tp.style.display='none';return}
+const r=PR[+c.getAttribute('data-i')];if(!r)return;
+tp.innerHTML='<b>'+r.n+'</b> <small>'+r.c+'</small><div>一年 <span class="'+cs(r.r240)+'">'+sg(r.r240,0)+'%</span>｜一季 <span class="'+cs(r.r60)+'">'+sg(r.r60,0)+'%</span></div><div>一個月 '+(r.r20==null?'—':'<span class="'+cs(r.r20)+'">'+sg(r.r20,0)+'%</span>')+'｜一週 '+(r.r5==null?'—':'<span class="'+cs(r.r5)+'">'+sg(r.r5,0)+'%</span>')+'</div><div>離一年高點 '+(r.dd==null?'—':r.dd.toFixed(1)+'%')+'｜成交值 '+r.val.toFixed(0)+' 億</div>'+(up3(r)?'<div><small>一週、一月、一季都在漲</small></div>':'');
+tp.style.display='block';const w=bx.getBoundingClientRect(),x=e.clientX-w.left,y=e.clientY-w.top,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+14,ly=y+14;if(lx+tw>w.width)lx=x-tw-14;if(lx<0)lx=4;if(ly+th>w.height)ly=y-th-14;if(ly<0)ly=4;tp.style.left=lx+'px';tp.style.top=ly+'px'};
+if($('pwrap')){['mousemove','click'].forEach(t=>$('pwrap').addEventListener(t,ptipShow));$('pwrap').addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)$('ptip').style.display='none'})}
+document.addEventListener('click',e=>{if($('ptip')&&!(e.target.closest&&e.target.closest('#pwrap')))$('ptip').style.display='none'});
 function drawQ(){if($('qwrap'))$('qwrap').innerHTML=quad();if($('pwrap'))$('pwrap').innerHTML=posChart()}drawQ();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawQ,150)});
 if(H.length>=3){line('c1',[{f:r=>r.a20/r.n*100,c:'var(--ac)'},{f:r=>r.wup,c:'var(--or)'}],{min:0,max:100});line('c2',[{f:r=>r.tse,c:'var(--ac)'},{f:r=>r.rel,c:'var(--ac2)',dash:1}],{zero:1,dp:1})}
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FL=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x==b));table()});
