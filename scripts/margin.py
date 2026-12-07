@@ -68,7 +68,7 @@ def twse_day(d):
         j = r.json()
     if j.get("stat") not in (None, "OK"):
         return {}
-    loan, bal = None, {}
+    bal = {}
     seen = []
     for fields, data in pairs_of(j):
         f = [clean(x) for x in fields]
@@ -107,11 +107,20 @@ def tpex_day(d):
         r.raise_for_status()
         j = r.json()
     tabs = []
+    loan = None
     for t in j.get("tables") or []:
         tabs.append((t.get("fields") or [], t.get("data") or t.get("aaData") or []))
+        # 整體融資金額放在 summary：['', '融資金(仟元)', 前日餘額, 資買, 資賣, 現償, 今日餘額, ...]，欄位順序跟 fields 一致
+        f0 = [clean(x) for x in (t.get("fields") or [])]
+        ti0 = f0.index("資餘額") if "資餘額" in f0 else 6
+        for row in t.get("summary") or []:
+            if len(row) > 1 and "融資金" in clean(row[1]):
+                v = num(row[ti0]) if ti0 < len(row) else None
+                if v:
+                    loan = v
     if j.get("aaData"):
         tabs.append((j.get("fields") or [], j["aaData"]))
-    loan, bal = None, {}
+    bal = {}
     for fields, data in tabs:
         f = [clean(x) for x in fields]
         for row in data:
