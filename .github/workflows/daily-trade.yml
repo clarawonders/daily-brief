@@ -18,10 +18,18 @@ jobs:
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_index.py
+      - name: 三大法人買賣超（失敗不影響其他更新；第一次會補約 65 個交易日）
+        continue-on-error: true
+        run: python scripts/chips.py
+      - name: 前 100 名狀態（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/top100.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add revenue-trade.js revenue-breadth.js data/prices.json data/breadth.json
           git add revenue-index.js data/index.json || true
+          git add top100-data.js data/top100-history.json || true
+          git add data/chip-history.json || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
