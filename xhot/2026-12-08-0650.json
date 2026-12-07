@@ -1,0 +1,970 @@
+{
+"meta": "Grok 三批・63 個帳號（29 個有發文）・收錄 67 則・時間為台北時間",
+"meta_en": "Grok, 3 batches · 63 accounts (29 posted) · 67 posts kept · times in Taipei time",
+"upd": "2026-12-08 06:50",
+"d": [
+{
+"t": "AI 市場恐慌／拋售",
+"te": "AI market panic / selloff",
+"n": 7,
+"c": {
+"偏多": 0,
+"中性": 3,
+"偏空": 4
+},
+"s": "d",
+"p": [
+{
+"a": "TheStreet",
+"t": "2026-12-08 05:30",
+"v": "偏空",
+"x": "Annandale Capital 看 2027 年低配科技、超配能源",
+"xe": "Annandale Capital underweight tech and overweight energy heading into 2027 (George Seay)",
+"u": "https://x.com/TheStreet/status/2130052229755535789"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-08 05:24",
+"v": "中性",
+"x": "稱市場波動過高",
+"xe": "Market volatility too high",
+"u": "https://x.com/paurooteri/status/2130050769663746172"
+},
+{
+"a": "CNBC",
+"t": "2026-12-08 05:23",
+"v": "偏空",
+"x": "CNBC：美股週一下跌，由科技股領跌，特斯拉、輝達等昔日領頭羊回檔",
+"xe": "US equities fell on Monday, led by the technology sector as one-time market leaders Tesla and Nvidia retreated",
+"u": "https://x.com/CNBC/status/2130050695663624434"
+},
+{
+"a": "TruthTrumpPost",
+"t": "2026-12-08 02:33",
+"v": "偏空",
+"x": "股市延續週五賣壓，輝達申報延後為 SI 營收與資料中心股增添不確定性",
+"xe": "Stocks declined extending Friday sell-off, Nvidia filing delay adding uncertainty to SI revenue and data-center shares",
+"u": "https://x.com/TruthTrumpPost/status/2130007684816494866"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 01:16",
+"v": "中性",
+"x": "稱美股收紅原因為輝達 10-Q 不確定性、特斯拉×SpaceX 破局與 CoreWeave 稀釋；關注 FOMC",
+"xe": "Market red due to Nvidia 10-Q uncertainty + Tesla-SpaceX merger + CoreWeave dilution; eyes on FOMC",
+"u": "https://x.com/MelvinInvests/status/2129988352254353645"
+},
+{
+"a": "Myeongsu_bean",
+"t": "2026-12-08 00:56",
+"v": "中性",
+"x": "AI 悲觀情緒四處蔓延，但會反彈再轉樂觀",
+"xe": "AI negative sentiment everywhere but will rebound and flip to optimism again",
+"u": "https://x.com/Myeongsu_bean/status/2129983311024165184"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-07 22:20",
+"v": "偏空",
+"x": "稱 AI 動能放緩？相關清倉將至",
+"xe": "AI facts slowing? Related clearance coming",
+"u": "https://x.com/octopusycc/status/2129944084676817044"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-07 22:15",
+"v": "偏空",
+"x": "稱市場將陷入極度恐慌",
+"xe": "Market will plunge into extreme fear",
+"u": "https://x.com/octopusycc/status/2129942766377734355"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-07 21:54",
+"v": "偏空",
+"x": "稱機構考慮淨值／年初至今曲線，聖誕節前不會落底",
+"xe": "Institutions considering net value/YTD curves, not bottoming before Christmas",
+"u": "https://x.com/octopusycc/status/2129937660227830083"
+}
+]
+},
+{
+"t": "輝達 Teter 證詞／黃仁勳",
+"te": "Nvidia counsel Teter testimony",
+"n": 6,
+"c": {
+"偏多": 0,
+"中性": 6,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 05:31",
+"v": "中性",
+"x": "整理 Teter 訪談：中國晶片走私、出口合規與管理層知情程度",
+"xe": "Nvidia Teter interview on China chip smuggling, export compliance, management knowledge",
+"u": "https://x.com/MelvinInvests/status/2130052719054315593"
+},
+{
+"a": "pequityresearch",
+"t": "2026-12-08 05:26",
+"v": "中性",
+"x": "認為 Teter 證詞與 WSJ 報導大致相符（談黃仁勳與 Megaspeed）",
+"xe": "Looks to be in range with WSJ; Teter testimony on Jensen and Megaspeed",
+"u": "https://x.com/pequityresearch/status/2130051274980602123"
+},
+{
+"a": "CNBC",
+"t": "2026-12-08 05:25",
+"v": "中性",
+"x": "CNBC：Teter 向眾院委員會稱「不知道黃仁勳當時在想什麼」（談個人裝置運往中國）",
+"xe": "Nvidia GC Tim Teter to House committees: “I don’t know what Jensen was thinking” (on personal devices to China)",
+"u": "https://x.com/CNBC/status/2130051084206952473"
+},
+{
+"a": "CNBC",
+"t": "2026-12-08 05:24",
+"v": "中性",
+"x": "CNBC 快訊：輝達律師 Teter 向眾院委員會作證，稱不知黃仁勳在想什麼",
+"xe": "BREAKING: Nvidia lawyer Tim Teter to House committees: \"I don’t know what Jensen was thinking\"",
+"u": "https://x.com/CNBC/status/2130050894997659961"
+},
+{
+"a": "pequityresearch",
+"t": "2026-12-08 05:21",
+"v": "中性",
+"x": "Teter：黃仁勳未反對把 Megaspeed 列入輝達內部封鎖名單",
+"xe": "Teter: Jensen did not resist putting Megaspeed on Nvidia's internal block list",
+"u": "https://x.com/pequityresearch/status/2130050175788073168"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-08 05:21",
+"v": "中性",
+"x": "眾院公布 Teter 12/2 訪談 183 頁完整逐字稿",
+"xe": "House released full 183-page transcript of Nvidia GC Tim Teter’s Dec 2 interview",
+"u": "https://x.com/wallstengine/status/2130050161368052127"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-08 05:18",
+"v": "中性",
+"x": "Teter：黃仁勳不支持聘請 Alice Huang 負責中國業務",
+"xe": "Nvidia GC Tim Teter: CEO Jensen Huang did not support hiring Alice Huang at $NVDA for China role",
+"u": "https://x.com/wallstengine/status/2130049239246094693"
+},
+{
+"a": "pequityresearch",
+"t": "2026-12-08 05:14",
+"v": "中性",
+"x": "Teter 談輝達在中國的競爭：總統曾問黃仁勳「你是要把最好的賣給中國嗎？」",
+"xe": "Teter on Nvidia competing in China: President asked Jensen \"Are you asking to sell your best to 14 China?\"",
+"u": "https://x.com/pequityresearch/status/2130048312547950683"
+},
+{
+"a": "StockMKTNewz",
+"t": "2026-12-08 05:12",
+"v": "中性",
+"x": "轉述輝達法務長 Teter 眾院逐字稿：H200 對中國已取消、Megaspeed 營收爭議（$10–12B vs $2–3B）、百萬級 GPU 追蹤「並非每顆」",
+"xe": "Nvidia GC Tim Teter full House committee transcript: H200 China canceled (only small shipments, no active Blackwell talks); Megaspeed revenue dispute ($10-12B vs $2-3B); tracking: “Every one? No” for 100k+ GPUs; partner program (CoreWeave, Lambda, Nebius, Nscale) to supplant big CSPs; new compliance officer role created",
+"u": "https://x.com/StockMKTNewz/status/2130047745029267911"
+},
+{
+"a": "TruthTrumpPost",
+"t": "2026-12-07 18:08",
+"v": "中性",
+"x": "美國司法部稱沒有證據顯示輝達或黃仁勳犯罪；調查輝達晶片在中國的情形",
+"xe": "US Justice Department has no evidence Nvidia or Jensen Huang committed crime; probes examining Nvidia chips in China",
+"u": "https://x.com/TruthTrumpPost/status/2129880793723875660"
+}
+]
+},
+{
+"t": "CoreWeave 稀釋／融資",
+"te": "CoreWeave dilution / funding",
+"n": 5,
+"c": {
+"偏多": 0,
+"中性": 5,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "rohanpaul_ai",
+"t": "2026-12-08 05:31",
+"v": "中性",
+"x": "CoreWeave 以每股 60 美元（較週五收盤高 25%）向 Jane Street 發行 30 億美元股票；另有 43 億美元 GPU 擔保貸款，新資金逾 95 億美元",
+"xe": "CoreWeave selling $3B stock to Jane Street at $60/share (25% above Friday close); plus $4.3B GPU-backed loan + >$1.5B new-customer upfront; total fresh capital >$9.5B to fund existing backlog through 2027",
+"u": "https://x.com/rohanpaul_ai/status/2130052650112782680"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 04:56",
+"v": "中性",
+"x": "擔憂 CoreWeave 因 30 億美元 Jane Street 交易而稀釋",
+"xe": "CoreWeave dilution concerns from $3B Jane Street deal",
+"u": "https://x.com/MelvinInvests/status/2130043859178590547"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-07 21:42",
+"v": "中性",
+"x": "CoreWeave 申請大型股票／認股權發行",
+"xe": "CoreWeave filing major stock/warrant offering",
+"u": "https://x.com/paurooteri/status/2129934620464738802"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-07 21:40",
+"v": "中性",
+"x": "認為 CoreWeave 引入 Jane Street 投資不能解讀為利多",
+"xe": "crwv JS investment not interpreted as bullish",
+"u": "https://x.com/octopusycc/status/2129934145073930469"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-07 20:59",
+"v": "中性",
+"x": "AI 算力需求存在，但滿足需求的資本是另一回事",
+"xe": "AI computing demand exists, but capital to meet it is different issue",
+"u": "https://x.com/dons_korea/status/2129923761835229364"
+}
+]
+},
+{
+"t": "AI 算力成本／過剩",
+"te": "AI compute cost / overcapacity",
+"n": 4,
+"c": {
+"偏多": 1,
+"中性": 2,
+"偏空": 1
+},
+"s": "n",
+"p": [
+{
+"a": "paurooteri",
+"t": "2026-12-08 05:10",
+"v": "偏空",
+"x": "稱沒有新的 AI 使用營收，2028 年有算力過剩風險",
+"xe": "No new AI usage revenue, 2028 excess compute risk",
+"u": "https://x.com/paurooteri/status/2130047397279768751"
+},
+{
+"a": "theinformation",
+"t": "2026-12-08 04:00",
+"v": "中性",
+"x": "部分 AI 開發者轉售未用完的租用 GPU 算力；OpenAI／Anthropic 有數千億美元不可取消的算力承諾",
+"xe": "Some AI developers reselling unused rented GPU capacity; higher stakes for OpenAI/Anthropic with hundreds of billions uncancelable compute commitments",
+"u": "https://x.com/theinformation/status/2130029620665655517"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 03:15",
+"v": "偏多",
+"x": "即時取得算力每 MW 付 4,000–5,000 萬美元，長約僅 1,000–1,600 萬；便宜算力未必利空",
+"xe": "Companies pay $40-50M/MW for immediate access vs $10-16M long-term; cheaper compute not necessarily bearish",
+"u": "https://x.com/MelvinInvests/status/2130018293377380469"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-07 20:59",
+"v": "中性",
+"x": "AI 算力需求存在，但滿足需求的資本是另一回事",
+"xe": "AI computing demand exists, but capital to meet it is different issue",
+"u": "https://x.com/dons_korea/status/2129923761835229364"
+}
+]
+},
+{
+"t": "TSLA／SpaceX 合併終止",
+"te": "Tesla–SpaceX merger off",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 1
+},
+"s": "d",
+"p": [
+{
+"a": "spcxGOD",
+"t": "2026-12-08 05:33",
+"v": "中性",
+"x": "特斯拉與 SpaceX 終止合併談判；CNBC 證實 10–30% 溢價差距無法彌合，特斯拉跌逾 10% 至 368.12 美元",
+"xe": "Merger talks ended; CNBC confirmed 10-30% premium gap that couldn’t be bridged; TSLA dropped >10% to $368.12 (wiped 13.3-15.8% in 48h)",
+"u": "https://x.com/spcxGOD/status/2130053188740931751"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 01:16",
+"v": "中性",
+"x": "稱美股收紅原因為輝達 10-Q 不確定性、特斯拉×SpaceX 破局與 CoreWeave 稀釋；關注 FOMC",
+"xe": "Market red due to Nvidia 10-Q uncertainty + Tesla-SpaceX merger + CoreWeave dilution; eyes on FOMC",
+"u": "https://x.com/MelvinInvests/status/2129988352254353645"
+},
+{
+"a": "jukan05",
+"t": "2026-12-07 20:27",
+"v": "偏空",
+"x": "稱馬斯克若想合併，應在期中選舉前動作更快",
+"xe": "If Elon wanted merger, should have moved faster before midterms",
+"u": "https://x.com/jukan05/status/2129915793538465894"
+}
+]
+},
+{
+"t": "DRAM 報價續漲",
+"te": "DRAM price hikes",
+"n": 2,
+"c": {
+"偏多": 1,
+"中性": 1,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "statementdog",
+"t": "2026-12-07 23:30",
+"v": "中性",
+"x": "預期傳統 DRAM 2027 年初透過合約調漲，HBM 可能追上；可能上調 12–18%",
+"xe": "Conventional DRAM prices expected to rise early 2027 via contracts; HBM may catch up; 12-18% lift possible",
+"u": "https://x.com/statementdog/status/2129961636316496155"
+},
+{
+"a": "jukan05",
+"t": "2026-12-07 16:46",
+"v": "偏多",
+"x": "稱三星 Q4 DRAM 報價再漲 20%，與 Q3 持平（Q1 約 +100%、Q2 +30%）",
+"xe": "Samsung raises DRAM prices by 20% in Q4, matching Q3 increase (previous: ~100% Q1, 30% Q2, 20% Q3)",
+"u": "https://x.com/jukan05/status/2129860175633043552"
+}
+]
+},
+{
+"t": "企業級 SSD／NAND",
+"te": "Enterprise SSD / NAND",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 00:14",
+"v": "中性",
+"x": "前五大企業級 SSD 營收季增 48.2%；三星 32%、SK 海力士 22.4%、美光 19.3%",
+"xe": "North America SSD Q3 revenue +48.2% for top 5; Samsung 32%, SK hynix 22.4%, Micron 19.3%",
+"u": "https://x.com/QQ_Timmy/status/2129972947523924298"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-07 22:02",
+"v": "中性",
+"x": "美光 eSSD 集中度已兌現",
+"xe": "Micron eSSD concentration realized",
+"u": "https://x.com/paurooteri/status/2129939553394020558"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-07 21:06",
+"v": "中性",
+"x": "TrendForce 談 NAND 動向（PC／手機市場對 NAND 很大）",
+"xe": "TrendForce note on NAND moves (PC/smartphone market big for NAND)",
+"u": "https://x.com/paurooteri/status/2129925627885273192"
+}
+]
+},
+{
+"t": "CCL 規格：Rubin Ultra",
+"te": "CCL spec: Rubin Ultra",
+"n": 2,
+"c": {
+"偏多": 1,
+"中性": 1,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 00:02",
+"v": "中性",
+"x": "轉述 Rubin Ultra 板材規格 1Q/2Q27，台光電最受惠；台燿、聯茂同列",
+"xe": "Rubin Ultra laminate spec 1Q/2Q27; Elite Material biggest beneficiary",
+"u": "https://x.com/QQ_Timmy/status/2129969786335703262"
+},
+{
+"a": "statementdog",
+"t": "2026-12-07 22:00",
+"v": "偏多",
+"x": "摩根大通預期輝達 Rubin Ultra 板材規格 1Q/2Q27 出現；台光電（M8/M9 市占逾 70%）受益最大",
+"xe": "J.P. Morgan expects Nvidia Rubin Ultra laminate spec in 1Q/2Q27; Elite Material biggest beneficiary (>70% M8/M9 share)",
+"u": "https://x.com/statementdog/status/2129938990556205184"
+}
+]
+},
+{
+"t": "PQC／NSA 加密",
+"te": "PQC / NSA crypto",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "Polymarket",
+"t": "2026-12-08 05:22",
+"v": "中性",
+"x": "後量子密碼部署預測盤口",
+"xe": "Post-quantum deployment forecast",
+"u": "https://x.com/Polymarket/status/2130050372227989551"
+},
+{
+"a": "Polymarket",
+"t": "2026-12-08 05:15",
+"v": "中性",
+"x": "以色列後量子密碼新創 QIZ Security 募資 1,900 萬美元",
+"xe": "Israeli post-quantum cryptography startup QIZ Security raises $19 million",
+"u": "https://x.com/Polymarket/status/2130048629792821349"
+},
+{
+"a": "TruthTrumpPost",
+"t": "2026-12-07 21:40",
+"v": "中性",
+"x": "NSA 警告密碼系統後，Google 加速變更；加密貨幣市場擔憂區塊鏈弱點",
+"xe": "Google accelerating changes after NSA warning on cryptographic systems; crypto market reacting to potential blockchain vulnerabilities",
+"u": "https://x.com/TruthTrumpPost/status/2129934004728066312"
+}
+]
+},
+{
+"t": "Fed／FOMC 預期",
+"te": "Fed / FOMC",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 01:16",
+"v": "中性",
+"x": "稱美股收紅原因為輝達 10-Q 不確定性、特斯拉×SpaceX 破局與 CoreWeave 稀釋；關注 FOMC",
+"xe": "Market red due to Nvidia 10-Q uncertainty + Tesla-SpaceX merger + CoreWeave dilution; eyes on FOMC",
+"u": "https://x.com/MelvinInvests/status/2129988352254353645"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-07 22:48",
+"v": "中性",
+"x": "稱最後的多頭恐慌、Fed 反應之前保持耐心",
+"xe": "Last bull panics, Fed reacts; until then patience",
+"u": "https://x.com/dons_korea/status/2129951212799959104"
+}
+]
+},
+{
+"t": "華為數通／晶片",
+"te": "Huawei datacom / chips",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "pequityresearch",
+"t": "2026-12-08 05:22",
+"v": "中性",
+"x": "稱華為是與輝達同級的晶片廠，但不是砸資本支出的那一家",
+"xe": "Huawei is a chip maker equivalent to Nvidia but not the one spending capex",
+"u": "https://x.com/pequityresearch/status/2130050289784807919"
+},
+{
+"a": "QQ_Timmy",
+"t": "2026-12-07 23:57",
+"v": "中性",
+"x": "華為數通產品 2027/1/1 起因原料與能源成本調價",
+"xe": "Huawei data comm price adjustment notice from 2027/1/1 due to material/energy costs",
+"u": "https://x.com/QQ_Timmy/status/2129968474445566348"
+}
+]
+},
+{
+"t": "Starlink",
+"te": "Starlink",
+"n": 2,
+"c": {
+"偏多": 2,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "elonmusk",
+"t": "2026-12-08 03:17",
+"v": "偏多",
+"x": "Starlink 將讓 Cybercab 乘客在各地享有高頻寬 WiFi",
+"xe": "Starlink will give Cybercab riders super high bandwidth WiFi for their devices everywhere",
+"u": "https://x.com/elonmusk/status/2130018906727419936"
+},
+{
+"a": "XFreeze",
+"t": "2026-12-08 02:40",
+"v": "偏多",
+"x": "Starlink 在印尼水災期間讓當地新聞機構保持連線",
+"xe": "Starlink kept local news outlet connected during Indonesia flooding",
+"u": "https://x.com/XFreeze/status/2130009691078140202"
+}
+]
+},
+{
+"t": "ECB AI 網路攻擊檢視",
+"te": "ECB AI cyber review",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "ReutersBiz",
+"t": "2026-12-08 05:30",
+"v": "中性",
+"x": "路透：ECB 檢視歐元區銀行因應前沿 AI 網路威脅的計畫",
+"xe": "ECB reviewing euro-zone banks’ plans to tackle cyber threats from frontier AI models",
+"u": "https://x.com/ReutersBiz/status/2130052409590210886"
+},
+{
+"a": "rohanpaul_ai",
+"t": "2026-12-08 05:18",
+"v": "中性",
+"x": "ECB 檢視歐元區銀行因應前沿 AI 網路攻擊的計畫（6 大面向）",
+"xe": "ECB reviewing euro-zone banks’ plans for frontier AI cyberattacks (6 areas: exposed systems protection, patching, monitoring/governance; longer-term legacy replacement & testing)",
+"u": "https://x.com/rohanpaul_ai/status/2130049290722770981"
+}
+]
+},
+{
+"t": "紐約企業增稅",
+"te": "NY corporate tax hike",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 1
+},
+"s": "d",
+"p": [
+{
+"a": "business",
+"t": "2026-12-08 05:30",
+"v": "偏空",
+"x": "紐約州長 Hochul 增稅計畫讓紐約企業界措手不及",
+"xe": "Kathy Hochul tax-hike plan blindsided NYC business leaders (clash over reversal of pre-election pledges)",
+"u": "https://x.com/business/status/2130052279331869149"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-08 04:31",
+"v": "中性",
+"x": "Hochul 提議每年逾 30 億美元企業增稅，為全民托育籌資",
+"xe": "NY Gov Hochul proposes $3B+ annual corporate tax hikes + adjustments to fund universal child care",
+"u": "https://x.com/wallstengine/status/2130037443432948030"
+}
+]
+},
+{
+"t": "輝達董事會訴訟",
+"te": "Nvidia board lawsuit",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "TruthTrumpPost",
+"t": "2026-12-08 03:39",
+"v": "中性",
+"x": "Delaware 訴訟指控輝達董事在黃仁勳辭職 11 天後讓他復職，違反義務",
+"xe": "Delaware lawsuit alleges Nvidia directors breached duties by reinstating Jensen Huang eleven days after resignation",
+"u": "https://x.com/TruthTrumpPost/status/2130024325704978841"
+}
+]
+},
+{
+"t": "特斯拉電池主管離職",
+"te": "Tesla battery head exits",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "wallstengine",
+"t": "2026-12-08 05:04",
+"v": "中性",
+"x": "特斯拉電池主管 Bonne Eggleston 於 2024 年 5 月接手 4680 專案後已離職",
+"xe": "Tesla Battery Head Bonne Eggleston left company after taking over 4680 program in May 2024",
+"u": "https://x.com/wallstengine/status/2130045848260333874"
+}
+]
+},
+{
+"t": "記憶體長約（野村）",
+"te": "Memory long-term deals (Nomura)",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 00:16",
+"v": "中性",
+"x": "整理野村記憶體長約重點（5 年滾動、照付不議等）",
+"xe": "Nomura long-term memory contracts summary (5-year rolling, take-or-pay, etc.)",
+"u": "https://x.com/QQ_Timmy/status/2129973437481501130"
+}
+]
+},
+{
+"t": "YMTC 出口管制草案",
+"te": "YMTC export-control draft",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 0,
+"偏空": 1
+},
+"s": "d",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 00:20",
+"v": "偏空",
+"x": "中國出口管制草案可能影響三星／SK 海力士對長江存儲 3D NAND Xtacking 的專利授權",
+"xe": "China export control draft could impact Samsung/SK hynix patent licensing to YMTC for 3D NAND Xtacking tech",
+"u": "https://x.com/QQ_Timmy/status/2129974396278419605"
+}
+]
+},
+{
+"t": "長鑫 4F² DRAM",
+"te": "CXMT 4F² DRAM",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "wccftech",
+"t": "2026-12-08 05:15",
+"v": "中性",
+"x": "長鑫研發 4F² DRAM，垂直電晶體堆疊加晶圓鍵合週邊電路，不靠先進 EUV 即可超越 G5 密度",
+"xe": "Developing 4F² DRAM with vertical transistor stacking and wafer-bonded peripheral circuits to exceed G5 density without advanced EUV machines",
+"u": "https://x.com/wccftech/status/2130048453170676045"
+}
+]
+},
+{
+"t": "三星擱置 SiC／GaN",
+"te": "Samsung shelves SiC/GaN",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "jukan05",
+"t": "2026-12-07 14:46",
+"v": "中性",
+"x": "三星實質擱置 SiC／GaN 功率半導體計畫（市場僅約 15 億美元，遠小於記憶體）",
+"xe": "Samsung effectively shelved SiC/GaN power semiconductor plans due to low ~$1.5B market vs memory revenue",
+"u": "https://x.com/jukan05/status/2129829955240624258"
+}
+]
+},
+{
+"t": "台達電液冷／Vera Rubin",
+"te": "Delta liquid cooling / Vera Rubin",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "statementdog",
+"t": "2026-12-07 21:33",
+"v": "中性",
+"x": "輝達每月出貨逾 1,000 座 Vera Rubin 機櫃；台達電液冷前 9 月銷售 19 億美元，全年 +70–80%",
+"xe": "Nvidia shipping >1,000 Vera Rubin racks/month; Delta liquid cooling $1.9B sales in 9M2026, +70-80% full-year",
+"u": "https://x.com/statementdog/status/2129932276633108505"
+}
+]
+},
+{
+"t": "輝達出口檢查：英業達",
+"te": "Nvidia export checks: Inventec",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "statementdog",
+"t": "2026-12-07 22:00",
+"v": "中性",
+"x": "輝達加強出口檢查不太可能影響英業達；2027 年 GPU／ASIC 伺服器高雙位數成長",
+"xe": "Nvidia tighter export checks unlikely to affect Inventec (2356 TT); high double-digit growth in GPU/ASIC servers 2027",
+"u": "https://x.com/statementdog/status/2129939023259177043"
+}
+]
+},
+{
+"t": "日股連三跌",
+"te": "Nikkei 3rd straight drop",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 0,
+"偏空": 1
+},
+"s": "d",
+"p": [
+{
+"a": "nikkei",
+"t": "2026-12-08 05:29",
+"v": "偏空",
+"x": "日經 225 連三跌約 340 點，AI 與半導體股遭賣",
+"xe": "Nikkei 225 fell for third straight day, down ~340 points; AI and semiconductor stocks sold off",
+"u": "https://x.com/nikkei/status/2130052109420699956"
+}
+]
+},
+{
+"t": "OpenAI 營收",
+"te": "OpenAI revenue",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "jukan05",
+"t": "2026-12-08 05:15",
+"v": "中性",
+"x": "轉述 OpenAI 財務長：Q3 營收 100 億美元，年增 140–150%",
+"xe": "RT OpenAI CFO: Q3 revenue $10B, +140-150% yoy",
+"u": "https://x.com/jukan05/status/2130048475601732044"
+}
+]
+},
+{
+"t": "AI 安全：放慢 AI 進展",
+"te": "AI safety: slow down",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "theinformation",
+"t": "2026-12-08 03:30",
+"v": "中性",
+"x": "Anthropic、OpenAI、微軟、Google 高層呼籲放慢 AI 進展；加州新法案將測試，業者要求先看條文",
+"xe": "Anthropic/OpenAI/Microsoft/Google execs call for slowing AI progress; new CA bills to test it, companies want bill text first",
+"u": "https://x.com/theinformation/status/2130022048701309169"
+}
+]
+},
+{
+"t": "中國 AI 資本支出",
+"te": "China AI capex",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 05:29",
+"v": "偏多",
+"x": "Bernstein：中國 AI 資本支出 2030 年達 5,470 億美元（年複合 46%，美國 29%）；國有 2,660 億",
+"xe": "Bernstein: China AI capex to $547B by 2030 (+46% CAGR vs US 29%); state-owned $266B",
+"u": "https://x.com/MelvinInvests/status/2130052130879025634"
+}
+]
+},
+{
+"t": "Grok／xAI 動態",
+"te": "Grok / xAI",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "XFreeze",
+"t": "2026-12-08 03:58",
+"v": "偏多",
+"x": "Grok Build agents 預設支援多人協作（Slack／Teams 等）",
+"xe": "Grok Build agents now multiplayer by default for team collaboration in Slack/Teams/etc.",
+"u": "https://x.com/XFreeze/status/2130029161918144633"
+},
+{
+"a": "XFreeze",
+"t": "2026-12-08 02:51",
+"v": "偏多",
+"x": "祝 Grok 三週年，已演進為完整 AI 生態",
+"xe": "Happy 3rd anniversary to Grok as it evolved into full AI ecosystem",
+"u": "https://x.com/XFreeze/status/2130012341404372992"
+}
+]
+},
+{
+"t": "Robotaxi 邁阿密擴大",
+"te": "Tesla Robotaxi Miami",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "XFreeze",
+"t": "2026-12-08 03:11",
+"v": "偏多",
+"x": "特斯拉把邁阿密 Robotaxi 服務範圍擴大逾一倍至約 125 平方英里",
+"xe": "Tesla more than doubled Robotaxi service area in Miami to ~125 sq miles",
+"u": "https://x.com/XFreeze/status/2130017438247109103"
+}
+]
+},
+{
+"t": "輝達 AI 脈絡互通聯盟",
+"te": "Nvidia AI-context group",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "rohanpaul_ai",
+"t": "2026-12-08 05:25",
+"v": "中性",
+"x": "輝達、微軟、OpenAI、Notion 組成跨模型／代理互通 AI 脈絡的群組（Anthropic、Google 未參與）",
+"xe": "Nvidia, Microsoft, OpenAI and Notion formed group for interoperable AI context across models/agents (Anthropic/Google absent)",
+"u": "https://x.com/rohanpaul_ai/status/2130051156709900305"
+}
+]
+},
+{
+"t": "佛州退休基金減持 AI",
+"te": "Florida pension trims AI",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "wallstengine",
+"t": "2026-12-08 03:17",
+"v": "中性",
+"x": "2,330 億美元的佛州退休基金因 AI 相關公司集中度，賣出 34 億美元股票",
+"xe": "$233B Florida state pension fund sold $3.4B stocks over concentration in AI-linked companies",
+"u": "https://x.com/wallstengine/status/2130018882966667404"
+}
+]
+},
+{
+"t": "Netflix AI 應用",
+"te": "Netflix on AI",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "wallstengine",
+"t": "2026-12-08 04:17",
+"v": "中性",
+"x": "Netflix 共同執行長：AI 無法靠提示「吐出一部電影」，但可把 5 年動畫縮短為 2 年",
+"xe": "Netflix co-CEO Ted Sarandos: AI won’t “spit out a movie” from prompts but can turn 5-year animated film into 2-year one",
+"u": "https://x.com/wallstengine/status/2130033895487963504"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-08 04:15",
+"v": "中性",
+"x": "Netflix：上半年觀看 +2%、營收 +13%；印度節目帶動觀看 +24%、營收 +18%",
+"xe": "Netflix co-CEO Ted Sarandos: viewing +2% while revenue +13% in H1; India shows drove +24% viewing +18% revenue",
+"u": "https://x.com/wallstengine/status/2130033402133029214"
+}
+]
+}
+]
+}
