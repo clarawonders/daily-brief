@@ -1,0 +1,26 @@
+name: 修復某天的櫃買收盤價（只在需要時手動跑）
+on:
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "要修復的日期，例如 2026-12-04"
+        required: true
+        default: "2026-12-04"
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python scripts/update_trade.py --fix-otc "${{ inputs.date }}"
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/prices.json data/breadth.json revenue-breadth.js
+          git diff --cached --quiet || (git commit -m "修復 ${{ inputs.date }} 櫃買收盤價" && git pull --rebase && git push)
