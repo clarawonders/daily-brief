@@ -1,0 +1,724 @@
+{
+"meta": "Grok 三批・71 個帳號（22 個有發文）・收錄 36 則・時間為台北時間",
+"meta_en": "Grok, 3 batches · 71 accounts (22 posted) · 36 posts kept · times in Taipei time",
+"upd": "2026-12-07 20:10",
+"d": [
+{
+"t": "TSLA／SpaceX 合併終止",
+"te": "Tesla–SpaceX merger off",
+"n": 5,
+"c": {
+"偏多": 2,
+"中性": 3,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "DrNHJ",
+"t": "2026-12-07 20:03",
+"v": "中性",
+"x": "轉述 SEC 公告：特斯拉與 SpaceX 終止潛在業務結合談判",
+"xe": "Relays the SEC filing: Tesla and SpaceX end potential business-combination talks.",
+"u": "https://x.com/DrNHJ/status/2129909706823172231"
+},
+{
+"a": "StockMKTNewz",
+"t": "2026-12-07 20:01",
+"v": "中性",
+"x": "SEC 公告：特斯拉與 SpaceX 終止潛在合併談判，特別委員會解散",
+"xe": "SEC filing: Tesla and SpaceX end merger talks; Tesla special committee dissolved.",
+"u": "https://x.com/StockMKTNewz/status/2129909109742882995"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-07 19:56",
+"v": "偏多",
+"x": "特斯拉與 SpaceX 正式終止合併討論；Kalshi 上 2026 年合併機率跌至 5%",
+"xe": "Tesla and SpaceX formally end merger talks; Kalshi odds of a 2026 merger fall to 5%.",
+"u": "https://x.com/BullTheoryio/status/2129907915251445817"
+},
+{
+"a": "WSTAnalystApe",
+"t": "2026-12-07 19:51",
+"v": "偏多",
+"x": "引彭博：特斯拉與 SpaceX 決定不合併，認為「相當好」",
+"xe": "Cites Bloomberg: Tesla and SpaceX decide not to merge; calls it quite good.",
+"u": "https://x.com/WSTAnalystApe/status/2129906754515595640"
+},
+{
+"a": "DeItaone",
+"t": "2026-12-07 19:48",
+"v": "中性",
+"x": "SEC 公告：特斯拉與 SpaceX 終止潛在合併談判，特別委員會解散、顧問契約終止",
+"xe": "SEC filing: Tesla and SpaceX end merger talks; special committee dissolved, advisers dismissed.",
+"u": "https://x.com/DeItaone/status/2129905818229203274"
+}
+]
+},
+{
+"t": "DRAM 見頂疑慮",
+"te": "DRAM peak worry",
+"n": 4,
+"c": {
+"偏多": 1,
+"中性": 2,
+"偏空": 1
+},
+"s": "n",
+"p": [
+{
+"a": "trendforce",
+"t": "2026-12-07 20:00",
+"v": "中性",
+"x": "TrendForce：GPU 回到均衡，DRAM 由「非常緊」轉「緊」，eSSD 由緊轉趨緩，CPU 仍緊",
+"xe": "TrendForce: GPU back to balanced, DRAM from Very Tight to Tight, eSSD from Tight to Easing, CPU still tight.",
+"u": "https://x.com/trendforce/status/2129908807195115724"
+},
+{
+"a": "CNBC",
+"t": "2026-12-07 19:51",
+"v": "偏空",
+"x": "Bernstein 因預期 DRAM 價格見頂，調降美光評等",
+"xe": "Bernstein downgrades Micron on an expected DRAM price peak.",
+"u": "https://x.com/CNBC/status/2129906676719321214"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 19:50",
+"v": "偏多",
+"x": "TrendForce 下修 2027 AI 伺服器出貨成長至 30%，但 Q3 全球 DRAM 營收季增 24.5%；認為需求不是問題、供應仍緊",
+"xe": "TrendForce trims 2027 AI server shipment growth to 30%, but Q3 DRAM revenue +24.5% QoQ; says demand is fine, supply still tight.",
+"u": "https://x.com/MelvinInvests/status/2129906271117771022"
+},
+{
+"a": "statementdog",
+"t": "2026-12-07 10:33",
+"v": "中性",
+"x": "高盛預期南亞科 DRAM 售價可能持平；Q3 已季漲逾 60%、Q4 空間有限；Fab 5A 預計 2027 Q4 投產",
+"xe": "Goldman sees Nanya DRAM prices flattening; Q3 already +60% QoQ; Fab 5A due 2027 Q4.",
+"u": "https://x.com/statementdog/status/2129766154898137107"
+}
+]
+},
+{
+"t": "DRAM 報價續漲",
+"te": "DRAM price hikes",
+"n": 3,
+"c": {
+"偏多": 3,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "dons_korea",
+"t": "2026-12-07 17:09",
+"v": "偏多",
+"x": "稱三星 Q4 DRAM 價格再漲 20%、與 Q3 持平（原文寫「2024 Q4」，年份疑誤，待查）",
+"xe": "Says Samsung Q4 DRAM price up another 20%, flat vs Q3 (source says \"2024 Q4\", likely a typo; unverified).",
+"u": "https://x.com/dons_korea/status/2129865965106303464"
+},
+{
+"a": "jukan05",
+"t": "2026-12-07 16:46",
+"v": "偏多",
+"x": "稱三星 Q4 DRAM 價格再漲 20%；先前 Q1 約漲 100%、Q2 30%、Q3 20%",
+"xe": "Says Samsung Q4 DRAM price up another 20%; earlier Q1 ~+100%, Q2 +30%, Q3 +20%.",
+"u": "https://x.com/jukan05/status/2129860175633043552"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 14:55",
+"v": "偏多",
+"x": "SK 海力士明年停產 24GB LPDDR5X；DDR4 8Gb 價格 3 月 13 美元漲至 11 月 28 美元",
+"xe": "SK Hynix to stop 24GB LPDDR5X next year; DDR4 8Gb up from $13 (Mar) to $28 (Nov).",
+"u": "https://x.com/MelvinInvests/status/2129832031484084663"
+}
+]
+},
+{
+"t": "三星 Samsung",
+"te": "Samsung",
+"n": 3,
+"c": {
+"偏多": 3,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "dons_korea",
+"t": "2026-12-07 17:09",
+"v": "偏多",
+"x": "稱三星 Q4 DRAM 價格再漲 20%、與 Q3 持平（原文寫「2024 Q4」，年份疑誤，待查）",
+"xe": "Says Samsung Q4 DRAM price up another 20%, flat vs Q3 (source says \"2024 Q4\", likely a typo; unverified).",
+"u": "https://x.com/dons_korea/status/2129865965106303464"
+},
+{
+"a": "jukan05",
+"t": "2026-12-07 16:46",
+"v": "偏多",
+"x": "稱三星 Q4 DRAM 價格再漲 20%；先前 Q1 約漲 100%、Q2 30%、Q3 20%",
+"xe": "Says Samsung Q4 DRAM price up another 20%; earlier Q1 ~+100%, Q2 +30%, Q3 +20%.",
+"u": "https://x.com/jukan05/status/2129860175633043552"
+},
+{
+"a": "QQ_Timmy",
+"t": "2026-12-07 11:14",
+"v": "偏多",
+"x": "三星同意 PC／伺服器 DDR5 載板漲價 15%（一年內第二次）；韓國載板廠毛利率回升至 18%",
+"xe": "Samsung agrees to a 15% substrate price hike for PC/server DDR5 (second in a year); Korean substrate makers back to ~18% margin.",
+"u": "https://x.com/QQ_Timmy/status/2129776471619322227"
+}
+]
+},
+{
+"t": "CPO／光連接",
+"te": "CPO / optical links",
+"n": 3,
+"c": {
+"偏多": 3,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "semivision_tw",
+"t": "2026-12-07 16:20",
+"v": "偏多",
+"x": "CPO 朝量產，測試複雜度大增；自動光電測試、早期缺陷偵測與良率管理成關鍵",
+"xe": "CPO heads to volume; test complexity jumps; automated opto-electrical test, early defect detection and yield management are key.",
+"u": "https://x.com/semivision_tw/status/2129853627292594184"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-07 16:17",
+"v": "偏多",
+"x": "Apple 強化資料中心光連接：徵矽光子、光 I/O、高階光封裝人才",
+"xe": "Apple builds out data-centre optical interconnect: hiring silicon-photonics, optical I/O and advanced packaging talent.",
+"u": "https://x.com/paurooteri/status/2129852755007492293"
+},
+{
+"a": "aleabitoreddit",
+"t": "2026-12-06 13:08",
+"v": "偏多",
+"x": "引用 UBS：InP 核心供應商全球僅三家；近端光學先於 CPO，2029 年起放量",
+"xe": "Cites UBS: only three core InP suppliers; near-package optics ahead of CPO, scaling from 2029.",
+"u": "https://x.com/aleabitoreddit/status/2129442822977958041"
+}
+]
+},
+{
+"t": "美光 Micron",
+"te": "Micron",
+"n": 2,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 1
+},
+"s": "n",
+"p": [
+{
+"a": "CNBC",
+"t": "2026-12-07 19:51",
+"v": "偏空",
+"x": "Bernstein 因預期 DRAM 價格見頂，調降美光評等",
+"xe": "Bernstein downgrades Micron on an expected DRAM price peak.",
+"u": "https://x.com/CNBC/status/2129906676719321214"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 19:50",
+"v": "偏多",
+"x": "TrendForce 下修 2027 AI 伺服器出貨成長至 30%，但 Q3 全球 DRAM 營收季增 24.5%；認為需求不是問題、供應仍緊",
+"xe": "TrendForce trims 2027 AI server shipment growth to 30%, but Q3 DRAM revenue +24.5% QoQ; says demand is fine, supply still tight.",
+"u": "https://x.com/MelvinInvests/status/2129906271117771022"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 17:25",
+"v": "偏多",
+"x": "Amazon 與三星／SK 海力士討論 HBM4／4E 供 Trainium4（2027 下半年）；記憶體頻寬是推論瓶頸",
+"xe": "Amazon discusses HBM4/4E for Trainium4 (2H27) with Samsung/SK Hynix; memory bandwidth is the inference bottleneck.",
+"u": "https://x.com/MelvinInvests/status/2129869780610101375"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 14:55",
+"v": "偏多",
+"x": "SK 海力士明年停產 24GB LPDDR5X；DDR4 8Gb 價格 3 月 13 美元漲至 11 月 28 美元",
+"xe": "SK Hynix to stop 24GB LPDDR5X next year; DDR4 8Gb up from $13 (Mar) to $28 (Nov).",
+"u": "https://x.com/MelvinInvests/status/2129832031484084663"
+}
+]
+},
+{
+"t": "Trainium／TPU 自研晶片",
+"te": "Trainium / TPU",
+"n": 2,
+"c": {
+"偏多": 2,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 17:25",
+"v": "偏多",
+"x": "Amazon 與三星／SK 海力士討論 HBM4／4E 供 Trainium4（2027 下半年）；記憶體頻寬是推論瓶頸",
+"xe": "Amazon discusses HBM4/4E for Trainium4 (2H27) with Samsung/SK Hynix; memory bandwidth is the inference bottleneck.",
+"u": "https://x.com/MelvinInvests/status/2129869780610101375"
+},
+{
+"a": "statementdog",
+"t": "2026-12-07 08:46",
+"v": "偏多",
+"x": "供應鏈回顧：Rubin 中板可能賣 5,000 美元以上；TPU 系統或需 2 倍 Axion CPU（世芯受益）；Trainium3 供給下修 16%",
+"xe": "Supply-chain recap: Rubin mid-board may exceed $5,000; TPU systems may need 2x Axion CPUs (Global Unichip); Trainium3 supply cut 16%.",
+"u": "https://x.com/statementdog/status/2129739380663447995"
+}
+]
+},
+{
+"t": "輝達 DOJ／中國出口",
+"te": "Nvidia DOJ / China",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "paurooteri",
+"t": "2026-12-07 19:22",
+"v": "中性",
+"x": "美國遠端 Blackwell 管制仍難阻中國 AI；分析 GPU 指紋與 5 種規避策略",
+"xe": "Says US remote-Blackwell controls still struggle to stop Chinese AI; analyses GPU fingerprinting and 5 workarounds.",
+"u": "https://x.com/paurooteri/status/2129899343717245231"
+},
+{
+"a": "TruthTrumpPost",
+"t": "2026-12-07 18:08",
+"v": "中性",
+"x": "美國司法部稱目前沒有證據顯示輝達或黃仁勳犯罪；調查輝達產品如何運往中國",
+"xe": "DOJ says no evidence Nvidia or Huang committed crimes; probing how Nvidia products reached China.",
+"u": "https://x.com/TruthTrumpPost/status/2129880793723875660"
+}
+]
+},
+{
+"t": "特斯拉股價跌逾 8%",
+"te": "Tesla -8%",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "StockMKTNewz",
+"t": "2026-12-07 20:05",
+"v": "中性",
+"x": "稱特斯拉股價在消息後首波下跌逾 8%",
+"xe": "Says Tesla shares first fell more than 8% on the news.",
+"u": "https://x.com/StockMKTNewz/status/2129910140270973199"
+}
+]
+},
+{
+"t": "記憶體載板漲價",
+"te": "Memory substrate hike",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-07 11:14",
+"v": "偏多",
+"x": "三星同意 PC／伺服器 DDR5 載板漲價 15%（一年內第二次）；韓國載板廠毛利率回升至 18%",
+"xe": "Samsung agrees to a 15% substrate price hike for PC/server DDR5 (second in a year); Korean substrate makers back to ~18% margin.",
+"u": "https://x.com/QQ_Timmy/status/2129776471619322227"
+}
+]
+},
+{
+"t": "HBM4／Trainium4",
+"te": "HBM4 / Trainium4",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-07 17:25",
+"v": "偏多",
+"x": "Amazon 與三星／SK 海力士討論 HBM4／4E 供 Trainium4（2027 下半年）；記憶體頻寬是推論瓶頸",
+"xe": "Amazon discusses HBM4/4E for Trainium4 (2H27) with Samsung/SK Hynix; memory bandwidth is the inference bottleneck.",
+"u": "https://x.com/MelvinInvests/status/2129869780610101375"
+}
+]
+},
+{
+"t": "南亞科",
+"te": "Nanya",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "statementdog",
+"t": "2026-12-07 10:33",
+"v": "中性",
+"x": "高盛預期南亞科 DRAM 售價可能持平；Q3 已季漲逾 60%、Q4 空間有限；Fab 5A 預計 2027 Q4 投產",
+"xe": "Goldman sees Nanya DRAM prices flattening; Q3 already +60% QoQ; Fab 5A due 2027 Q4.",
+"u": "https://x.com/statementdog/status/2129766154898137107"
+}
+]
+},
+{
+"t": "世芯（TPU 受益）",
+"te": "Global Unichip",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "statementdog",
+"t": "2026-12-07 08:46",
+"v": "偏多",
+"x": "供應鏈回顧：Rubin 中板可能賣 5,000 美元以上；TPU 系統或需 2 倍 Axion CPU（世芯受益）；Trainium3 供給下修 16%",
+"xe": "Supply-chain recap: Rubin mid-board may exceed $5,000; TPU systems may need 2x Axion CPUs (Global Unichip); Trainium3 supply cut 16%.",
+"u": "https://x.com/statementdog/status/2129739380663447995"
+}
+]
+},
+{
+"t": "TrendForce 供需評等",
+"te": "TrendForce ratings",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "trendforce",
+"t": "2026-12-07 20:00",
+"v": "中性",
+"x": "TrendForce：GPU 回到均衡，DRAM 由「非常緊」轉「緊」，eSSD 由緊轉趨緩，CPU 仍緊",
+"xe": "TrendForce: GPU back to balanced, DRAM from Very Tight to Tight, eSSD from Tight to Easing, CPU still tight.",
+"u": "https://x.com/trendforce/status/2129908807195115724"
+}
+]
+},
+{
+"t": "MFlashKV／SSD KV 快取",
+"te": "MFlashKV SSD KV cache",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "SemiAnalysis_",
+"t": "2026-12-07 10:06",
+"v": "偏多",
+"x": "1,152 session 下共享 SSD 池 47.6K tok/s，優於 DRAM 本地池 42.9K",
+"xe": "At 1,152 sessions a shared SSD pool hits 47.6K tok/s vs 42.9K for local DRAM.",
+"u": "https://x.com/SemiAnalysis_/status/2129759466828779893"
+},
+{
+"a": "SemiAnalysis_",
+"t": "2026-12-07 10:05",
+"v": "偏多",
+"x": "MFlashKV 多鍵檢索 RULER-32K 準確率由 70.2% 回升到 81.8%；解碼等待讀取僅 1.7%",
+"xe": "MFlashKV multi-key retrieval on RULER-32K recovers from 70.2% to 81.8%; read-wait only 1.7% of decode.",
+"u": "https://x.com/SemiAnalysis_/status/2129759247382790638"
+},
+{
+"a": "SemiAnalysis_",
+"t": "2026-12-07 09:46",
+"v": "偏多",
+"x": "MiniMax MFlashKV 開源：SSD 後端 KV 在 768 session 下與全 HBM 時間相同，可省 HBM",
+"xe": "MiniMax open-sources MFlashKV: SSD-backed KV matches all-HBM at 768 sessions, saving HBM.",
+"u": "https://x.com/SemiAnalysis_/status/2129754315351052398"
+}
+]
+},
+{
+"t": "NAND 製程",
+"te": "NAND process",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "SemiAnalysis_",
+"t": "2026-12-07 12:00",
+"v": "中性",
+"x": "NAND 晶圓需穿過 300+ 層打數十億孔（製程說明）",
+"xe": "NAND wafers need billions of holes through 300+ layers (process note).",
+"u": "https://x.com/SemiAnalysis_/status/2129788205088080171"
+}
+]
+},
+{
+"t": "Apple 光通訊團隊",
+"te": "Apple optical team",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "paurooteri",
+"t": "2026-12-07 16:17",
+"v": "偏多",
+"x": "Apple 強化資料中心光連接：徵矽光子、光 I/O、高階光封裝人才",
+"xe": "Apple builds out data-centre optical interconnect: hiring silicon-photonics, optical I/O and advanced packaging talent.",
+"u": "https://x.com/paurooteri/status/2129852755007492293"
+}
+]
+},
+{
+"t": "光收發器雷射短缺",
+"te": "Optical laser shortage",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "aleabitoreddit",
+"t": "2026-12-06 21:37",
+"v": "偏多",
+"x": "Digitimes：2027 全球光學收發器出貨 1.66 億，800G／1.6T 領先；雷射短缺成主要限制，2029 年前難明顯緩解",
+"xe": "Digitimes: 166M optical transceivers in 2027, 800G/1.6T leading; laser shortage is the main limit and unlikely to ease before 2029.",
+"u": "https://x.com/aleabitoreddit/status/2129570968603656671"
+}
+]
+},
+{
+"t": "InP／GaAs 基板（AXT）",
+"te": "InP/GaAs substrates",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "aleabitoreddit",
+"t": "2026-12-06 15:24",
+"v": "偏多",
+"x": "認為 AXT 是 6／8 吋砷化鎵基板龍頭，存在 100 倍 GaAs 基板需求的路徑",
+"xe": "Says AXT leads 6/8-inch GaAs substrates, with a path to 100x demand.",
+"u": "https://x.com/aleabitoreddit/status/2129476948216951152"
+},
+{
+"a": "aleabitoreddit",
+"t": "2026-12-06 13:12",
+"v": "偏多",
+"x": "AXT 預期 InP 基板價格續漲；需求 2025 年起至少 10 倍，產能 2028 年後才上線",
+"xe": "AXT expects InP substrate prices to keep rising; demand up at least 10x since 2025, capacity only after 2028.",
+"u": "https://x.com/aleabitoreddit/status/2129443808115126530"
+},
+{
+"a": "aleabitoreddit",
+"t": "2026-12-06 13:08",
+"v": "偏多",
+"x": "引用 UBS：InP 核心供應商全球僅三家；近端光學先於 CPO，2029 年起放量",
+"xe": "Cites UBS: only three core InP suppliers; near-package optics ahead of CPO, scaling from 2029.",
+"u": "https://x.com/aleabitoreddit/status/2129442822977958041"
+}
+]
+},
+{
+"t": "AI 市場拋售／重估",
+"te": "AI selloff repricing",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "DeItaone",
+"t": "2026-12-07 20:00",
+"v": "偏多",
+"x": "BIS 視為健康的市場重估、無無序拋售；市場正依現金流、債務與財務實力區分 AI 公司",
+"xe": "BIS calls it a healthy repricing with no disorderly selling; markets now separate AI firms by cash flow, debt and balance-sheet strength.",
+"u": "https://x.com/DeItaone/status/2129909000078537062"
+}
+]
+},
+{
+"t": "AI neocloud 支出 -40%",
+"te": "Neocloud capex -40%",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "BUZZ__tiab",
+"t": "2026-12-07 20:00",
+"v": "偏多",
+"x": "引 Gartner：AI neocloud 到 2030 年資料中心支出將縮減 40%（CoreWeave、Nebius 等）；方向判讀為 Grok 標註，待查",
+"xe": "Cites Gartner: AI neoclouds to cut data-centre spending 40% through 2030 (CoreWeave, Nebius); stance as tagged by Grok, unverified.",
+"u": "https://x.com/BUZZ__tiab/status/2129908919929909302"
+}
+]
+},
+{
+"t": "華為數通漲價",
+"te": "Huawei datacom hike",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "tuolaji2024",
+"t": "2026-12-07 19:40",
+"v": "偏多",
+"x": "稱華為數通產品漲價，華為晶片「有錢也買不到」",
+"xe": "Says Huawei datacom prices are rising; Huawei chips are \"unobtainable even with money\".",
+"u": "https://x.com/tuolaji2024/status/2129903814081954227"
+}
+]
+},
+{
+"t": "馬斯克：AI 與財富稅",
+"te": "Musk: AI & wealth tax",
+"n": 1,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "elonmusk",
+"t": "2026-12-07 15:30",
+"v": "偏多",
+"x": "轉述 Amodei 同意：AI 強大模型的出現「可能是人類發明電晶體一瞬間的必然事件」",
+"xe": "Says Amodei agrees powerful AI may be as inevitable as the invention of the transistor.",
+"u": "https://x.com/elonmusk/status/2129840845641932826"
+},
+{
+"a": "elonmusk",
+"t": "2026-12-07 15:22",
+"v": "偏多",
+"x": "認為機器人與超級智慧將讓財富稅問題在 5–10 年後變得無關緊要",
+"xe": "Says robots and superintelligence will make wealth-tax debates moot in 5-10 years.",
+"u": "https://x.com/elonmusk/status/2129838913657454698"
+}
+]
+},
+{
+"t": "Grok／X 平台動態",
+"te": "Grok / X platform",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "XFreeze",
+"t": "2026-12-07 18:44",
+"v": "中性",
+"x": "SpaceXSI 推出 Grok University 免費學習平台（6 課程、12 場研討會、3 篇文章）",
+"xe": "SpaceXSI launches the free Grok University (6 courses, 12 webinars, 3 articles).",
+"u": "https://x.com/XFreeze/status/2129889788975296530"
+},
+{
+"a": "XFreeze",
+"t": "2026-12-07 15:39",
+"v": "中性",
+"x": "稱 X 用戶使用秒數創歷史新高，幾乎每週都在破紀錄",
+"xe": "Says X user-seconds hit a record, breaking it almost weekly.",
+"u": "https://x.com/XFreeze/status/2129843295190913095"
+}
+]
+},
+{
+"t": "索尼 PS6 超解析專利",
+"te": "Sony PS6 upscaler",
+"n": 1,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "wccftech",
+"t": "2026-12-07 19:47",
+"v": "中性",
+"x": "索尼自適應超解析專利可串接 upscaler、最高 16 倍，支援 PS6 4K 120 FPS 目標",
+"xe": "Sony patent chains upscalers up to 16x to support a PS6 4K/120 FPS target.",
+"u": "https://x.com/wccftech/status/2129905601715286298"
+}
+]
+}
+]
+}
