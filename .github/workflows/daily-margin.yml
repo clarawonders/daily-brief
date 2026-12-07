@@ -8,13 +8,14 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: 大盤融資與維持率（第一次會補約 65 個交易日）
+      - name: 大盤融資與維持率（歷史分批回補到約 3 年，每次最多補 200 天）
         run: python scripts/margin.py
       - name: 有變動才提交
         run: |
