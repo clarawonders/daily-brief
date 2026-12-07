@@ -379,7 +379,7 @@ def run():
         a, b = set(H["days"][-2]["top"]), set(H["days"][-1]["top"])
         chg_list = dict(new=sorted(b - a), out=sorted(a - b), turn=len(b - a))
     hist = [dict(d=x["d"], tse=x["m"].get("tse"), a20=x["m"]["a20"], a60=x["m"]["a60"], wup=x["m"]["wup"], rel=x["m"].get("rel"),
-                 nh=x["m"]["nh"][0], nl=x["m"]["nl"][0], up=x["m"]["up"], n=x["m"]["n"], top10=x["m"]["top10"]) for x in H["days"]]
+                 nh=x["m"]["nh"][0], nl=x["m"]["nl"][0], up=x["m"]["up"], n=x["m"]["n"], top10=x["m"]["top10"]) for x in H["days"] if "m" in x]
     # 上榜備註：tn = [連續在榜天數, 近 20 個交易日內在榜天數, 這個統計實際用了幾天]；歷史不足 2 天時前端不顯示
     day_sets = [set(x["top"]) for x in H["days"]]
     for r in rows_sorted:
