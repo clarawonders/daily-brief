@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests cryptography
       - run: python scripts/update_trade.py
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
         continue-on-error: true
@@ -23,6 +23,8 @@ jobs:
         run: python scripts/chips.py
       - name: 前 100 名狀態（失敗不影響其他更新）
         continue-on-error: true
+        env:
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}     # 型態篩選頁的密碼（存在 GitHub Secrets，不會出現在倉庫）
         run: python scripts/top100.py
       - name: 有變動才提交
         run: |
@@ -31,5 +33,6 @@ jobs:
           git add revenue-trade.js revenue-breadth.js data/prices.json data/breadth.json
           git add revenue-index.js data/index.json || true
           git add top100-data.js data/top100-history.json || true
+          git add pattern-secret.js || true
           git add data/chip-history.json || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
