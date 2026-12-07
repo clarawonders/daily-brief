@@ -201,18 +201,23 @@ def main():
     today = dt.date.fromisoformat(os.environ["MARGIN_DATE"]) if os.environ.get("MARGIN_DATE") else dt.date.today()
     want = weekdays_back(today, TARGET)
     offline = bool(os.environ.get("MARGIN_TWSE_FILE"))
-    added = done = 0
+    added = done = otc_fail = 0
     # 由新到舊處理；每次最多處理 CHUNK 天（歷史會一批批補齊，補完之後每天只處理新的）
     for d in reversed(want):
         key = d.isoformat()
         h = hist.get(key)
         if key in off or (h and h.get("x")):
             continue
-        if h and "o" in h or (h and h.get("ot", 0) >= 3):
+        if h and "o" in h:
             continue
-        if done >= CHUNK:
-            break
-        done += 1
+        if h is None:                                     # 只有「新抓上市資料的天數」才算進每次的上限
+            if done >= CHUNK:
+                if otc_fail >= 3:
+                    break
+                continue                                  # 上限到了：新日期不再抓，但還是處理已有上市資料、缺櫃買的天數
+            done += 1
+        elif otc_fail >= 3:
+            continue                                      # 櫃買連續失敗：這次跑不再重試
         closes = None
         def get_closes():
             if key in idx:
@@ -255,13 +260,14 @@ def main():
                 h["o"] = calc(od, closes)
                 o = h["o"]
                 print(f"{key} 櫃買 融資金額 {o['loan'] / 1e5:.0f} 億、維持率約 {o['mv'] / (o['loan'] * 1000) * 100:.1f}%、價格涵蓋 {o['cov']}%")
+                otc_fail = 0
             else:
-                h["ot"] = h.get("ot", 0) + 1
-                print(f"{key} 櫃買沒有融資資料")
+                otc_fail += 1
+                print(f"{key} 櫃買沒有融資資料" + ("（連續失敗 3 次，這次不再重試櫃買）" if otc_fail >= 3 else ""))
         except Exception as e:
-            h["ot"] = h.get("ot", 0) + 1
+            otc_fail += 1
             print(f"[提醒] {key} 櫃買抓取失敗：{e}")
-        if done % 40 == 0:
+        if (done + len(hist)) % 40 == 0:
             save(hist, 0)
     save(hist, added)
 
