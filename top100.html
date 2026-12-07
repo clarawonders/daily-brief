@@ -40,7 +40,7 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 @media(max-width:820px){.zt{font-size:12px}}
 </style>
 </head><body><main>
-<div class="top"><a href="./">← 回首頁</a><div class="r"><a href="stock.html">股價創高整理 →</a><button id="th" type="button">深色</button></div></div>
+<div class="top"><a href="./">← 回首頁</a><div class="r"><a href="pattern.html">型態篩選 →</a><a href="stock.html">股價創高整理 →</a><button id="th" type="button">深色</button></div></div>
 <h1>前 100 名狀態<span class="chip" id="dt"></span></h1>
 <div class="sub" id="sub"></div>
 <div id="body"></div>
@@ -179,7 +179,7 @@ const spark=S=>{const v=S.filter(x=>x!=null);const lo=Math.min(...v),hi=Math.max
 const xz=r=>r.mg!=null&&r.mg<=5&&r.rg!=null&&r.rg<=25&&r.dd!=null&&r.dd>=-8;const xzTag=r=>xz(r)?' <span class="tag a" title="均線差距 ≤5%、近 120 日收盤區間 ≤25%、離一年高 ≤8%">鈊象型</span>':'';
 let EF=0;
 function extTable(){let a=(T.ext||[]).slice();if(EF===1)a=a.filter(e=>{const x=rvOf(e);return x&&x.s>=6});if(EF===2)a=a.filter(e=>{const x=rvOf(e);return x&&x.hc>=2});if(EF===3)a=a.filter(chBoth)
- return a.map(e=>'<tr><td>'+e.n+' <small style="color:var(--mu)">'+e.c+'</small>'+xzTag(e)+'</td><td>'+e.k+'</td><td>'+e.val.toFixed(1)+'</td><td>'+spark(e.sp)+'</td><td>'+e.mg.toFixed(1)+'%</td><td class="'+cs(e.r120)+'">'+sg(e.r120,0)+'%</td><td class="'+cs(e.r60)+'">'+sg(e.r60,0)+'%</td><td>'+e.dd.toFixed(0)+'%</td><td style="text-align:left;white-space:normal;min-width:190px">'+rvTxt(e)+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>'}
+ return a.map(e=>'<tr><td>'+e.n+' <small style="color:var(--mu)">'+e.c+'</small>'+xzTag(e)+'</td><td>'+e.k+'</td><td>'+e.val.toFixed(1)+'</td><td>'+spark(e.sp)+'</td><td>'+e.mg.toFixed(1)+'%</td><td class="'+cs(e.r120)+'">'+sg(e.r120,0)+'%</td><td class="'+cs(e.r60)+'">'+sg(e.r60,0)+'%</td><td>'+e.dd.toFixed(0)+'%</td><td style="text-align:left;white-space:normal;min-width:190px">'+rvTxt(e)+'</td><td style="text-align:left;white-space:normal;min-width:210px">'+chTxt(e)+chNote()+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>'}
 function extSec(){const n=(T.ext||[]).length;if(!n)return'';return '<div class="pn"><h2>成交值前 100 名之外（成交值 1 億以上、股價 30 元以上），也符合同樣條件的 '+n+' 檔 <span class="chip">依成交值排名</span></h2><p class="hint">條件和上面相同，範圍擴大到全市場，但只收當日成交值 1 億以上、股價 30 元以上的。標「鈊象型」的是更嚴的一組：均線差距 5% 以內、近 120 日收盤區間 25% 以內、離一年高點 8% 以內。「營收」欄取自本站的月營收歷史（上市櫃公司，不含金融業）；「連 N 月創高」是該月營收高於前面所有月份（至多近 13 個月），不是歷史新高。</p><div class="bar"><button class="btn on" data-ef="0">全部</button><button class="btn" data-ef="1">營收年增連續為正 6 個月以上</button><button class="btn" data-ef="2">營收連 2 月以上創高</button><button class="btn" data-ef="3">外資投信近 20 日都買超</button></div><div class="wrap"><table><thead><tr><th>名稱</th><th>成交值排名</th><th>成交值(億)</th><th>一年走勢</th><th>均線差距</th><th>半年</th><th>一季</th><th>離一年高</th><th style="text-align:left">營收</th><th style="text-align:left">籌碼（張）</th></tr></thead><tbody id="eb">'+extTable()+'</tbody></table></div></div>'}
 let FL='all',SK='r60',SD=-1,CF='';
 const isUS=r=>r.chg<=0&&r.cv!=null&&r.cv>0,isRW=r=>r.chg>0&&r.cv!=null&&r.cv<=0;
@@ -193,16 +193,15 @@ $('tb').innerHTML=r.map(x=>'<tr><td>'+x.n+' <small style="color:var(--mu)">'+x.c
 $('body').innerHTML=kpi()+
 '<div class="pn"><h2>整天的強弱，一張圖看完</h2><div id="qwrap"></div>'+qlegend()+'<p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際漲跌幅。</p></div>'+
 lists()+
-'<div class="pn"><h2>位階與動能：誰從低基點轉強</h2><p class="hint">橫軸是一年報酬（越左，一年來漲得越少，基期越低），縱軸是一季報酬。紅色圓點＝一週、一月、一季都在漲。</p><div id="pwrap"></div></div>'+plists()+baseSec()+extSec()+
 '<div class="row2"><div class="pn"><h2>族群資金流向</h2>'+gpanel()+'</div><div class="pn"><h2>名單變動</h2>'+turn()+'</div></div>'+
 '<div class="pn"><h2>每日走勢</h2>'+trend()+'</div>'+
 '<div class="pn"><h2>多週期報酬：一週、一月、一季、半年、一年 <span class="chip" id="cnt"></span></h2><p class="hint">預設依一季報酬由高到低。短中期（週、月、季）都在上漲的，可用「週月季皆漲」篩出；半年、一年報酬和離一年高點則用來看位階高低。顏色越深，幅度越大。報酬以收盤價計算，未還原除權息。</p><div class="bar"><button class="btn on" data-f="all">全部</button><button class="btn" data-f="u3">週月季皆漲</button><button class="btn" data-f="d3">週月季皆跌</button><button class="btn" data-f="us">跌但走強</button><button class="btn" data-f="rw">漲但轉弱</button><button class="btn" data-f="nh">創新高</button><button class="btn" data-f="cb">外資投信近 20 日都買超</button>'+(T.con&&T.con.length?'<select class="btn" id="cf"><option value="">全部概念</option>'+T.con.map(x=>'<option>'+x.k+'</option>').join('')+'</select>':'')+'</div><div class="wrap"><table><thead><tr><th>名稱</th><th data-k="chg">今日</th><th data-k="r5">一週</th><th data-k="r20">一月</th><th data-k="r60">一季</th><th data-k="r120">半年</th><th data-k="r240">一年</th><th data-k="dd">離一年高</th><th data-k="cv">均價差</th><th data-k="f20">外資20日(張)</th><th data-k="t20">投信20日(張)</th><th data-k="val">成交值(億)</th></tr></thead><tbody id="tb"></tbody></table></div></div>';
 document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GM=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x==b));$('gbody').innerHTML=ind();gbind()});gbind();
 document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EF=+b.dataset.ef;document.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x==b));$('eb').innerHTML=extTable()});
-function drawQ(){$('qwrap').innerHTML=quad();$('pwrap').innerHTML=posChart()}drawQ();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawQ,150)});
+function drawQ(){if($('qwrap'))$('qwrap').innerHTML=quad();if($('pwrap'))$('pwrap').innerHTML=posChart()}drawQ();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(drawQ,150)});
 if(H.length>=3){line('c1',[{f:r=>r.a20/r.n*100,c:'var(--ac)'},{f:r=>r.wup,c:'var(--or)'}],{min:0,max:100});line('c2',[{f:r=>r.tse,c:'var(--ac)'},{f:r=>r.rel,c:'var(--ac2)',dash:1}],{zero:1,dp:1})}
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{FL=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x==b));table()});
-document.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=-1}table()});table();
+document.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=-1}table()});if($('tb'))table();
 if($('cf'))$('cf').onchange=e=>{CF=e.target.value;table()};
 })();
 </script></body></html>
