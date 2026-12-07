@@ -39,7 +39,7 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 .wrap td:first-child,.wrap th:first-child{position:sticky;left:0;background:var(--pn);z-index:1}.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--alt)}.bc small{color:var(--mu);font-size:12px}@media(max-width:820px){.bgrid{grid-template-columns:1fr}}.gm{font-size:12.5px;color:var(--mu);line-height:1.9;padding:2px 4px 6px 4px}.lgd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:6px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 @media(max-width:820px){.zt{font-size:12px}}
 .sn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}.sn span{color:var(--mu);font-size:12.5px;margin-right:2px}.sn a{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 14px;font-size:13.5px;text-decoration:none}.sn a.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;pointer-events:none}
-</style>
+.hd{margin:2px 0 10px}.hd summary{color:var(--ac);font-size:12.5px;cursor:pointer}.hd p{margin:6px 0 0;color:var(--mu);font-size:12.5px;line-height:1.7}.lock{text-align:center}.lock input{width:62%;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);font:inherit}.lock .btn{margin-left:8px}</style>
 </head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="pattern.html" class="on" aria-current="page">型態篩選</a></nav>
@@ -56,14 +56,35 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 <footer>資料：證交所、櫃買中心公開成交資料，每個交易日收盤後自動更新，觀察用，不是買賣訊號。<br>觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</footer>
 </main>
 <script src="top100-data.js"></script>
+<script src="pattern-secret.js"></script>
 <script>
+(function(){
+const R=document.documentElement;try{const t=localStorage.getItem('brief-theme-v2');if(t)R.dataset.t=t}catch(e){}
+const B=document.getElementById('body'),th=document.getElementById('th');
+function lab(){th.textContent=R.dataset.t==='dark'?'淺色':'深色'}lab();
+th.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
+const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(PSEC.s),iterations:PSEC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(PSEC.i)},key,b2u(PSEC.c))))}
+function start(){const s=document.createElement('script');s.text=document.getElementById('main').textContent;document.body.appendChild(s)}
+async function unlock(pw){try{const S=await dec(pw);T100.ext=S.ext||[];T100.rows.forEach(r=>Object.assign(r,S.rx[r.c]||{}));T100.unlocked=true;try{localStorage.setItem('pat-pw',pw)}catch(e){}start();return true}catch(e){return false}}
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=document.getElementById('pw').value,m=document.getElementById('lm');if(!v)return;m.textContent='解鎖中…';if(!(await unlock(v)))m.textContent='密碼不對，請再試一次。'});
+document.addEventListener('DOMContentLoaded',async()=>{
+let saved=null;try{saved=localStorage.getItem('pat-pw')}catch(e){}
+if(saved&&typeof T100!=='undefined'&&typeof PSEC!=='undefined'&&window.crypto&&crypto.subtle){if(await unlock(saved))return;try{localStorage.removeItem('pat-pw')}catch(e){}}
+start()});
+})();
+</script>
+<script id="main" type="text/plain">
 (function(){
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 const $=id=>document.getElementById(id);
 function lab(){$('th').textContent=R.dataset.t==='dark'?'淺色':'深色'}lab();
 $('th').onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
 if(typeof T100==='undefined'){$('body').innerHTML='<div class="pn"><div class="empty">尚無資料。每個交易日收盤後（約 16:40）會自動更新。</div></div>';return}
-const T=T100,M=T.m,H=T.hist,prev=H.length>1?H[H.length-2]:null;
+const T=T100,M=T.m,H=T.hist,prev=H.length>1?H[H.length-2]:null;const LK=!T.unlocked;
+const lockBox=()=>'<div class="pn lock"><h2>🔒 均線糾結名單、100 名外的名單</h2>'+(typeof PSEC!=='undefined'&&window.crypto&&crypto.subtle?'<form id="lf"><input type="password" id="pw" placeholder="輸入密碼" autocomplete="current-password"><button class="btn on" type="submit">解鎖</button></form><p class="hint" id="lm">這兩塊需要密碼才看得到，其他區塊照常顯示。</p>':'<p class="hint">尚無資料，或尚未設定密碼。</p>')+'</div>';
 const cs=v=>v>0?'u':v<0?'d':'';const sg=(v,d=2)=>v==null?'—':(v>0?'+':'')+v.toFixed(d);
 $('dt').textContent='資料日 '+T.d;
 $('sub').textContent='長期橫盤打底、營收、籌碼一起看｜每個交易日收盤後更新';
@@ -165,10 +186,10 @@ function maSvg(r){const S=r.sp,n=S.length,W=320,Ht=140,L=4,Rr=8,Tp=8,B=8;const M
  let g='';M.forEach(m=>g+=pl(m[0],m[1],1.2));g+=pl(S,'var(--tx)',1.5);
  g+='<circle cx="'+X(n-1)+'" cy="'+Y(r.z)+'" r="3.5" style="fill:var(--up)"/>';return '<svg viewBox="0 0 '+W+' '+Ht+'">'+g+'</svg>'}
 const maHit=r=>r.z>=30&&r.mg!=null&&r.mg<=9&&r.z>r.m20&&r.z>r.m60&&r.z>r.m120&&(r.m240==null||r.z>r.m240)&&r.s20>0&&r.r120!=null&&r.r120>=-15&&r.r120<=25&&r.r60!=null&&r.r60<=20&&r.dd!=null&&r.dd>=-40;
-function baseSec(){const R=T.rows.filter(r=>r.mg!=null&&r.mg<=10&&r.sp);const A=R.filter(maHit).sort((a,b)=>a.mg-b.mg),O=R.filter(r=>!maHit(r)).sort((a,b)=>a.mg-b.mg);
+function baseSec(){if(LK)return lockBox();const R=T.rows.filter(r=>r.mg!=null&&r.mg<=10&&r.sp);const A=R.filter(maHit).sort((a,b)=>a.mg-b.mg),O=R.filter(r=>!maHit(r)).sort((a,b)=>a.mg-b.mg);
  const cards=A.length?'<div class="bgrid">'+A.map(r=>'<div class="bc"><div class="li" style="border:0;padding:0 0 2px"><div><b>'+r.n+'</b> <small>'+r.c+'</small>'+xzTag(r)+'</div><div style="text-align:right"><b class="'+cs(r.chg)+'">'+sg(r.chg)+'%</b></div></div>'+maSvg(r)+'<small>均線差距 '+r.mg.toFixed(1)+'%｜半年 '+sg(r.r120,0)+'%｜一季 '+sg(r.r60,0)+'%｜離一年高 '+r.dd.toFixed(0)+'%</small><br><small>營收：'+rvTxt(r)+'</small><br><small>籌碼：'+chTxt(r)+chNote()+'</small></div>').join('')+'</div><div class="lgd"><span><i style="background:var(--tx)"></i>收盤</span><span><i style="background:var(--ac)"></i>20 日線</span><span><i style="background:var(--or)"></i>60 日線</span><span><i style="background:var(--ac2)"></i>120 日線</span></div>':'<div class="empty">前 100 名裡，今天沒有符合條件的股票。</div>';
  const rest=O.length?'<details class="note" style="margin:10px 0 0"><summary>均線也算靠近、但沒有全部符合的 '+O.length+' 檔</summary><div class="wrap" style="max-height:none"><table><thead><tr><th>名稱</th><th>均線差距</th><th>站上三線</th><th>20日線</th><th>半年</th><th>一季</th><th>離一年高</th></tr></thead><tbody>'+O.map(r=>'<tr><td>'+r.n+' <small style="color:var(--mu)">'+r.c+'</small></td><td>'+r.mg.toFixed(1)+'%</td><td>'+(r.z>r.m20&&r.z>r.m60&&r.z>r.m120?'是':'否')+'</td><td>'+(r.s20>0?'上彎':'下彎')+'</td><td class="'+cs(r.r120)+'">'+sg(r.r120,0)+'%</td><td class="'+cs(r.r60)+'">'+sg(r.r60,0)+'%</td><td>'+(r.dd==null?'—':r.dd.toFixed(0)+'%')+'</td></tr>').join('')+'</tbody></table></div></details>':'';
- return '<div class="pn"><h2>均線糾結後站上：長期整理、剛轉強 <span class="chip">'+A.length+' 檔</span></h2><p class="hint">找「20、60、120 日均線靠在一起」的股票，條件：股價 30 元以上；20、60、120 日線的差距在 9% 以內；收盤站上這三條線和 240 日線；20 日線 5 天來是上彎的；半年報酬在 −15%～+25%、一季報酬不超過 +20%（還沒大漲）；離一年高點不超過 40%。條件是整理者設的，不是官方定義。</p>'+cards+rest+'</div>'}
+ return '<div class="pn"><h2>均線糾結後站上：長期整理、剛轉強 <span class="chip">'+A.length+' 檔</span></h2><p class="hint">20、60、120 日均線靠在一起，收盤站上，且還沒大漲的股票。</p><details class="hd"><summary>篩選條件與限制</summary><p>找「20、60、120 日均線靠在一起」的股票，條件：股價 30 元以上；20、60、120 日線的差距在 9% 以內；收盤站上這三條線和 240 日線；20 日線 5 天來是上彎的；半年報酬在 −15%～+25%、一季報酬不超過 +20%（還沒大漲）；離一年高點不超過 40%。條件是整理者設的，不是官方定義。</p></details>'+cards+rest+'</div>'}
 
 const chOf=r=>r&&r.ch?{f5:r.ch[0],f20:r.ch[1],t5:r.ch[2],t20:r.ch[3],tc:r.ch[4],n:r.ch[5]}:null;
 const kz=v=>(v>0?'+':'')+v.toLocaleString('en-US');
@@ -182,9 +203,9 @@ const xz=r=>r.mg!=null&&r.mg<=5&&r.rg!=null&&r.rg<=25&&r.dd!=null&&r.dd>=-8;cons
 let EF=0;
 function extTable(){let a=(T.ext||[]).slice();if(EF===1)a=a.filter(e=>{const x=rvOf(e);return x&&x.s>=6});if(EF===2)a=a.filter(e=>{const x=rvOf(e);return x&&x.hc>=2});if(EF===3)a=a.filter(chBoth)
  return a.map(e=>'<tr><td>'+e.n+' <small style="color:var(--mu)">'+e.c+'</small>'+xzTag(e)+'</td><td>'+e.k+'</td><td>'+e.val.toFixed(1)+'</td><td>'+spark(e.sp)+'</td><td>'+e.mg.toFixed(1)+'%</td><td class="'+cs(e.r120)+'">'+sg(e.r120,0)+'%</td><td class="'+cs(e.r60)+'">'+sg(e.r60,0)+'%</td><td>'+e.dd.toFixed(0)+'%</td><td style="text-align:left;white-space:normal;min-width:190px">'+rvTxt(e)+'</td><td style="text-align:left;white-space:normal;min-width:210px">'+chTxt(e)+chNote()+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>'}
-function extSec(){const n=(T.ext||[]).length;if(!n)return'';return '<div class="pn"><h2>成交值前 100 名之外（成交值 1 億以上、股價 30 元以上），也符合同樣條件的 '+n+' 檔 <span class="chip">依成交值排名</span></h2><p class="hint">條件和上面相同，範圍擴大到全市場，但只收當日成交值 1 億以上、股價 30 元以上的。標「鈊象型」的是更嚴的一組：均線差距 5% 以內、近 120 日收盤區間 25% 以內、離一年高點 8% 以內。「營收」欄取自本站的月營收歷史（上市櫃公司，不含金融業）；「連 N 月創高」是該月營收高於前面所有月份（至多近 13 個月），不是歷史新高。</p><div class="bar"><button class="btn on" data-ef="0">全部</button><button class="btn" data-ef="1">營收年增連續為正 6 個月以上</button><button class="btn" data-ef="2">營收連 2 月以上創高</button><button class="btn" data-ef="3">外資投信近 20 日都買超</button></div><div class="wrap"><table><thead><tr><th>名稱</th><th>成交值排名</th><th>成交值(億)</th><th>一年走勢</th><th>均線差距</th><th>半年</th><th>一季</th><th>離一年高</th><th style="text-align:left">營收</th><th style="text-align:left">籌碼（張）</th></tr></thead><tbody id="eb">'+extTable()+'</tbody></table></div></div>'}
+function extSec(){if(LK)return'';const n=(T.ext||[]).length;if(!n)return'';return '<div class="pn"><h2>成交值前 100 名之外（成交值 1 億以上、股價 30 元以上），也符合同樣條件的 '+n+' 檔 <span class="chip">依成交值排名</span></h2><p class="hint">範圍擴大到全市場（成交值 1 億以上、股價 30 元以上）。標「鈊象型」的是更嚴的一組。</p><details class="hd"><summary>篩選條件與營收說明</summary><p>條件和上面相同，範圍擴大到全市場，但只收當日成交值 1 億以上、股價 30 元以上的。標「鈊象型」的是更嚴的一組：均線差距 5% 以內、近 120 日收盤區間 25% 以內、離一年高點 8% 以內。「營收」欄取自本站的月營收歷史（上市櫃公司，不含金融業）；「連 N 月創高」是該月營收高於前面所有月份（至多近 13 個月），不是歷史新高。</p></details><div class="bar"><button class="btn on" data-ef="0">全部</button><button class="btn" data-ef="1">營收年增連續為正 6 個月以上</button><button class="btn" data-ef="2">營收連 2 月以上創高</button><button class="btn" data-ef="3">外資投信近 20 日都買超</button></div><div class="wrap"><table><thead><tr><th>名稱</th><th>成交值排名</th><th>成交值(億)</th><th>一年走勢</th><th>均線差距</th><th>半年</th><th>一季</th><th>離一年高</th><th style="text-align:left">營收</th><th style="text-align:left">籌碼（張）</th></tr></thead><tbody id="eb">'+extTable()+'</tbody></table></div></div>'}
 function pkpi(){const R=T.rows;const A=R.filter(maHit).length,I=posInfo().A.length,C=R.filter(chBoth).length,X=(T.ext||[]).length;
-return '<div class="kpi">'+card('均線糾結後站上','<span class="u">'+A+'</span>','檔','<span>前 100 名內</span>')+card('低基期、短中期轉強','<span class="u">'+I+'</span>','檔','<span>前 100 名內</span>')+card('外資投信近 20 日都買超',C+' / '+R.length,'檔','<span>前 100 名內</span>')+card('100 名外也符合','<span class="u">'+X+'</span>','檔','<span>成交值 1 億、股價 30 元以上</span>')+'</div>'}
+return '<div class="kpi">'+card('均線糾結後站上',LK?'<span>🔒</span>':'<span class="u">'+A+'</span>',LK?'':'檔','<span>前 100 名內</span>')+card('低基期、短中期轉強','<span class="u">'+I+'</span>','檔','<span>前 100 名內</span>')+card('外資投信近 20 日都買超',C+' / '+R.length,'檔','<span>前 100 名內</span>')+card('100 名外也符合',LK?'<span>🔒</span>':'<span class="u">'+X+'</span>',LK?'':'檔','<span>成交值 1 億、股價 30 元以上</span>')+'</div>'}
 let FL='all',SK='r60',SD=-1,CF='';
 const isUS=r=>r.chg<=0&&r.cv!=null&&r.cv>0,isRW=r=>r.chg>0&&r.cv!=null&&r.cv<=0;
 const up3=r=>r.r5!=null&&r.r20!=null&&r.r60!=null&&r.r5>0&&r.r20>0&&r.r60>0,dn3=r=>r.r5!=null&&r.r20!=null&&r.r60!=null&&r.r5<0&&r.r20<0&&r.r60<0;
