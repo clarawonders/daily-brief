@@ -14,7 +14,7 @@
 欄位名稱官方偶爾會改，所以用欄位名稱找，找不到會把實際欄位印出來（腳本失敗不影響其他更新）。
 本機測試：MARGIN_TWSE_FILE 指到 json、MARGIN_DATE 指定日期，就不連網。
 """
-import json, os, re, sys, time, datetime as dt
+import signal, json, os, re, sys, time, datetime as dt
 import requests
 
 HIST = os.environ.get("MARGIN_HIST", "data/margin-history.json")
@@ -26,6 +26,21 @@ TARGET = int(os.environ.get("MARGIN_TARGET", "810"))      # 往回看幾個平�
 CHUNK = int(os.environ.get("MARGIN_CHUNK", "200"))        # 每次最多處理幾天，歷史分幾次補齊
 SLEEP = float(os.environ.get("MARGIN_SLEEP", "1.5"))
 HDR = {"User-Agent": "Mozilla/5.0"}
+
+
+def rget(url, params=None):
+    """requests.get 加上重試：逾時（連線 15 秒、讀取 45 秒）、5xx 錯誤會重試 3 次，避免卡住或被對方暫時性錯誤（如 525）打斷。"""
+    last = None
+    for i in range(3):
+        try:
+            r = requests.get(url, params=params, timeout=(15, 45), headers=HDR)
+            if r.status_code >= 500:
+                raise requests.HTTPError(f"{r.status_code} Server Error")
+            return r
+        except Exception as e:
+            last = e
+            time.sleep(2 * (i + 1))
+    raise last
 
 
 def num(s):
@@ -62,7 +77,7 @@ def twse_day(d):
     if p:
         j = json.load(open(p, encoding="utf-8"))
     else:
-        r = requests.get("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
+        r = rget("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
                          params=dict(date=d.strftime("%Y%m%d"), selectType="ALL", response="json"), timeout=60, headers=HDR)
         r.raise_for_status()
         j = r.json()
@@ -102,7 +117,7 @@ def tpex_day(d):
         j = json.load(open(p, encoding="utf-8"))
     else:
         roc = f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
-        r = requests.get("https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php",
+        r = rget("https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php",
                          params=dict(l="zh-tw", o="json", d=roc), timeout=60, headers=HDR)
         r.raise_for_status()
         j = r.json()
@@ -170,7 +185,7 @@ def calc(day, closes):
 
 def twse_closes(d):
     """證交所當日全部收盤價 {代號: 價}（只在 prices.json 沒有那天時才用，補舊資料）"""
-    r = requests.get("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+    r = rget("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
                      params=dict(date=d.strftime("%Y%m%d"), type="ALLBUT0999", response="json"), timeout=60, headers=HDR)
     r.raise_for_status()
     j = r.json()
@@ -189,14 +204,30 @@ def twse_closes(d):
 
 
 def tpex_closes(d):
-    roc = f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
-    r = requests.get("https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php",
-                     params=dict(l="zh-tw", o="json", d=roc, s="0,asc,0"), timeout=60, headers=HDR)
+    """櫃買當日全部收盤價 {代號: 價}。先用新站（tables 格式），不行再用舊網址。"""
+    out = {}
+    r = rget("https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",
+                     params=dict(date=d.strftime("%Y/%m/%d"), type="EW", response="json"), timeout=60, headers=HDR)
     r.raise_for_status()
     j = r.json()
-    out = {}
-    for row in j.get("aaData") or []:
-        v = num(row[2]) if len(row) > 2 else None        # 舊版格式：代號、名稱、收盤…
+    for t in j.get("tables") or []:
+        f = [clean(x) for x in (t.get("fields") or [])]
+        ci = next((i for i, x in enumerate(f) if x in ("代號", "股票代號")), None)
+        pi = next((i for i, x in enumerate(f) if x in ("收盤", "收盤價")), None)
+        if ci is None or pi is None:
+            continue
+        for row in t.get("data") or []:
+            v = num(row[pi])
+            if v:
+                out[str(row[ci]).strip()] = v
+    if out:
+        return out
+    roc = f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
+    r = rget("https://www.tpex.org.tw/web/stock/aftertrading/daily_close_quotes/stk_quote_result.php",
+                     params=dict(l="zh-tw", o="json", d=roc), timeout=60, headers=HDR)
+    r.raise_for_status()
+    for row in r.json().get("aaData") or []:
+        v = num(row[2]) if len(row) > 2 else None
         if v:
             out[str(row[0]).strip()] = v
     return out
@@ -211,8 +242,32 @@ def main():
     want = weekdays_back(today, TARGET)
     offline = bool(os.environ.get("MARGIN_TWSE_FILE"))
     added = done = otc_fail = 0
+    t0 = time.time()
+    def _alarm(sig, frm):
+        raise TimeoutError('單日處理超過 5 分鐘，放棄這一天')
+    if hasattr(signal, 'SIGALRM'):
+        signal.signal(signal.SIGALRM, _alarm)
+    BUDGET = float(os.environ.get("MARGIN_BUDGET_MIN", "90")) * 60      # 超過這個分鐘數就先存檔收工，避免被 Actions 強制中斷而什麼都沒存
+    for k, h in list(hist.items()):                       # 之前價格不齊（涵蓋率太低）的日子，這次重算
+        if h.get("x"):
+            continue
+        if h.get("cov", 100) < 90:
+            del hist[k]
+            print(f"{k} 上市價格涵蓋率只有 {h.get('cov')}%，重抓")
+        elif "o" in h and h["o"].get("cov", 0) < 90:
+            del h["o"]
+            print(f"{k} 櫃買價格涵蓋率只有 {h['o'].get('cov')}%，重算")
+    for k in filter(None, (x.strip() for x in os.environ.get("MARGIN_REDO", "").split(","))):
+        if k in hist and "o" in hist[k]:                  # 指定要重算櫃買的日子（價格修復之後用）
+            del hist[k]["o"]
+            print(f"{k} 櫃買資料清掉，這次重算")
     # 由新到舊處理；每次最多處理 CHUNK 天（歷史會一批批補齊，補完之後每天只處理新的）
     for d in reversed(want):
+        if time.time() - t0 > BUDGET:
+            print(f"已執行超過 {BUDGET / 60:.0f} 分鐘，先存檔；剩下的下次再補")
+            break
+        if hasattr(signal, 'SIGALRM'):
+            signal.alarm(300)                            # 單日最多 5 分鐘，卡住就放棄這一天
         key = d.isoformat()
         h = hist.get(key)
         if key in off or (h and h.get("x")):
@@ -227,17 +282,27 @@ def main():
             done += 1
         elif otc_fail >= 3:
             continue                                      # 櫃買連續失敗：這次跑不再重試
-        closes = None
-        def get_closes():
+        fetched = []
+        def fetch_closes():
+            if not fetched:
+                c = twse_closes(d)
+                if not offline:
+                    time.sleep(SLEEP)
+                c.update(tpex_closes(d))
+                if not offline:
+                    time.sleep(SLEEP)
+                fetched.append(c)
+            return fetched[0]
+        def calc_good(day):
+            """先用 prices.json 的收盤價；涵蓋率不到 90% 就改用當天重新抓的全市場收盤價，取涵蓋率較高的"""
+            best = None
             if key in idx:
-                return {c: v[idx[key]] for c, v in P["c"].items() if idx[key] < len(v)}
-            c = twse_closes(d)
-            if not offline:
-                time.sleep(SLEEP)
-            c.update(tpex_closes(d))
-            if not offline:
-                time.sleep(SLEEP)
-            return c
+                best = calc(day, {c: v[idx[key]] for c, v in P["c"].items() if idx[key] < len(v)})
+            if best is None or best["cov"] < 90:
+                r2 = calc(day, fetch_closes())
+                if best is None or r2["cov"] > best["cov"]:
+                    best = r2
+            return best
         try:
             if h is None:
                 day = twse_day(d)
@@ -248,11 +313,7 @@ def main():
                         hist[key] = {"x": 1}
                     print(f"{key} 沒有融資資料（休市或尚未公布）")
                     continue
-                closes = get_closes()
-                if not closes:
-                    print(f"{key} 抓不到當天收盤價，略過")
-                    continue
-                h = hist[key] = calc(day, closes)
+                h = hist[key] = calc_good(day)
                 added += 1
                 print(f"{key} 上市 融資金額 {h['loan'] / 1e5:.0f} 億、維持率約 {h['mv'] / (h['loan'] * 1000) * 100:.1f}%、價格涵蓋 {h['cov']}%")
         except SystemExit:
@@ -265,8 +326,7 @@ def main():
             if not offline:
                 time.sleep(SLEEP)
             if od:
-                closes = closes or get_closes()
-                h["o"] = calc(od, closes)
+                h["o"] = calc_good(od)
                 o = h["o"]
                 print(f"{key} 櫃買 融資金額 {o['loan'] / 1e5:.0f} 億、維持率約 {o['mv'] / (o['loan'] * 1000) * 100:.1f}%、價格涵蓋 {o['cov']}%")
                 otc_fail = 0
@@ -278,6 +338,8 @@ def main():
             print(f"[提醒] {key} 櫃買抓取失敗：{e}")
         if (done + len(hist)) % 40 == 0:
             save(hist, 0)
+    if hasattr(signal, 'SIGALRM'):
+        signal.alarm(0)
     save(hist, added)
 
 
