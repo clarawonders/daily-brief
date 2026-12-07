@@ -308,8 +308,53 @@ def load_industry():
                 res[c] = row[1]
     return res
 
+def twse_official(d):
+    """證交所官網「每日收盤行情」（MI_INDEX）：比開放資料介面早更新。回傳跟開放資料同樣欄位名稱的 dict 列表；當天還沒有就回傳 []。"""
+    r = requests.get("https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX",
+                     params=dict(date=f"{d:%Y%m%d}", type="ALLBUT0999", response="json"), timeout=(15, 60), headers=HDR)
+    r.raise_for_status()
+    j = r.json()
+    if j.get("stat") != "OK":
+        return []
+    ds = str(j.get("date") or f"{d:%Y%m%d}")
+    rows = []
+    for t in j.get("tables") or []:
+        fl = [re.sub(r"<[^>]*>", "", str(x)).strip() for x in (t.get("fields") or [])]
+        if "證券代號" not in fl or "收盤價" not in fl:
+            continue
+        ic, inm, iv, ia, ip = (fl.index(x) if x in fl else None for x in ("證券代號", "證券名稱", "成交股數", "成交金額", "收盤價"))
+        isg = fl.index("漲跌(+/-)") if "漲跌(+/-)" in fl else None
+        idf = fl.index("漲跌價差") if "漲跌價差" in fl else None
+        for row in t.get("data") or []:
+            sign = ""
+            if isg is not None:
+                h = str(row[isg])
+                sign = "+" if "+" in h else ("-" if "-" in h else "")
+            diff = num(row[idf]) if idf is not None else None
+            chg = ""
+            if diff is not None:
+                chg = str(diff if diff == 0 else (diff if sign == "+" else (-diff if sign == "-" else "")))
+            rows.append({"Code": row[ic], "Name": row[inm] if inm is not None else "", "Date": ds,
+                         "TradeVolume": row[iv], "TradeValue": row[ia], "ClosingPrice": row[ip], "Change": chg})
+        break
+    return rows
+
+def load_twse(today):
+    if os.environ.get("TWSE_FILE"):
+        return load(TWSE, "TWSE_FILE")
+    try:
+        rows = twse_official(today)
+        if len([1 for r in rows if keep(str(r["Code"]).strip())]) >= 700:
+            print("上市資料來源：證交所官網 MI_INDEX")
+            return rows
+        print("[提醒] 官網今天還沒有完整資料，改用開放資料介面")
+    except Exception as e:
+        print(f"[提醒] 官網 MI_INDEX 讀取失敗（{e}），改用開放資料介面")
+    return load(TWSE, "TWSE_FILE")
+
 def main():
-    a, da = parse(load(TWSE, "TWSE_FILE"), "上市")
+    today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date()
+    a, da = parse(load_twse(today), "上市")
     b, db = parse(load(TPEX, "TPEX_FILE"), "上櫃")
     if len(a) < 700 or len(b) < 450:   # 過濾後：上市約 1000、上櫃約 800
         sys.exit(f"[錯誤] 檔數太少（上市 {len(a)}、上櫃 {len(b)}），不覆蓋舊檔")
