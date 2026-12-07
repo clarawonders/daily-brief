@@ -1,7 +1,8 @@
 name: 每日大盤融資更新
 on:
   schedule:
-    - cron: "40 13 * * 1-5"     # 台北時間 21:40（週一到週五）。證交所融資融券餘額通常在收盤後晚間才公布
+    - cron: "30 13 * * 1-5"     # 台北時間 21:30（週一到週五）：官方約 21:00 公布，留 30 分鐘緩衝（GitHub 排程常會延遲幾分鐘）
+    - cron: "30 14 * * 1-5"     # 台北時間 22:30：補跑一次，萬一 21:30 那次官方還沒公布
   workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
 permissions:
   contents: write
