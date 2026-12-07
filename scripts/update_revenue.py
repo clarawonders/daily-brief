@@ -17,6 +17,8 @@ import pandas as pd
 TWSE = "https://openapi.twse.com.tw/v1/opendata/t187ap05_L"
 TPEX = "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O"
 HIST = os.environ.get("HIST_FILE", "data/history.json")
+SEEN = os.environ.get("SEEN_FILE", "data/first_seen.json")   # 每家公司第一次出現在公布名單的日期
+TODAY = os.environ.get("TODAY") or dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()   # 台北日期
 OUT_DIR = os.environ.get("OUT_DIR", ".")
 MIN_PUBLISHED = 100   # 某月至少公布這麼多家，才當作「最新月份」顯示
 
@@ -75,6 +77,7 @@ def update_history():
     for part in (parse(load(TWSE, "TWSE_REV_FILE"), "上市"), parse(load(TPEX, "TPEX_REV_FILE"), "上櫃")):
         for ym, d in part.items():
             new.setdefault(ym, {}).update(d)
+    before = {ym: set(d) for ym, d in hist.items()}
     for ym, d in new.items():
         if len(d) < len(hist.get(ym, {})):
             print(f"[略過] {ym} 這次只有 {len(d)} 家，比已存的 {len(hist[ym])} 家少，不覆蓋")
@@ -83,9 +86,25 @@ def update_history():
     keep = sorted(hist, key=ym_key)[-16:]          # 只留最近 16 個月，避免檔案越來越大
     hist = {k: hist[k] for k in keep}
     json.dump(hist, open(HIST, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    track_seen(hist, before)
     return hist
 
+def track_seen(hist, before):
+    """記下每家公司第一次出現的日期。第一次建立時，已在名單裡的公司日期留空（不知道哪天公布），只有之後新出現的才記今天。"""
+    seen = json.load(open(SEEN, encoding="utf-8")) if os.path.exists(SEEN) else {}
+    for ym, d in hist.items():
+        if ym not in seen:
+            seen[ym] = {c: "" for c in before.get(ym, ())}
+        for c in d:
+            if c not in seen[ym]:
+                seen[ym][c] = TODAY
+    seen = {k: seen[k] for k in hist}
+    json.dump(seen, open(SEEN, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    n = sum(1 for v in seen[sorted(hist, key=ym_key)[-1]].values() if v == TODAY)
+    print(f"今日（{TODAY}）新出現在最新月份名單：{n} 家")
+
 def build(hist):
+    seen = json.load(open(SEEN, encoding="utf-8")) if os.path.exists(SEEN) else {}
     months = [m for m in sorted(hist, key=ym_key)]
     ok = [m for m in months if len(hist[m]) >= MIN_PUBLISHED]
     # 最新月份：公布家數夠多；前面所有月份要齊（至少 13 個月才算得出 12 個月年增）
@@ -135,6 +154,8 @@ def build(hist):
         t = src[c]
         d = dict(**met(c, n), c=c, n=t[0], i=t[1], y=ys, rv=round(t[2] / 1000), m=r1(pd.Series([t[5]])[0]),
                  a=r1(pd.Series([t[6]])[0]), s=streak(Y.loc[c] if not unreported else Y.loc[c][:-1]))
+        sd = seen.get(last_m, {}).get(c, "")
+        if sd and not unreported: d["nw"] = sd        # 第一次出現在公布名單的日期；頁面只在「今天」時顯示標籤
         if unreported: d["u"] = 1
         elif t[7]: d["o"] = t[7]
         else: d["o"] = ""
