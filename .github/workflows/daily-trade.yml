@@ -21,6 +21,9 @@ jobs:
       - name: 三大法人買賣超（失敗不影響其他更新；第一次會補約 65 個交易日）
         continue-on-error: true
         run: python scripts/chips.py
+      - name: 補抓前 100 名的過去名單（只在歷史不足 20 天時執行；失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/top100_backfill.py
       - name: 前 100 名狀態（失敗不影響其他更新）
         continue-on-error: true
         env:
