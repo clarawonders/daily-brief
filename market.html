@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>大盤｜觀訊閣</title>
 <style>
-:root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--or:#e8730c;--up:#d92d45;--dn:#07875f;--am:#a66300;--amb:#fff4e0;--bl:#e8edff;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07);--upt:217,45,69;--dnt:7,135,95}
-:root[data-t=dark]{--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--ac2:#35d0f0;--or:#ffa24d;--up:#ff6678;--dn:#3ddc9f;--am:#ffc766;--amb:#2a2214;--bl:#1b2447;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);--upt:255,102,120;--dnt:61,220,159}
+:root{--mgr:#0a8f8a;--mgl:#c026d3;--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--or:#e8730c;--up:#d92d45;--dn:#07875f;--am:#a66300;--amb:#fff4e0;--bl:#e8edff;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07);--upt:217,45,69;--dnt:7,135,95}
+:root[data-t=dark]{--mgr:#2dd4bf;--mgl:#f0abfc;--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--ac2:#35d0f0;--or:#ffa24d;--up:#ff6678;--dn:#3ddc9f;--am:#ffc766;--amb:#2a2214;--bl:#1b2447;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35);--upt:255,102,120;--dnt:61,220,159}
 *{box-sizing:border-box}
 body{margin:0;color:var(--tx);font:14.5px/1.65 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(900px 380px at 0 -100px,color-mix(in srgb,var(--ac) 13%,transparent),transparent),radial-gradient(900px 380px at 100% -100px,color-mix(in srgb,var(--ac2) 11%,transparent),transparent),var(--bg)}
 main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
@@ -66,7 +66,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <div class="brc"><div class="ch"><div class="cap" id="cap1"></div><svg id="c1" viewBox="0 0 720 230"></svg></div><div class="ch"><div class="cap">站上均線的股票比例（藍＝20 日、橘＝60 日）<span class="ixt" id="ixt" hidden>對照 <button type="button" data-k="t" class="ixb">加權</button><button type="button" data-k="o" class="ixb">櫃買</button></span></div><svg id="c2" viewBox="0 0 480 230"></svg></div></div>
 <div class="brh" id="mgh" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--ln)" hidden><b>融資維持率與融資金額</b><span class="sp"></span><div class="seg" id="mgm"><button data-m="" class="on">上市</button><button data-m="o">櫃買</button></div><div class="seg" id="mgr"><button data-n="60">3 個月</button><button data-n="120">半年</button><button data-n="250" class="on">1 年</button><button data-n="500">2 年</button><button data-n="750">3 年</button><button data-n="9999">全部</button></div></div>
 <div class="brn" id="mgn" hidden></div>
-<div class="brc m2" id="mgrow" hidden><div class="ch" style="grid-column:1/-1"><div class="cap">維持率（藍，左軸，估算）與融資金額餘額（橘，右軸，億元）<span class="ixt"><button type="button" class="ixb" id="mgix">對照 加權</button></span></div><svg id="c3" viewBox="0 0 720 230"></svg></div></div>
+<div class="brc m2" id="mgrow" hidden><div class="ch" style="grid-column:1/-1"><div class="cap">維持率（青綠，左軸，估算）與融資金額餘額（洋紅，右軸，億元）<span class="ixt"><button type="button" class="ixb" id="mgix">對照 加權</button></span></div><svg id="c3" viewBox="0 0 720 230"></svg></div></div>
 <div class="tip" id="tip" hidden></div>
 <p class="brf">新高／新低＝收盤價 ≥ 前 N 日最高、≤ 前 N 日最低的家數（上市櫃一般股票）。<b>價格未還原除權息</b>：7～8 月除息旺季，新低家數會因除息價差而偏高，不代表賣壓。歷史由已存的收盤價倒推，期間愈長可用的天數愈少。週期愈長，創新高／新低的門檻愈高，家數愈少。極端日圖表截在一般水準並標示 ▲▼，實際數字看提示框。右圖「對照」按鈕可疊上加權、櫃買指數（虛線，右軸為相對這段區間起點的漲跌幅）。<span id="mgf" hidden><br><b>融資維持率是估算值，不是官方數字</b>：以上市個股融資餘額 × 收盤價，除以融資金額餘額；官方個別公司追繳線為 130%，僅供對照。上市、櫃買各自計算；部分 ETF 缺價格未計入（涵蓋率見資料）。</span></p>
 </section>
@@ -147,12 +147,12 @@ function chartM(){const svg=$('c3');svg.innerHTML='';const y=KY(),D=MROWS(),rows
  const sc=(k,pd)=>{const v=rows.map(d=>d[k]);let lo=Math.min(...v),hi=Math.max(...v);const p=(hi-lo)*pd||1;lo-=p;hi+=p;const t=nice(lo,hi);return{v:v,lo:Math.min(lo,t[0]),hi:Math.max(hi,t[t.length-1]),t:t}};
  const A=sc(y.r,.12),Bs=sc(y.loan,.12);
  const L=40,R=48,T=10,Bm=22,Wd=innerWidth<640?400:720,Ht=230,pw=Wd-L-R,ph=Ht-T-Bm,X=i=>L+(i+.5)*pw/n,YA=v=>T+ph*(1-(v-A.lo)/(A.hi-A.lo)),YB=v=>T+ph*(1-(v-Bs.lo)/(Bs.hi-Bs.lo));svg.setAttribute('viewBox','0 0 '+Wd+' '+Ht);
- A.t.forEach(v=>{svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:YA(v),y2:YA(v),stroke:'var(--ln)','stroke-width':.6}));svg.appendChild(mk('text',{x:L-5,y:YA(v)+4,'text-anchor':'end',fill:'var(--ac)','font-size':11},v+'%'))});
- Bs.t.forEach(v=>svg.appendChild(mk('text',{x:Wd-R+5,y:YB(v)+4,'text-anchor':'start',fill:'var(--or)','font-size':11},v)));
- if(130>=A.lo&&130<=A.hi){svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:YA(130),y2:YA(130),stroke:'var(--mu)','stroke-dasharray':'5 4'}));svg.appendChild(mk('text',{x:L+4,y:YA(130)-4,fill:'var(--mu)','font-size':11},'130% 追繳線（個股）'))}
+ A.t.forEach(v=>{svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:YA(v),y2:YA(v),stroke:'var(--ln)','stroke-width':.6}));svg.appendChild(mk('text',{x:L-5,y:YA(v)+4,'text-anchor':'end',fill:'var(--mgr)','font-size':11},v+'%'))});
+ Bs.t.forEach(v=>svg.appendChild(mk('text',{x:Wd-R+5,y:YB(v)+4,'text-anchor':'start',fill:'var(--mgl)','font-size':11},v)));
+ if(130>=A.lo&&130<=A.hi){svg.appendChild(mk('line',{x1:L,x2:Wd-R,y1:YA(130),y2:YA(130),stroke:'var(--mu)','stroke-dasharray':'5 4'}));svg.appendChild(mk('text',{x:Wd-R-4,y:YA(130)-4,'text-anchor':'end',fill:'var(--mu)','font-size':11},'130% 個股追繳線'))}
  if(MIX){const xs=rows.map(d=>d.ix).filter(v=>v!=null);if(xs.length>1){const a=Math.min(...xs),b=Math.max(...xs);let p='';rows.forEach((d,i)=>{if(d.ix==null)return;p+=(p?'L':'M')+X(i).toFixed(1)+' '+(T+ph*.1+ph*.8*(1-(d.ix-a)/(b-a||1))).toFixed(1)});svg.appendChild(mk('path',{d:p,fill:'none',stroke:'#94a3b8','stroke-width':1.4,'stroke-dasharray':'4 3'}))}}
  const pth=(v,Y,col)=>{let p='';v.forEach((x,i)=>{p+=(i?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1)});svg.appendChild(mk('path',{d:p,fill:'none',stroke:col,'stroke-width':2.1,'stroke-linejoin':'round'}));svg.appendChild(mk('circle',{cx:X(n-1),cy:Y(v[n-1]),r:3.3,fill:col}))};
- pth(Bs.v,YB,'var(--or)');pth(A.v,YA,'var(--ac)');AXY=n>250;axisX(svg,rows.map(d=>[d.d]),L,pw,Ht-6);AXY=false;
+ pth(Bs.v,YB,'var(--mgl)');pth(A.v,YA,'var(--mgr)');AXY=n>250;axisX(svg,rows.map(d=>[d.d]),L,pw,Ht-6);AXY=false;
  const vl=mk('line',{y1:T,y2:T+ph,stroke:'var(--mu)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(vl);
  const ov=mk('rect',{x:L,y:T,width:pw,height:ph,fill:'transparent'});svg.appendChild(ov);
  const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*Wd,i=Math.max(0,Math.min(n-1,Math.floor((px-L)/pw*n)));vl.setAttribute('x1',X(i));vl.setAttribute('x2',X(i));vl.setAttribute('visibility','visible');const d=rows[i],p=i>0?rows[i-1]:null;
