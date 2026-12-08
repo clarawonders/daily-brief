@@ -5,7 +5,7 @@
 "d": [
 {
 "t": "Megaspeed 走私案／出口管制",
-"te": "Megaspeed smuggling case / export controls",
+"te": "Megaspeed case / export curbs",
 "n": 10,
 "c": {
 "偏多": 1,
@@ -105,8 +105,8 @@
 ]
 },
 {
-"t": "加密／後量子／Anthropic 禁令",
-"te": "Crypto / post-quantum / Anthropic ban",
+"t": "加密／後量子",
+"te": "Crypto / post-quantum",
 "n": 10,
 "c": {
 "偏多": 0,
@@ -392,8 +392,8 @@
 ]
 },
 {
-"t": "Lululemon 退出鞋類",
-"te": "Lululemon exits footwear",
+"t": "Lululemon 退出鞋類業務",
+"te": "Lululemon exits footwear biz",
 "n": 6,
 "c": {
 "偏多": 1,
@@ -453,8 +453,8 @@
 ]
 },
 {
-"t": "輝達 10-Q／治理與信用",
-"te": "Nvidia 10-Q / governance & credit",
+"t": "輝達 10-Q／治理",
+"te": "Nvidia 10-Q / governance",
 "n": 6,
 "c": {
 "偏多": 0,
@@ -515,7 +515,7 @@
 },
 {
 "t": "AI 互連／光通訊",
-"te": "AI interconnect / optical",
+"te": "AI interconnect",
 "n": 5,
 "c": {
 "偏多": 3,
@@ -575,8 +575,8 @@
 ]
 },
 {
-"t": "AI 資本支出／融資與獲利",
-"te": "AI capex, financing & earnings",
+"t": "AI 資本支出與獲利",
+"te": "AI capex & earnings",
 "n": 5,
 "c": {
 "偏多": 2,
@@ -751,7 +751,7 @@
 },
 {
 "t": "CCL 銅箔／玻纖布",
-"te": "CCL copper foil / glass cloth",
+"te": "CCL copper / glass cloth",
 "n": 3,
 "c": {
 "偏多": 0,
@@ -788,7 +788,7 @@
 },
 {
 "t": "GPU 租價（Crusoe）",
-"te": "GPU rental prices (Crusoe)",
+"te": "GPU rental (Crusoe)",
 "n": 3,
 "c": {
 "偏多": 0,
@@ -824,8 +824,8 @@
 ]
 },
 {
-"t": "資料中心電力與供應",
-"te": "Data-center power & supply",
+"t": "資料中心電力",
+"te": "DC power & supply",
 "n": 3,
 "c": {
 "偏多": 2,
@@ -936,7 +936,7 @@
 },
 {
 "t": "蘋果桌面機器人",
-"te": "Apple tabletop robot",
+"te": "Apple desk robot",
 "n": 2,
 "c": {
 "偏多": 0,
@@ -965,7 +965,7 @@
 },
 {
 "t": "資安調查需求",
-"te": "Cybersecurity investigation demand",
+"te": "Cyber probe demand",
 "n": 2,
 "c": {
 "偏多": 2,
