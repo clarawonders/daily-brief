@@ -101,6 +101,81 @@ def load_manual():
             out.setdefault(ym, {}).update(d)
     return out
 
+
+MOPS_HOSTS = ("https://mopsov.twse.com.tw", "https://mops.twse.com.tw")
+MOPS_MARKETS = (("sii", "上市"), ("otc", "上櫃"))
+
+def _cells(tr):
+    import re, html as _h
+    return [re.sub(r"\s+", " ", _h.unescape(re.sub(r"<[^>]+>", "", c))).strip()
+            for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)]
+
+def parse_mops_html(text, ind_of):
+    """解析觀測站「彙總表」靜態網頁：每家公司一列，共 11 欄。產業別取自表頭「產業別：xxx」，沒有就沿用歷史紀錄。"""
+    import re
+    out, ind = {}, ""
+    for tr in re.findall(r"<tr[^>]*>.*?</tr>", text, flags=re.S | re.I):
+        cs = _cells(tr)
+        m = re.search(r"產業別\s*[:：]\s*(\S+)", " ".join(cs))
+        if m and not (cs and cs[0].isdigit()):
+            ind = m.group(1); continue
+        if len(cs) < 5:
+            continue
+        if len(cs) >= 10 and cs[0].isdigit() and len(cs[0]) == 4:
+            code = cs[0]
+            note = cs[10] if len(cs) > 10 else ""
+            out[code] = [cs[1], ind or ind_of.get(code, ""), num(cs[2]), num(cs[4]), num(cs[6]), num(cs[5]), num(cs[9]),
+                         "" if note in ("-", "無", "") else note]
+    return out
+
+def load_mops(hist):
+    """實驗性：直接從公開資訊觀測站的「每月營業收入彙總表」靜態網頁抓最新公布的營收（比開放資料更新得快）。
+    抓不到或格式不符就略過，不影響其他流程；日誌會寫出原因，方便調整。"""
+    import re
+    ind_of = {}
+    for d in hist.values():
+        for c, v in d.items():
+            if v[1]: ind_of[c] = v[1]
+    today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
+    y, m = today.year, today.month - 1
+    if m == 0: y, m = y - 1, 12
+    tries = [(y, m)]
+    out = {}
+    local = os.environ.get("MOPS_FILE")        # 本機測試：指到一個 html 檔
+    for (yy, mm) in tries:
+        ym = f"{yy - 1911}/{mm:02d}"
+        got = {}
+        for mk, label in MOPS_MARKETS:
+            text = None
+            if local:
+                raw = open(local, "rb").read()
+                try:
+                    text = raw.decode("big5hkscs")
+                except UnicodeDecodeError:
+                    text = raw.decode("utf-8", errors="replace")
+            else:
+                for host in MOPS_HOSTS:
+                    url = f"{host}/nas/t21/{mk}/t21sc03_{yy - 1911}_{mm}_0.html"
+                    try:
+                        r = requests.get(url, timeout=(15, 60), headers={"User-Agent": "Mozilla/5.0"})
+                        raw = r.content
+                        t = raw.decode("big5hkscs", errors="replace")
+                        n = len(re.findall(r"<tr", t, flags=re.I))
+                        print(f"[觀測站] {label} {url} -> HTTP {r.status_code}，{len(raw)} bytes，{n} 列")
+                        if r.status_code == 200 and n > 20:
+                            text = t; break
+                        print("[觀測站] 開頭內容：", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:150])
+                    except Exception as e:
+                        print(f"[觀測站] {label} {url} 失敗：{type(e).__name__}: {str(e)[:100]}")
+            if not text:
+                continue
+            part = parse_mops_html(text, ind_of)
+            print(f"[觀測站] {label} {ym}：解析出 {len(part)} 家")
+            got.update(part)
+        if got:
+            out[ym] = got
+    return out
+
 def update_history():
     hist = json.load(open(HIST, encoding="utf-8")) if os.path.exists(HIST) else {}
     new = {}
@@ -120,14 +195,14 @@ def update_history():
             for c, v in hist.get(ym, {}).items():
                 d.setdefault(c, v)
     before = {ym: set(d) for ym, d in hist.items()}
-    for ym, d in load_manual().items():
-        for ym2, d2 in {ym: d}.items():
+    for src, tag in ((load_mops(hist), "觀測站網頁"), (load_manual(), "手動 CSV")):
+        for ym2, d2 in src.items():
             new.setdefault(ym2, {})
             added = 0
             for c, v in d2.items():
                 if c not in new[ym2] and c not in hist.get(ym2, {}):
                     new[ym2][c] = v; added += 1
-            print(f"[手動 CSV] {ym2}：補進 {added} 家（官方開放資料沒有、手動檔有的）")
+            print(f"[{tag}] {ym2}：補進 {added} 家（開放資料和已存資料都沒有的）")
             for c, v in hist.get(ym2, {}).items():
                 new[ym2].setdefault(c, v)
     for ym, d in new.items():
