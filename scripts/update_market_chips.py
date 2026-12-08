@@ -103,18 +103,36 @@ def fut_from_openapi():
 
 
 def fut_from_csv(start, end):
-    """期交所下載（區間）。CSV 為 Big5。"""
+    """期交所下載（區間）。CSV 為 Big5。回傳 None 代表伺服器回的是網頁（通常是查詢區間含尚未公布的日期）。"""
     u = "https://www.taifex.com.tw/cht/3/futContractsDateDown"
     data = {"queryStartDate": start.strftime("%Y/%m/%d"), "queryEndDate": end.strftime("%Y/%m/%d"), "commodityId": ""}
     r = requests.post(u, data=data, headers=UA, timeout=60)
     r.raise_for_status()
+    txt = None
     for enc in ("big5", "cp950", "utf-8-sig"):
         try:
             txt = r.content.decode(enc); break
         except Exception:
             txt = None
     if not txt: return {}
+    if txt.lstrip().startswith("<"):
+        m = re.search(r"<title>(.*?)</title>", txt, re.S | re.I)
+        body = re.sub(r"<[^>]+>", " ", txt); body = re.sub(r"\s+", " ", body).strip()
+        print(f"[期貨 CSV] {start}～{end} 回傳網頁而非 CSV：{(m.group(1).strip() if m else '')[:60]} ｜ {body[:160]}")
+        return None
     return parse_fut_csv(txt)
+
+
+def fut_chunk(s, e_):
+    """抓一段；若回傳網頁（多半是結尾日還沒公布），把結尾日往前縮，最多縮 7 天。"""
+    for back in range(0, 8):
+        end = e_ - dt.timedelta(days=back)
+        if end < s: break
+        r = fut_from_csv(s, end)
+        if r is not None:
+            return r
+        time.sleep(SLEEP)
+    return {}
 
 
 def parse_fut_csv(txt):
@@ -183,7 +201,7 @@ def main():
             s = start
             while s <= today:
                 e_ = min(s + dt.timedelta(days=30), today)
-                r = fut_from_csv(s, e_)
+                r = fut_chunk(s, e_)
                 for d, v in r.items():
                     if complete(v) and d not in db["fut"]: db["fut"][d] = v; n_fut += 1
                 print(f"[期貨 CSV] {s}～{e_} 取得 {len(r)} 天")
