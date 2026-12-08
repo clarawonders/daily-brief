@@ -229,6 +229,45 @@ mark{background:color-mix(in srgb,var(--ac2) 28%,transparent);color:inherit;bord
 .emp{padding:14px 4px;color:var(--mu);font-size:14px;border-top:1px solid var(--ln)}
 @media(max-width:600px){.rh{display:block}.rh span{display:block}.fr{display:block}.fr small{display:block;margin-bottom:4px}.fr div{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.fb{flex:none}.rr{grid-template-columns:64px minmax(0,1fr);gap:10px}}
 .ud{margin:6px 0 2px;font-size:12.5px;color:var(--mu)}.ud summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:6px;padding:3px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--pn)}.ud summary::-webkit-details-marker{display:none}.ud[open] summary{color:var(--tx)}.ud ul{margin:8px 0 2px;padding:10px 14px;list-style:none;border:1px solid var(--ln);border-radius:12px;background:var(--pn);line-height:1.8}.ud li b{font:700 12.5px/1.8 inherit;font-family:inherit;color:var(--tx);margin-right:6px;display:inline}
+
+.list.hxl{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;position:relative;padding:2px 0 2px 26px}
+.hxl::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:2px;border-radius:2px;background:linear-gradient(180deg,var(--ac),var(--ac2) 60%,var(--ln))}
+.hxd{position:relative;margin:0 0 12px}
+.hxn{position:absolute;left:-26px;top:16px;width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 4px var(--bg),0 0 0 5px var(--ln)}
+.hxn::after{content:"";position:absolute;inset:5px;border-radius:50%;background:var(--pn)}
+.hxc{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;box-shadow:var(--glow);display:grid;gap:10px;min-width:0}
+.hxd:hover .hxc{border-color:color-mix(in srgb,var(--ac) 40%,var(--ln))}
+.hxd.we .hxc{padding:9px 16px;box-shadow:none;background:color-mix(in srgb,var(--alt) 70%,var(--pn));gap:6px}
+.hxd.we .hxn{transform:scale(.65);filter:saturate(.3)}
+.hxh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.hxdt{display:flex;align-items:baseline;gap:10px;text-decoration:none;color:inherit}
+.hxdt b{font:700 22px/1 var(--mono);color:var(--sd);letter-spacing:-.01em}.hxd.we .hxdt b{color:var(--mu);font-size:17px}
+.hxdt span{font-size:12.5px;color:var(--mu)}
+.hxm{display:grid;gap:5px;justify-items:end}
+.hxb{display:flex;width:150px;height:8px;border-radius:5px;overflow:hidden;gap:2px}.hxb i{display:block;min-width:5px}
+.hxk{display:flex;gap:10px;font-size:11.5px;color:var(--mu)}
+.hxk span::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:4px}
+.hxk b{font:700 12px var(--mono);color:var(--tx)}
+.hxg{display:none}
+.hxe{display:grid;gap:6px}
+.hxv{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:11px;border:1px solid var(--ln);background:var(--alt);text-decoration:none;color:var(--tx);font-size:13.5px;min-width:0}
+a.hxv:hover{border-color:var(--ac)}
+.hxv i{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font:700 11px var(--mono);font-style:normal;color:#fff;background:linear-gradient(135deg,var(--ac),var(--ac2))}
+.hxv span{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxv em{flex:none;font-style:normal;font-size:11.5px;color:var(--mu)}.hxv em::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--c);margin-right:5px}
+.hxf{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.hxs{flex:1 1 280px;min-width:0}
+.hxs summary{cursor:pointer;font-size:12.5px;font-weight:700;color:var(--sd);list-style:none;display:inline-flex;gap:6px;align-items:center}
+.hxs summary::-webkit-details-marker{display:none}
+.hxs summary::after{content:"▾";transition:transform .2s}.hxs[open] summary::after{transform:rotate(180deg)}
+.hxs p{margin:8px 0 0;font-size:13px;line-height:1.7;color:var(--mu)}
+.hxf .rx{flex:0 1 auto;min-width:0;max-width:100%}.hxf .rxl{white-space:nowrap}
+.hxd.we .hxe{display:none}
+@media(max-width:600px){.fx{margin-left:0}.hxf .rx{flex-wrap:wrap}.hxl{padding-left:22px}.hxn{left:-22px}.hxl::before{left:6px}.hxb{width:110px}.hxdt b{font-size:20px}.hxm{justify-items:start;width:100%}}
+.fl-c .fr:not(:first-child) div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.fl-c .fr:not(:first-child) div::-webkit-scrollbar{display:none}
+.fl-c .fb{white-space:nowrap;flex:none}.fr>div{min-width:0;flex:1}
+.fb.tp{position:relative;overflow:hidden}.fb.tp::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--w)*100%);background:var(--ac2);opacity:.65}
+.fx{margin:8px 0 0 60px;font-size:12px;font-weight:700;color:var(--sd);background:none;border:0;cursor:pointer;padding:0}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
@@ -288,15 +327,25 @@ a.appendChild(Rt);
 const fc=x.focus||[];if(fc.length){const f=el('div','fc');f.appendChild(el('h4','','焦點個股'));fc.forEach(z=>{const p=String(z).split(' '),cd=p.pop();const t=el('span','tk',p.join(' '));t.appendChild(el('i','',cd));f.appendChild(t)});a.appendChild(f)}
 hero.appendChild(a);
 }
-function renderList(rows){ar.textContent='';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
-rows.forEach(x=>{const url=x.url,ok=okUrl(url);const r=el('div','row'+(ok?' lnk':' off'));
-const d=el(ok?'a':'div','rd'+(WE(x.w)?' we':''));if(ok)d.href=url;d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')+(WE(x.w)?'・休市':'')));r.appendChild(d);
-const mid=el('div','rmid');const sm=el(ok?'a':'div','rs',x.summary||x.title||'');if(ok)sm.href=url;mid.appendChild(sm);
-const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});mid.appendChild(w)}
-r.appendChild(mid);
-const m=el('div','rm');
-const cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;if(ct){const mb=el('div','mb');mb.title='查證 '+cc.查證+'・修正 '+cc.修正+'・待查 '+cc.待查;[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([n,col])=>{if(cc[n]){const i=el('i');i.style.cssText='background:'+col+';flex:'+cc[n];mb.appendChild(i)}});m.appendChild(mb)}
-const gs=el('div','gs');(x.groups||[]).forEach(g=>{const i=el('i');i.style.background=g.s>0?'var(--up)':g.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(g.s)/3);i.title=g.n+' '+g.s;gs.appendChild(i)});m.appendChild(gs);r.appendChild(m);ar.appendChild(r)})}
+function renderList(rows){ar.textContent='';ar.className='list hxl';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
+const SC={查證:'var(--ok)',修正:'var(--fx)',待查:'var(--pd)'};
+rows.forEach(x=>{const url=x.url,ok=okUrl(url),we=WE(x.w),cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;
+const r=el('div','hxd'+(we?' we':''));
+const n=el('i','hxn');if(ct){let p=0,st=[];[['查證',cc.查證],['修正',cc.修正],['待查',cc.待查]].forEach(([k,v])=>{if(v){st.push(SC[k]+' '+(p/ct*100)+'% '+((p+v)/ct*100)+'%');p+=v}});n.style.background='conic-gradient('+st.join(',')+')'}r.appendChild(n);
+const c=el('div','hxc');
+const h=el('div','hxh');const dd=el(ok?'a':'div','hxdt');if(ok)dd.href=url;dd.appendChild(el('b','',fmt(x.d).slice(5)));dd.appendChild(el('span','',(x.w||'')+(we?'・休市':'')));h.appendChild(dd);
+if(ct){const m=el('div','hxm');const bar=el('div','hxb');['查證','修正','待查'].forEach(k=>{if(cc[k]){const i=el('i');i.style.cssText='background:'+SC[k]+';flex:'+cc[k];bar.appendChild(i)}});m.appendChild(bar);
+const nb=el('div','hxk');['查證','修正','待查'].forEach(k=>{const sp=el('span','',k+' ');sp.appendChild(el('b','',String(cc[k])));sp.style.setProperty('--c',SC[k]);nb.appendChild(sp)});m.appendChild(nb);h.appendChild(m)}
+c.appendChild(h);
+const evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id===id)).filter(Boolean):evs.slice(0,3));
+if(top.length){const w=el('div','hxe');top.slice(0,3).forEach((e,i)=>{const t=el(ok?'a':'div','hxv');if(ok)t.href=url;const nm=el('i','',String(i+1));t.appendChild(nm);t.appendChild(el('span','',e.t));const sq=el('em','',e.c||'');sq.style.setProperty('--c',SC[e.c]||'var(--pd)');t.appendChild(sq);w.appendChild(t)});c.appendChild(w)}
+const foot=el('div','hxf');
+if(x.summary){const dt=document.createElement('details');dt.className='hxs';dt.appendChild(el('summary','','當日摘要'));dt.appendChild(el('p','',x.summary));foot.appendChild(dt)}
+const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));
+if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});foot.appendChild(w)}
+if(foot.childNodes.length)c.appendChild(foot);
+const gs=(x.groups||[]);if(gs.length){const g=el('div','hxg');gs.forEach(z=>{const i=el('i');i.style.background=z.s>0?'var(--up)':z.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(z.s)/3);i.title=z.n+' '+z.s;g.appendChild(i)});h.querySelector('.hxm')?h.querySelector('.hxm').appendChild(g):h.appendChild(g)}
+r.appendChild(c);ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
 {d:'2026-12-08',w:'週二',title:'盤前決策儀表板',url:'2026-12-08.html',
@@ -436,8 +485,10 @@ function fb(txt,n,on,fn,cls){const b=el('button','fb'+(cls?' '+cls:''),txt);b.ty
 function evTxt(e){return norm(e.t+' '+e.k+' '+e.id+' '+(e.s||''))}
 function chipsRender(){fl.textContent='';const all=rows.flatMap(r=>(r.events||[]).filter(e=>(!S.q||evTxt(e).includes(S.q))&&(!S.k||e.k===S.k)&&(!S.tk||(e.s||'').includes(S.tk)))),sc=cnt(all);
 row('查核',['查證','修正','待查'].map(c=>{const b=fb(c,sc[c],S.st.has(c),()=>{S.st.has(c)?S.st.delete(c):S.st.add(c);go()},'s');b.style.setProperty('--c',STC[c]);return b}));
-row('延續主題',topics.map(([k,m])=>fb(m.t,m.days.size+' 天',S.k===k,()=>{S.k=S.k===k?'':k;go()})));
-row('常見個股',ticks.map(([c,m])=>fb(m.n,m.days+' 天',S.tk===c,()=>{S.tk=S.tk===c?'':c;go()})))}
+const TX=Math.max(1,...topics.map(([,m])=>m.days.size));row('延續主題',topics.map(([k,m])=>{const b=fb(m.t,m.days.size+' 天',S.k===k,()=>{S.k=S.k===k?'':k;go()},'tp');b.style.setProperty('--w',m.days.size/TX);return b}));
+row('常見個股',ticks.map(([c,m])=>fb(m.n,m.days+' 天',S.tk===c,()=>{S.tk=S.tk===c?'':c;go()})));
+if(!fl.hasAttribute('data-i')){fl.setAttribute('data-i','1');fl.classList.add('fl-c')}
+const tg=el('button','fx',fl.classList.contains('fl-c')?'展開全部主題與個股 ▾':'收合 ▴');tg.type='button';tg.onclick=()=>{fl.classList.toggle('fl-c');chipsRender()};if(topics.length||ticks.length)fl.appendChild(tg)}
 function hl(txt,term){const f=document.createDocumentFragment();const s=String(txt||'');if(!term){f.appendChild(document.createTextNode(s));return f}const lo=s.toLowerCase();let i=0,j;while((j=lo.indexOf(term,i))>-1){f.appendChild(document.createTextNode(s.slice(i,j)));f.appendChild(el('mark','',s.slice(j,j+term.length)));i=j+term.length}f.appendChild(document.createTextNode(s.slice(i)));return f}
 function active(){return S.q||S.st.size||S.k||S.tk}
 function go(){S.q=norm(q.value);qc.hidden=!q.value;chipsRender();
