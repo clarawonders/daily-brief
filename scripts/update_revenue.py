@@ -195,6 +195,7 @@ def update_history():
             for c, v in hist.get(ym, {}).items():
                 d.setdefault(c, v)
     before = {ym: set(d) for ym, d in hist.items()}
+    manual_added = {}
     for src, tag in ((load_mops(hist), "觀測站網頁"), (load_manual(), "手動 CSV")):
         for ym2, d2 in src.items():
             new.setdefault(ym2, {})
@@ -202,6 +203,8 @@ def update_history():
             for c, v in d2.items():
                 if c not in new[ym2] and c not in hist.get(ym2, {}):
                     new[ym2][c] = v; added += 1
+                    if tag == "手動 CSV":
+                        manual_added.setdefault(ym2, set()).add(c)
             print(f"[{tag}] {ym2}：補進 {added} 家（開放資料和已存資料都沒有的）")
             for c, v in hist.get(ym2, {}).items():
                 new[ym2].setdefault(c, v)
@@ -213,18 +216,20 @@ def update_history():
     keep = sorted(hist, key=ym_key)[-16:]          # 只留最近 16 個月，避免檔案越來越大
     hist = {k: hist[k] for k in keep}
     json.dump(hist, open(HIST, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    track_seen(hist, before)
+    track_seen(hist, before, manual_added)
     return hist
 
-def track_seen(hist, before):
-    """記下每家公司第一次出現的日期。第一次建立時，已在名單裡的公司日期留空（不知道哪天公布），只有之後新出現的才記今天。"""
+def track_seen(hist, before, unknown=None):
+    """記下每家公司第一次出現的日期。第一次建立時，已在名單裡的公司日期留空（不知道哪天公布），只有之後新出現的才記今天。
+    手動 CSV 補進來的公司也留空：一個檔案可能包含好幾天公布的公司，不能當作「今天才公布」。"""
+    unknown = unknown or {}
     seen = json.load(open(SEEN, encoding="utf-8")) if os.path.exists(SEEN) else {}
     for ym, d in hist.items():
         if ym not in seen:
             seen[ym] = {c: "" for c in before.get(ym, ())}
         for c in d:
             if c not in seen[ym]:
-                seen[ym][c] = TODAY
+                seen[ym][c] = "" if c in unknown.get(ym, ()) else TODAY
     seen = {k: seen[k] for k in hist}
     json.dump(seen, open(SEEN, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     n = sum(1 for v in seen[sorted(hist, key=ym_key)[-1]].values() if v == TODAY)
