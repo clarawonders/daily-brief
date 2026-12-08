@@ -187,6 +187,7 @@ a.ev:hover{transform:translateY(-1px);border-color:var(--ac);border-left-color:v
 .rr .rd{text-decoration:none;color:inherit}
 .rr p{margin:0 0 6px;font-size:13.5px;color:var(--mu)}
 .rev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0;font-size:14px}
+.rs{flex-basis:100%;margin-left:36px;font-size:12.5px;color:var(--mu)}.rs mark{font-size:inherit}.rn{margin:10px 4px 0;font-size:12px;color:var(--mu)}
 .rev code{font:700 12px var(--mono);color:var(--sd)}
 .rev a{color:inherit;text-decoration:none}.rev a:hover{text-decoration:underline}
 .kb{font-size:11.5px;padding:0 8px;border-radius:6px;color:var(--mu)}
@@ -270,7 +271,7 @@ const DAYS=[
  summary:'台股 12/07 重挫 2,077 點收 38,886、特斯拉與 SpaceX 終止合併談判、崇越研華威剛創意 11 月營收創高、輝達重審出貨與 NSA 要求暫停研究等 10 大事件；查證 4、修正 3、待查 3。輝達「重審台灣出貨」（廠商否認並存）、Anthropic 跌幅歸因 NSA、金居台燿案（非新案）與安碁「歷史新高」經查核修正。',
  groups:[{n:'封測',s:1},{n:'半導體材料',s:1},{n:'資安／PQC',s:1},{n:'記憶體',s:0},{n:'AI 伺服器／電源',s:-1},{n:'晶圓代工',s:-1}],
  focus:['崇越 5434','力成 6239','研華 2395','威剛 3260','創意 3443','怡利電 2497'],
- events:[{id:'E01',t:'台股重挫 2,077 點',k:'taiex',c:'查證'},{id:'E02',t:'輝達重審出貨？',k:'nvidia-compliance',c:'修正'},{id:'E03',t:'特斯拉×SpaceX 終止合併',k:'tesla-spacex',c:'查證'},{id:'E04',t:'崇越 11 月營收創高',k:'revenue',c:'查證'},{id:'E05',t:'Meta Muse、股價 +3.98%',k:'meta',c:'待查'},{id:'E06',t:'封測三雄營收',k:'osat',c:'待查'},{id:'E07',t:'NSA 要求、Anthropic −8.19%',k:'pqc',c:'修正'},{id:'E08',t:'TrendForce SSD／NAND',k:'memory',c:'待查'},{id:'E09',t:'金居台燿竊技術案',k:'copper-leak',c:'修正'},{id:'E10',t:'Fed 12/09、美股 23/5',k:'macro',c:'查證'}]},
+ events:[{id:'E01',t:'台股重挫 2,077 點',k:'taiex',c:'查證',s:'台積電 2330、台達電 2308、鴻海 2317、廣達 2382、輝達'},{id:'E02',t:'輝達重審出貨？',k:'nvidia-compliance',c:'修正',s:'輝達、鴻海 2317、華碩 2357、廣達 2382、仁寶 2324、緯穎 6669'},{id:'E03',t:'特斯拉×SpaceX 終止合併',k:'tesla-spacex',c:'查證',s:'特斯拉、SpaceX'},{id:'E04',t:'崇越 11 月營收創高',k:'revenue',c:'查證',s:'崇越 5434、中砂 1560'},{id:'E05',t:'Meta Muse、股價 +3.98%',k:'meta',c:'待查',s:'Meta'},{id:'E06',t:'封測三雄營收',k:'osat',c:'待查',s:'力成 6239、京元電 2449、矽格 6257、欣銓 3264'},{id:'E07',t:'NSA 要求、Anthropic −8.19%',k:'pqc',c:'修正',s:'Anthropic、力旺 3529、中華電 2412、安碁資訊 6690、Google、輝達、美光、特斯拉'},{id:'E08',t:'TrendForce SSD／NAND',k:'memory',c:'待查',s:'旺宏 2337、威剛 3260、神盾 6462、美光'},{id:'E09',t:'金居台燿竊技術案',k:'copper-leak',c:'修正',s:'台燿 6274、金居 8309、台光電 2383、輝達'},{id:'E10',t:'Fed 12/09、美股 23/5',k:'macro',c:'查證'}]},
 {d:'2026-12-07',w:'週一',title:'盤前決策儀表板',url:'2026-12-07.html',
  mkt:[{n:'加權指數 12/04',v:'40,963',p:-2.57},{n:'費半 12/04',p:-6.40,x:'沿用上週五收盤'},{n:'鴻海 11 月營收',v:'1.26 兆',p:49.33,x:'年增'},{n:'華邦電 11 月營收',v:'305 億',p:253.67,x:'年增'},{n:'南亞科 11 月營收',v:'473 億',p:365.4,x:'年增'}],
  mktNote:'美股沿用 12/04 收盤；週日晚間 23/5 夜盤剛開通，台股今天開盤。',
@@ -279,7 +280,7 @@ const DAYS=[
  summary:'司法部長稱輝達無犯罪證據（調查持續）、華碩仁寶否認輝達要求暫停出貨、鴻海 11 月年增 49%、華邦電宇瞻南亞科營收創高、美股 23/5 夜盤開通等 10 大事件；查證 5、修正 5。Fed 決議日（美東 12/09，非 12/10）、OpenAI 的 Jalapeño 晶片（8 月已公布）與「完成 PQC 遷移」（實為加速）經查核修正。',
  groups:[{n:'記憶體',s:2},{n:'IC設計／ASIC',s:1},{n:'矽光子／CPO',s:1},{n:'資安／PQC',s:1},{n:'AI 伺服器組裝',s:0}],
  focus:['華邦電 2344','鴻海 2317','宇瞻 8271','南亞科 2408','華碩 2357','仁寶 2324'],
- events:[{id:'E01',t:'輝達 10-Q／內控風波',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'華碩仁寶否認停出貨',k:'export',c:'修正'},{id:'E03',t:'司法部長：沒有犯罪證據',k:'nvidia-compliance',c:'修正'},{id:'E04',t:'美股 23/5 夜盤開通',k:'overnight',c:'查證'},{id:'E05',t:'川普喊降息／Fed 決議',k:'macro',c:'修正'},{id:'E06',t:'台積電亞利桑那動土',k:'tsmc',c:'查證'},{id:'E07',t:'OpenAI 營收停滯',k:'openai',c:'修正'},{id:'E08',t:'華邦電宇瞻南亞科營收',k:'memory',c:'查證'},{id:'E09',t:'鴻海前 11 月破 10 兆',k:'foxconn',c:'查證'},{id:'E10',t:'AI 加密弱點／PQC',k:'pqc',c:'修正'}]},
+ events:[{id:'E01',t:'輝達 10-Q／內控風波',k:'nvidia-compliance',c:'查證',s:'鴻海 2317、台積電 2330、廣達 2382、緯穎 6669、輝達'},{id:'E02',t:'華碩仁寶否認停出貨',k:'export',c:'修正',s:'仁寶 2324、華碩 2357、輝達、技嘉 2376、緯創 3231'},{id:'E03',t:'司法部長：沒有犯罪證據',k:'nvidia-compliance',c:'修正',s:'輝達'},{id:'E04',t:'美股 23/5 夜盤開通',k:'overnight',c:'查證'},{id:'E05',t:'川普喊降息／Fed 決議',k:'macro',c:'修正'},{id:'E06',t:'台積電亞利桑那動土',k:'tsmc',c:'查證',s:'台積電 2330'},{id:'E07',t:'OpenAI 營收停滯',k:'openai',c:'修正',s:'OpenAI、聯發科 2454、神盾 6462、創意 3443、博通'},{id:'E08',t:'華邦電宇瞻南亞科營收',k:'memory',c:'查證',s:'華邦電 2344、南亞科 2408、宇瞻 8271、創見 2451'},{id:'E09',t:'鴻海前 11 月破 10 兆',k:'foxconn',c:'查證',s:'鴻海 2317、廣達 2382、緯穎 6669'},{id:'E10',t:'AI 加密弱點／PQC',k:'pqc',c:'修正',s:'零壹 3029、安碁資訊 6690、博磊 3581、Anthropic、OpenAI、資通 2471、Google'}]},
 {d:'2026-12-06',w:'週日',title:'盤前決策儀表板',url:'2026-12-06.html',
  mkt:[{n:'加權指數 12/04',v:'40,963',p:-2.57},{n:'費半 12/04',p:-6.40,x:'週末無新交易'},{n:'鴻海 11 月營收',v:'1.26 兆',p:49.33,x:'年增'},{n:'華邦電 11 月營收',v:'305 億',p:253.67,x:'年增'},{n:'大立光 11 月營收',v:'49.79 億',p:-6.28,x:'年減'}],
  mktNote:'美股沿用 12/04 收盤；下一個台股交易日 12/07（一）。',
@@ -288,7 +289,7 @@ const DAYS=[
  summary:'鴻海前 11 月營收破 10 兆、台積電「沒有多餘晶圓」、仁寶華碩暫停部分 AI 伺服器出貨、神盾併創星、記憶體現貨 3 週跌 2 成等 10 大事件；查證 7、修正 2、待查 1。出貨暫停的原因（東南亞等 5 國授權新規，非台灣境內審查）與「DRAM 合約價季增 24.5%」（實為產業營收季增）經查核修正。',
  groups:[{n:'晶圓代工',s:1},{n:'ASIC／IP',s:1},{n:'載板／CCL',s:1},{n:'記憶體',s:-1},{n:'AI 伺服器組裝',s:-1},{n:'光學鏡頭',s:-1}],
  focus:['鴻海 2317','台積電 2330','神盾 6462','華邦電 2344','大立光 3008','仁寶 2324'],
- events:[{id:'E01',t:'輝達 10-Q／費半重挫',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'仁寶華碩暫停出貨',k:'export',c:'修正'},{id:'E03',t:'台積電：沒有多餘晶圓',k:'tsmc',c:'查證'},{id:'E04',t:'鴻海前 11 月破 10 兆',k:'foxconn',c:'查證'},{id:'E05',t:'美光桃園調解',k:'micron',c:'查證'},{id:'E06',t:'神盾併創星 95%',k:'egis',c:'查證'},{id:'E07',t:'鴻海租華亞廠房',k:'foxconn',c:'查證'},{id:'E08',t:'記憶體現貨 3 週跌 2 成',k:'memory',c:'修正'},{id:'E09',t:'鍺交期／ABF 缺口',k:'abf',c:'待查'},{id:'E10',t:'OpenAI 低於目標',k:'openai',c:'查證'}]},
+ events:[{id:'E01',t:'輝達 10-Q／費半重挫',k:'nvidia-compliance',c:'查證',s:'台積電 2330、鴻海 2317、廣達 2382、輝達'},{id:'E02',t:'仁寶華碩暫停出貨',k:'export',c:'修正',s:'仁寶 2324、華碩 2357、輝達、鴻海 2317、廣達 2382、台積電 2330'},{id:'E03',t:'台積電：沒有多餘晶圓',k:'tsmc',c:'查證',s:'台積電 2330、致茂 2360、辛耘 3583、日月光投控 3711、AMD、蘋果、博通'},{id:'E04',t:'鴻海前 11 月破 10 兆',k:'foxconn',c:'查證',s:'鴻海 2317'},{id:'E05',t:'美光桃園調解',k:'micron',c:'查證',s:'華邦電 2344、南亞科 2408、美光'},{id:'E06',t:'神盾併創星 95%',k:'egis',c:'查證',s:'神盾 6462、安國 8054'},{id:'E07',t:'鴻海租華亞廠房',k:'foxconn',c:'查證',s:'鴻海 2317、鈺德 3050'},{id:'E08',t:'記憶體現貨 3 週跌 2 成',k:'memory',c:'修正',s:'創見 2451、威剛 3260、華邦電 2344、南亞科 2408、十銓 4967'},{id:'E09',t:'鍺交期／ABF 缺口',k:'abf',c:'待查',s:'欣興 3037、景碩 3189、南電 8046'},{id:'E10',t:'OpenAI 低於目標',k:'openai',c:'查證',s:'廣達 2382、緯創 3231、OpenAI'}]},
 {d:'2026-12-05',w:'週六',title:'盤前決策儀表板',url:'2026-12-05.html',
  mkt:[{n:'加權指數 12/04',v:'40,963',p:-2.57},{n:'費半 12/04',p:-6.40,x:'AI 晶片賣壓'},{n:'輝達 NVDA',p:-7.81,x:'10-Q 延遲'},{n:'那指 12/04',v:'24,187',p:-2.4},{n:'10 年期美債',v:'5.01%',x:'非農後回落'}],
  mktNote:'12/04 收盤靜態數據；下一個台股交易日 12/07（一）。',
@@ -301,7 +302,7 @@ const DAYS=[
   summary:'10 catalysts incl. Nvidia\'s delayed 10-Q and material weakness, OpenAI missing revenue targets, negative US payrolls, a PQC security-stock rally and TSMC US investment at $265bn; 6 verified, 3 corrected, 1 unchecked. TSMC\'s close (actually NT$2,260), the date of the security-stock jump and Anthropic\'s "confirmed" index entry were corrected.',
   focus:['Winbond 2344','Chunghwa Security 7765','Zero One 3029','ASE 3711','TSMC 2330','Egis 6462'],
   ev:{E01:'Nvidia 10-Q / material weakness',E02:'OpenAI revenue miss',E03:'Payrolls −6,000',E04:'PQC / security rally',E05:'Anthropic Nasdaq-100',E06:'ASE unit NT$115.8bn',E07:'Micron Taoyuan mediation',E08:'ABF gap / MLCC prices',E09:'TSMC $265bn US',E10:'Winbond revenue / Egis deal'}},
- events:[{id:'E01',t:'輝達 10-Q／內控缺陷',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'OpenAI 營收未達標',k:'openai',c:'查證'},{id:'E03',t:'非農 −6,000',k:'macro',c:'查證'},{id:'E04',t:'PQC／資安股漲停',k:'pqc',c:'修正'},{id:'E05',t:'Anthropic 進 Nasdaq-100',k:'anthropic',c:'修正'},{id:'E06',t:'福雷 1,158 億',k:'ase',c:'查證'},{id:'E07',t:'美光桃園調解',k:'micron',c:'查證'},{id:'E08',t:'ABF 缺口／MLCC',k:'mlcc',c:'待查'},{id:'E09',t:'台積電美國 2,650 億',k:'tsmc',c:'修正'},{id:'E10',t:'華邦電營收／神盾併購',k:'memory',c:'查證'}]},
+ events:[{id:'E01',t:'輝達 10-Q／內控缺陷',k:'nvidia-compliance',c:'查證',s:'輝達、鴻海 2317、台積電 2330、廣達 2382、緯穎 6669、超微'},{id:'E02',t:'OpenAI 營收未達標',k:'openai',c:'查證',s:'OpenAI、廣達 2382、奇鋐 3017、緯創 3231'},{id:'E03',t:'非農 −6,000',k:'macro',c:'查證'},{id:'E04',t:'PQC／資安股漲停',k:'pqc',c:'修正',s:'零壹 3029、安碁資訊 6690、中華資安 7765、Anthropic、OpenAI、亞馬遜、微軟'},{id:'E05',t:'Anthropic 進 Nasdaq-100',k:'anthropic',c:'修正',s:'Anthropic、OpenAI'},{id:'E06',t:'福雷 1,158 億',k:'ase',c:'查證',s:'日月光投控 3711'},{id:'E07',t:'美光桃園調解',k:'micron',c:'查證',s:'華邦電 2344、南亞科 2408、美光'},{id:'E08',t:'ABF 缺口／MLCC',k:'mlcc',c:'待查',s:'國巨 2327、華新科 2492、欣興 3037、景碩 3189、南電 8046'},{id:'E09',t:'台積電美國 2,650 億',k:'tsmc',c:'修正',s:'台積電 2330、AMD、蘋果'},{id:'E10',t:'華邦電營收／神盾併購',k:'memory',c:'查證',s:'華邦電 2344、神盾 6462、聯亞 3081'}]},
 {d:'2026-12-04',w:'週五',title:'盤前決策儀表板',url:'2026-12-04.html',
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-04-wordcloud.html'},{t:'🔗 供應鏈關係圖',u:'2026-12-04-chain.html'},{t:'🌙 盤後資金地圖',u:'2026-12-04-close.html'}],
  summary:'南亞科營收連 13 月新高、三星電機拒降價帶動被動元件漲停、台達電漲停、美光升評與費半重回萬點等 10 大事件；查證 4、修正 4、待查 2。PQC「AI 破解加密」與特斯拉「取消 AI4.5」經查核修正。主軸：被動元件、高階 CCL、記憶體與測試介面。',
@@ -312,25 +313,25 @@ const DAYS=[
   focus:['Nanya Tech 2408','Delta 2308','ITEQ 6213','Walsin Tech 2492','CHPT 6510','eMemory 3529'],
   ev:{E01:'Nanya Tech Nov revenue',E02:'Passives limit-up wave',E03:'Delta limit-up',E04:'Micron upgrade / SOX 10k',E05:'CHPT Nov revenue',E06:'Quantum / PQC security',E07:'Huang Senate hearing',E08:'CCL / glass fabric limit-ups',E09:'KYC / Taoyuan fab',E10:'Tesla AI4.5 / Nscale'}},
  
- events:[{id:'E01',t:'南亞科 11 月營收',k:'memory',c:'查證'},{id:'E02',t:'被動元件漲停潮',k:'mlcc',c:'查證'},{id:'E03',t:'台達電漲停',k:'delta-power',c:'查證'},{id:'E04',t:'美光升評／費半萬點',k:'micron',c:'查證'},{id:'E05',t:'精測 11 月營收',k:'test-interface',c:'待查'},{id:'E06',t:'量子／PQC 資安',k:'pqc',c:'修正'},{id:'E07',t:'黃仁勳參院聽證',k:'nvidia-compliance',c:'修正'},{id:'E08',t:'CCL／玻纖布漲停',k:'glass-cloth',c:'修正'},{id:'E09',t:'KYC／桃園廠',k:'kyc',c:'待查'},{id:'E10',t:'特斯拉 AI4.5／Nscale',k:'tesla-ai',c:'修正'}]},
+ events:[{id:'E01',t:'南亞科 11 月營收',k:'memory',c:'查證',s:'南亞科 2408、華邦電 2344'},{id:'E02',t:'被動元件漲停潮',k:'mlcc',c:'查證',s:'華新科 2492、禾伸堂 3026、信昌電 6173、國巨 2327'},{id:'E03',t:'台達電漲停',k:'delta-power',c:'查證',s:'台達電 2308、奇鋐 3017、雙鴻 3324'},{id:'E04',t:'美光升評／費半萬點',k:'micron',c:'查證',s:'美光、南亞科 2408、威剛 3260、群聯 8299'},{id:'E05',t:'精測 11 月營收',k:'test-interface',c:'待查',s:'旺矽 6223、精測 6510、穎崴 6515'},{id:'E06',t:'量子／PQC 資安',k:'pqc',c:'修正',s:'力旺 3529、Anthropic、華星光 4979、OpenAI、Google'},{id:'E07',t:'黃仁勳參院聽證',k:'nvidia-compliance',c:'修正',s:'鴻海 2317、廣達 2382、AMD、Marvell、輝達'},{id:'E08',t:'CCL／玻纖布漲停',k:'glass-cloth',c:'修正',s:'聯茂 6213、南亞 1303、富喬 1815、台光電 2383、台燿 6274、南電 8046、金居 8309'},{id:'E09',t:'KYC／桃園廠',k:'kyc',c:'待查',s:'美光'},{id:'E10',t:'特斯拉 AI4.5／Nscale',k:'tesla-ai',c:'修正',s:'特斯拉、Intel'}]},
 {d:'2026-12-03',w:'週四',title:'盤前決策儀表板',url:'2026-12-03.html',
  extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-03-wordcloud.html'}],
  summary:'黃仁勳聽證坦承知悉晶片轉運、SpaceX 太空算力、Marvell 轉向乙太網、正文法說、高力前三季等 10 大事件；查證 3、修正 4、待查 3。主軸：光通訊、太空離網能源、長約個股。',
  groups:[{n:'光通訊／CPO',s:3},{n:'太空算力／綠能',s:2},{n:'ASIC／先進封裝',s:2},{n:'記憶體',s:0},{n:'消費電子／PA',s:-1},{n:'總經／利率',s:-1},{n:'伺服器／合規',s:-1}],
  focus:['高力 8996','正文 4906','鴻海 2317','群聯 8299','印能 7734'],
- events:[{id:'E01',t:'黃仁勳眾院聽證',k:'nvidia-compliance',c:'查證'},{id:'E02',t:'Terafab／Intel 14A',k:'terafab',c:'修正'},{id:'E03',t:'SpaceX×NVIDIA 太空算力',k:'spacex',c:'修正'},{id:'E04',t:'美 ADP 就業',k:'us-macro',c:'修正'},{id:'E05',t:'記憶體分化',k:'memory',c:'待查'},{id:'E06',t:'AWS Trainium3SR',k:'trainium',c:'待查'},{id:'E07',t:'Marvell 轉向乙太網',k:'marvell',c:'查證'},{id:'E08',t:'ABF／InP 缺口',k:'abf',c:'待查'},{id:'E09',t:'正文法說',k:'gemtek',c:'修正'},{id:'E10',t:'高力前三季',k:'kaori',c:'查證'}]},
+ events:[{id:'E01',t:'黃仁勳眾院聽證',k:'nvidia-compliance',c:'查證',s:'輝達'},{id:'E02',t:'Terafab／Intel 14A',k:'terafab',c:'修正',s:'SpaceX、英特爾、台積電 2330'},{id:'E03',t:'SpaceX×NVIDIA 太空算力',k:'spacex',c:'修正',s:'鴻海 2317、台光電 2383、NVIDIA、SpaceX、Bloom Energy'},{id:'E04',t:'美 ADP 就業',k:'us-macro',c:'修正'},{id:'E05',t:'記憶體分化',k:'memory',c:'待查',s:'群聯 8299、晶豪科 3006、美光'},{id:'E06',t:'AWS Trainium3SR',k:'trainium',c:'待查',s:'台積電 2330、Google'},{id:'E07',t:'Marvell 轉向乙太網',k:'marvell',c:'查證',s:'Marvell'},{id:'E08',t:'ABF／InP 缺口',k:'abf',c:'待查'},{id:'E09',t:'正文法說',k:'gemtek',c:'修正'},{id:'E10',t:'高力前三季',k:'kaori',c:'查證',s:'SpaceX'}]},
 {d:'2026-12-02',w:'週三',title:'盤前決策儀表板',url:'2026-12-02.html',
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-02-wordcloud.html'}],
  summary:'Marvell 財報與併購、SpaceX 燃料電池、玻纖布漲價、日月光 CPO 等 10 大事件；3 則已查核，其餘標註待查。',
  groups:[{n:'光通訊／CPO',s:3},{n:'CCL／玻纖',s:2},{n:'測試／封測',s:2},{n:'電力／散熱',s:1},{n:'記憶體',s:1},{n:'伺服器／合規',s:-1}],
  focus:['日月光投控 3711','高力 8996','富喬 1815','台光電 2383','旺矽 6223'],
- events:[{id:'E01',t:'Marvell 財報與併購',k:'marvell',c:'修正'},{id:'E02',t:'SpaceX 燃料電池',k:'spacex',c:'修正'},{id:'E03',t:'玻纖布漲價',k:'glass-cloth',c:'待查'},{id:'E04',t:'NVIDIA 美製與太空算力',k:'nvidia-us',c:'待查'},{id:'E05',t:'亞馬遜 Trainium3SR',k:'trainium',c:'待查'},{id:'E06',t:'日月光 CPO 擴產',k:'ase-cpo',c:'待查'},{id:'E07',t:'探針卡三雄',k:'test-interface',c:'待查'},{id:'E08',t:'長鑫／HBM 漲價',k:'memory',c:'待查'},{id:'E09',t:'Credo 財報',k:'credo',c:'查證'},{id:'E10',t:'聽證與 GB300 上海',k:'nvidia-compliance',c:'待查'}]},
+ events:[{id:'E01',t:'Marvell 財報與併購',k:'marvell',c:'修正',s:'Lumentum、聯亞 3081、華星光 4979、日月光投控 3711'},{id:'E02',t:'SpaceX 燃料電池',k:'spacex',c:'修正',s:'SpaceX、Bloom Energy'},{id:'E03',t:'玻纖布漲價',k:'glass-cloth',c:'待查',s:'富喬 1815'},{id:'E04',t:'NVIDIA 美製與太空算力',k:'nvidia-us',c:'待查',s:'台光電 2383、鴻海 2317、台積電 2330、緯創 3231、SpaceX、NVIDIA'},{id:'E05',t:'亞馬遜 Trainium3SR',k:'trainium',c:'待查',s:'亞馬遜'},{id:'E06',t:'日月光 CPO 擴產',k:'ase-cpo',c:'待查',s:'矽格 6257、日月光投控 3711'},{id:'E07',t:'探針卡三雄',k:'test-interface',c:'待查',s:'精測 6510、旺矽 6223、穎崴 6515'},{id:'E08',t:'長鑫／HBM 漲價',k:'memory',c:'待查',s:'華邦電 2344、南亞科 2408、威剛 3260、美光'},{id:'E09',t:'Credo 財報',k:'credo',c:'查證'},{id:'E10',t:'聽證與 GB300 上海',k:'nvidia-compliance',c:'待查',s:'技嘉 2376'}]},
 {d:'2026-12-01',w:'週二',title:'盤前決策儀表板',url:'2026-12-01.html',
  extra:[{t:'📊 熱門產業關鍵字文字雲',u:'2026-12-01-wordcloud.html'}],
  summary:'10 大催化事件、族群熱力圖、事件 × 族群矩陣、觀察清單與日程查核，附風險監控。',
  groups:[{n:'代工／ASIC／封測',s:4},{n:'MLCC／ABF',s:2},{n:'燃料電池／電力',s:1},{n:'記憶體',s:1},{n:'伺服器／連接',s:-1}],
  focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454'],
- events:[{id:'E01',t:'SpaceX 燃料電池',k:'spacex',c:'修正'},{id:'E02',t:'亞馬遜 Trainium 外銷',k:'trainium',c:'修正'},{id:'E03',t:'Anthropic 收漲',k:'anthropic',c:'查證'},{id:'E04',t:'NVIDIA 出口管制合規',k:'nvidia-compliance',c:'修正'},{id:'E05',t:'美光 DRAM 供需',k:'memory',c:'修正'},{id:'E06',t:'三星調產／台積電德州',k:'tsmc-texas',c:'查證'},{id:'E07',t:'三星電機 MLCC 議價',k:'mlcc',c:'查證'},{id:'E08',t:'ABF 載板瓶頸',k:'abf',c:'查證'},{id:'E09',t:'聯發科聯貸',k:'mediatek',c:'查證'},{id:'E10',t:'弘塑／精測法說',k:'test-interface',c:'修正'}]}
+ events:[{id:'E01',t:'SpaceX 燃料電池',k:'spacex',c:'修正',s:'台達電 2308、SpaceX、Bloom Energy'},{id:'E02',t:'亞馬遜 Trainium 外銷',k:'trainium',c:'修正',s:'台積電 2330、亞馬遜'},{id:'E03',t:'Anthropic 收漲',k:'anthropic',c:'查證',s:'Anthropic'},{id:'E04',t:'NVIDIA 出口管制合規',k:'nvidia-compliance',c:'修正',s:'鴻海 2317、廣達 2382、緯穎 6669、輝達、NVIDIA、Intel'},{id:'E05',t:'美光 DRAM 供需',k:'memory',c:'修正',s:'華邦電 2344、南亞科 2408、威剛 3260、群聯 8299、美光'},{id:'E06',t:'三星調產／台積電德州',k:'tsmc-texas',c:'查證',s:'台積電 2330'},{id:'E07',t:'三星電機 MLCC 議價',k:'mlcc',c:'查證',s:'國巨 2327、華新科 2492、蘋果'},{id:'E08',t:'ABF 載板瓶頸',k:'abf',c:'查證',s:'欣興 3037、景碩 3189、南電 8046'},{id:'E09',t:'聯發科聯貸',k:'mediatek',c:'查證',s:'聯發科 2454、Google'},{id:'E10',t:'弘塑／精測法說',k:'test-interface',c:'修正',s:'精測 6510、致茂 2360、日月光投控 3711'}]}
 ];
 const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);
 const R=document.documentElement,btn=document.getElementById('th'),lgb=document.getElementById('lg');
@@ -381,7 +382,8 @@ const TM={};rows.forEach(r=>(r.focus||[]).forEach(z=>{const c=code(z);(TM[c]||(T
 const ticks=Object.entries(TM).filter(([,m])=>m.days>1).sort((a,b)=>b[1].days-a[1].days).slice(0,10);
 function row(lab,items){if(!items.length)return;const r=el('div','fr');r.appendChild(el('small','',lab));const w=el('div');items.forEach(b=>w.appendChild(b));r.appendChild(w);fl.appendChild(r)}
 function fb(txt,n,on,fn,cls){const b=el('button','fb'+(cls?' '+cls:''),txt);b.type='button';if(n!=null)b.appendChild(el('em','',String(n)));b.setAttribute('aria-pressed',on?'true':'false');b.onclick=fn;return b}
-function chipsRender(){fl.textContent='';const all=rows.flatMap(r=>r.events||[]),sc=cnt(all);
+function evTxt(e){return norm(e.t+' '+e.k+' '+e.id+' '+(e.s||''))}
+function chipsRender(){fl.textContent='';const all=rows.flatMap(r=>(r.events||[]).filter(e=>(!S.q||evTxt(e).includes(S.q))&&(!S.k||e.k===S.k)&&(!S.tk||(e.s||'').includes(S.tk)))),sc=cnt(all);
 row('查核',['查證','修正','待查'].map(c=>{const b=fb(c,sc[c],S.st.has(c),()=>{S.st.has(c)?S.st.delete(c):S.st.add(c);go()},'s');b.style.setProperty('--c',STC[c]);return b}));
 row('延續主題',topics.map(([k,m])=>fb(m.t,m.days.size+' 天',S.k===k,()=>{S.k=S.k===k?'':k;go()})));
 row('常見個股',ticks.map(([c,m])=>fb(m.n,m.days+' 天',S.tk===c,()=>{S.tk=S.tk===c?'':c;go()})))}
@@ -393,7 +395,7 @@ const on=active();res.hidden=!on;res.textContent='';if(!on)return;
 const evOnly=S.st.size||S.k;let nd=0,ne=0;const out=[];
 rows.forEach(r=>{if(S.tk&&!(r.focus||[]).some(z=>code(z)===S.tk))return;
 const dayTxt=norm([r.summary,r.title,(r.focus||[]).join(' '),(r.groups||[]).map(g=>g.n).join(' ')].join(' '));
-const evs=(r.events||[]).filter(e=>(!S.st.size||S.st.has(e.c))&&(!S.k||e.k===S.k)&&(!S.q||norm(e.t+' '+e.k+' '+e.id).includes(S.q)));
+const evs=(r.events||[]).filter(e=>(!S.st.size||S.st.has(e.c))&&(!S.k||e.k===S.k)&&(!S.q||evTxt(e).includes(S.q))&&(!S.tk||(e.s||'').includes(S.tk)));
 const dayHit=!S.q||dayTxt.includes(S.q);
 if(evs.length||(dayHit&&!evOnly)){nd++;ne+=evs.length;out.push({r,evs,dayHit:S.q&&dayTxt.includes(S.q)})}});
 const h=el('div','rh');const l=el('span');l.appendChild(document.createTextNode('找到 '));l.appendChild(el('b','',String(nd)));l.appendChild(document.createTextNode(' 天・'));l.appendChild(el('b','',String(ne)));l.appendChild(document.createTextNode(' 則事件'));h.appendChild(l);
@@ -402,8 +404,9 @@ if(!out.length){res.appendChild(el('div','emp','沒有符合的結果，換個�
 out.forEach(({r,evs,dayHit})=>{const it=el('div','rr');const ok=okUrl(r.url);const d=el(ok?'a':'div','rd'+(WE(r.w)?' we':''));if(ok)d.href=r.url;d.appendChild(el('b','',fmt(r.d).slice(5)));d.appendChild(el('i','',r.w||''));it.appendChild(d);
 const m=el('div');if(dayHit&&r.summary&&norm(r.summary).includes(S.q)){const p=el('p');p.appendChild(hl(r.summary,S.q));m.appendChild(p)}const fh=dayHit?(r.focus||[]).concat((r.groups||[]).map(g=>g.n)).filter(z=>norm(z).includes(S.q)):[];if(fh.length){const p=el('p');p.appendChild(document.createTextNode('焦點個股／族群：'));fh.forEach((z,i)=>{if(i)p.appendChild(document.createTextNode('、'));p.appendChild(hl(z,S.q))});m.appendChild(p)}
 evs.forEach(e=>{const v=el('div','rev');v.appendChild(el('code','',e.id));const a=el(ok?'a':'span','');if(ok)a.href=r.url;a.appendChild(hl(e.t,S.q));v.appendChild(a);v.appendChild(stTag(e.c));
+if(S.q&&e.s&&norm(e.s).includes(S.q)&&!norm(e.t).includes(S.q)){const sm=el('small','rs');sm.appendChild(document.createTextNode('提到：'));sm.appendChild(hl(e.s,S.q));v.appendChild(sm)}
 if(e.k&&KM[e.k]&&KM[e.k].days.size>1&&S.k!==e.k){const b=fb('主題 '+KM[e.k].days.size+' 天 →',null,false,()=>{S.k=e.k;go();res.scrollIntoView({block:'nearest'})},'kb');b.removeAttribute('aria-pressed');v.appendChild(b)}m.appendChild(v)});
-it.appendChild(m);res.appendChild(it)})}
+it.appendChild(m);res.appendChild(it)});res.appendChild(el('p','rn','事件旁的查證／修正／待查為各日速覽當天的標示，之後可能已更新，請以該日頁面為準。'))}
 let tmr;q.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(go,120)});
 qc.onclick=()=>{q.value='';go();q.focus()};
 addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q&&!/input|textarea/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();q.focus()}if(e.key==='Escape'&&document.activeElement===q){q.value='';S.st.clear();S.k='';S.tk='';go()}});
