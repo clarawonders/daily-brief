@@ -2,6 +2,7 @@ name: 大盤籌碼自動更新
 on:
   schedule:
     - cron: "30 10 * * 1-5"      # 台北時間 18:30（週一到週五）；休市日抓不到資料會自動略過
+    - cron: "30 12 * * 1-5"      # 台北時間 20:30：補抓，期交所有些資料公布較晚
   workflow_dispatch:
     inputs:
       backfill_days:
