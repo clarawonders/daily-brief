@@ -1,0 +1,33 @@
+name: 大盤籌碼自動更新
+on:
+  schedule:
+    - cron: "30 10 * * 1-5"      # 台北時間 18:30（週一到週五）；休市日抓不到資料會自動略過
+  workflow_dispatch:
+    inputs:
+      backfill_days:
+        description: "往前回補幾個日曆天（第一次建議 730＝2 年，約需 15～20 分鐘；之後留 0）"
+        default: "0"
+permissions:
+  contents: write
+concurrency:
+  group: market-chips
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 抓三大法人與期貨未平倉
+        env:
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
+        run: python scripts/update_market_chips.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/market-chips.json market-chips.js
+          git diff --cached --quiet || (git commit -m "更新大盤籌碼" && git pull --rebase -q && git push)
