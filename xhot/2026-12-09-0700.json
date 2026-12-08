@@ -1,0 +1,996 @@
+{
+"meta": "Grok 三批・63 個帳號（43 個有發文）・收錄 96 則・時間為台北時間",
+"meta_en": "Grok, 3 batches · 63 accounts (43 posted) · 96 posts kept · times in Taipei time",
+"upd": "2026-12-09 07:00",
+"d": [
+{
+"t": "Megaspeed 走私案／出口管制",
+"te": "Megaspeed smuggling case / export controls",
+"n": 10,
+"c": {
+"偏多": 1,
+"中性": 9,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "business",
+"t": "2026-12-09 06:11",
+"v": "中性",
+"x": "美國司法部起訴Megaspeed中國執行長，涉及Nvidia高功率伺服器走私案，最新打擊AI科技出口",
+"xe": "DOJ indicts Megaspeed's Chinese CEO over smuggling of Nvidia high-power servers, the latest blow to AI tech exports",
+"u": "https://x.com/business/status/2130424800766005314"
+},
+{
+"a": "coinbureau",
+"t": "2026-12-09 05:48",
+"v": "偏多",
+"x": "Super Micro跳升4%盤後，稱未受$2.5B Nvidia晶片走私案指控，Megaspeed從未是其客戶",
+"xe": "Super Micro up 4% after hours, says it is not affected by the $2.5B Nvidia chip smuggling charges; Megaspeed never a customer",
+"u": "https://x.com/coinbureau/status/2130419145829458100"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-09 05:09",
+"v": "中性",
+"x": "超微稱已於2025年2月阻止Megaspeed，Megaspeed從未是其客戶，檢方起訴兩名與公司相關人士，他們已離職，超微未被起訴也未為調查對象",
+"xe": "Super Micro says it blocked Megaspeed in Feb 2025 and it was never a customer; two indicted people have left; company not charged nor investigated",
+"u": "https://x.com/wallstengine/status/2130408216295288943"
+},
+{
+"a": "G2AIStack",
+"t": "2026-12-09 03:36",
+"v": "中性",
+"x": "美國指控Megaspeed中國執行長走私$2.5B Nvidia AI伺服器，涉出口管制",
+"xe": "US charges Megaspeed Chinese CEO with smuggling $2.5B of Nvidia AI servers, export-control violation",
+"u": "https://x.com/G2AIStack/status/2130386099822285192"
+},
+{
+"a": "Investingcom",
+"t": "2026-12-09 02:45",
+"v": "中性",
+"x": "Nvidia未試圖阻止政府Megaspeed黑名單，Teter表示曾阻斷幾筆Super Micro交易",
+"xe": "Nvidia did not try to stop the government blacklisting Megaspeed; Teter says it blocked a few Super Micro deals",
+"u": "https://x.com/Investingcom/status/2130373092056662305"
+},
+{
+"a": "DeItaone",
+"t": "2026-12-09 02:33",
+"v": "中性",
+"x": "美國指控中國執行長Shuwei \"Sam\" Shao幫助Megaspeed從Nvidia非法運送AI伺服器至中國，涉案約25億美元；Megaspeed持續下單Nvidia AI伺服器，後續在2025年被Nvidia禁止銷售；SMCI聯合創辦人Wally Liaw先前因25億美元轉售案被起訴並無罪抗辯；Shao未被羈押，司法部表示無證據顯示Jensen Huang違法，Nvidia未被調查，起訴僅為指控",
+"xe": "US charges Chinese CEO Shuwei \"Sam\" Shao with helping Megaspeed illegally ship ~$2.5B of Nvidia AI servers to China; DOJ says no evidence Jensen Huang broke the law, Nvidia not under investigation; indictment is only an allegation",
+"u": "https://x.com/DeItaone/status/2130370244052987942"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 00:38",
+"v": "中性",
+"x": "美國指控中國執行長Shuwei \"Sam\" Shao幫助Megaspeed從Nvidia非法運送AI伺服器至中國，涉案約25億美元",
+"xe": "US charges Chinese CEO Shao over ~$2.5B Nvidia AI server smuggling via Megaspeed",
+"u": "https://x.com/BullTheoryio/status/2130341338168332734"
+},
+{
+"a": "LIWEI_TWCapital",
+"t": "2026-12-08 23:26",
+"v": "中性",
+"x": "Congress要求NVDA進行複雜全球供應鏈KYC，這讓晶片變成全球最貴可卡因，去年AI貿易不可思議的快速合作現在可能被打斷一年",
+"xe": "Congress wants Nvidia to run complex global supply-chain KYC, turning chips into \"the world's most expensive cocaine\"; last year's fast AI trade may be interrupted for a year",
+"u": "https://x.com/LIWEI_TWCapital/status/2130323210784891240"
+},
+{
+"a": "Alisvolatprop12",
+"t": "2026-12-08 23:05",
+"v": "中性",
+"x": "中國公司與Megaspeed及軍方有關，涉25億美元AI伺服器走私案，Sam Shao為Megaspeed購買並安排運送",
+"xe": "Chinese firm tied to Megaspeed and the military in $2.5B AI server smuggling case; Sam Shao bought and arranged shipments",
+"u": "https://x.com/Alisvolatprop12/status/2130317808206831933"
+},
+{
+"a": "G2AIStack",
+"t": "2026-12-08 21:35",
+"v": "中性",
+"x": "Nvidia伺服器賣家轉向美國數據中心，避免出口管制檢查",
+"xe": "Nvidia server sellers shift to US data centers to avoid export-control checks",
+"u": "https://x.com/G2AIStack/status/2130295262157361296"
+},
+{
+"a": "tuolaji2024",
+"t": "2026-12-08 18:44",
+"v": "中性",
+"x": "中國公司與Megaspeed及中國軍方有關，針對英偉達AI晶片走私案，涉及25億美元超微伺服器；Sam Shao為Megaspeed購買並安排運送",
+"xe": "Chinese company linked to Megaspeed and Chinese military in Nvidia chip smuggling case involving $2.5B of Supermicro servers",
+"u": "https://x.com/tuolaji2024/status/2130216848193179806"
+}
+]
+},
+{
+"t": "加密／後量子／Anthropic 禁令",
+"te": "Crypto / post-quantum / Anthropic ban",
+"n": 10,
+"c": {
+"偏多": 0,
+"中性": 4,
+"偏空": 6
+},
+"s": "d",
+"p": [
+{
+"a": "Polymarket",
+"t": "2026-12-09 06:26",
+"v": "中性",
+"x": "22%概率2029前比特幣密碼學被破解",
+"xe": "22% probability Bitcoin cryptography is broken before 2029",
+"u": "https://x.com/Polymarket/status/2130428801272123799"
+},
+{
+"a": "zerohedge",
+"t": "2026-12-09 06:09",
+"v": "偏空",
+"x": "Bitcoin crash on cryptography panic，JPM dumps",
+"xe": "Bitcoin crashes on cryptography panic; JPM dumps",
+"u": "https://x.com/zerohedge/status/2130424435429474465"
+},
+{
+"a": "Investingcom",
+"t": "2026-12-09 04:24",
+"v": "偏空",
+"x": "Anthropic將禁止Claude開發破壞加密技術",
+"xe": "Anthropic to ban Claude from developing encryption-breaking technology",
+"u": "https://x.com/Investingcom/status/2130387450921119837"
+},
+{
+"a": "coinbureau",
+"t": "2026-12-09 02:23",
+"v": "偏空",
+"x": "Anthropic禁止使用Claude開發新破壞加密方式，涵蓋量子後加密與協議",
+"xe": "Anthropic bans Claude from developing new encryption-breaking methods, covering post-quantum cryptography and protocols",
+"u": "https://x.com/coinbureau/status/2130367722752254036"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 02:14",
+"v": "偏空",
+"x": "Anthropic禁止使用Claude開發新方式破壞加密技術",
+"xe": "Anthropic bans using Claude to develop new ways to break encryption",
+"u": "https://x.com/BullTheoryio/status/2130365324721877212"
+},
+{
+"a": "DeItaone",
+"t": "2026-12-09 02:10",
+"v": "中性",
+"x": "Anthropic即日起禁止使用Claude開發新型或改進方法來破壞廣泛使用的加密技術",
+"xe": "Anthropic now bans using Claude to develop new or improved ways to break widely used encryption",
+"u": "https://x.com/DeItaone/status/2130364413530018130"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 02:09",
+"v": "偏空",
+"x": "Anthropic更新政策，禁止Claude開發新破壞加密方式",
+"xe": "Anthropic updates policy to bar Claude from developing new ways to break encryption",
+"u": "https://x.com/KobeissiLetter/status/2130364270420652232"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 01:14",
+"v": "偏空",
+"x": "Anthropic發現橢圓曲線加密弱點，OpenAI複製，時機與Bitcoin崩盤完全吻合",
+"xe": "Anthropic found an elliptic-curve weakness and OpenAI replicated it; timing matches the Bitcoin crash",
+"u": "https://x.com/BullTheoryio/status/2130350302188696007"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-09 00:24",
+"v": "偏空",
+"x": "AI發現橢圓曲線加密弱點加速量子抗性遷移，政府與企業需加速投資",
+"xe": "AI finds elliptic-curve weakness, speeding quantum-resistant migration; governments and firms must invest faster",
+"u": "https://x.com/MelvinInvests/status/2130297116685631525"
+},
+{
+"a": "dmjk001",
+"t": "2026-12-08 20:26",
+"v": "中性",
+"x": "Microsoft呼籲對AI最高危能力開發與使用施加法律限制，包括破解加密能力",
+"xe": "Microsoft calls for legal limits on developing and using the most dangerous AI capabilities, including breaking encryption",
+"u": "https://x.com/dmjk001/status/2130277875161215279"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-08 16:56",
+"v": "中性",
+"x": "NSA警告橢圓曲線加密，AI研究機構提前切換，實際損害顯現，cyber成“所有企業新稅”",
+"xe": "NSA warns on elliptic-curve cryptography; AI labs switched early, real damage visible; cyber becomes an \"all-enterprise tax\"",
+"u": "https://x.com/dons_korea/status/2130225105787855163"
+}
+]
+},
+{
+"t": "SpaceX 解鎖／馬斯克",
+"te": "SpaceX unlock / Musk",
+"n": 8,
+"c": {
+"偏多": 5,
+"中性": 2,
+"偏空": 1
+},
+"s": "u",
+"p": [
+{
+"a": "babybluecream",
+"t": "2026-12-09 06:37",
+"v": "中性",
+"x": "無法合併理由",
+"xe": "Reasons the Tesla–SpaceX merger could not happen",
+"u": "https://x.com/babybluecream/status/2130431476751905059"
+},
+{
+"a": "Kalshi",
+"t": "2026-12-09 06:35",
+"v": "偏多",
+"x": "Elon Musk稱超級智能與機器人將帶來史詩級普遍收入",
+"xe": "Elon Musk says superintelligence and robots will bring epic universal income",
+"u": "https://x.com/Kalshi/status/2130430973804171625"
+},
+{
+"a": "spcxGOD",
+"t": "2026-12-09 06:29",
+"v": "偏多",
+"x": "SpaceX最終180天IPO鎖定期即將結束，$SPCX已突破IPO價135美元(+5.4%)",
+"xe": "SpaceX's final 180-day IPO lock-up ends soon; $SPCX has broken above the $135 IPO price (+5.4%)",
+"u": "https://x.com/spcxGOD/status/2130429672970449182"
+},
+{
+"a": "spcxGOD",
+"t": "2026-12-09 06:29",
+"v": "中性",
+"x": "SpaceX CFO Bret Johnsen在Wells Fargo會議上釋出之前被忽略的數字：某未命名神祕客戶簽下每月11.1億美元AI計算託管合約，於12月1日開始，與Google、Anthropic完全獨立",
+"xe": "SpaceX CFO Bret Johnsen at the Wells Fargo conference revealed a previously overlooked figure: an unnamed customer signed a $1.11B/month AI compute hosting deal starting Dec 1, separate from Google and Anthropic",
+"u": "https://x.com/spcxGOD/status/2130429602078261264"
+},
+{
+"a": "XFreeze",
+"t": "2026-12-09 05:33",
+"v": "中性",
+"x": "Starship Flight 16 12/16 launch NOTAM",
+"xe": "Starship Flight 16 launch NOTAM for Dec 16",
+"u": "https://x.com/XFreeze/status/2130415428610777583"
+},
+{
+"a": "CNBC",
+"t": "2026-12-09 04:53",
+"v": "中性",
+"x": "紐約時報控告Musk的SpaceXSI侵犯版權，涉及AI訓練資料",
+"xe": "New York Times sues Musk's SpaceXAI for copyright infringement over AI training data",
+"u": "https://x.com/CNBC/status/2130405382732296251"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 04:09",
+"v": "偏空",
+"x": "SpaceX員工等解鎖797.6M股權超1000億美元，接近6%流通股，將帶來賣壓",
+"xe": "SpaceX employees await unlock of 797.6M shares worth over $100B, nearly 6% of float; selling pressure expected",
+"u": "https://x.com/BullTheoryio/status/2130394382855721229"
+},
+{
+"a": "XFreeze",
+"t": "2026-12-09 04:03",
+"v": "偏多",
+"x": "Elon目標：所有人享受比億萬富翁更好的生活",
+"xe": "Elon's goal: everyone enjoys a better life than billionaires",
+"u": "https://x.com/XFreeze/status/2130392935531507762"
+},
+{
+"a": "elonmusk",
+"t": "2026-12-09 04:00",
+"v": "偏多",
+"x": "與Grok和Optimus目標一致：每個人活得比今天任何億萬富翁都好",
+"xe": "In line with Grok and Optimus goals: everyone lives better than any billionaire today",
+"u": "https://x.com/elonmusk/status/2130392156548604152"
+},
+{
+"a": "elonmusk",
+"t": "2026-12-09 03:56",
+"v": "偏多",
+"x": "超級智能與機器人帶來普惠收入，每人生活優於任何億萬富翁",
+"xe": "Superintelligence and robots bring universal high income; everyone lives better than any billionaire",
+"u": "https://x.com/elonmusk/status/2130391088187982112"
+},
+{
+"a": "elonmusk",
+"t": "2026-12-09 03:37",
+"v": "中性",
+"x": "Register child for SpaceX shares and benefits from donors like Michael Dell",
+"xe": "Register a child for SpaceX shares and benefit from donors such as Michael Dell",
+"u": "https://x.com/elonmusk/status/2130386278852198891"
+}
+]
+},
+{
+"t": "AI 應用與代理",
+"te": "AI apps & agents",
+"n": 6,
+"c": {
+"偏多": 4,
+"中性": 2,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "Polymarket",
+"t": "2026-12-09 06:09",
+"v": "中性",
+"x": "OpenAI推出Real Estate ChatGPT",
+"xe": "OpenAI launches Real Estate ChatGPT",
+"u": "https://x.com/Polymarket/status/2130424430543216785"
+},
+{
+"a": "a16z",
+"t": "2026-12-09 06:01",
+"v": "偏多",
+"x": "典型公司每月每員工AI支出僅$16，前1%為$10,000；AI應用層擴散仍早期，企業依賴軟體需人力維護與持續性",
+"xe": "Typical company spends only $16/employee/month on AI, top 1% spend $10,000; AI application layer diffusion still early",
+"u": "https://x.com/a16z/status/2130422514472075551"
+},
+{
+"a": "mindmoon_108",
+"t": "2026-12-09 05:55",
+"v": "偏多",
+"x": "Open Router上AI代理生成代幣達人類生成的10倍，2027年可能再增100倍",
+"xe": "AI agents on OpenRouter generate 10x the tokens of humans; could be another 100x in 2027",
+"u": "https://x.com/mindmoon_108/status/2130421004791144488"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-09 05:51",
+"v": "中性",
+"x": "亞馬遜利用AI重寫軟件從Java到Rust，應對內存芯片短缺",
+"xe": "Amazon uses AI to rewrite software from Java to Rust to cope with the memory chip shortage",
+"u": "https://x.com/paurooteri/status/2130419913722593520"
+},
+{
+"a": "theinformation",
+"t": "2026-12-09 05:00",
+"v": "中性",
+"x": "JPMorgan正與AI公司談判，讓Chase卡持有人可直接透過個人AI購物代理支付",
+"xe": "JPMorgan negotiating with AI firms to let Chase cardholders pay via personal AI shopping agents",
+"u": "https://x.com/theinformation/status/2130407109531419032"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-09 04:32",
+"v": "偏多",
+"x": "Muse Ember 1.1大幅改進，編碼與多模態能力提升，成本減半",
+"xe": "Muse Ember 1.1 greatly improved in coding and multimodal ability, cost halved",
+"u": "https://x.com/paurooteri/status/2130400267879457200"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 04:07",
+"v": "偏多",
+"x": "2026研究顯示AI輔助圖形設計，創意與視覺吸引力顯著提升",
+"xe": "2026 study: AI-assisted graphic design clearly improves creativity and visual appeal",
+"u": "https://x.com/KobeissiLetter/status/2130393816998035646"
+},
+{
+"a": "a16z",
+"t": "2026-12-09 04:00",
+"v": "偏多",
+"x": "VC支持企業規模持續擴大，前50大VC支持公司平均估值從2020-2024的148億美元升至2025-2029預期1102億美元",
+"xe": "VC-backed companies keep growing: top-50 average valuation up from $14.8B (2020-24) to an expected $110.2B (2025-29)",
+"u": "https://x.com/a16z/status/2130392002961584259"
+},
+{
+"a": "a16z",
+"t": "2026-12-09 02:30",
+"v": "偏多",
+"x": "AI讓資本更快到位、公司長期私營，VC巨額資金與長持有時間賦予創辦人更多權力與競爭優勢",
+"xe": "AI lets capital arrive faster and companies stay private longer, giving founders more power",
+"u": "https://x.com/a16z/status/2130369326813438305"
+}
+]
+},
+{
+"t": "Lululemon 退出鞋類",
+"te": "Lululemon exits footwear",
+"n": 6,
+"c": {
+"偏多": 1,
+"中性": 0,
+"偏空": 5
+},
+"s": "d",
+"p": [
+{
+"a": "MarketWatch",
+"t": "2026-12-09 06:26",
+"v": "偏空",
+"x": "Lululemon本季開局艱難",
+"xe": "Lululemon's tough start to the quarter",
+"u": "https://x.com/MarketWatch/status/2130428762390974538"
+},
+{
+"a": "Polymarket",
+"t": "2026-12-09 05:57",
+"v": "偏空",
+"x": "LULU股價暴跌7%，下調銷售預估並退出鞋類業務",
+"xe": "LULU stock plunges 7% as it cuts sales outlook and exits footwear",
+"u": "https://x.com/Polymarket/status/2130421507054830054"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 05:45",
+"v": "偏空",
+"x": "Lululemon財報同店銷售-13%並退出鞋類，股價-6%，自高點跌83%",
+"xe": "Lululemon comps -13% and exits footwear; stock -6%, down 83% from peak",
+"u": "https://x.com/KobeissiLetter/status/2130418390858871180"
+},
+{
+"a": "CNBC",
+"t": "2026-12-09 05:41",
+"v": "偏空",
+"x": "Lululemon退出鞋類業務並報告銷售下滑",
+"xe": "Lululemon exits footwear and reports falling sales",
+"u": "https://x.com/CNBC/status/2130417570817692055"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-09 05:17",
+"v": "偏多",
+"x": "LULU 2027上半年退出鞋類業務，增加10億美元回購授權",
+"xe": "LULU to exit footwear in 1H27 and adds a $1B buyback authorization",
+"u": "https://x.com/octopusycc/status/2130411489173684479"
+},
+{
+"a": "Investingcom",
+"t": "2026-12-09 03:41",
+"v": "偏空",
+"x": "Lululemon退出鞋類業務，戰略轉型",
+"xe": "Lululemon exits footwear in strategic shift",
+"u": "https://x.com/Investingcom/status/2130387218900430994"
+}
+]
+},
+{
+"t": "輝達 10-Q／治理與信用",
+"te": "Nvidia 10-Q / governance & credit",
+"n": 6,
+"c": {
+"偏多": 0,
+"中性": 4,
+"偏空": 2
+},
+"s": "d",
+"p": [
+{
+"a": "CNBC",
+"t": "2026-12-09 05:52",
+"v": "中性",
+"x": "NVIDIA信用評級可能成為Jensen Huang醜聞的下一個受害者",
+"xe": "Nvidia credit rating could be the next casualty of the Jensen Huang scandal",
+"u": "https://x.com/CNBC/status/2130412583400181781"
+},
+{
+"a": "MarketWatch",
+"t": "2026-12-09 05:34",
+"v": "偏空",
+"x": "Nvidia股票「政治目標」，自Huang回任以來幾乎抹去所有獲利",
+"xe": "Nvidia stock's \"political target\": has nearly erased all gains since Huang returned",
+"u": "https://x.com/MarketWatch/status/2130415746924589450"
+},
+{
+"a": "pequityresearch",
+"t": "2026-12-09 03:55",
+"v": "中性",
+"x": "PwC考慮辭NVDA審計師，質疑傳聞來源",
+"xe": "PwC reportedly considering resigning as Nvidia auditor; questions the source of the rumor",
+"u": "https://x.com/pequityresearch/status/2130390946118504531"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 02:20",
+"v": "中性",
+"x": "Nvidia在等待10-Q時抹去損失並轉綠",
+"xe": "Nvidia erased its losses and turned green while awaiting its 10-Q",
+"u": "https://x.com/KobeissiLetter/status/2130366976115814450"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 01:54",
+"v": "偏空",
+"x": "Jim Cramer在CNBC對NVIDIA崩潰，稱「仍值得在此大量賣出」",
+"xe": "Jim Cramer on CNBC on the Nvidia slump: \"still worth selling a lot here\"",
+"u": "https://x.com/BullTheoryio/status/2130360492850078025"
+},
+{
+"a": "coinbureau",
+"t": "2026-12-09 01:38",
+"v": "中性",
+"x": "NVIDIA股價$128.80再彈$130，Megaspeed走私案拖累至今仍跌27.2%",
+"xe": "Nvidia at $128.80, bounces to $130; still down 27.2% since the Megaspeed case",
+"u": "https://x.com/coinbureau/status/2130356417483952369"
+}
+]
+},
+{
+"t": "AI 互連／光通訊",
+"te": "AI interconnect / optical",
+"n": 5,
+"c": {
+"偏多": 3,
+"中性": 2,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "CNBC",
+"t": "2026-12-09 06:01",
+"v": "中性",
+"x": "Mad Money今晚將專訪Marvell科技CEO",
+"xe": "Mad Money interviews Marvell's CEO tonight",
+"u": "https://x.com/CNBC/status/2130422428509573288"
+},
+{
+"a": "InvestingVisual",
+"t": "2026-12-09 02:21",
+"v": "偏多",
+"x": "Marvell正成為全堆疊AI連通性玩家，近期賣壓後估值合理",
+"xe": "Marvell becoming a full-stack AI connectivity player; valuation reasonable after the recent selloff",
+"u": "https://x.com/InvestingVisual/status/2130367052376396067"
+},
+{
+"a": "carrioresearch",
+"t": "2026-12-09 01:01",
+"v": "中性",
+"x": "Credo在AEC領域深耕，$CRDO已出貨約100萬個AEC單位，Q2 FY27營收5402百萬美元(+101.5% YoY)，Q3指引650百萬美元；非AEC營收從1.55億美元升至17.5億美元（兩年）；$CRDO已以13億美元現金收購DustPhotonics，ZeroFlap光學預計Q4 FY27達10億美元規模，OmniConnect目標FY28 10億美元年營收率；與Marvell兩邊競爭實在，Marvell進入AEC但$CRDO在光學領域已先發制人",
+"xe": "Credo deep in AEC: ~1M AEC units shipped, Q2 FY27 revenue +101.5% YoY; acquired DustPhotonics for $1.3B in cash",
+"u": "https://x.com/carrioresearch/status/2130347081554600367"
+},
+{
+"a": "QQ_Timmy",
+"t": "2026-12-09 00:02",
+"v": "偏多",
+"x": "Marvell推出800G/1.6T Active Electrical Cable，快速上線",
+"xe": "Marvell launches 800G/1.6T Active Electrical Cable, quickly online",
+"u": "https://x.com/QQ_Timmy/status/2130332098812870843"
+},
+{
+"a": "statementdog",
+"t": "2026-12-08 23:04",
+"v": "偏多",
+"x": "Marvell推出1.6T Active Electrical Cable，Credo仍有優勢",
+"xe": "Marvell launches 1.6T Active Electrical Cable; Credo still has an edge",
+"u": "https://x.com/statementdog/status/2130317534830399709"
+},
+{
+"a": "statementdog",
+"t": "2026-12-08 22:14",
+"v": "偏多",
+"x": "AI scale-up網絡需100倍InP晶圓，AXT已擴產",
+"xe": "AI scale-up networks need 100x InP wafers; AXT has expanded capacity",
+"u": "https://x.com/statementdog/status/2130304915272810943"
+}
+]
+},
+{
+"t": "AI 資本支出／融資與獲利",
+"te": "AI capex, financing & earnings",
+"n": 5,
+"c": {
+"偏多": 2,
+"中性": 3,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "Kalshi",
+"t": "2026-12-09 06:11",
+"v": "偏多",
+"x": "AI投資公司預估AI融資借貸下3年近2兆美元",
+"xe": "AI investors estimate nearly $2T of AI financing and lending over three years",
+"u": "https://x.com/Kalshi/status/2130422921042473206"
+},
+{
+"a": "InvestingVisual",
+"t": "2026-12-09 03:50",
+"v": "偏多",
+"x": "AI需求主導基礎設施，超大規模運算中心AI收入已超過1000億美元年化",
+"xe": "AI demand drives infrastructure; hyperscaler AI revenue now over $100B annualized",
+"u": "https://x.com/InvestingVisual/status/2130389476799127686"
+},
+{
+"a": "InvestingVisual",
+"t": "2026-12-09 01:34",
+"v": "偏多",
+"x": "科技領導人一致認為2027年計算需求強勁，供應緊俏",
+"xe": "Tech leaders agree 2027 compute demand is strong and supply tight",
+"u": "https://x.com/InvestingVisual/status/2130355224762351751"
+},
+{
+"a": "carrioresearch",
+"t": "2026-12-09 00:40",
+"v": "中性",
+"x": "Goldman Sachs預測AI基礎設施拉回將導致2028年S&P 500盈餘衝突，S&P 500自10月6日高點下跌7%，AI基礎設施股下跌22%，而整體指數上漲7%；排除會計扭曲後，Goldman預測S&P 500 EPS成長從2026年的30%減速至2027年的18%、2028年的11%（460美元 vs 共識499美元），前10大貢獻者佔2027年共識利潤成長的約70%；目前企業AI支出僅佔S&P 500收入的0.5%以下",
+"xe": "Goldman: AI infrastructure pullback hits 2028 S&P 500 EPS; 2026 growth 30% slowing to 18% in 2027 and 11% in 2028 ($460 vs consensus $499)",
+"u": "https://x.com/carrioresearch/status/2130341879380336716"
+},
+{
+"a": "BUZZ__tiab",
+"t": "2026-12-08 20:10",
+"v": "中性",
+"x": "5個超大規模運算中心佔AI基礎設施債務57%",
+"xe": "Five hyperscalers account for 57% of AI infrastructure debt",
+"u": "https://x.com/BUZZ__tiab/status/2130260956580348266"
+},
+{
+"a": "DrNHJ",
+"t": "2026-12-08 13:49",
+"v": "中性",
+"x": "Wells Fargo預測OpenAI 2027年仍無AI計算供應短缺；2023 Q3營收100億美元(+140-150% YoY)，4Q預估125億美元以上；WAU新增2億人至12億；廣告2.5個月內達20億美元；Agentic AI三大領域：編碼、Cybersecurity、Knowledge Work；持有1300億美元現金，2027年推動自有Jalapeño晶片；最先進AI領域仍有過度投資風險，但計算效率提升後毛利率上升；消費者與企業市場雙成長，FCF轉正",
+"xe": "Wells Fargo: OpenAI faces no AI compute shortage in 2027; revenue strong, overinvestment risk remains at the frontier",
+"u": "https://x.com/DrNHJ/status/2130177907792171420"
+}
+]
+},
+{
+"t": "記憶體／DRAM／HBM",
+"te": "Memory / DRAM / HBM",
+"n": 5,
+"c": {
+"偏多": 1,
+"中性": 3,
+"偏空": 1
+},
+"s": "n",
+"p": [
+{
+"a": "carrioresearch",
+"t": "2026-12-09 00:54",
+"v": "偏多",
+"x": "10月全球半導體銷售達1745億美元(+143.9% YoY)，記憶體單月達1006億美元(+441.2% YoY)，邏輯邏輯成長+1.7%序列，Morgan Stanley將2027年全球半導體成長預測上調至+41%；$AVGO Q4財測AI收入預計30% QoQ增長，$MU Q4 DRAM合約價預期升13%，HBM仍緊俏",
+"xe": "Oct global semiconductor sales $174.5B (+143.9% YoY), memory $100.6B in a month (+441.2%); Morgan Stanley raises 2027 growth forecast to +41%",
+"u": "https://x.com/carrioresearch/status/2130318263985029440"
+},
+{
+"a": "statementdog",
+"t": "2026-12-08 22:28",
+"v": "中性",
+"x": "AI數據中心許可風險推高2028 DRAM需求",
+"xe": "AI data-center permitting risk lifts 2028 DRAM demand",
+"u": "https://x.com/statementdog/status/2130306656567435367"
+},
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 21:17",
+"v": "中性",
+"x": "SK海力士考慮HBM基礎晶粒加運算功能，提升效率",
+"xe": "SK hynix considers adding compute to the HBM base die to improve efficiency",
+"u": "https://x.com/QQ_Timmy/status/2130290703142142401"
+},
+{
+"a": "BUZZ__tiab",
+"t": "2026-12-08 19:19",
+"v": "偏空",
+"x": "Bernstein下修Micron目標，但維持Outperform，2027年DRAM合約價恐因一般DRAM比重過高而受壓",
+"xe": "Bernstein cuts Micron target but keeps Outperform; 2027 DRAM contract prices may be pressured by too much commodity DRAM",
+"u": "https://x.com/BUZZ__tiab/status/2130178465580323315"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 18:00",
+"v": "偏多",
+"x": "CXMT HBM3E量產，Morgan Stanley預期2027年僅覆蓋800k AI加速器，中國仍缺80%以上",
+"xe": "CXMT HBM3E in mass production; Morgan Stanley expects 2027 coverage of only 800k AI accelerators, China still short by over 80%",
+"u": "https://x.com/MelvinInvests/status/2130241030469644767"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-08 16:45",
+"v": "中性",
+"x": "Bernstein下修MU價目標至760美元，但維持Outperform，Q4 DRAM合約價預期升13%，HBM仍緊俏",
+"xe": "Bernstein cuts MU price target to $760 but keeps Outperform; Q4 DRAM contract prices expected +13%, HBM still tight",
+"u": "https://x.com/MelvinInvests/status/2130222103240769768"
+}
+]
+},
+{
+"t": "Fed／FOMC",
+"te": "Fed / FOMC",
+"n": 4,
+"c": {
+"偏多": 0,
+"中性": 4,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "business",
+"t": "2026-12-09 06:40",
+"v": "中性",
+"x": "David Rosenberg預測10年期美國公債殖利率將在2027年底降至4%，經濟「急劇」放緩，Fed被迫降息",
+"xe": "David Rosenberg predicts the 10-year Treasury yield falls to 4% by end-2027 as the economy slows sharply and the Fed is forced to cut",
+"u": "https://x.com/business/status/2130432276148224197"
+},
+{
+"a": "MarketWatch",
+"t": "2026-12-09 06:33",
+"v": "中性",
+"x": "投資者焦慮即將到來的Fed利率決定",
+"xe": "Investors anxious ahead of the Fed rate decision",
+"u": "https://x.com/MarketWatch/status/2130430599177306453"
+},
+{
+"a": "octopusycc",
+"t": "2026-12-09 05:27",
+"v": "中性",
+"x": "FOMC不會有出格行動，Warsh偏鴿派",
+"xe": "No unusual action expected from the FOMC; Warsh leans dovish",
+"u": "https://x.com/octopusycc/status/2130413892325228566"
+},
+{
+"a": "MarketWatch",
+"t": "2026-12-09 05:08",
+"v": "中性",
+"x": "道瓊上300點，S&P500與Nasdaq隨Fed會議上漲",
+"xe": "Dow up 300 points; S&P 500 and Nasdaq rise ahead of the Fed meeting",
+"u": "https://x.com/MarketWatch/status/2130409126022795672"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-08 20:59",
+"v": "中性",
+"x": "Fed預期12/9升息，Wall Street將檢視利率投影點數",
+"xe": "Fed expected to hike on 12/9; Wall Street will watch the rate projections",
+"u": "https://x.com/dons_korea/status/2130286114133148039"
+}
+]
+},
+{
+"t": "CCL 銅箔／玻纖布",
+"te": "CCL copper foil / glass cloth",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 3,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "paurooteri",
+"t": "2026-12-09 04:38",
+"v": "中性",
+"x": "臺灣銅箔與玻璃布廠商銷售強勁，2027年價格提升可能持續",
+"xe": "Taiwan copper foil and glass-cloth makers see strong sales; 2027 price increases may continue",
+"u": "https://x.com/paurooteri/status/2130401677878727164"
+},
+{
+"a": "QQ_Timmy",
+"t": "2026-12-09 00:24",
+"v": "中性",
+"x": "銅價11月重挫16%，但臺灣銅箔與玻璃布廠商10月銷售強勁，2027年價格提升或持續",
+"xe": "Copper fell 16% in November, but Taiwan copper foil and glass-cloth makers had strong October sales; 2027 price increases may continue",
+"u": "https://x.com/QQ_Timmy/status/2130337844422132153"
+},
+{
+"a": "statementdog",
+"t": "2026-12-09 00:00",
+"v": "中性",
+"x": "銅價11月最差月表現，臺灣銅箔與玻璃布廠商銷售強勁，2027年價格提升或持續",
+"xe": "Copper had its worst month in November, yet Taiwan copper foil and glass-cloth sales are strong; 2027 price increases may continue",
+"u": "https://x.com/statementdog/status/2130331569906671809"
+}
+]
+},
+{
+"t": "GPU 租價（Crusoe）",
+"te": "GPU rental prices (Crusoe)",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 0,
+"偏空": 3
+},
+"s": "d",
+"p": [
+{
+"a": "mindmoon_108",
+"t": "2026-12-09 06:22",
+"v": "偏空",
+"x": "Crusoe上調GPU on-demand價格，H100升至$4.50/hr（+15%），H200升至$5.40/hr（+26%）",
+"xe": "Crusoe raises GPU on-demand prices: H100 to $4.50/hr (+15%), H200 to $5.40/hr (+26%)",
+"u": "https://x.com/mindmoon_108/status/2130427702171861494"
+},
+{
+"a": "paurooteri",
+"t": "2026-12-09 06:04",
+"v": "偏空",
+"x": "Crusoe H100/H200/B300 on-demand價格上漲，H100+15%、H200+26%，非glut信號",
+"xe": "Crusoe raises on-demand prices: H100 +15%, H200 +26%; not a glut signal",
+"u": "https://x.com/paurooteri/status/2130423237431693684"
+},
+{
+"a": "SemiAnalysis_",
+"t": "2026-12-08 23:19",
+"v": "偏空",
+"x": "Crusoe H100/H200/B300 on-demand價格上漲，H100+15%，合約價也升",
+"xe": "Crusoe raises H100/H200/B300 on-demand prices, H100 +15%; contract prices also rising",
+"u": "https://x.com/SemiAnalysis_/status/2130321417233191417"
+}
+]
+},
+{
+"t": "資料中心電力與供應",
+"te": "Data-center power & supply",
+"n": 3,
+"c": {
+"偏多": 2,
+"中性": 1,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "G2AIStack",
+"t": "2026-12-09 01:04",
+"v": "偏多",
+"x": "Clean Holding計劃$12.5B Texas AI園區，含天然氣自供電",
+"xe": "Clean Holding plans a $12.5B Texas AI campus with self-supplied natural gas power",
+"u": "https://x.com/G2AIStack/status/2130347768006705641"
+},
+{
+"a": "trendforce",
+"t": "2026-12-09 00:01",
+"v": "偏多",
+"x": "2027年AI晶片出貨量預計YoY成長超過50%，液體冷卻滲透率將突破60%；電力限制AI成長，電池儲能能否加速部署？",
+"xe": "2027 AI chip shipments expected to grow over 50% YoY; liquid-cooling penetration to exceed 60%",
+"u": "https://x.com/trendforce/status/2130331999072133475"
+},
+{
+"a": "DrNHJ",
+"t": "2026-12-08 21:35",
+"v": "中性",
+"x": "UBS數據中心報告指出電力供應不足仍是AI成長最大瓶頸，2027-2028年半導體需求與電力供電數據中心(Powered Shell)可用容量間存在20-25GW差距；自身發展(BTM)可緩解但無法完全解決；2027年展望已基本確定，UBS將大幅下調2028年數據中心相關銷售預估；AI需求整體強勁，軟體端仍成長，產業端電力與冷卻需求堅實",
+"xe": "UBS: power shortage remains AI's biggest bottleneck; a 20-25GW gap between 2027-28 chip demand and powered-shell capacity; UBS to cut 2028 data-center sales estimates sharply",
+"u": "https://x.com/DrNHJ/status/2130295284571963655"
+},
+{
+"a": "DrNHJ",
+"t": "2026-12-08 20:49",
+"v": "中性",
+"x": "日本政府推動2035年AI數據中心容量20GW以上追加，現有容量3-4GW，2031年達10GW以上，2035年20GW以上；支援電力基礎設施2035年30GW；最大瓶頸仍是電力供應，許多核電仍關閉，東京地區居民反對噪音與大型設施",
+"xe": "Japan targets 20GW+ of added AI data-center capacity by 2035 (3-4GW today, 10GW+ by 2031); power is the biggest bottleneck",
+"u": "https://x.com/DrNHJ/status/2130283631973400671"
+}
+]
+},
+{
+"t": "Synopsys 財報",
+"te": "Synopsys earnings",
+"n": 2,
+"c": {
+"偏多": 2,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "wallstengine",
+"t": "2026-12-09 05:36",
+"v": "偏多",
+"x": "Synopsys Q4’26財報：營收26.1億美元(+16% YoY)、調整後EPS 4.42美元(+52% YoY)、後端Q1財測營收28.3-28.8億美元；Backlog約140億美元，QoQ增加超過30億美元；AI加速計算需求、矽IP擴張與模擬採用",
+"xe": "Synopsys Q4 FY26: revenue $2.61B (+16% YoY), adj. EPS $4.42 (+52%); Q1 revenue guide $2.83-2.88B; backlog ~$14B",
+"u": "https://x.com/wallstengine/status/2130409858818035941"
+},
+{
+"a": "pequityresearch",
+"t": "2026-12-09 05:15",
+"v": "偏多",
+"x": "Synopsys backlog QoQ增長超過30億美元至140億美元",
+"xe": "Synopsys backlog up over $3B QoQ to $14B",
+"u": "https://x.com/pequityresearch/status/2130410950033391873"
+}
+]
+},
+{
+"t": "美國總經數據",
+"te": "US macro data",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 1,
+"偏空": 1
+},
+"s": "d",
+"p": [
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 04:49",
+"v": "偏空",
+"x": "美國消費者未來12個月失業概率升至15.4%，20年來最高，50k以下收入者達20.3%",
+"xe": "US consumers' 12-month unemployment probability rises to 15.4%, highest in 20 years",
+"u": "https://x.com/KobeissiLetter/status/2130404366637010952"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-09 03:30",
+"v": "偏多",
+"x": "美國10年期通膨預期降至2.11%，自2024年9月以來最低",
+"xe": "US 10-year inflation expectations fall to 2.11%, lowest since Sep 2024",
+"u": "https://x.com/KobeissiLetter/status/2130384446675206366"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-09 03:02",
+"v": "中性",
+"x": "美國10月進口創歷史高451.6億美元，貿易赤字15%月增至120.3億美元",
+"xe": "US Oct imports record $45.16B; trade deficit up 15% m/m to $12.03B",
+"u": "https://x.com/BullTheoryio/status/2130377605069320465"
+}
+]
+},
+{
+"t": "蘋果桌面機器人",
+"te": "Apple tabletop robot",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "babybluecream",
+"t": "2026-12-09 06:37",
+"v": "中性",
+"x": "Apple 2027年底前推出HomeView AI機器人版本，螢幕約9吋，價格數百至1000美元",
+"xe": "Apple to launch a HomeView AI robot version by end-2027, ~9-inch screen, priced a few hundred to $1,000",
+"u": "https://x.com/babybluecream/status/2130422921650978884"
+},
+{
+"a": "Markgurman",
+"t": "2026-12-09 04:38",
+"v": "中性",
+"x": "Apple正推動在2027年底前推出HomeView機器人版本，螢幕約9吋，安裝在細薄機械臂上，價格討論從數百美元到1000美元不等，目前HomeView為299美元；預計在WWDC 6月預覽，但尚未決定",
+"xe": "Apple pushing for a HomeView robot version by end-2027: ~9-inch screen on a thin robotic arm, price talk from a few hundred to $1,000 (HomeView is $299 now); WWDC preview in June not decided",
+"u": "https://x.com/markgurman/status/2130401660526563716"
+}
+]
+},
+{
+"t": "資安調查需求",
+"te": "Cybersecurity investigation demand",
+"n": 2,
+"c": {
+"偏多": 2,
+"中性": 0,
+"偏空": 0
+},
+"s": "u",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-08 21:26",
+"v": "偏多",
+"x": "AI導致資安事件調查需求暴增，宏碁資訊2-3周接40件",
+"xe": "AI drives a surge in cyber incident investigations; Acer Cyber Security takes 40 cases in 2-3 weeks",
+"u": "https://x.com/QQ_Timmy/status/2130292959774179338"
+},
+{
+"a": "statementdog",
+"t": "2026-12-08 19:30",
+"v": "偏多",
+"x": "AI或推高企業資安支出，安碁資訊2-3周接40件調查",
+"xe": "AI may lift enterprise security spending; Acer Cyber Security took 40 investigations in 2-3 weeks",
+"u": "https://x.com/statementdog/status/2130263622899130818"
+}
+]
+}
+]
+}
