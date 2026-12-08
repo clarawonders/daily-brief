@@ -292,6 +292,8 @@ def main():
     db = load()
     today = dt.datetime.now(TZ).date()
     n_spot = n_fut = 0
+    # 期貨、大額每次至少回看 7 天：openapi 只給「最新一天」，若當天資料較晚公布，隔天就會漏掉一天
+    EFF = max(BACKFILL, 7)
 
     # 現貨
     days = [today - dt.timedelta(days=k) for k in range(0, BACKFILL + 1)]
@@ -315,9 +317,9 @@ def main():
         print(f"[期貨 openapi] 取得 {len(r)} 天")
     except Exception as e:
         print(f"[期貨 openapi] 失敗：{e}")
-    if BACKFILL > 0:
+    if EFF > 0:
         try:
-            start = today - dt.timedelta(days=BACKFILL)
+            start = today - dt.timedelta(days=EFF)
             # 期交所一次查詢區間有上限，分段（每段約 1 個月）
             s = start
             while s <= today:
@@ -341,9 +343,9 @@ def main():
         print(f"[大額 openapi] 取得 {len(r)} 天")
     except Exception as e:
         print(f"[大額 openapi] 失敗：{e}")
-    if BACKFILL > 0:
+    if EFF > 0:
         try:
-            s = today - dt.timedelta(days=BACKFILL)
+            s = today - dt.timedelta(days=EFF)
             while s <= today:
                 e_ = min(s + dt.timedelta(days=30), today)
                 r = chunked(lg_csv, s, e_)
