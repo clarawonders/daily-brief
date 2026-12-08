@@ -187,7 +187,7 @@ a.ev:hover{transform:translateY(-1px);border-color:var(--ac);border-left-color:v
 .rr .rd{text-decoration:none;color:inherit}
 .rr p{margin:0 0 6px;font-size:13.5px;color:var(--mu)}
 .rev{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:3px 0;font-size:14px}
-.rs{flex-basis:100%;margin-left:36px;font-size:12.5px;color:var(--mu)}.rs mark{font-size:inherit}.rn{margin:10px 4px 0;font-size:12px;color:var(--mu)}
+.mn{flex-basis:100%;margin-left:36px;font-size:12.5px;color:var(--mu)}.mn mark{font-size:inherit}.rn{margin:10px 4px 0;font-size:12px;color:var(--mu)}
 .rev code{font:700 12px var(--mono);color:var(--sd)}
 .rev a{color:inherit;text-decoration:none}.rev a:hover{text-decoration:underline}
 .kb{font-size:11.5px;padding:0 8px;border-radius:6px;color:var(--mu)}
@@ -404,7 +404,7 @@ if(!out.length){res.appendChild(el('div','emp','沒有符合的結果，換個�
 out.forEach(({r,evs,dayHit})=>{const it=el('div','rr');const ok=okUrl(r.url);const d=el(ok?'a':'div','rd'+(WE(r.w)?' we':''));if(ok)d.href=r.url;d.appendChild(el('b','',fmt(r.d).slice(5)));d.appendChild(el('i','',r.w||''));it.appendChild(d);
 const m=el('div');if(dayHit&&r.summary&&norm(r.summary).includes(S.q)){const p=el('p');p.appendChild(hl(r.summary,S.q));m.appendChild(p)}const fh=dayHit?(r.focus||[]).concat((r.groups||[]).map(g=>g.n)).filter(z=>norm(z).includes(S.q)):[];if(fh.length){const p=el('p');p.appendChild(document.createTextNode('焦點個股／族群：'));fh.forEach((z,i)=>{if(i)p.appendChild(document.createTextNode('、'));p.appendChild(hl(z,S.q))});m.appendChild(p)}
 evs.forEach(e=>{const v=el('div','rev');v.appendChild(el('code','',e.id));const a=el(ok?'a':'span','');if(ok)a.href=r.url;a.appendChild(hl(e.t,S.q));v.appendChild(a);v.appendChild(stTag(e.c));
-if(S.q&&e.s&&norm(e.s).includes(S.q)&&!norm(e.t).includes(S.q)){const sm=el('small','rs');sm.appendChild(document.createTextNode('提到：'));sm.appendChild(hl(e.s,S.q));v.appendChild(sm)}
+if(S.q&&e.s&&norm(e.s).includes(S.q)&&!norm(e.t).includes(S.q)){const sm=el('small','mn');sm.appendChild(document.createTextNode('提到：'));sm.appendChild(hl(e.s,S.q));v.appendChild(sm)}
 if(e.k&&KM[e.k]&&KM[e.k].days.size>1&&S.k!==e.k){const b=fb('主題 '+KM[e.k].days.size+' 天 →',null,false,()=>{S.k=e.k;go();res.scrollIntoView({block:'nearest'})},'kb');b.removeAttribute('aria-pressed');v.appendChild(b)}m.appendChild(v)});
 it.appendChild(m);res.appendChild(it)});res.appendChild(el('p','rn','事件旁的查證／修正／待查為各日速覽當天的標示，之後可能已更新，請以該日頁面為準。'))}
 let tmr;q.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(go,120)});
