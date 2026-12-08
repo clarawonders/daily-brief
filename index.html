@@ -491,7 +491,7 @@ if(!fl.hasAttribute('data-i')){fl.setAttribute('data-i','1');fl.classList.add('f
 const tg=el('button','fx',fl.classList.contains('fl-c')?'展開全部主題與個股 ▾':'收合 ▴');tg.type='button';tg.onclick=()=>{fl.classList.toggle('fl-c');chipsRender()};if(topics.length||ticks.length)fl.appendChild(tg)}
 function hl(txt,term){const f=document.createDocumentFragment();const s=String(txt||'');if(!term){f.appendChild(document.createTextNode(s));return f}const lo=s.toLowerCase();let i=0,j;while((j=lo.indexOf(term,i))>-1){f.appendChild(document.createTextNode(s.slice(i,j)));f.appendChild(el('mark','',s.slice(j,j+term.length)));i=j+term.length}f.appendChild(document.createTextNode(s.slice(i)));return f}
 function active(){return S.q||S.st.size||S.k||S.tk}
-function go(){S.q=norm(q.value);qc.hidden=!q.value;chipsRender();
+function go(){S.q=norm(q.value);qc.hidden=!active();chipsRender();
 try{const h=new URLSearchParams();if(S.q)h.set('q',S.q);if(S.k)h.set('k',S.k);if(S.tk)h.set('tk',S.tk);if(S.st.size)h.set('st',[...S.st].join(','));history.replaceState(null,'',h.toString()?'#'+h:location.pathname+location.search)}catch(e){}
 const on=active();res.hidden=!on;res.textContent='';if(!on)return;
 const evOnly=S.st.size||S.k;let nd=0,ne=0;const out=[];
@@ -502,7 +502,9 @@ const dayHit=!S.q||dayTxt.includes(S.q);
 if(evs.length||(dayHit&&!evOnly)){nd++;ne+=evs.length;out.push({r,evs,dayHit:S.q&&dayTxt.includes(S.q)})}});
 const h=el('div','rh');const l=el('span');l.appendChild(document.createTextNode('找到 '));l.appendChild(el('b','',String(nd)));l.appendChild(document.createTextNode(' 天・'));l.appendChild(el('b','',String(ne)));l.appendChild(document.createTextNode(' 則事件'));h.appendChild(l);
 if(S.k&&KM[S.k]){h.appendChild(el('span','','主題「'+KM[S.k].t+'」出現 '+KM[S.k].days.size+' 天'))}res.appendChild(h);
-if(!out.length){res.appendChild(el('div','emp','沒有符合的結果，換個關鍵字或取消篩選試試。'));return}
+if(!out.length){const em=el('div','emp','沒有符合的結果。');const cond=[];if(S.q)cond.push('關鍵字「'+q.value.trim()+'」');if(S.st.size)cond.push('查核 '+[...S.st].join('／'));if(S.k&&KM[S.k])cond.push('主題「'+KM[S.k].t+'」');if(S.tk&&TM[S.tk])cond.push('個股「'+TM[S.tk].n+'」');
+if(cond.length>1){em.appendChild(el('div','',"目前同時套用 "+cond.length+" 個條件（需全部符合）："+cond.join('、')));const b=fb('清除篩選，只留關鍵字',null,false,()=>{S.st.clear();S.k='';S.tk='';go()});b.style.marginTop='8px';em.appendChild(b)}else em.appendChild(el('div','','換個關鍵字或取消篩選試試。'));
+res.appendChild(em);return}
 out.forEach(({r,evs,dayHit})=>{const it=el('div','rr');const ok=okUrl(r.url);const d=el(ok?'a':'div','rd'+(WE(r.w)?' we':''));if(ok)d.href=r.url;d.appendChild(el('b','',fmt(r.d).slice(5)));d.appendChild(el('i','',r.w||''));it.appendChild(d);
 const m=el('div');if(dayHit&&r.summary&&norm(r.summary).includes(S.q)){const p=el('p');p.appendChild(hl(r.summary,S.q));m.appendChild(p)}const fh=dayHit?(r.focus||[]).concat((r.groups||[]).map(g=>g.n)).filter(z=>norm(z).includes(S.q)):[];if(fh.length){const p=el('p');p.appendChild(document.createTextNode('焦點個股／族群：'));fh.forEach((z,i)=>{if(i)p.appendChild(document.createTextNode('、'));p.appendChild(hl(z,S.q))});m.appendChild(p)}
 evs.forEach(e=>{const v=el('div','rev');v.appendChild(el('code','',e.id));const a=el(ok?'a':'span','');if(ok)a.href=r.url;a.appendChild(hl(e.t,S.q));v.appendChild(a);v.appendChild(stTag(e.c));
@@ -510,7 +512,7 @@ if(S.q&&e.s&&norm(e.s).includes(S.q)&&!norm(e.t).includes(S.q)){const sm=el('sma
 if(e.k&&KM[e.k]&&KM[e.k].days.size>1&&S.k!==e.k){const b=fb('主題 '+KM[e.k].days.size+' 天 →',null,false,()=>{S.k=e.k;go();res.scrollIntoView({block:'nearest'})},'kb');b.removeAttribute('aria-pressed');v.appendChild(b)}m.appendChild(v)});
 it.appendChild(m);res.appendChild(it)});res.appendChild(el('p','rn','事件旁的查證／修正／待查為各日速覽當天的標示，之後可能已更新，請以該日頁面為準。'))}
 let tmr;q.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(go,120)});
-qc.onclick=()=>{q.value='';go();q.focus()};
+qc.onclick=()=>{q.value='';S.st.clear();S.k='';S.tk='';go();q.focus()};
 addEventListener('keydown',e=>{if(e.key==='/'&&document.activeElement!==q&&!/input|textarea/i.test((document.activeElement||{}).tagName||'')){e.preventDefault();q.focus()}if(e.key==='Escape'&&document.activeElement===q){q.value='';S.st.clear();S.k='';S.tk='';go()}});
 try{const h=new URLSearchParams(location.hash.slice(1));if(h.get('q'))q.value=h.get('q');if(h.get('k'))S.k=h.get('k');if(h.get('tk'))S.tk=h.get('tk');if(h.get('st'))h.get('st').split(',').forEach(c=>STC[c]&&S.st.add(c))}catch(e){}
 go()})();
