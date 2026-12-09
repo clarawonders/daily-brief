@@ -56,11 +56,23 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 @media(max-width:900px){.kpi{grid-template-columns:repeat(3,minmax(0,1fr))}.hm{display:none}}
 @media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}.k{flex:0 0 118px}.k b{font-size:22px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.in i:not(.pk):not(.hg){display:none}.adv label,.adv select{width:100%}.adv label{flex:1 1 140px}}
 .ixt{margin-left:8px;white-space:nowrap}.ixb{border:1px solid var(--ln);background:var(--pn);color:var(--mu);font:inherit;font-size:12px;padding:1px 10px;border-radius:999px;cursor:pointer;margin-left:4px}.ixb.on{color:#fff;border-color:transparent}.ixb[data-k=t].on{background:#64748b}.ixb[data-k=o].on{background:#8b5cf6}@media(max-width:640px){.ixt{display:block;margin:4px 0 0}.ixb:first-child{margin-left:0}}.sn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}.sn span{color:var(--mu);font-size:12.5px;margin-right:2px}.sn a{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 14px;font-size:13.5px;text-decoration:none}.sn a.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;pointer-events:none}
+.ind{background:var(--pn);border:1px solid var(--ln);border-radius:14px;box-shadow:var(--sh);padding:11px 14px 12px;margin:0 0 12px}.ind[hidden]{display:none}
+.indh{display:flex;gap:8px 14px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}.indh b{font-size:13.5px}.indh span{font-size:12px;color:var(--mu)}
+.ibs{display:flex;gap:7px;flex-wrap:wrap}
+.ib{position:relative;overflow:hidden;display:inline-flex;align-items:baseline;gap:6px;border:1px solid var(--ln);background:var(--alt);color:var(--tx);border-radius:10px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer;isolation:isolate}
+.ib::before{content:"";position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*100%);background:linear-gradient(90deg,color-mix(in srgb,var(--ac) 22%,transparent),color-mix(in srgb,var(--ac2) 16%,transparent));z-index:-1}
+.ib b{font-size:13px}.ib i{font-style:normal;font-weight:800;color:var(--ac)}.ib em{font-style:normal;font-size:11.5px;color:var(--mu)}
+.ib:hover{border-color:var(--ac)}.ib.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac) inset}
+.dd{display:flex;align-items:center;gap:7px;justify-content:flex-end}.dd .tr{position:relative;width:64px;height:7px;border-radius:4px;background:color-mix(in srgb,var(--mu) 18%,transparent);overflow:hidden;flex:none}.dd .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--mu)}
+.dd.z0 .tr i{background:var(--up)}.dd.z1 .tr i{background:var(--ac)}.dd b{font-size:12.5px;min-width:42px;text-align:right}.dd.z0 b{color:var(--up)}
+.dm{display:none;font-style:normal;font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:999px;padding:0 7px;line-height:19px}.dm.z0{color:var(--up);border-color:color-mix(in srgb,var(--up) 40%,transparent)}
+@media(max-width:640px){.in i.dm:not(.pk):not(.hg){display:inline-block}.ib{font-size:12.5px;padding:3px 9px}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav class="sn"><span>股價與籌碼</span><a href="stock.html" class="on" aria-current="page">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="pattern.html">型態篩選</a></nav>
 <h1>股價創高整理</h1><div class="sub" id="sub"></div>
 <div class="kpi" id="kpi"></div>
+<div class="ind" id="ind" hidden></div>
 <details class="note"><summary>怎麼算、有什麼限制</summary><p><b>股價創新高</b>＝最新收盤價 ≥ 前 20／60／120／240 個交易日（約 1 個月／3 個月／半年／1 年）的最高收盤價。範圍是上市櫃的一般股票（4 位數代號），不含 ETF、權證、債券。<br><b>未還原除權息</b>：除權息日前後，股價會被價差影響，可能漏掉或誤判，請當作初篩。<br><b>漲跌幅</b>採官方漲跌價差（有參考價調整）；官方沒提供時，用前一個交易日收盤價計算。<br><b>營收對照</b>：「11月年增」「營收創 13 月新高」「突起」「墊高」來自<a href="revenue.html" style="color:var(--ac)">月營收轉折整理</a>，只有已公布最新月營收的公司才有；未公布者顯示「–」。<br>創高不代表後續走勢。</p></details>
 <div class="bar"><input id="q" placeholder="搜尋代號、公司或產業"><button class="btn" id="ab" type="button">進階篩選<b id="ac"></b></button><button class="lk" id="clr" type="button" hidden>清除篩選</button></div>
 <div class="chips" id="chips"><span>快速篩選</span><button class="chip" data-c="rev" type="button">已公布最新月營收</button><button class="chip" data-c="rhi" type="button">營收創 13 月新高</button><button class="chip" data-c="yup" type="button">營收年增為正</button><button class="chip" data-c="nospike" type="button">隱藏營收突起</button></div>
@@ -89,7 +101,7 @@ const CH={rev:0,rhi:0,yup:0,nospike:0};
 if(!HASD)document.querySelectorAll('.chip').forEach(c=>c.hidden=true);
 const inds=[...new Set(rows.map(t=>t.i).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'zh-Hant'));
 $('fi').innerHTML='<option value="">全部</option>'+inds.map(x=>'<option>'+x+'</option>').join('');
-const COLS=[['n','公司',0],['px','收盤價',0],['chg','漲跌幅',0],['hi','創高期間',1],['tv','成交值(億)',1],['tq','成交量(張)',1]].concat(HASD?[['y','最新月營收年增',0]]:[]);
+const COLS=[['n','公司',0],['px','收盤價',0],['chg','漲跌幅',0],['hi','創高期間',1],['dd','離 1 年高點',1],['tv','成交值(億)',1],['tq','成交量(張)',1]].concat(HASD?[['y','最新月營收年增',0]]:[]);
 $('hd').innerHTML=COLS.map(c=>'<th data-k="'+c[0]+'" class="'+(c[2]?'hm':'')+'">'+c[1]+'</th>').join('');
 $('hd').onclick=e=>{const k=e.target.dataset.k;if(!k||k=='hi')return;asc=sk==k?!asc:(k=='n');sk=k;render()};
 const cl=v=>v>0?'u':v<0?'d':'';
@@ -97,6 +109,9 @@ const pc=v=>v==null?'–':Math.abs(v)>=1000?(v>0?'>':'<−')+'999%':(v>0?'+':'')
 const tp=f=>f&8?[3,'1年新高']:f&4?[2,'半年新高']:f&2?[1,'3個月新高']:f&1?[0,'1個月新高']:null;
 const yy=t=>t.r?t.r.y[t.r.y.length-1]:null;
 const val=(t,k)=>k=='n'?t.n:k=='y'?yy(t):t[k];
+let DDS=0;const clp=v=>Math.max(0,Math.min(1,v));
+const ddh=t=>{if(t.dd==null)return '<span class="mu">'+(DDS==0?'…':'–')+'</span>';const z=t.dd>=-0.0005?0:t.dd>-0.05?1:2;return '<div class="dd z'+z+'" title="收盤價距近 250 個交易日最高收盤價"><span class="tr"><i style="width:'+(clp(1+t.dd/0.3)*100).toFixed(0)+'%"></i></span><b>'+(z==0?'創高':'−'+(-t.dd*100).toFixed(1)+'%')+'</b></div>'};
+const ddm=t=>t.dd==null?'':'<i class="dm z'+(t.dd>=-0.0005?0:1)+'">'+(t.dd>=-0.0005?'1 年高點':'離高 −'+(-t.dd*100).toFixed(1)+'%')+'</i>';
 function render(){const q=$('q').value.trim().toLowerCase();
  const fi=$('fi').value,fp=$('fp').value,pl=fp?fp.split('-').map(x=>x===''?null:+x):null,ft=+$('ft').value,fq=+$('fq').value,fc=$('fc').value;
  const bit=cur=='all'?0:+cur.slice(1);
@@ -107,8 +122,9 @@ function render(){const q=$('q').value.trim().toLowerCase();
  r=[...r].sort((a,b)=>{const x=val(a,sk),y=val(b,sk);if(sk=='n')return asc?String(x).localeCompare(y):String(y).localeCompare(x);return ((x??-1e9)-(y??-1e9))*(asc?1:-1)});
  const total=r.length,LIM=300;r=r.slice(0,LIM);
  $('ls').innerHTML=r.map(t=>{const h=tp(t.f),rv=t.r;
-  const pills=(h?'<i class="pl pk">股價'+h[1]+'</i>':'')+(rv&&rv.hi?'<i class="pl hg" title="最新月營收創近 13 個月新高">營收創高</i>':'')+(rv&&rv.k=='spike'?'<i class="pl sp">⚠ 營收突起</i>':rv&&rv.k=='step'?'<i class="pl st">營收墊高</i>':'');
-  return '<tr class="r"><td><span class="nm">'+t.n+'</span><span class="cd">'+t.c+'</span><div class="in">'+(t.i?'<i>'+t.i+'</i>':'')+pills+'</div></td><td class="px">'+t.px.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td class="'+cl(t.chg)+'">'+(t.chg==null?'–':(t.chg>0?'+':'')+t.chg.toFixed(2)+'%')+'</td><td class="hm">'+(h?h[1]:'<span class="mu">–</span>')+'</td><td class="hm">'+t.tv.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td class="hm">'+t.tq.toLocaleString()+'</td>'+(HASD?'<td class="'+cl(yy(t))+'">'+(rv?pc(yy(t)):'<span class="mu">–</span>')+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan="7" style="text-align:left;padding:18px 16px;color:var(--mu)">沒有符合的公司</td></tr>';
+  const pills=(h?'<i class="pl pk">股價'+h[1]+'</i>':'')+(rv&&rv.hi?'<i class="pl hg" title="最新月營收創近 13 個月新高">營收創高</i>':'')+(rv&&rv.k=='spike'?'<i class="pl sp">⚠ 營收突起</i>':rv&&rv.k=='step'?'<i class="pl st">營收墊高</i>':'')+ddm(t);
+  return '<tr class="r"><td><span class="nm">'+t.n+'</span><span class="cd">'+t.c+'</span><div class="in">'+(t.i?'<i>'+t.i+'</i>':'')+pills+'</div></td><td class="px">'+t.px.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td class="'+cl(t.chg)+'">'+(t.chg==null?'–':(t.chg>0?'+':'')+t.chg.toFixed(2)+'%')+'</td><td class="hm">'+(h?h[1]:'<span class="mu">–</span>')+'</td><td class="hm">'+ddh(t)+'</td><td class="hm">'+t.tv.toLocaleString(undefined,{maximumFractionDigits:2})+'</td><td class="hm">'+t.tq.toLocaleString()+'</td>'+(HASD?'<td class="'+cl(yy(t))+'">'+(rv?pc(yy(t)):'<span class="mu">–</span>')+'</td>':'')+'</tr>'}).join('')||'<tr><td colspan="7" style="text-align:left;padding:18px 16px;color:var(--mu)">沒有符合的公司</td></tr>';
+ indRender();
  document.querySelectorAll('#hd th').forEach(h=>h.classList.toggle('on',h.dataset.k==sk));
  document.querySelectorAll('.k').forEach(b=>b.classList.toggle('on',!q&&b.dataset.k==cur));
  const nm=cards.find(c=>c[0]==cur)[1];
@@ -119,5 +135,12 @@ $('q').oninput=render;
 $('ab').onclick=()=>{$('adv').hidden=!$('adv').hidden};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;CH[k]=CH[k]?0:1;b.classList.toggle('on',!!CH[k]);badge();render()};
 $('clr').onclick=()=>{Object.keys(CH).forEach(k=>CH[k]=0);document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));['fi','fp','fc'].forEach(i=>$(i).value='');['ft','fq'].forEach(i=>$(i).value='0');badge();render()};
+const bitOf=k=>k=='all'?0:+k.slice(1);
+function indRender(){const bit=bitOf(cur),box=$('ind');const set=rows.filter(t=>bit?(t.f&bit):t.f);if(!set.length){box.hidden=true;return}
+ const cnt={},tot={};rows.forEach(t=>{const k=t.i||'其他';tot[k]=(tot[k]||0)+1});set.forEach(t=>{const k=t.i||'其他';cnt[k]=(cnt[k]||0)+1});
+ const arr=Object.entries(cnt).sort((a,b)=>b[1]-a[1]||(b[1]/tot[b[0]])-(a[1]/tot[a[0]])).slice(0,14),mx=arr[0][1];const nm=cards.find(c=>c[0]==cur)[1];
+ box.hidden=false;box.innerHTML='<div class="indh"><b>創高股集中在哪些產業</b><span>'+(cur=='all'?'任一期間創新高':nm)+'共 '+set.length+' 檔；數字＝家數，百分比＝占該產業全部上市櫃公司；點一下可篩選</span></div><div class="ibs">'+arr.map(([k,n])=>'<button class="ib'+($('fi').value==k?' on':'')+'" type="button" data-i="'+k.replace(/"/g,'&quot;')+'" style="--w:'+(n/mx).toFixed(2)+'"><b>'+k+'</b><i>'+n+'</i><em>'+Math.round(n/tot[k]*100)+'%</em></button>').join('')+'</div>'}
+$('ind').onclick=e=>{const b=e.target.closest('.ib');if(!b)return;const v=b.dataset.i;$('fi').value=$('fi').value==v?'':v;if($('fi').value!=='' &&$('fi').value!==v)$('fi').value='';badge();render()};
+fetch('data/prices.json').then(r=>r.ok?r.json():Promise.reject()).then(p=>{const C=p.c||{};rows.forEach(t=>{const a=C[t.c];if(!a)return;let hi=0;for(const v of a)if(v!=null&&v>hi)hi=v;if(hi>0&&t.px!=null)t.dd=Math.min(0,t.px/hi-1)});DDS=1;render()}).catch(()=>{DDS=2;render()});
 render();
 </script></body></html>
