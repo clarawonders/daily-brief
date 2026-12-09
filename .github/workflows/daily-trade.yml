@@ -29,6 +29,9 @@ jobs:
         env:
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}     # 型態篩選頁的密碼（存在 GitHub Secrets，不會出現在倉庫）
         run: python scripts/top100.py
+      - name: 籌資風險標籤（財報＋重大訊息；失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/funding.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
@@ -38,4 +41,5 @@ jobs:
           git add top100-data.js data/top100-history.json || true
           git add pattern-secret.js || true
           git add data/chip-history.json || true
+          git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
