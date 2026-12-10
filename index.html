@@ -348,6 +348,15 @@ const gs=(x.groups||[]);if(gs.length){const g=el('div','hxg');gs.forEach(z=>{con
 r.appendChild(c);ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
+{d:'2026-12-10',w:'週四',title:'盤前決策儀表板',url:'2026-12-10.html',
+ mkt:[{n:'加權指數 12/09',v:'38,633',p:-0.88},{n:'台積電 12/09',v:'2,120',p:-0.47,x:'外資連 5 日賣超'},{n:'佳能 12/09',v:'51.2',p:9.87,x:'漲停'},{n:'美光 美股 12/09',p:11.11,x:'成交額第 1'},{n:'日月光 11 月營收',v:'950.30 億',p:61.6,x:'年增'}],
+ mktNote:'台股 12/09 回檔 0.88% 收 38,633；美股 12/09 成交額前三：美光 +11.11%、輝達 +2.28%、SpaceX +2.11%（富途），指數收盤未取得官方數字；Fed 升息 25 個基點、輝達 10-Q 已提交、博通財報已公布。',
+ top:['E01','E03','E07'],
+ extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-10-wordcloud.html'}],
+ summary:'台股 12/09 回檔收 38,633、台積電外資連 5 日賣超、佳能漲停；Fed 升息 1 碼、輝達補交 10-Q、博通 AI 營收年增 245%、美光回購解禁、三星併購 Modexus、日月光營收年增 61.6% 等 10 大事件；查證 6、修正 1、待查 3。光寶科月增是 9.6%（非 10%）、輝達內控缺陷 12/04 已公告、盟立「連續 12 個月」站內資料為 11 個月、喬山「全年破 600 億」算術不合。',
+ groups:[{n:'記憶體',s:1},{n:'電源／BBU',s:1},{n:'先進封測／自動化設備',s:1},{n:'電力／散熱',s:1},{n:'PQC 資安',s:1}],
+ focus:['日月光 3711','光寶科 2301','盟立 2464','佳能 2374','永擎 7711','華碩 2357'],
+ events:[{id:'E01',t:'Fed 升息 1 碼、點陣圖轉鷹',k:'fed',c:'待查',s:'—'},{id:'E02',t:'博通財報超預期',k:'avgo',c:'查證',s:'博通 AVGO'},{id:'E03',t:'輝達補交 10-Q、內控缺陷',k:'nvidia-compliance',c:'查證',s:'輝達 NVDA'},{id:'E04',t:'美光回購限制解除',k:'memory',c:'查證',s:'美光 MU、南亞科、華邦電、旺宏、群聯、威剛、鈺創'},{id:'E05',t:'三星併購 Modexus',k:'samsung-modexus',c:'查證',s:'三星電子 005930、奇鋐、雙鴻、高力、建準、健策'},{id:'E06',t:'日月光 11 月營收',k:'revenue',c:'查證',s:'日月光投控 3711、台積電 2330、盟立 2464、弘塑、辛耘、志聖'},{id:'E07',t:'光寶科 11 月營收',k:'revenue',c:'修正',s:'光寶科 2301、台達電 2308、順達、新普、AES-KY'},{id:'E08',t:'LG 新能源遭網攻',k:'pqc',c:'待查',s:'佳能 2374、安碁資訊、零壹、奧義賽博-KY'},{id:'E09',t:'霍利暫停 AI 資料中心',k:'aidc',c:'待查',s:'—'},{id:'E10',t:'SEMI 設備銷售預測',k:'semi-equipment',c:'查證',s:'盟立 2464、弘塑、辛耘、志聖'}]},
 {d:'2026-12-09',w:'週三',title:'盤前決策儀表板',url:'2026-12-09.html',
  mkt:[{n:'加權指數 12/08',v:'38,977',p:0.23},{n:'台積電 12/08',v:'2,130',p:-0.47,x:'外資連 4 日賣超'},{n:'穩懋 12/08',v:'578',p:9.89,x:'漲停'},{n:'SpaceX 12/08',p:5.40,x:'原文，解禁日'},{n:'欣興 11 月營收',v:'197.51 億',p:71.14,x:'年增'}],
  mktNote:'台股 12/08 小幅反彈 0.23% 收 38,977；美股 12/08 指數收盤未取得；美東 12/09 輝達 10-Q 寬限期截止與 Fed 決議（台北 12/10 凌晨）。',
@@ -439,7 +448,7 @@ function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.va
 
 /* ---- 今天 vs 昨天 ---- */
 function renderCmp(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;
-const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro'};
+const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro','電源／BBU':'power','先進封測／自動化設備':'test','PQC 資安':'pqc'};
 const hd=el('div','sec');hd.appendChild(el('h3','','今天 vs 昨天'));hd.appendChild(el('small','',fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)));box.appendChild(hd);
 const g=el('div','cg');box.appendChild(g);
 function card(title,cls,big,cap){const c=el('div','cc '+cls);const h=el('div','ch');const l=el('div','chl');l.appendChild(el('h4','',title));l.appendChild(el('small','',cap));h.appendChild(l);const n=el('div','cn');n.appendChild(el('b','',big[0]));if(big[1])n.appendChild(el('em','',big[1]));h.appendChild(n);c.appendChild(h);g.appendChild(c);return c}
