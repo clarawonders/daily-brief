@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>全球財經熱詞雲 · 2026/12/11</title><meta name="description" content="12/11 盤前熱詞：美聯儲、Nscale、黃仁勳、CPI、博通、台積電、ASIC、世芯；另有 6 個 X 熱議詞。每個詞附對應事件與查核狀態。"><meta property="og:type" content="website"><meta property="og:site_name" content="克拉拉漫遊筆記・每日盤前速覽"><meta property="og:title" content="全球財經熱詞雲 2026/12/11"><meta property="og:description" content="12/11 盤前熱詞：美聯儲、Nscale、黃仁勳、CPI、博通、台積電、ASIC、世芯；另有 6 個 X 熱議詞。每個詞附對應事件與查核狀態。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/2026-12-11-wordcloud.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:site" content="@clarawondersx"><meta name="twitter:title" content="全球財經熱詞雲 2026/12/11"><meta name="twitter:description" content="12/11 盤前熱詞：美聯儲、Nscale、黃仁勳、CPI、博通、台積電、ASIC、世芯；另有 6 個 X 熱議詞。每個詞附對應事件與查核狀態。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+TC:wght@500;700;900&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0F19;
+  --font:'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:#E2E8F0;font-family:var(--font);overflow-x:hidden}
+body{
+  min-height:100vh;
+  background-image:
+    radial-gradient(ellipse at 50% -10%,rgba(0,240,255,.10),transparent 60%),
+    radial-gradient(ellipse at 90% 100%,rgba(168,85,247,.12),transparent 55%),
+    linear-gradient(rgba(148,163,184,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.055) 1px,transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;
+  background-attachment:fixed;
+}
+body::after{ /* 掃描線 */
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+  background:repeating-linear-gradient(to bottom,rgba(255,255,255,.012) 0,rgba(255,255,255,.012) 1px,transparent 1px,transparent 3px);
+}
+.wrap{position:relative;z-index:2;max-width:1480px;margin:0 auto;padding:22px 16px 40px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.eyebrow{font:700 11px/1 var(--mono);letter-spacing:.22em;color:#00F0FF;text-shadow:0 0 8px #00F0FF}
+h1{font-size:clamp(22px,3.4vw,38px);font-weight:900;letter-spacing:.02em;margin-top:8px;
+  background:linear-gradient(90deg,#00F0FF,#A855F7 55%,#EC4899);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats{display:flex;flex-wrap:wrap;gap:8px;font:400 12px/1 var(--mono);color:#94A3B8}
+.stats span{border:1px solid rgba(148,163,184,.25);padding:7px 10px;border-radius:3px;background:rgba(15,23,42,.55)}
+.stats b{color:#fff;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.legend button{
+  all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;
+  font:500 12px/1 var(--font);color:#CBD5E1;padding:7px 11px;border:1px solid rgba(148,163,184,.22);
+  border-radius:999px;background:rgba(15,23,42,.55);transition:.2s;
+}
+.legend button:hover,.legend button:focus-visible{border-color:var(--c1);box-shadow:0 0 12px -2px var(--c1)}
+.legend button.on{border-color:var(--c1);background:rgba(15,23,42,.9);box-shadow:0 0 14px -2px var(--c1)}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.legend i:first-child{background:var(--c1);box-shadow:0 0 8px var(--c1)}
+.legend i+i{background:var(--c2);box-shadow:0 0 8px var(--c2);margin-left:-5px}
+.legend em{font:400 11px var(--mono);color:#64748B;font-style:normal}
+.hint{font:400 11px/1.5 var(--mono);color:#64748B;margin-bottom:8px}
+
+#stage{
+  position:relative;width:100%;border:1px solid rgba(0,240,255,.16);border-radius:6px;
+  background:rgba(9,13,22,.55);overflow:hidden;
+  box-shadow:inset 0 0 60px rgba(0,240,255,.04),0 0 40px -10px rgba(168,85,247,.25);
+}
+#stage::before,#stage::after{content:"";position:absolute;width:18px;height:18px;border:2px solid #00F0FF;pointer-events:none;opacity:.7}
+#stage::before{top:6px;left:6px;border-right:0;border-bottom:0}
+#stage::after{bottom:6px;right:6px;border-left:0;border-top:0}
+
+.w{
+  position:absolute;white-space:nowrap;line-height:1;text-align:center;cursor:pointer;
+  color:var(--c);transform:rotate(var(--r,0deg)) scale(var(--s,1));
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .3s,text-shadow .25s;
+  animation:pop .6s backwards;animation-delay:var(--d,0s);
+  user-select:none;-webkit-tap-highlight-color:transparent;outline:none;
+}
+.w.t1{font-weight:900;text-shadow:0 0 6px var(--c),0 0 22px var(--c);animation:pop .6s backwards,glow 3.4s ease-in-out infinite;animation-delay:var(--d,0s),calc(var(--d,0s)*2)}
+.w.t2{font-weight:800;text-shadow:0 0 10px color-mix(in srgb,var(--c) 55%,transparent)}
+.w.t3{font-weight:700}
+.w.dim{opacity:.12}
+.w:hover,.w:focus-visible,.w.active{
+  --s:1.3;z-index:50;animation:none;
+  text-shadow:0 0 6px var(--c),0 0 20px var(--c),0 0 44px var(--c);
+}
+@keyframes pop{from{opacity:0;transform:rotate(var(--r,0deg)) scale(.5)}}
+@keyframes glow{
+  0%,100%{text-shadow:0 0 5px var(--c),0 0 16px var(--c)}
+  50%{text-shadow:0 0 9px var(--c),0 0 34px var(--c)}
+}
+
+/* 懸浮資訊面板 */
+#panel{
+  position:fixed;z-index:100;top:50%;right:24px;width:min(410px,calc(100vw - 32px));
+  max-height:86vh;overflow:auto;pointer-events:none;opacity:0;
+  transform:translate(36px,-50%);transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .25s;
+  background:rgba(8,12,22,.93);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--c);border-left-width:4px;border-radius:4px;padding:16px 18px 16px;
+  box-shadow:0 0 28px -4px var(--c),inset 0 0 30px -18px var(--c);
+}
+#panel.left{right:auto;left:24px;transform:translate(-36px,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.p-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.badge{font:700 11px/1 var(--mono);letter-spacing:.08em;color:#0B0F19;background:var(--c);padding:5px 8px;border-radius:2px;box-shadow:0 0 12px var(--c)}
+.wt{font:400 11px/1 var(--mono);color:#94A3B8}.wt b{color:var(--c);font-size:16px}
+#pt{font-size:20px;font-weight:900;line-height:1.25;color:#fff;text-shadow:0 0 14px var(--c);margin-bottom:10px;word-break:break-word}
+.bar{height:3px;background:rgba(148,163,184,.2);margin-bottom:14px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);box-shadow:0 0 10px var(--c);width:0;transition:width .5s .1s}
+.blk{margin-bottom:12px}
+.blk h4{font:700 11px/1 var(--mono);letter-spacing:.14em;color:var(--c);margin-bottom:6px}
+.blk p{font-size:13.5px;line-height:1.7;color:#E2E8F0}
+.blk.view h4{color:#F59E0B}
+.src{border-top:1px dashed rgba(148,163,184,.3);padding-top:10px;font:400 11.5px/1.6 var(--mono);color:#94A3B8}
+#panel.pin{pointer-events:auto}.evl{color:var(--c);text-decoration:none;border-bottom:1px dotted var(--c)}.evl:hover{border-bottom-style:solid}
+.src b{color:#CBD5E1}
+.sum{font-size:14.5px;line-height:1.7;color:#F1F5F9;margin-bottom:12px}
+.ck{display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;font-size:12.5px;line-height:1.6;color:#CBD5E1}
+.st{flex:none;font:700 11px/1 var(--mono);padding:4px 7px;border-radius:2px;color:#0B0F19;background:var(--s)}
+#close{display:none;position:absolute;top:8px;right:10px;font:700 22px/1 var(--mono);color:#94A3B8;background:none;border:0;cursor:pointer;padding:4px 8px}
+
+footer{margin-top:14px;font:400 11px/1.7 var(--mono);color:#64748B}
+
+@media (max-width:700px){
+  .wrap{padding:16px 10px 28px}
+  #panel,#panel.left{top:auto;bottom:0;left:0;right:0;width:100%;max-height:62vh;border-radius:10px 10px 0 0;
+    border-left-width:1px;border-top-width:3px;transform:translateY(100%);pointer-events:auto}
+  #panel.show,#panel.left.show{transform:translateY(0)}
+  #close{display:block}
+  #pt{font-size:18px;padding-right:28px}
+}
+@media (prefers-reduced-motion:reduce){.w,.w.t1{animation:none!important}}
+.nv{font:400 12px/1 var(--mono);margin:0 0 12px}.nv a{color:#94A3B8;text-decoration:none;margin-right:16px}.nv a:hover{color:#fff;text-decoration:underline}
+.blk.chk h4{color:#10B981}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="nv"><a href="./">← 回首頁</a><a href="2026-12-11.html">當日盤前速覽</a></p>
+  <header>
+    <div>
+      <div class="eyebrow">// GLOBAL MARKET WORD CLOUD · 2026.12.11 PRE-MARKET</div>
+      <h1>全球財經熱詞雲：半導體 × AI 供應鏈</h1>
+    </div>
+    <div class="stats">
+      <span>KEYWORDS <b id="sKw">0</b></span>
+      <span>EVENTS <b>10</b></span>
+      <span>TOP WEIGHT <b id="sTop">-</b></span>
+    </div>
+  </header>
+  <div class="legend" id="legend"></div>
+  <div class="hint">▸ 滑鼠懸停（手機點擊）關鍵字查看重點與查核狀態，點一下可固定面板，再點事件編號跳到儀表板；點選上方色塊可聚焦單一類別，再點一次取消。</div>
+  <div id="stage" role="list" aria-label="財經關鍵字文字雲"></div>
+  <footer>關鍵字、權重與說明取自 12/11 NotebookLM 資料（37 個），公司名稱不附代號，權重已拉開分布；「X 熱議」6 個由 Grok 整理（68 個帳號、55 個有發文，共 325 則），權重依提及帳號數，X 說法未經查證。事件編號連到 12/11 盤前儀表板；行情資料為 12/10 收盤（站內資料）。僅供研究參考，不構成投資建議。</footer>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <button id="close" aria-label="關閉">×</button>
+  <div class="p-top"><span class="badge" id="pc"></span><span class="wt">WEIGHT <b id="pw"></b></span></div>
+  <h3 id="pt"></h3>
+  <div class="bar"><i id="pb"></i></div>
+  <p class="sum" id="pf"></p>
+  <div class="ck"><span class="st" id="pst"></span><span id="pk"></span></div>
+  <div class="src"><b>SOURCE ›</b> <span id="ps"></span></div>
+</aside>
+
+<script>
+const DATA = [
+{
+"text": "美聯儲",
+"weight": 100,
+"category": "總經與市場",
+"description": "【事實】美聯儲宣布升息一碼至4%至4.25%，並預估2027年可能再升息兩次，主席華許指出通脹仍過高。【市場觀點】華爾街認為升息引發市場賣壓與經濟放緩疑慮。",
+"source": "財經即時 - 自由財經, 美股收盤, 華爾街見聞｜2026/12/11"
+},
+{
+"text": "Nscale",
+"weight": 95,
+"category": "巨頭與核心",
+"description": "【事實】Nscale因融資未落實，暫停位於西弗吉尼亞州450億美元Monarch數據中心建設，董事會正考慮出售該站點。【市場觀點】市場擔憂AI算力融資鏈條卡關，引發科技股連帶拋售。",
+"source": "華爾街見聞, 鉅亨網, 財聯社｜2026/12/11"
+},
+{
+"text": "黃仁勳",
+"weight": 92,
+"category": "巨頭與核心",
+"description": "【事實】黃仁勳出席國會閉門聽證會，年薪降至1美元且至2028年度不領獎勵，聲明海外AI晶片改採只租不賣模式。【市場觀點】市場關注其防走私舉措與高風險溢價。",
+"source": "財經即時 - 自由財經, 鉅亨網, 科技新報｜2026/12/11"
+},
+{
+"text": "CPI",
+"weight": 85,
+"category": "總經與市場",
+"description": "【事實】美國勞工統計局公布11月CPI年增3.7%、核心CPI年增2.9%，環比下降0.1%。【市場觀點】華爾街警告核心通脹頑固，1月繼續加息預期升至八成。",
+"source": "華爾街見聞, 鉅亨網, 自由財經｜2026/12/11"
+},
+{
+"text": "博通",
+"weight": 82,
+"category": "巨頭與核心",
+"description": "【事實】博通第四季營收354億美元，AI半導體營收年增245%至223億美元，股價逆勢上漲1.99%。【市場觀點】摩根士丹利視其為AI投資中防禦性最強標的。",
+"source": "DIGITIMES, 科技新報, 富途資訊｜2026/12/11"
+},
+{
+"text": "台積電",
+"weight": 80,
+"category": "半導體與製造",
+"description": "【事實】台積電11月營收5619.07億元新台幣創同期新高，受美BIS新規影響暫停向部分中國客戶出貨16/14nm及更先進製程。【市場觀點】伯恩斯坦預計Q4營收可能低於指引約2%。",
+"source": "證券| 經濟日報, 財經即時 - 自由財經, 日本經濟新聞｜2026/12/10"
+},
+{
+"text": "ASIC",
+"weight": 78,
+"category": "半導體與製造",
+"description": "【事實】博通客製化AI加速器營收年增270%，占其AI營收75%；AWS攜手世芯搶攻ASIC市場。【市場觀點】法人指出CSP大廠轉向客製晶片以降低對通用GPU依賴。",
+"source": "DIGITIMES, 證券 - 工商時報, 科技新報｜2026/12/11"
+},
+{
+"text": "世芯",
+"weight": 75,
+"category": "個股催化劑",
+"description": "【事實】世芯11月合併營收105.44億元新台幣，月增2.7%、年增5.2倍，連續兩個月突破百億大關創歷史新高。【市場觀點】法人認為受惠CSP客戶需求極強，業績成長動能明確。",
+"source": "證券| 經濟日報, 證券 - 工商時報｜2026/12/11"
+},
+{
+"text": "大立光",
+"weight": 72,
+"category": "個股催化劑",
+"description": "【事實】大立光公告斥資13.8億元新台幣取得台中南屯區土地建物，今年累計投入94億元擴產。【市場觀點】業界預期購地旨在加速矽光子與CPO新事業布局。",
+"source": "證券| 經濟日報｜2026/12/11"
+},
+{
+"text": "ABF載板",
+"weight": 70,
+"category": "網通與材料",
+"description": "【事實】DIGITIMES報導AI加速器與CPU用量推升ABF載板供不應求延續至2029年後；樂金Innotek於Q3量產CPU載板供貨北美大廠。【市場觀點】研調指出高階晶產能綁定常態化。",
+"source": "DIGITIMES｜2026/12/11"
+},
+{
+"text": "矽光子",
+"weight": 68,
+"category": "新興題材",
+"description": "【事實】聚積雙軌卡位Scale-up AI光通訊，大立光大手筆獵地擴產，資料中心InP供應鏈持續擴產。【市場觀點】業界指光電測試平台與CPO為AI高速傳輸關鍵。",
+"source": "DIGITIMES, 電子工程專輯｜2026/12/11"
+},
+{
+"text": "KBW銀行指數",
+"weight": 65,
+"category": "總經與市場",
+"description": "【事實】KBW銀行指數大跌3%，較8月高點回落超21%進入熊市，追蹤24家大型銀行股全線走低。【市場觀點】分析師認為升息與經濟放緩將傷害信貸質量。",
+"source": "華爾街見聞, 股市新聞 | 鉅亨網｜2026/12/11"
+},
+{
+"text": "技嘉",
+"weight": 62,
+"category": "台股供應鏈",
+"description": "【事實】技嘉董事長葉培城聲明AI伺服器出貨合規，合約禁轉運，若違約將依法追究；技鋼啟用自有算力中心。【市場觀點】公司澄清市場負面傳言不公平。",
+"source": "財經即時 - 自由財經, 股市新聞 | 鉅亨網, 科技新報｜2026/12/11"
+},
+{
+"text": "力積電",
+"weight": 60,
+"category": "個股催化劑",
+"description": "【事實】力積電11月合併營收83.11億元新台幣，月增3.5%、年增103.1%，連續兩月創單月歷史新高。【市場觀點】公司表示受惠記憶體與邏輯晶片代工強勁及漲價效益。",
+"source": "證券| 經濟日報｜2026/12/11"
+},
+{
+"text": "聯發科",
+"weight": 58,
+"category": "台股供應鏈",
+"description": "【事實】聯發科11月營收715.05億元新台幣，月增30%、年增52.48%；高盛重申買進評級及7100元目標價。【市場觀點】高盛看好其手機旗艦晶片、ASIC及車用三大動能。",
+"source": "股市新聞 | 鉅亨網, 證券| 經濟日報, 科技新報｜2026/12/11"
+},
+{
+"text": "台灣大",
+"weight": 55,
+"category": "個股催化劑",
+"description": "【事實】台灣大11月營收276.74億元新台幣，併入精誠效應帶動單月獲利28億元、年增近1倍，EPS 0.9元。【市場觀點】市場關注其電信與軟體整合效益。",
+"source": "DIGITIMES, 股市新聞 | 鉅亨網, 科技新報｜2026/12/11"
+},
+{
+"text": "卡特彼勒",
+"weight": 52,
+"category": "巨頭與核心",
+"description": "【事實】卡特彼勒股價重挫7.77%，領跌道指成分股，主因Nscale數據中心停工衝擊工程與發電設備訂單預期。【市場觀點】華爾街認為AI基建資本支出過熱疑慮蔓延至實體工業大廠。",
+"source": "華爾街見聞, 股市新聞 | 鉅亨網｜2026/12/11"
+},
+{
+"text": "DDR4",
+"weight": 50,
+"category": "半導體與製造",
+"description": "【事實】報導指出DDR4現貨價連續8周下跌，DDR5回落6.6%；三星電子與SK海力士盤前跳水。【市場觀點】花旗下調美光目標價，反映市場對記憶體漲價週期謹慎。",
+"source": "頭條新聞 | 鉅亨網, 财联社-主流财经新闻集团和财经通讯社-cls.cn｜2026/12/11"
+},
+{
+"text": "量子計算",
+"weight": 48,
+"category": "新興題材",
+"description": "【事實】Google稱量子電腦解碼需13台，IBM預估量子業務年營收達300億美元；OpenAI與Anthropic加速PQC轉型。【市場觀點】法人認為量子安全威脅促使後量子密碼（PQC）加速落地。",
+"source": "TechNews 科技新報, 股市新聞 | 鉅亨網, 财联社-主流财经新闻集团和财经通讯社-cls.cn｜2026/12/10"
+},
+{
+"text": "美光",
+"weight": 46,
+"category": "巨頭與核心",
+"description": "【事實】美光解禁350億美元庫藏股回購額度，但股價隨存儲板塊收跌3.97%，花旗將其目標價下調至1000美元。【市場觀點】花旗認為存儲週期波幅放大。",
+"source": "富途資訊, 股市新聞 | 鉅亨網｜2026/12/11"
+},
+{
+"text": "SpaceX",
+"weight": 45,
+"category": "巨頭與核心",
+"description": "【事實】SpaceX獲準在亞利桑那建6吉瓦Colossus 3數據中心，並與NVIDIA合作Vera Rubin NVL72太空運算平台。【市場觀點】業界關注太空資料中心與衛星通訊結合。",
+"source": "Tom's Hardware: For The Hardcore PC Enthusiast, 股市新聞 | 鉅亨網, 新聞檔案 | NVIDIA 新聞中心｜2026/12/11"
+},
+{
+"text": "Anthropic",
+"weight": 44,
+"category": "巨頭與核心",
+"description": "【事實】Anthropic CEO Dario Amodei獲選TIME年度風雲人物；Nscale暫停為其服務的450億美元Monarch數據中心。【市場觀點】算力供給受阻引發市場對其模型訓練進度的疑慮。",
+"source": "華爾街見聞, 成交額 TOP20｜ 博通績後逆勢漲2%｜2026/12/11"
+},
+{
+"text": "只租不賣",
+"weight": 42,
+"category": "政經與政策",
+"description": "【事實】黃仁勳在國會聲明輝達將調整商業模式，對海外區域雲服務商改採保留AI系統所有權的租賃模式。【市場觀點】業界認為此舉旨在防止先進晶片違規轉運中國。",
+"source": "財經即時 - 自由財經, 「半導体」台湾や米国、日本企業の最新ニュース - 日本経済新聞, 財訊快報｜2026/12/11"
+},
+{
+"text": "聚積",
+"weight": 40,
+"category": "個股催化劑",
+"description": "【事實】聚積雙軌布局Scale-up AI光通訊，結合LED顯示與玻璃基板助攻2027年營運。【市場觀點】法人看好其轉型光電互連新領域。",
+"source": "DIGITIMES-首頁｜2026/12/11"
+},
+{
+"text": "DeepSeek",
+"weight": 38,
+"category": "新興題材",
+"description": "【傳聞】據報導DeepSeek尋求近三倍估值提升，目標2500億美元，並計劃於明年2月初前提交科創板IPO申請。【市場觀點】市場關注其低成本推理模型對AI開源生態影響。",
+"source": "China Technology News & Updates | South China Morning Post, 焦点 - 东方财富网｜2026/12/11"
+},
+{
+"text": "閃迪",
+"weight": 36,
+"category": "半導體與製造",
+"description": "【事實】閃迪股價大跌8.54%，看跌期權成交活躍，領跌存儲概念股。【市場觀點】市場對NAND Flash供需與AI融資擔憂加劇其回撤。",
+"source": "美股收盤, 股市新聞 | 鉅亨網｜2026/12/11"
+},
+{
+"text": "出口管制",
+"weight": 35,
+"category": "政經與政策",
+"description": "【事實】美國BIS擴大AI晶片遠端訪問與出口管制，審查致出貨延後5-10周，經濟部強調加強台廠合規監管。【市場觀點】法遵成本增加與訂單延遲壓制供應鏈估值。",
+"source": "科技網 - DIGITIMES, 股市新聞 | 鉅亨網, 財經即時 - 自由財經｜2026/12/11"
+},
+{
+"text": "亞馬遜",
+"weight": 34,
+"category": "巨頭與核心",
+"description": "【事實】亞馬遜與Relativity Space簽署協議，鎖定70次Terran R火箭發射機會，加速衛星網絡建置對標星鏈。【市場觀點】市場看好低軌衛星布局，但股價受美股大盤重挫壓制。",
+"source": "成交額 TOP20｜ 博通績後逆勢漲2%, 焦点 - 东方财富网｜2026/12/11"
+},
+{
+"text": "美元指數",
+"weight": 32,
+"category": "總經與市場",
+"description": "【事實】美元指數上漲超1%，創下21個月新高，受美聯儲升息與通脹數據支撐。【市場觀點】花旗建議逢低買入美元，預期鷹派央行路徑維持。",
+"source": "華爾街見聞, 股市新聞 | 鉅亨網, 財經即時 - 自由財經｜2026/12/11"
+},
+{
+"text": "華城",
+"weight": 30,
+"category": "台股供應鏈",
+"description": "【事實】華城與士電公告11月營收分別年增33%與22%，重電雙雄營收展現高成長。【市場觀點】法人指出受惠AIDC與電網更新需求強勁。",
+"source": "證券| 經濟日報｜2026/12/11"
+},
+{
+"text": "蔚來",
+"weight": 28,
+"category": "個股催化劑",
+"description": "【事實】蔚來美股逆勢上漲7.36%，官宣建成10,000座充換電站；小鵬亦逆勢漲超7%。【市場觀點】中概車企受政策與營運進展支撐逆風抗跌。",
+"source": "美股收盤, 财联社-主流财经新闻集团和财经通讯社-cls.cn｜2026/12/11"
+},
+{
+"text": "樂金Innotek",
+"weight": 26,
+"category": "網通與材料",
+"description": "【事實】樂金Innotek於2026年Q3量產電腦CPU用ABF載板，正式開始供貨北美科技大廠。【市場觀點】韓媒指出其ABF事業取得重大商業突破。",
+"source": "DIGITIMES-首頁｜2026/12/11"
+},
+{
+"text": "PQC",
+"weight": 24,
+"category": "新興題材",
+"description": "【事實】趨勢科技與恩智浦推動PQC防禦方案，NSA加速推動後量子密碼導入。【市場觀點】業界預期資安防禦升級帶動網通與晶片規格升級。",
+"source": "DIGITIMES-首頁, TechNews 科技新報｜2026/12/11"
+},
+{
+"text": "現貨黃金",
+"weight": 22,
+"category": "總經與市場",
+"description": "【事實】現貨黃金大跌超3%，跌破3700美元關口，創下逾一個月最大單日跌幅。【市場觀點】升息預期與美元走強雙重壓制貴金屬走勢。",
+"source": "美股收盤, 股市新聞 | 鉅亨網, 華爾街見聞｜2026/12/11"
+},
+{
+"text": "台玻",
+"weight": 20,
+"category": "台股供應鏈",
+"description": "【事實】台玻11月營收56億元新台幣創同期新高，年月雙增，外資轉買帶動股價攻上漲停。【市場觀點】法人看好其玻纖布卡位AI伺服器供應鏈。",
+"source": "股市新聞 | 鉅亨網｜2026/12/11"
+},
+{
+"text": "仁寶",
+"weight": 18,
+"category": "台股供應鏈",
+"description": "【事實】仁寶宣布衝刺量子運算領域並取得階段性成果，加速次世代運算技術研發。【市場觀點】市場關注其從代工轉型高毛利前沿科技。",
+"source": "證券| 經濟日報｜2026/12/11"
+},
+{
+"text": "家登",
+"weight": 16,
+"category": "台股供應鏈",
+"description": "【事實】家登11月營收月增21%，公司表示全年營收蓄勢衝高，受益半導體光罩載具需求。【市場觀點】法人看好先進製程帶動載具出貨。",
+"source": "證券| 經濟日報｜2026/12/11"
+},
+{
+"text": "美股重挫討論",
+"weight": 75,
+"category": "X 熱議",
+"description": "【事實】X 上談美股重挫、CPI 與 Fed：24 個帳號討論（偏多 0、中性 24、偏空 0）。多數稱 CPI 符合預期。【市場觀點】X 說法未查證。",
+"source": "X：@KobeissiLetter、@BullTheoryio、@CNBC 等 24 個"
+},
+{
+"text": "輝達聽證討論",
+"weight": 70,
+"category": "X 熱議",
+"description": "【事實】X 上談輝達聽證與出口管制：22 個帳號討論（偏多 0、中性 22、偏空 0）。只租不賣、Vera Rubin 新框架。【市場觀點】X 說法未查證。",
+"source": "X：@DeItaone、@G2AIStack、@Investingcom 等 22 個"
+},
+{
+"text": "AI模型軟體",
+"weight": 55,
+"category": "X 熱議",
+"description": "【事實】X 上談 Anthropic、OpenAI 等 AI 模型與軟體：16 個帳號討論（偏多 0、中性 16、偏空 0）。與台股關聯弱。【市場觀點】X 說法未查證。",
+"source": "X：@The_AI_Investor、@coinbureau、@MarketWatch 等 16 個"
+},
+{
+"text": "記憶體討論",
+"weight": 45,
+"category": "X 熱議",
+"description": "【事實】X 上談記憶體週期與價格：12 個帳號討論（偏多 1、中性 10、偏空 1）。看法分歧。【市場觀點】X 說法未查證。",
+"source": "X：@MelvinInvests、@wccftech、@mindmoon_108 等 12 個"
+},
+{
+"text": "以色列新總理",
+"weight": 32,
+"category": "X 熱議",
+"description": "【事實】X 上談以色列新總理 Eisenkot：7 個帳號討論（偏多 0、中性 7、偏空 0）。政治事件，與台股無直接關聯。【市場觀點】X 說法未查證。",
+"source": "X：@Kalshi、@KobeissiLetter、@CNBC 等 7 個"
+},
+{
+"text": "Nscale討論",
+"weight": 30,
+"category": "X 熱議",
+"description": "【事實】X 上談 Nscale 暫停資料中心：6 個帳號討論（偏多 0、中性 6、偏空 0）。與原文一致。【市場觀點】X 說法未查證。",
+"source": "X：@MelvinInvests、@G2AIStack、@Investingcom 等 6 個"
+}
+];
+
+const SUM = {"美聯儲": ["12/09 升息 25 個基點；12/10 CPI 年增 3.7%，1 月升息預期約八成（多個 X 帳號相同）。", "查證", "2027 年再升息 2 次、官員人數待查", "E01"], "Nscale": ["暫停 450 億美元 Monarch 資料中心，董事會考慮出售基地；5 個 X 帳號相同，站外背景相符。", "查證", "輝達信用延遲、凍結招聘為單一說法", "E02"], "黃仁勳": ["赴眾院聽證，年薪降至 1 美元（X 帳號引 10-Q 佐證），海外雲端改保留所有權。", "查證", "8 件股東訴訟等數字為單一 X 帳號", "E03"], "CPI": ["11 月 CPI 年增 3.7%、核心 2.9%、月減 0.1%，與 X 帳號及路透標題一致。", "查證", "多數 X 帳號稱符合預期，原文稱居高", "E01"], "博通": ["Q4 營收 354 億美元（+97%）、AI 半導體 223 億美元（+245%），與 X 相同。", "查證", "股價 +1.99%（原文）vs +7%（X），口徑不同", "E04"], "台積電": ["11 月營收 5,619.07 億元、年增 63.5%，與站內資料相符。", "查證", "月減站內 4.2%（原文 4.3%）；暫停部分中國客戶出貨僅見原文", "E05"], "ASIC": ["博通客製化 AI 加速器營收年增 270%、占 AI 營收 75%；AWS 與世芯合作。", "待查", "只有原文，沒有其他來源對照", "E04"], "世芯": ["11 月營收 105.44 億元，月增 2.7%、年增 5.2 倍。", "待查", "站內營收資料未收錄世芯，無法對照", "E09"], "大立光": ["13.8 億元購地，今年累計約 94 億元。", "待查", "金額與 7/24 西屯區購地 13.79 億相近、地點不同，本次公告未查到", "E10"], "ABF載板": ["缺貨延續到 2029 年後；樂金 Innotek 量產 CPU 載板。", "待查", "只有 DIGITIMES；X 帳號談的是 2027 下半年瓶頸", "E08"], "矽光子": ["聚積、大立光卡位 CPO 與 AI 光通訊。", "待查", "聚積營收站內資料年減 19.3%，與擴產敘事待對照", "E10"], "KBW銀行指數": ["大跌 3% 進入熊市，X 帳號稱較 8 月高點回落約 20%。", "查證", "放寬資本 4.1%、釋放 600 億美元只有原文", "E06"], "技嘉": ["聲明業務合規、客戶違規轉運將追究責任。", "待查", "聲明只有原文；12/10 收 234 元（−5.45%）", "個股"], "力積電": ["11 月營收 83.11 億元、年增 103.1%，與站內資料相符。", "查證", "「連兩月歷史新高」待查", "個股"], "聯發科": ["11 月營收 715.05 億元、年增 52.5%，與站內資料及 X 相符。", "查證", "月增站內 29.9%（原文 30.0%）；高盛看法未查", "個股"], "台灣大": ["11 月營收 276.74 億元，與站內資料相符。", "查證", "稅後淨利 28 億元、EPS 0.9 元站內沒有資料", "個股"], "卡特彼勒": ["跌 7.77%（原文）；因 Nscale 停工衝擊工程設備預期。", "查證", "@coinbureau 寫 −7.82%，取數時點不同", "E02"], "DDR4": ["現貨價連 8 周下跌、DDR5 回落 6.6%。", "待查", "只有原文；X 稱訂單完成率約 60%、需求預測不變", "E07"], "量子計算": ["Google 稱量子電腦解碼需 13 台，IBM 預估量子業務年營收 300 億美元。", "待查", "原文單一來源，未查", "—"], "美光": ["12/10 −3.97%；解禁 350 億美元回購額度；花旗下調目標價。", "待查", "花旗 1,000 美元目標價沒查到；回購金額來源不一", "E07"], "SpaceX": ["獲準在亞利桑那建 6 吉瓦 Colossus 3 資料中心。", "待查", "X 稱「5,000 億美元級」超算基地，規模說法不同", "—"], "Anthropic": ["執行長 Amodei 獲 TIME 年度風雲人物（2 個 X 帳號相同）；Nscale 暫停其合約站點。", "查證", "算力受阻對訓練進度的影響為原文推測", "E02"], "只租不賣": ["海外區域雲端改保留系統所有權，要求最終用戶揭露與實地檢查（4 個 X 帳號相同）。", "查證", "—", "E03"], "聚積": ["雙軌布局 Scale-up AI 光通訊。", "待查", "站內營收 11 月年減 19.3%，近 12 個月年增皆為負", "—"], "DeepSeek": ["傳聞考慮以 2,500 億美元估值 IPO、2 月初前申請（3 個 X 帳號說法相同）。", "待查", "皆為傳聞性報導，未經公司證實", "—"], "閃迪": ["下跌 8.54%，領跌存儲概念股。", "待查", "只有原文", "E07"], "出口管制": ["BIS 擴大遠端訪問管制，審查使出貨延後 5–10 周。", "待查", "CNBC 稱眾院沒推進含晶片管制的國防法案，說法不同", "E05"], "亞馬遜": ["與 Relativity Space 簽約鎖定 70 次發射（X 帳號同）。", "查證", "起始年份 X 稱 2028 年", "—"], "美元指數": ["創 21 個月新高（@BullTheoryio 同）。", "查證", "「上漲超 1%」未逐一核", "E01"], "華城": ["11 月營收 26.35 億元、年增 33.4%，與站內資料相符。", "查證", "—", "個股"], "蔚來": ["美股逆勢 +7.36%，官宣建成 10,000 座充換電站。", "待查", "只有原文", "—"], "樂金Innotek": ["Q3 量產 CPU 用 ABF 載板，供貨北美大廠。", "待查", "只有 DIGITIMES", "E08"], "PQC": ["趨勢科技與恩智浦推動後量子密碼防禦方案。", "待查", "只有原文", "—"], "現貨黃金": ["大跌逾 3%、跌破 3,700 美元。", "待查", "X 盤中數字 −2.77%，收盤幅度待查", "—"], "台玻": ["11 月營收 56.83 億元（站內資料）；12/10 漲停 +9.86%。", "查證", "「同期新高」未核", "個股"], "仁寶": ["宣布衝刺量子運算。", "待查", "只有原文", "—"], "家登": ["11 月營收月增 21.9%，與站內資料相符。", "查證", "「全年營收衝高」為公司說法", "個股"], "美股重挫討論": ["X 上談美股重挫、CPI 與 Fed：24 個帳號討論（偏多 0、中性 24、偏空 0）。多數稱 CPI 符合預期。", "X 說法，未查證", "道瓊跌幅與八成升息預期與原文一致", "E01"], "輝達聽證討論": ["X 上談輝達聽證與出口管制：22 個帳號討論（偏多 0、中性 22、偏空 0）。只租不賣、Vera Rubin 新框架。", "X 說法，未查證", "租賃模式與原文一致", "E03"], "AI模型軟體": ["X 上談 Anthropic、OpenAI 等 AI 模型與軟體：16 個帳號討論（偏多 0、中性 16、偏空 0）。與台股關聯弱。", "X 說法，未查證", "原文只有 Anthropic 與 Nscale 部分", "—"], "記憶體討論": ["X 上談記憶體週期與價格：12 個帳號討論（偏多 1、中性 10、偏空 1）。看法分歧。", "X 說法，未查證", "需求仍在 vs 原文現貨價下跌，角度不同", "E07"], "以色列新總理": ["X 上談以色列新總理 Eisenkot：7 個帳號討論（偏多 0、中性 7、偏空 0）。政治事件，與台股無直接關聯。", "X 說法，未查證", "原文沒有這個題材", "—"], "Nscale討論": ["X 上談 Nscale 暫停資料中心：6 個帳號討論（偏多 0、中性 6、偏空 0）。與原文一致。", "X 說法，未查證", "暫停與出售考慮與原文一致", "E02"]};
+
+/* ---------- 配色分組 ---------- */
+const GROUPS = {
+  core:   {name:'巨頭・核心・新興題材・併購', cols:['#00F0FF','#A855F7']},
+  semi:   {name:'半導體與製造',               cols:['#10B981','#06B6D4']},
+  tw:     {name:'台股供應鏈',                 cols:['#FFFFFF','#CBD5E1']},
+  net:    {name:'網通與材料 / 被動元件',      cols:['#F59E0B','#F97316']},
+  macro:  {name:'政經・總經・個股催化劑',     cols:['#EC4899','#EF4444']},
+  x:      {name:'X 熱議', cols:['#A3E635','#84CC16']}
+};
+const CAT = {
+  '巨頭與核心':['core',0],'自研晶片與巨頭':['core',0],'巨頭與併購':['core',1],
+  '新興題材':['core',1],'電力與新興題材':['core',1],
+  '半導體與製造':['semi'],'台股供應鏈':['tw'],'網通與材料':['net'],
+  '政經與政策':['macro'],'總經與市場':['macro'],'個股催化劑':['macro'],'X 熱議':['x']
+};
+const counters = {};
+DATA.forEach(d=>{
+  const m = CAT[d.category] || ['tw'];
+  d.group = m[0];
+  if(m.length>1){ d.ci = m[1]; }
+  else { counters[d.group] = (counters[d.group]||0); d.ci = counters[d.group]++ % 2; }
+  d.color = GROUPS[d.group].cols[d.ci];
+});
+
+/* ---------- 版面計算（螺旋嵌合） ---------- */
+const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const stage = document.getElementById('stage');
+const ctx = document.createElement('canvas').getContext('2d');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const wCss = w => w>=80 ? 900 : w>=50 ? 800 : 700;
+const tier = w => w>=80 ? 't1' : w>=50 ? 't2' : 't3';
+
+function pack(W,H,scale,maxS,minS){
+  const items = [...DATA].sort((a,b)=>b.weight-a.weight);
+  const placed = [], res = [];
+  const cx = W/2, cy = H/2, asp = W/H, M = 8, GAP = 2.5;
+  for(let i=0;i<items.length;i++){
+    const it = items[i];
+    const size = (minS + Math.pow(Math.max(0,(it.weight-15)/85),1.6)*(maxS-minS))*scale;
+    ctx.font = `${wCss(it.weight)} ${size}px ${FONT}`;
+    const tw = ctx.measureText(it.text).width*1.02, th = size;
+    const bh = size*0.92;
+    /* 低權重詞部分直排，利於交錯嵌合 */
+    const wantV = it.weight<80 && ((i*7)%5===0);
+    const orients = wantV ? [90,0] : [0,90];
+    let found = null;
+    for(const o of orients){
+      const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw;
+      let th_ = 0;
+      for(let s=0;s<9000 && !found;s++){
+        const r = 2*th_;
+        const x = cx + r*Math.cos(th_)*asp, y = cy + r*Math.sin(th_);
+        th_ += 8/Math.max(r,8);
+        const l = x-bw_/2, t = y-bh_/2;
+        if(l<M || t<M || l+bw_>W-M || t+bh_>H-M) continue;
+        let hit=false;
+        for(const p of placed){
+          if(l < p.x+p.w+GAP && l+bw_+GAP > p.x && t < p.y+p.h+GAP && t+bh_+GAP > p.y){hit=true;break}
+        }
+        if(!hit) found = {x:l,y:t,w:bw_,h:bh_,cx:x,cy:y,rot:o,tw,th,size,it};
+      }
+      if(found) break;
+    }
+    if(!found) return null;
+    placed.push(found); res.push(found);
+  }
+  return res;
+}
+
+let lastW = 0;
+function render(){
+  const W = stage.clientWidth;
+  lastW = W;
+  const mobile = W<700;
+  const H = mobile ? W*2.1 : W*0.62;
+  const maxS = clamp(W*0.062,30,90), minS = clamp(W*0.0105,11,15);
+  let res=null, scale=1;
+  while(!res && scale>0.3){ res = pack(W,H,scale,maxS,minS); if(!res) scale-=0.04; }
+  stage.innerHTML='';
+  if(!res) return;
+  const minY = Math.min(...res.map(r=>r.y)), maxY = Math.max(...res.map(r=>r.y+r.h));
+  const minX = Math.min(...res.map(r=>r.x)), maxX = Math.max(...res.map(r=>r.x+r.w));
+  const padY = 18;
+  const offY = padY - minY, offX = (W-(maxX-minX))/2 - minX;
+  stage.style.height = (maxY-minY+padY*2)+'px';
+  res.forEach((r,i)=>{
+    const d = r.it, el = document.createElement('div');
+    el.className = 'w '+tier(d.weight);
+    el.textContent = d.text;
+    el.tabIndex = 0;
+    el.setAttribute('role','listitem');
+    el.dataset.g = d.group;
+    el.style.cssText =
+      `left:${r.cx+offX-r.tw/2}px;top:${r.cy+offY-r.th/2}px;width:${r.tw}px;height:${r.th}px;`+
+      `font-size:${r.size}px;--c:${d.color};--r:${r.rot?-90:0}deg;--d:${(i*0.03).toFixed(2)}s;`;
+    el.addEventListener('click',e=>{e.stopPropagation(); pin(d,el)});
+    el.addEventListener('focus',()=>{ if(!pinned) show(d,el) });
+    el.addEventListener('blur',()=>{ if(!pinned && !panel.matches(':hover')) later() });
+    if(canHover){
+      el.addEventListener('mouseenter',()=>{ clearTimeout(hideT); clearTimeout(swT); if(pinned) return;
+        if(panel.classList.contains('show') && activeEl!==el) swT=setTimeout(()=>show(d,el),220); else show(d,el); });
+      el.addEventListener('mouseleave',()=>{ clearTimeout(swT); if(!pinned) later() });
+    }
+    stage.appendChild(el);
+  });
+  applyFilter();
+}
+
+/* ---------- 懸浮資訊面板 ---------- */
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+const panel = document.getElementById('panel');
+let pinned = false, activeEl = null;
+const $ = id => document.getElementById(id);
+function show(d,el){
+  if(activeEl) activeEl.classList.remove('active');
+  activeEl = el; el.classList.add('active');
+  const x = SUM[d.text] || [d.text,'未查核','',''];
+  panel.style.setProperty('--c', d.color);
+  $('pc').textContent = d.category;
+  $('pw').textContent = d.weight;
+  $('pt').textContent = d.text;
+  $('pf').textContent = x[0];
+  $('pst').textContent = x[1];
+  $('pst').style.setProperty('--s', {"查證": "#22D3EE", "修正": "#FB7185", "待查": "#FBBF24", "未查核": "#64748B"}[x[1]] || '#64748B');
+  $('pk').textContent = x[2];
+  const ps=$('ps'); ps.textContent='';
+  String(x[3]).split(/(E\d\d)/).forEach(t=>{ if(/^E\d\d$/.test(t)){ const a=document.createElement('a'); a.href='2026-12-11.html#'+t; a.textContent=t+' ↗'; a.className='evl'; ps.appendChild(a);} else if(t) ps.appendChild(document.createTextNode(t)); });
+  $('pb').style.width = '0';
+  const r = el.getBoundingClientRect();
+  panel.classList.toggle('left', r.left + r.width/2 > innerWidth/2);
+  panel.classList.add('show');
+  requestAnimationFrame(()=>{ $('pb').style.width = d.weight+'%'; });
+}
+function hide(){
+  panel.classList.remove('show','pin');
+  if(activeEl){ activeEl.classList.remove('active'); activeEl=null; }
+}
+function pin(d,el){
+  if(pinned && activeEl===el){ pinned=false; hide(); return; }
+  pinned = true; show(d,el); panel.classList.add('pin');
+}
+document.addEventListener('click',()=>{ pinned=false; hide(); });
+$('close').addEventListener('click',e=>{ e.stopPropagation(); pinned=false; hide(); });
+panel.addEventListener('click',e=>e.stopPropagation());
+/* 滑鼠可移進面板：離開關鍵字後延遲收起，移進面板就保留；途中經過其他詞要停一下才切換 */
+let hideT,swT;
+function later(){ clearTimeout(hideT); hideT=setTimeout(()=>{ if(!pinned && !panel.matches(':hover')) hide() },320) }
+panel.addEventListener('mouseenter',()=>{ clearTimeout(hideT); clearTimeout(swT) });
+panel.addEventListener('mouseleave',()=>{ if(!pinned) later() });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ pinned=false; hide(); } });
+
+/* ---------- 圖例 / 聚焦篩選 ---------- */
+let filter = null;
+const legend = $('legend');
+Object.entries(GROUPS).forEach(([k,g])=>{
+  const n = DATA.filter(d=>d.group===k).length;
+  const b = document.createElement('button');
+  b.style.setProperty('--c1',g.cols[0]);
+  b.innerHTML = '<i></i><i></i><span></span><em></em>';
+  b.querySelector('span').textContent = g.name;
+  b.querySelector('em').textContent = n;
+  b.style.setProperty('--c2',g.cols[1]);
+  b.addEventListener('click',e=>{
+    e.stopPropagation();
+    filter = (filter===k) ? null : k;
+    legend.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+    if(filter) b.classList.add('on');
+    applyFilter();
+  });
+  legend.appendChild(b);
+});
+function applyFilter(){
+  stage.querySelectorAll('.w').forEach(el=>el.classList.toggle('dim', !!filter && el.dataset.g!==filter));
+}
+
+/* ---------- 啟動 ---------- */
+$('sKw').textContent = DATA.length;
+$('sTop').textContent = Math.max(...DATA.map(d=>d.weight));
+let timer;
+addEventListener('resize',()=>{
+  clearTimeout(timer);
+  timer = setTimeout(()=>{ if(Math.abs(stage.clientWidth-lastW)>20) render(); },180);
+});
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+</script>
+</body>
+</html>
