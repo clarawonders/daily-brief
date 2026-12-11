@@ -1,0 +1,462 @@
+{
+"meta": "Grok 五批・68 個帳號（55 個有發文）・收錄 39 則・時間為台北時間",
+"meta_en": "Grok, 5 batches · 68 accounts (55 posted) · 39 posts kept · times in Taipei time",
+"upd": "2026-12-11 08:20",
+"d": [
+{
+"t": "美股重挫／CPI／Fed",
+"te": "US sell-off / CPI / Fed",
+"n": 24,
+"c": {
+"偏多": 0,
+"中性": 24,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "MarketWatch",
+"t": "2026-12-11 05:53",
+"v": "中性",
+"x": "Fed 是否升息過頭？AI 債務與風險性信貸出現裂痕",
+"xe": "Did the Fed go too far in hiking rates? Cracks in AI debt, riskier credit say so",
+"u": "https://x.com/MarketWatch"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-11 05:03",
+"v": "中性",
+"x": "道瓊收盤下跌近 1,600 點，美股市值蒸發超過 2 兆美元",
+"xe": "Dow closes down nearly 1,600 points as US stocks erase -$2 trillion in market cap today",
+"u": "https://x.com/KobeissiLetter"
+},
+{
+"a": "DeItaone",
+"t": "2026-12-11 03:13",
+"v": "中性",
+"x": "川普：Fed 的利率政策「瘋狂」",
+"xe": "Trump: FED INTEREST RATE POLICY IS INSANE",
+"u": "https://x.com/DeItaone"
+},
+{
+"a": "solavia_A",
+"t": "2026-12-11 02:14",
+"v": "中性",
+"x": "美國 CPI 年增 3.7% 符合預期，但市場對 1 月再升息的定價從 76% 升至 80%",
+"xe": "US CPI +3.7% YoY in line, but pricing for a January hike rose from 76% to 80%",
+"u": "https://x.com/solavia_A"
+},
+{
+"a": "BullTheoryio",
+"t": "2026-12-11 01:32",
+"v": "中性",
+"x": "銀行對尚未建成的 AI 專案放款數十億美元；KBW 銀行指數較 8 月高點回落 20%，前十大中 7 檔進入熊市",
+"xe": "Banks lent billions to AI projects not built yet; KBW Bank Index -20% from August peak, 7 of top 10 in bear market territory",
+"u": "https://x.com/BullTheoryio"
+},
+{
+"a": "dons_korea",
+"t": "2026-12-10 21:53",
+"v": "中性",
+"x": "11 月 CPI 整體 −0.1%、核心 +0.2%，均符合預期；核心年增 2.9% 為 2025 年 9 月以來最高",
+"xe": "Nov CPI headline −0.1% and core +0.2%, both in line; core up 2.9% YoY, highest since Sep 2025",
+"u": "https://x.com/dons_korea"
+}
+]
+},
+{
+"t": "輝達聽證／出口管制／Vera Rubin",
+"te": "Nvidia hearing / export controls / Vera Rubin",
+"n": 22,
+"c": {
+"偏多": 0,
+"中性": 22,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "rohanpaul_ai",
+"t": "2026-12-11 07:49",
+"v": "中性",
+"x": "輝達遲交的季報把風險因子由 3 項更新為 11 項",
+"xe": "Nvidia's delayed quarterly filing flags 11 updated risk factors, up from 3",
+"u": "https://x.com/rohanpaul_ai"
+},
+{
+"a": "MarketWatch",
+"t": "2026-12-11 06:48",
+"v": "中性",
+"x": "輝達自黃仁勳回任以來市值已蒸發近 1 兆美元",
+"xe": "Nvidia has lost nearly $1 trillion in market cap since Jensen Huang’s return",
+"u": "https://x.com/MarketWatch"
+},
+{
+"a": "theinformation",
+"t": "2026-12-11 06:45",
+"v": "中性",
+"x": "中國 AI 公司可能失去美國資料中心的算力；新規堵住遠端存取漏洞",
+"xe": "China’s AI companies could lose access to computing power in U.S. data centers. Rule cuts loophole for remote access.",
+"u": "https://x.com/theinformation"
+},
+{
+"a": "G2AIStack",
+"t": "2026-12-11 03:17",
+"v": "中性",
+"x": "輝達將向區域雲端業者提供完整整合系統並在整個使用年限保留所有權；需實地檢查、Fleet Intelligence 與最終用戶揭露；Vera Rubin 起適用",
+"xe": "Nvidia will supply complete integrated AI systems and retain ownership for entire useful life to regional cloud providers to stop diversion; physical inspections + Fleet Intelligence + end-user disclosure required; Vera Rubin only under new framework starting immediately",
+"u": "https://x.com/G2AIStack"
+},
+{
+"a": "DeItaone",
+"t": "2026-12-11 02:46",
+"v": "中性",
+"x": "輝達提議對外國客戶改採租賃晶片，以限制走私",
+"xe": "NVIDIA PROPOSES RENTING ITS CHIPS TO FOREIGN CUSTOMERS TO LIMIT SMUGGLING",
+"u": "https://x.com/DeItaone"
+},
+{
+"a": "NEWS2082680",
+"t": "2026-12-10 17:12",
+"v": "中性",
+"x": "輝達遲交的 10-Q 已提交：執行長 FY2028 年薪 1 美元、1,180 億美元風險敞口、SEC／DOJ 調查、8 件股東訴訟、台灣交貨疑慮",
+"xe": "NVIDIA filed delayed 10-Q: CEO $1 salary FY2028, $118B exposure, SEC/DOJ probes, 8 shareholder suits, Taiwan deliveries concern",
+"u": "https://x.com/NEWS2082680"
+}
+]
+},
+{
+"t": "AI 模型與軟體（OpenAI／Anthropic）",
+"te": "AI models & software (OpenAI / Anthropic)",
+"n": 16,
+"c": {
+"偏多": 0,
+"中性": 16,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "Polymarket",
+"t": "2026-12-11 07:24",
+"v": "中性",
+"x": "Polymarket：Anthropic 在 2028 年前宣布達成 AGI 的機率為 29%",
+"xe": "29% chance Anthropic announces it has achieved AGI before 2028.",
+"u": "https://x.com/Polymarket"
+},
+{
+"a": "mindmoon_108",
+"t": "2026-12-11 07:12",
+"v": "中性",
+"x": "Claude Duet 結束研究預覽：能檢查電子郵件與行事曆等已連接工具的主動式工作代理",
+"xe": "Claude Duet is out of research preview. Proactive agent for work that checks connected tools like email and calendar",
+"u": "https://x.com/mindmoon_108"
+},
+{
+"a": "rohanpaul_ai",
+"t": "2026-12-11 07:05",
+"v": "中性",
+"x": "Dario Amodei：每家 AI 實驗室都已在用自家 AI 開發 AI；並提到 14 天延遲承諾",
+"xe": "Dario Amodei: Every AI lab was already using its own AI to build AI... 14-day delay pledge",
+"u": "https://x.com/rohanpaul_ai"
+},
+{
+"a": "The_AI_Investor",
+"t": "2026-12-11 06:34",
+"v": "中性",
+"x": "Dario 公開貶低黃仁勳與祖克柏的專業判斷",
+"xe": "Dario outright disparaging the intellectual competence of Jensen Huang and Mark Zuckerberg",
+"u": "https://x.com/The_AI_Investor"
+},
+{
+"a": "theinformation",
+"t": "2026-12-11 04:45",
+"v": "中性",
+"x": "OpenAI 積極折扣一度在企業支出上超越 Anthropic；Anthropic Opus 5.5 扭轉趨勢，模型更具成本效益",
+"xe": "OpenAI aggressive discounting briefly overtook Anthropic in business spending; Anthropic Opus 5.5 reversed trend, models now more cost-effective.",
+"u": "https://x.com/theinformation"
+}
+]
+},
+{
+"t": "記憶體",
+"te": "Memory",
+"n": 12,
+"c": {
+"偏多": 1,
+"中性": 10,
+"偏空": 1
+},
+"s": "n",
+"p": [
+{
+"a": "mindmoon_108",
+"t": "2026-12-11 07:08",
+"v": "中性",
+"x": "瑞銀：查核顯示 DDR 與 HBM 的需求預測沒有變動",
+"xe": "UBS on memory demand: “Our checks indicate no changes to DRAM demand forecasts – both DDR and HBM. At the margin...”",
+"u": "https://x.com/mindmoon_108"
+},
+{
+"a": "elonmusk",
+"t": "2026-12-11 07:08",
+"v": "中性",
+"x": "馬斯克：記憶體廠的本益比暗示那種情況會發生，但市場常常是錯的",
+"xe": "The PE ratios of memory makers suggest that will happen, but the market is often wrong",
+"u": "https://x.com/elonmusk"
+},
+{
+"a": "MelvinInvests",
+"t": "2026-12-11 04:38",
+"v": "偏多",
+"x": "記憶體將是未來數年 AI 最大受益者之一，週期會比多數人預期更長，2027–2028 獲利預期持續上修",
+"xe": "Memory will be one of the biggest beneficiaries of AI over the next several years, cycle will last longer than most anticipate, upward earnings revisions into 2027-2028",
+"u": "https://x.com/MelvinInvests"
+},
+{
+"a": "jukan05",
+"t": "2026-12-10 23:59",
+"v": "偏空",
+"x": "摩根士丹利觀察到非中國 NAND 廠商因價格下跌縮減資本支出",
+"xe": "Morgan Stanley observes non-China NAND makers cutting capex as prices fall",
+"u": "https://x.com/jukan05"
+},
+{
+"a": "wccftech",
+"t": "2026-12-10 21:24",
+"v": "中性",
+"x": "記憶體廠據報僅滿足約 60% 訂單，2027 年不太可能大幅崩價",
+"xe": "Memory makers are reportedly fulfilling only 60% of orders, with a major price crash unlikely in 2027.",
+"u": "https://x.com/wccftech"
+}
+]
+},
+{
+"t": "以色列新總理 Eisenkot",
+"te": "Israel new PM Eisenkot",
+"n": 7,
+"c": {
+"偏多": 0,
+"中性": 7,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "Kalshi",
+"t": "2026-12-11 06:29",
+"v": "中性",
+"x": "內塔尼亞胡被免除以色列總理職務",
+"xe": "Benjamin Netanyahu removed as prime minister of Israel",
+"u": "https://x.com/Kalshi"
+},
+{
+"a": "CNBC",
+"t": "2026-12-11 05:22",
+"v": "中性",
+"x": "退役將領 Gadi Eisenkot 在國會信任投票後將出任以色列總理",
+"xe": "Gadi Eisenkot, a retired general, will be the next Israeli prime minister after winning a confidence vote in parliament to form a new government",
+"u": "https://x.com/CNBC"
+},
+{
+"a": "KobeissiLetter",
+"t": "2026-12-11 04:27",
+"v": "中性",
+"x": "Gadi Eisenkot 正式成為以色列總理，結束內塔尼亞胡累計 19 年的任期",
+"xe": "Gadi Eisenkot officially becomes Israel's next Prime Minister, ending Benjamin Netanyahu’s cumulative 19 years",
+"u": "https://x.com/KobeissiLetter"
+}
+]
+},
+{
+"t": "Nscale 暫停資料中心",
+"te": "Nscale pauses data centre",
+"n": 6,
+"c": {
+"偏多": 0,
+"中性": 6,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "MelvinInvests",
+"t": "2026-12-11 04:05",
+"v": "中性",
+"x": "Nscale 暫停支撐 450 億美元 Anthropic 合約的西維吉尼亞資料中心：流動性受限、輝達信用延遲、IPO 延後、凍結招聘、放棄收購 Anyscale",
+"xe": "Nscale pausing construction on its major data center project in West Virginia supporting $45B Anthropic contract; liquidity constraints, Nvidia credit delays, postponed IPO, frozen hiring, abandoned Anyscale acquisition",
+"u": "https://x.com/MelvinInvests"
+},
+{
+"a": "G2AIStack",
+"t": "2026-12-11 04:03",
+"v": "中性",
+"x": "Nscale 在 350 億美元 IPO 延後後急於籌資，考慮出售旗艦西維吉尼亞站點，並暫停 450 億美元 Anthropic 合約站點的施工",
+"xe": "Nscale weighing selling flagship West Virginia site as scrambles to raise capital after $35B IPO delay; paused construction on $45B Anthropic contract site",
+"u": "https://x.com/G2AIStack"
+},
+{
+"a": "Investingcom",
+"t": "2026-12-11 03:48",
+"v": "中性",
+"x": "Nscale 董事會考慮出售旗艦西維吉尼亞站點，研究過渡性融資與輝達信用支撐",
+"xe": "Nscale board weighing sale of its flagship West Virginia site; mulls bridge financing, credit backstop with Nvidia",
+"u": "https://x.com/Investingcom"
+},
+{
+"a": "Alisvolatprop12",
+"t": "2026-12-10 23:02",
+"v": "中性",
+"x": "Nscale 是 Anthropic 的夢幻新雲，但已終止西維吉尼亞計畫",
+"xe": "Nscale is Anthropic's dream neocloud, but it has terminated the West Virginia project",
+"u": "https://x.com/Alisvolatprop12"
+}
+]
+},
+{
+"t": "博通財報",
+"te": "Broadcom earnings",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 3,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "coinbureau",
+"t": "2026-12-10 22:55",
+"v": "中性",
+"x": "博通創紀錄季度後大漲 7%：AI 半導體營收 223 億美元（+245%）、總營收 354.4 億美元（+97%），AI 占營收 63%",
+"xe": "Broadcom $AVGO surges 7% after record quarter: AI semi revenue $22.3B (+245% YoY), total revenue $35.44B (+97%), AI now 63% of revenue",
+"u": "https://x.com/coinbureau"
+},
+{
+"a": "sssjeffpu",
+"t": "2026-12-10 17:29",
+"v": "中性",
+"x": "博通把 FY27 AI 營收指引上修至 1,250 億美元（原 1,150 億）；F1Q27 AI 半導體 260 億美元（+209%）；與五家前沿模型廠接洽",
+"xe": "Broadcom lifted FY27 AI revenue guidance to $125bn (from $115bn); F1Q27 AI semi $26bn (+209% YoY)；engaged with all five frontier model builders, expect four XPUs to four customers in FY27",
+"u": "https://x.com/sssjeffpu"
+}
+]
+},
+{
+"t": "DeepSeek IPO 傳聞",
+"te": "DeepSeek IPO reports",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 3,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "G2AIStack",
+"t": "2026-12-10 17:45",
+"v": "中性",
+"x": "DeepSeek 考慮以 2,500 億美元估值 IPO，預計 2 月初前申請（智譜現為 240 億美元、MiniMax 80 億美元）",
+"xe": "DeepSeek considering IPO at $250B valuation, file by early February (Zhipu now $24B, MiniMax $8B)",
+"u": "https://x.com/G2AIStack"
+},
+{
+"a": "jukan05",
+"t": "2026-12-10 17:18",
+"v": "中性",
+"x": "DeepSeek 擬以 2,500 億美元估值上市",
+"xe": "DeepSeek going public at a $250 billion valuation",
+"u": "https://x.com/jukan05"
+}
+]
+},
+{
+"t": "GameStop 增資",
+"te": "GameStop share sale",
+"n": 3,
+"c": {
+"偏多": 0,
+"中性": 3,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "Kalshi",
+"t": "2026-12-11 06:15",
+"v": "中性",
+"x": "GameStop 申請出售最多 150 億美元新股",
+"xe": "GameStop files to sell up to $15 billion of new shares",
+"u": "https://x.com/Kalshi"
+},
+{
+"a": "wallstengine",
+"t": "2026-12-11 05:27",
+"v": "中性",
+"x": "GameStop 申請最多出售 6 億股新股（約 150 億美元），超過現有總股數，可能用於資助擬議中的 eBay 併購",
+"xe": "GAMESTOP FILES TO SELL UP TO 600 MILLION NEW $GME SHARES (~$15B), MORE THAN ITS ENTIRE CURRENT SHARE COUNT, WHICH MAY HELP FUND ITS PROPOSED EBAY TAKEOVER",
+"u": "https://x.com/wallstengine"
+}
+]
+},
+{
+"t": "ABF 基板",
+"te": "ABF substrates",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "QQ_Timmy",
+"t": "2026-12-11 00:02",
+"v": "中性",
+"x": "輝達砸逾 10 億美元擴充景碩載板產能；信驊已預付 2027 年載板、鎖定封測、改用 E-glass",
+"xe": "NVIDIA is putting over $1B into expanding Kinsus substrate capacity; Aspeed has prepaid 2027 substrates, locked in OSAT and moved to E-glass",
+"u": "https://x.com/QQ_Timmy"
+},
+{
+"a": "statementdog",
+"t": "2026-12-10 22:13",
+"v": "中性",
+"x": "輝達基板供應商欣興把 2027 年資本支出上修 50% 至 27 億美元，新產能 2027 年第 2 季開出、2028 年中全開",
+"xe": "$NVDA substrate supplier Unimicron (3037 TT) raised 2027 capex budget by 50% to US$2.7B; expect capacity add in Q2 2027, full by mid-2028",
+"u": "https://x.com/statementdog"
+}
+]
+},
+{
+"t": "台積電／晶圓代工營收",
+"te": "TSMC / foundry revenue",
+"n": 2,
+"c": {
+"偏多": 0,
+"中性": 2,
+"偏空": 0
+},
+"s": "n",
+"p": [
+{
+"a": "trendforce",
+"t": "2026-12-11 00:02",
+"v": "中性",
+"x": "全球前十大晶圓代工第 3 季營收季增 13.9%、達創紀錄 609.4 億美元，台積電市占 74%",
+"xe": "Top 10 foundry revenue rose 13.9% QoQ to a record US$60.94B in 3Q26; TSMC market share 74%; rivals growing via AI orders and price hikes",
+"u": "https://x.com/trendforce"
+},
+{
+"a": "jukan05",
+"t": "2026-12-10 21:51",
+"v": "中性",
+"x": "台積電 11 月營收約 5,620 億元新台幣，年增 64%、月減 4%；10＋11 月合計 1.149 兆元，占第 4 季指引中點 67.8%",
+"xe": "TSMC November revenue NT$562 billion, up 64% YoY, down 4% MoM; Oct+Nov NT$1.149 trillion (67.8% of Q4 guidance midpoint)",
+"u": "https://x.com/jukan05"
+}
+]
+}
+]
+}
