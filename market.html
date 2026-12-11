@@ -105,12 +105,13 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <div class="brh" style="margin-top:22px"><div><b style="font-size:15px">法人未平倉（所有月份）</b><div class="mcsub">外資、投信、自營商在臺股期貨的淨部位，可切換小台、微台</div></div><span class="sp"></span><div class="seg" id="mcd"></div></div>
 <div class="kp" id="mcn2"></div>
 <div class="cbox"><div class="chd"><div class="cap" id="mcc2"></div><div class="lgd" id="mcl2"></div></div><div class="ch"><svg id="mcv2" viewBox="0 0 720 260"></svg><div class="tip" id="mct3" hidden></div></div></div>
+<div class="cbox" id="mcoi" hidden><div class="chd"><div class="cap" id="mcc4"></div></div><div class="ch"><svg id="mcv4" viewBox="0 0 720 260"></svg><div class="tip" id="mct4" hidden></div></div><p class="mcsub" id="mcn4" style="margin:6px 2px 0"></p></div>
 <div class="brh" style="margin-top:22px"><div><b style="font-size:15px">近 10 個交易日明細</b><div class="mcsub">單位：口　淨額＝多方－空方　大額交易人看近月契約、法人看所有月份</div></div></div>
 <div class="tbw"><table id="mctb"></table></div>
 </div>
 <p class="brf" id="mcf"></p>
 </section>
-<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
+<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
 tb.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
@@ -312,6 +313,14 @@ function drawFut(){
   const lf=dsf[dsf.length-1];
   $('mcn2').innerHTML=lf?S2.map(s=>{const a=s.v[s.v.length-1],b=s.v.length>1?s.v[s.v.length-2]:null;return kcard({n:s.n,c:s.c,v:a,vt:sg(a),sub:b==null?lf:'較前日 <span class="'+cl(a-b)+'">'+sg(a-b)+'</span>',sp:s.v})}).join(''):'<div class="mcsub">法人期貨資料累積中（尚無資料）</div>';
   lines(svg2,$('mct3'),dsf,S2);
+  // 散戶淨多空比（小台／微台）：= −（外資＋投信＋自營商 淨部位）÷ 全市場總未平倉
+  (function(){const box=$('mcoi');if(!box)return;const ok=typeof OIT!=='undefined'&&(CON==='MTX'||CON==='TMF');box.hidden=!ok;if(!ok)return;
+   const nm=CON==='MTX'?'小台':'微台',dd=dsf.filter(d=>OIT[d]&&OIT[d][CON]&&futNet(d,CON,'foreign')!=null&&futNet(d,CON,'trust')!=null&&futNet(d,CON,'dealer')!=null);
+   $('mcc4').innerHTML='<b>'+nm+'散戶淨多空比</b>　＝ −三大法人淨部位 ÷ 全市場未平倉（%，大於 0 代表散戶整體偏多）';
+   if(!dd.length){empty($('mcv4'),'全市場未平倉資料累積中');$('mcn4').textContent='';return}
+   const v=dd.map(d=>-(futNet(d,CON,'foreign')+futNet(d,CON,'trust')+futNet(d,CON,'dealer'))/OIT[d][CON]*100),L=v[v.length-1],P=v.length>1?v[v.length-2]:null;
+   lines($('mcv4'),$('mct4'),dd,[{k:'oi',n:nm+'散戶淨多空比（%）',c:'#0e9fc4',w:2.4,v:v.map(x=>Math.round(x*10)/10)}]);
+   $('mcn4').innerHTML=dd[dd.length-1].slice(5).replace('-','/')+'　散戶淨多空比 <b class="'+cl(L)+'">'+(L>0?'+':L<0?'−':'')+Math.abs(L).toFixed(1)+'%</b>'+(P==null?'':'（較前日 '+(L-P>0?'+':'−')+Math.abs(L-P).toFixed(1)+' 點）')+'　總未平倉 '+OIT[dd[dd.length-1]][CON].toLocaleString('en-US')+' 口。這是由法人部位反推的估算，不是期交所公布的散戶統計，也不是買賣訊號。'})();
   // 明細表（數字底色長條＝相對大小）
   const td=Array.from(new Set(futD.concat(lgD))).sort().slice(-10).reverse();
   const cols=[d=>lgNet(d,'t5'),d=>lgNet(d,'t10'),d=>lgNet(d,'s5'),d=>lgNet(d,'s10'),d=>futNet(d,CON,'foreign'),d=>futNet(d,CON,'trust'),d=>futNet(d,CON,'dealer')];
