@@ -83,11 +83,12 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 #mc td small{display:block;font-size:11px;font-weight:600;line-height:1.2}
 #mc .ch svg{overflow:visible}#mc .seg button{white-space:nowrap}
 #mcr,#mcd{flex-wrap:wrap}
-</style></head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
+.zr input[type=range]{flex:1 1 140px;min-width:120px;accent-color:var(--ac)}</style></head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 
 <h1>大盤籌碼</h1><div class="sub">市場廣度、融資、三大法人買賣超與期貨未平倉：創新高／新低家數、站上均線比例、估算融資維持率、法人現貨與期貨部位趨勢</div>
 <section class="br" id="br">
 <div class="brh"><b>大盤強弱（市場廣度）</b><span class="sp"></span><div class="seg" id="bw"><button data-w="0" class="on">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div><div class="seg" id="bd"><button data-d="60">近 60 日</button><button data-d="120">近半年</button><button data-d="250" class="on">近 1 年</button><button data-d="999">全部</button></div></div>
+<div class="brh zr" id="zr" style="margin-top:6px;gap:8px;flex-wrap:wrap"><span class="mu" style="font-size:12.5px">時間軸</span><input type="range" id="za" min="0" max="0" value="0" aria-label="起點"><input type="range" id="zb" min="0" max="0" value="0" aria-label="終點"><span id="zl" class="mu" style="font-size:12.5px;min-width:150px"></span><button type="button" class="btn" id="zin" style="padding:3px 12px">放大</button><button type="button" class="btn" id="zout" style="padding:3px 12px">縮小</button><button type="button" class="btn" id="zrs" style="padding:3px 12px">重設</button></div>
 <div class="brn" id="brn"></div>
 <div class="brc"><div class="ch"><div class="cap" id="cap1"></div><svg id="c1" viewBox="0 0 720 230"></svg></div><div class="ch"><div class="cap">站上均線的股票比例（藍＝20 日、橘＝60 日）<span class="ixt" id="ixt" hidden>對照 <button type="button" data-k="t" class="ixb">加權</button><button type="button" data-k="o" class="ixb">櫃買</button></span></div><svg id="c2" viewBox="0 0 480 230"></svg></div></div>
 <div class="brh" id="mgh" style="margin-top:16px;padding-top:12px;border-top:1px solid var(--ln)" hidden><b>融資維持率與融資金額</b><span class="sp"></span><div class="seg" id="mgm"><button data-m="" class="on">上市</button><button data-m="o">櫃買</button></div><div class="seg" id="mgr"><button data-n="60">3 個月</button><button data-n="120">半年</button><button data-n="250" class="on">1 年</button><button data-n="500">2 年</button><button data-n="750">3 年</button><button data-n="9999">全部</button></div></div>
@@ -119,12 +120,12 @@ tb.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage
 (function(){
 if(typeof BR==='undefined'||!BR.rows||!BR.rows.length)return;
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-const NMW=['1個月','3個月','半年','1年'];let W=0,DAYS=250;
+const NMW=['1個月','3個月','半年','1年'];let W=0,DAYS=250,WA=null,WB=null;const inW=rows=>WA?rows.filter(r=>r[0]>=WA&&r[0]<=WB):rows.slice(-Math.min(DAYS,rows.length));
 $('br').hidden=false;
 let AXY=false;const md=d=>AXY?d.slice(2,7).replace('-','/'):d.slice(5).replace('-','/');
 const f1=v=>v==null?'–':(Math.round(v*10)/10).toString();
 function mk(tag,a,txt){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
-function series(){const rows=BR.rows.filter(r=>r[2+W]!=null);return rows.slice(-Math.min(DAYS,rows.length))}
+function series(){return inW(BR.rows.filter(r=>r[2+W]!=null))}
 function nums(){const rows=series();const el=$('brn');if(!rows.length){el.innerHTML='<span class="mu">這個期間的歷史還在累積，暫時沒有資料。</span>';return}
  const r=rows[rows.length-1],p=rows[rows.length-2],n=r[1],h=r[2+W],l=r[6+W],net=h-l;
  const dn=p?(net-(p[2+W]-p[6+W])):null;
@@ -153,7 +154,7 @@ function chart1(){const svg=$('c1');svg.innerHTML='';const rows=series();$('cap1
 let IXS={t:0,o:0};try{const q=JSON.parse(localStorage.getItem('brief-stock-ix')||'{}');IXS.t=q.t?1:0;IXS.o=q.o?1:0}catch(e){}
 const HASIX=typeof IX!=='undefined'&&IX&&IX.d&&IX.d.length;
 const IXC={t:'#64748b',o:'#8b5cf6'},IXN={t:'加權',o:'櫃買'};
-function chart2(){const svg=$('c2');svg.innerHTML='';const all=BR.rows.filter(r=>r[10]!=null);const rows=all.slice(-Math.min(DAYS,all.length));
+function chart2(){const svg=$('c2');svg.innerHTML='';const all=BR.rows.filter(r=>r[10]!=null);const rows=inW(all);
  if(!rows.length){svg.appendChild(mk('text',{x:'50%',y:115,'text-anchor':'middle',fill:'var(--mu)','font-size':13},'歷史還在累積'));return}
  const ser={};if(HASIX)['t','o'].forEach(k=>{if(!IXS[k])return;const m=new Map(IX.d.map((d,i)=>[d,IX[k][i]]));const v=rows.map(r=>m.get(r[0]));const f=v.find(x=>x!=null);if(f)ser[k]={v:v,f:f,p:v.map(x=>x==null?null:(x/f-1)*100)}});
  const ks=Object.keys(ser),hasI=ks.length>0;
@@ -203,8 +204,19 @@ if(HASMG){$('mgm').onclick=e=>{const b=e.target.closest('button');if(!b)return;M
 $('mgr').onclick=e=>{const b=e.target.closest('button');if(!b)return;MN=+b.dataset.n;[...$('mgr').children].forEach(x=>x.classList.toggle('on',x==b));drawM()}}
 if(HASMG)$('mgix').onclick=()=>{MIX=MIX?0:1;try{localStorage.setItem('brief-mg-ix',MIX)}catch(e){}drawM()};
 function draw(){nums();chart1();chart2();drawM()}
-$('bw').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=+b.dataset.w;[...$('bw').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
-$('bd').onclick=e=>{const b=e.target.closest('button');if(!b)return;DAYS=+b.dataset.d;[...$('bd').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
+$('bw').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=+b.dataset.w;[...$('bw').children].forEach(x=>x.classList.toggle('on',x==b));draw();if(window.zsync)zsync()};
+$('bd').onclick=e=>{const b=e.target.closest('button');if(!b)return;DAYS=+b.dataset.d;WA=WB=null;[...$('bd').children].forEach(x=>x.classList.toggle('on',x==b));draw();zsync()};
+const ZD=BR.rows.map(r=>r[0]),ZN=ZD.length,za=$('za'),zb=$('zb');
+za.max=zb.max=ZN-1;
+function zsync(){let a,b;if(WA){a=ZD.findIndex(d=>d>=WA);b=ZD.length-1-[...ZD].reverse().findIndex(d=>d<=WB)}else{const r=BR.rows.filter(r=>r[10]!=null||r[2+W]!=null);const rows=inW(BR.rows.filter(r=>r[2+W]!=null));a=ZD.indexOf(rows[0]?rows[0][0]:ZD[0]);b=ZD.indexOf(rows.length?rows[rows.length-1][0]:ZD[ZN-1])}
+ za.value=a;zb.value=b;$('zl').textContent=ZD[a].slice(2).replace(/-/g,'/')+' – '+ZD[b].slice(2).replace(/-/g,'/')+'（'+(b-a+1)+' 日）'}
+function zset(a,b){a=Math.max(0,Math.min(a,ZN-1));b=Math.max(0,Math.min(b,ZN-1));if(b-a<9){if(a+9<=ZN-1)b=a+9;else a=b-9}WA=ZD[a];WB=ZD[b];[...$('bd').children].forEach(x=>x.classList.remove('on'));draw();zsync()}
+za.oninput=()=>zset(+za.value,Math.max(+zb.value,+za.value+9));
+zb.oninput=()=>zset(Math.min(+za.value,+zb.value-9),+zb.value);
+$('zin').onclick=()=>{const a=+za.value,b=+zb.value;zset(b-Math.max(9,Math.round((b-a)/2)),b)};
+$('zout').onclick=()=>{const a=+za.value,b=+zb.value;zset(b-(b-a)*2,b)};
+$('zrs').onclick=()=>{WA=WB=null;DAYS=250;[...$('bd').children].forEach(x=>x.classList.toggle('on',x.dataset.d==='250'));draw();zsync()};
+window.zsync=zsync;zsync();
 draw();let rw=innerWidth<640;addEventListener('resize',()=>{const m=innerWidth<640;if(m!=rw){rw=m;draw()}});
 })();
 </script><script>(function(){
