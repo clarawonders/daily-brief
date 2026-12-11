@@ -26,9 +26,22 @@ jobs:
         env:
           BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
         run: python scripts/update_market_chips.py
-      - name: 有變動才提交
+      - name: 抓小台、微台全市場未平倉量（算散戶多空比用；失敗不影響其他更新）
+        continue-on-error: true
+        env:
+          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
+        run: python scripts/update_oi_total.py
+      - name: 有變動才提交（遇到衝突會自動以新資料為準並重試）
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/market-chips.json market-chips.js
-          git diff --cached --quiet || (git commit -m "更新大盤籌碼" && git pull --rebase -q && git push)
+          git add data/oi-total.json oi-total.js || true
+          git diff --cached --quiet && echo "沒有變動" && exit 0
+          git commit -m "更新大盤籌碼"
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs -q && git push; then exit 0; fi
+            git rebase --abort || true
+            sleep 8
+          done
+          echo "推送失敗三次"; exit 1
