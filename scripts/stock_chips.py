@@ -311,7 +311,12 @@ def build():
     os.makedirs(f"{R}/chips", exist_ok=True)
     for k, v in shards.items():
         save(f"{R}/chips/{k}.json", {"d": dates, "s": v})
-    out = {"d": dates[-1], "md": max(MS) if MS else None, "tw": weeks[-1] if weeks else None, "S": S,
+    try:                                               # 加權指數收盤（個股圖疊加對照用）
+        t = open(f"{R}/market-chips.js", encoding="utf-8").read()
+        IX = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0].get("idx", {})
+    except Exception as e:
+        print("[提醒] 加權指數讀取失敗：", e); IX = {}
+    out = {"ix": {d: IX[d] for d in dates if d in IX}, "d": dates[-1], "md": max(MS) if MS else None, "tw": weeks[-1] if weeks else None, "S": S,
            "L": {"top100": top100, "hp": hp120}}
     open(f"{R}/chips-data.js", "w", encoding="utf-8").write("window.CK=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(f"個股籌碼：{len(S)} 檔，{len(dates)} 天，最新 {dates[-1]}；融資融券 {len(MS)} 天；集保 {len(weeks)} 週")
