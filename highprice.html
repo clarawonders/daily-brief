@@ -55,7 +55,7 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 .notes{font-size:12.5px;color:var(--mu);line-height:1.75}.notes li{margin:3px 0}
 .foot{margin-top:18px;font-size:12px;color:var(--mu)}
 @media(max-width:760px){.g3{grid-template-columns:1fr}}
-.zb{margin:4px 0 2px}.zl{font-size:12px;color:var(--mu);margin-top:2px}.hptip{position:fixed;z-index:60;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap}.hptip b{font-weight:700}
+.zb{margin:4px 0 2px}.zl{font-size:12px;color:var(--mu);margin-top:2px}.hptip{position:fixed;z-index:60;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap}.hptip b{font-weight:700}.hptip .tsep{border-top:1px solid var(--ln);margin:4px 0}.hptip .mu{color:var(--mu)}
 </style></head><body><div class="w">
 <div class="top"><a href="./">← 回首頁</a><button id="th" style="border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:10px;padding:3px 12px;cursor:pointer;font:inherit">深色</button></div>
 <nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html" class="on" aria-current="page">高價股</a><a href="pattern.html">型態篩選</a></nav>
@@ -92,6 +92,9 @@ function tipHide(){if(TIP)TIP.hidden=true}
 function hov(svgId,n,X,html){const svg=$(svgId),vb=svg.viewBox.baseVal,ln=mke('line',{y1:6,y2:vb.height-14,stroke:'var(--mu)','stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(ln);
 const f=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*vb.width;let best=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(X(i)-x);if(d<bd){bd=d;best=i}}ln.setAttribute('x1',X(best));ln.setAttribute('x2',X(best));ln.setAttribute('visibility','visible');tipShow(ev,html(best))};
 svg.onpointermove=f;svg.onpointerdown=f;svg.onpointerleave=()=>{tipHide();ln.setAttribute('visibility','hidden')}}
+function hov2(ids,n,X,html){const L=ids.map(id=>{const svg=$(id),vb=svg.viewBox.baseVal,ln=mke('line',{y1:4,y2:vb.height-4,stroke:'var(--mu)','stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(ln);return [svg,vb,ln]});
+const show=(ev,svg,vb)=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*vb.width;let best=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(X(i)-x);if(d<bd){bd=d;best=i}}L.forEach(([,,ln])=>{ln.setAttribute('x1',X(best));ln.setAttribute('x2',X(best));ln.setAttribute('visibility','visible')});tipShow(ev,html(best))};
+L.forEach(([svg,vb])=>{svg.onpointermove=e=>show(e,svg,vb);svg.onpointerdown=e=>show(e,svg,vb);svg.onpointerleave=()=>{tipHide();L.forEach(([,,ln])=>ln.setAttribute('visibility','hidden'))}})}
 function zbrush(id,dates,vals,st,after){const host=$(id);if(!host)return;host.innerHTML='';const n=dates.length;if(n<10){host.hidden=true;return}
 const w=host.clientWidth||600,h=38,p=8,svg=mke('svg',{viewBox:'0 0 '+w+' '+h,width:'100%',height:h});svg.style.touchAction='none';host.appendChild(svg);const lab=document.createElement('div');lab.className='zl';host.appendChild(lab);
 const X=i=>p+i*(w-2*p)/(n-1),I=x=>Math.max(0,Math.min(n-1,Math.round((x-p)*(n-1)/(w-2*p))));const vv=vals.filter(v=>v!=null),mn=Math.min(...vv),mx=Math.max(...vv),Y=v=>5+(h-10)*(1-(v-mn)/((mx-mn)||1));
@@ -126,9 +129,9 @@ let q2=`<line x1="40" x2="780" y1="${Zb}" y2="${Zb}" stroke="var(--mu)" opacity=
 bv.forEach((v,i)=>{if(!v)return;[[v[0],'var(--ac)',-bw2],[v[1],'var(--fx)',0]].forEach(([y,c,o])=>{const hh=Math.abs(y)/mm*66;q2+=`<rect x="${(X(i)+o).toFixed(1)}" y="${y>=0?Zb-hh:Zb}" width="${bw2.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}" opacity=".85"/>`})});
 const fi=bv.findIndex(Boolean);if(fi>0)q2+=`<rect x="40" y="4" width="${(X(fi)-40).toFixed(1)}" height="142" fill="var(--alt)" opacity=".7"/><text x="${((40+X(fi))/2).toFixed(1)}" y="${Zb-6}" text-anchor="middle">法人資料自 ${s[fi][0].slice(5)} 起</text>`;
 $('bc2').innerHTML=q2;$('bnote').textContent=ex?'（不含台積電）':'';
-const f1b=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cb=v=>v>0?'color:var(--up)':v<0?'color:var(--dn)':'';
-hov('bc2',s.length,X,i=>'<b>'+s[i][0]+'</b>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div>無法人資料</div>'))}
-hov('ch',s.length,X,i=>'<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+(H[i]-100>=0?'+':'')+(H[i]-100).toFixed(1)+'%</div>'+(W[i]!=null?'<div>加權指數 '+(W[i]-100>=0?'+':'')+(W[i]-100).toFixed(1)+'%</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+(M[i]-100>=0?'+':'')+(M[i]-100).toFixed(1)+'%</div>')}
+window._BV=bv;}
+hov2(['ch','bc2'],s.length,X,i=>{const bv=window._BV||[],f1b=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cb=v=>v>0?'color:var(--up)':v<0?'color:var(--dn)':'',pc=v=>(v-100>=0?'+':'')+(v-100).toFixed(1)+'%';
+return '<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+pc(H[i])+'</div>'+(W[i]!=null?'<div>加權指數 '+pc(W[i])+'</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+pc(M[i])+'</div><div class="tsep"></div>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div class="mu">當天無法人資料</div>')})}
 draw();zb1();
 const T=SNAP.top,Mk=SNAP.mkt,I=SNAP.idx;
 function card(t,rows,gap){return `<div class="card k"><h3>${t}</h3><table><tr><th></th><th>一週</th><th>一個月</th><th>一季</th></tr>${rows.map(r=>`<tr class="${r[3]?'hi':''}"><td>${r[0]}</td>${r[1].map(v=>`<td class="${cl(v)}">${f1(v)}</td>`).join('')}</tr>`).join('')}</table><div class="gap">${gap}</div></div>`}
