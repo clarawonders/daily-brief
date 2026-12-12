@@ -35,7 +35,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <div class="bar"><div class="fg"><span>範圍</span><span id="sc"></span></div><span class="sp"></span><button class="clr" id="clr">清除條件</button></div>
 <div class="cnt" id="cnt"></div>
 <div class="tw"><table id="tb"></table></div><button class="more" id="more" hidden>顯示更多</button>
-<p class="note">營收＝最新公布月份的年增率；🏔＝營收創 13 個月新高；轉正＝年增率由負轉正；加速＝近 3 個月年增比前 3 個月高 10 個百分點以上。法人＝近 5 個交易日買賣超金額（億，估算）。強勢族群＝所屬類股或概念股，近 20 日相對加權排在同類前 25%。點任一列看個股籌碼。</p></section>
+<p class="note">營收＝最新公布月份的年增率；「營收新高」＝營收創 13 個月新高；轉正＝年增率由負轉正；加速＝近 3 個月年增比前 3 個月高 10 個百分點以上。法人＝近 5 個交易日買賣超金額（億，估算）。強勢族群＝所屬類股或概念股，近 20 日相對加權排在同類前 25%。點任一列看個股籌碼。</p></section>
 <footer>觀訊閣・克拉拉 記｜資料整理，不構成投資建議</footer>
 </main>
 <script src="screener-data.js"></script>
@@ -76,7 +76,7 @@ $('tb').innerHTML='<tr>'+COLS.map(([k,t])=>'<th data-k="'+k+'" class="'+(k===SK?
 rows.slice(0,LIM).map(c=>{const r=RW[c],g=r[12],gs=G[g];
 const tags=(r[14]>=.75?'<span class="tg r">強勢族群</span>':'')+(r[3]?'<span class="tg o">60 日新高</span>':'')+(r[15]>0&&r[16]>0?'<span class="tg g">土洋同買</span>':'')+(r[21]>=3?'<span class="tg g">投信連買'+r[21]+'</span>':'');
 const th=(g?g.split('（')[0]:'')+(r[13].length?'・'+r[13][0]:'');
-const yt=(r[8]?'🏔 ':'')+'<span class="'+cl(r[6])+'">'+fmt(r[6])+'%</span><small>'+(r[11]?'轉正':r[9]===1?'加速':r[9]===-1?'減速':'前月 '+fmt(r[7])+'%')+'</small>';
+const yt=(r[8]?'<span class="tg r" style="margin:0 4px 0 0">營收新高</span>':'')+'<span class="'+cl(r[6])+'">'+fmt(r[6])+'%</span><small>'+(r[11]?'轉正':r[9]===1?'加速':r[9]===-1?'減速':'前月 '+fmt(r[7])+'%')+'</small>';
 return '<tr class="r" data-c="'+c+'"><td><b>'+r[0]+'</b> <span class="mu" style="font-size:12px">'+c+'</span><small>'+th+'</small>'+tags+'</td><td>'+yt+'</td><td class="'+cl(r[2])+'">'+fmt(r[2])+'%</td><td><span class="'+cl(r[17])+'">外 '+fmt(r[17],1)+'</span><small class="'+cl(r[18])+'">投 '+fmt(r[18],1)+'</small></td><td class="hm '+cl(r[18])+'">'+fmt(r[18],2)+'</td><td class="'+cl(r[19])+'">'+(r[19]==null?'—':fmt(r[19],2)+'%')+'</td></tr>'}).join('')+
 (rows.length?'':'<tr><td colspan="6" class="mu" style="text-align:center;padding:16px">沒有同時符合的股票，試著少選一個條件</td></tr>');
 $('tb').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(k==='name')return;if(SK===k)SD=-SD;else{SK=k;SD=-1}render()});
