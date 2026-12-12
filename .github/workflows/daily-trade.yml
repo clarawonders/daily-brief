@@ -27,6 +27,9 @@ jobs:
       - name: 族群指數（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_sector_index.py
+      - name: 高價股前 120 名（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/update_highprice.py
       - name: 前 100 名狀態（失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -35,6 +38,9 @@ jobs:
       - name: 籌資風險標籤（財報＋重大訊息；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/funding.py
+      - name: 個股籌碼（集保大戶每週一份＋重建個股籌碼頁；失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/stock_chips.py --tdcc
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
@@ -46,4 +52,6 @@ jobs:
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git add sector-index.js data/sector-tv-history.json || true
-          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
+          git add hp-data.js || true
+          git add chips-data.js chips data/tdcc.json || true
+          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)
