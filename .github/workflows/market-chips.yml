@@ -31,12 +31,17 @@ jobs:
         env:
           BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
         run: python scripts/update_oi_total.py
+      - name: 首頁盤後精華跟著更新（失敗不影響）
+        if: always()
+        continue-on-error: true
+        run: python scripts/digest.py
       - name: 有變動才提交（遇到衝突會自動以新資料為準並重試）
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/market-chips.json market-chips.js
           git add data/oi-total.json oi-total.js || true
+          git add home-digest.js || true
           git diff --cached --quiet && echo "沒有變動" && exit 0
           git commit -m "更新大盤籌碼"
           for i in 1 2 3; do
