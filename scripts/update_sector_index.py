@@ -80,5 +80,7 @@ for k, g in groups.items():
     mem = [[c, name.get(c, c), rr(c, 20), rr(c, 60)] for c in g["codes"] if C[c][-1]]
     mem.sort(key=lambda z: -(z[2] if z[2] is not None else -999))
     res["g"][k] = {"t": g["t"], "n": len(g["codes"]), "x": series(g["codes"]), "m": mem}
+    if k in G.get("parent", {}) and G["parent"][k] in groups:
+        res["g"][k]["p"] = G["parent"][k]
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("族群", len(res["g"]), "天數", len(dates), "最新", dates[-1])
