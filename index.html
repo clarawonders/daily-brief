@@ -579,7 +579,6 @@ let h='<h3>盤後精華<small>'+H.d+'</small><a href="screen.html">綜合選股 
 if(H.sec)h+='<p class="s1"><a href="sector.html">'+H.sec+'</a></p>';
 if(ch.F!=null)h+='<div class="st"><div>外資<b class="'+c(ch.F)+'">'+f(ch.F)+' 億</b></div><div>投信<b class="'+c(ch.T)+'">'+f(ch.T)+' 億</b></div><div>土洋同買<b>'+ch.both+' 檔</b></div></div>'+
 '<p class="ln"><span class="k">外資買</span>'+nm(ch.fb)+'<br><span class="k">外資賣</span>'+nm(ch.fs)+'<br><span class="k">投信買</span>'+nm(ch.tb)+'<br><span class="k">投信賣</span>'+nm(ch.ts)+'</p>';
-if(H.pre)h+='<div class="pr">'+H.pre.map(([t,n,a],i)=>'<a href="screen.html#p'+i+'"><div class="t">'+t+'</div><b>'+n+'</b>檔<div class="x">'+(a.length?a.map(x=>x[1]).join('、'):'今天沒有')+'</div></a>').join('')+'</div>';
 if(H.rev)h+='<p class="rv">月營收 '+H.rev.lbl+'：已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新公布 '+H.rev.new+' 家'+(H.rev.nhi.length?'，其中創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'。<a href="revenue.html">看月營收 →</a></p>';
 el.innerHTML=h;el.hidden=false})();
 </script>

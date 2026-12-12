@@ -46,9 +46,8 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>綜合選股</h1><div class="sub" id="sub"></div>
-<div class="kpi" id="kpi"></div>
-<section class="card"><h2>組合<small>你自己存的排在前面；灰框的是範例</small><button class="clr" id="hx" style="float:right"></button></h2><div class="pre" id="pre"></div></section>
-<section class="card"><details class="cnd" id="cnd" open><summary>自訂條件<small id="cns">可以自己疊加，全部同時符合才列出</small></summary>
+<section class="card" id="prc" hidden><h2>我的組合<small>點一下套用，再點一次取消；按 ✕ 刪除</small></h2><div class="pre" id="pre"></div></section>
+<section class="card"><details class="cnd" id="cnd" open><summary>選股條件<small id="cns">可以自己疊加，全部同時符合才列出</small></summary>
 <div class="fl" id="fl"></div></details>
 <div class="bar"><div class="fg"><span>範圍</span><span id="sc"></span></div><div class="fg"><span>法人</span><span id="wh"></span></div><span class="sp"></span><span id="sv"></span><button class="clr" id="clr">清除條件</button></div>
 <div class="cnt" id="cnt"></div>
@@ -80,17 +79,12 @@ let WHO='a';const WV={a:['合計',r=>(r[17]??0)+(r[18]??0),r=>r[19]==null&&r[22]
 let on=new Map(),SCP='all',SK='flow',SD=-1,LIM=50,PI=-1;
 const pass=(r,ks)=>{const m=ks instanceof Map?ks:toMap(ks);for(const[k,p] of m)if(!FN[k](r,p))return false;return true};
 
-(function(){const A=Object.values(RW),n=f=>A.filter(f).length;
-const big=Object.entries(G).filter(([,g])=>g[0]==='大類').sort((a,b)=>b[1][1]-a[1][1])[0],th=Object.entries(G).filter(([,g])=>g[0]==='主題').sort((a,b)=>b[1][1]-a[1][1])[0];
-const best=PRE.map(([t,ks])=>[t,codes.filter(c=>pass(RW[c],ks)).length]).sort((a,b)=>b[1]-a[1])[0];
-const tile=(c,l,v,u,sub)=>'<div class="kp" style="--c:var('+c+')"><div class="l">'+l+'</div><div class="v'+(u?'':' tx')+'">'+v+'<small>'+u+'</small></div><div class="s">'+sub+'</div></div>';
-$('kpi').innerHTML=tile('--up','營收創新高',n(r=>r[8]),'家',(SC.rm||'')+' 公布')+tile('--ac','今日土洋同買',n(r=>r[15]>0&&r[16]>0),'檔','外資、投信同一天買超')+tile('--or','創 60 日新高',n(r=>r[3]),'檔','收盤價創近 60 日新高')+
-tile('--ac2','最強族群',big?big[0].split('（')[0]:'—','',(big?'類股 相對加權 '+fmt(big[1][1])+' 點':'')+(th?'・概念 '+th[0]:''))})();
+
 const MYK='screen-my-combos',loadM=()=>{try{return JSON.parse(localStorage.getItem(MYK)||'[]')}catch(e){return[]}},saveM=a=>{try{localStorage.setItem(MYK,JSON.stringify(a))}catch(e){}};
 let MINE=loadM();
 let HX=false;try{HX=localStorage.getItem('screen-hide-ex')==='1'}catch(e){}
-const ALLP=()=>MINE.map(m=>[m.n,m.ks,r=>(r[17]||0)+(r[18]||0),m.w||'a','flow',1]).concat(HX?[]:PRE);
-function presets(){const AP=ALLP();$('hx').textContent=HX?'顯示範例':'隱藏範例';$('hx').onclick=()=>{HX=!HX;try{localStorage.setItem('screen-hide-ex',HX?'1':'0')}catch(e){}PI=-1;on.clear();render()};$('pre').innerHTML=(AP.length?'':'<div class="mu" style="font-size:14px">還沒有自己的組合。在下方選好條件，按「存成我的組合」。</div>')+AP.map(([t,ks,sc,,,my],i)=>{const m=codes.filter(c=>pass(RW[c],ks)).sort((a,b)=>sc(RW[b])-sc(RW[a]));
+const ALLP=()=>MINE.map(m=>[m.n,m.ks,r=>(r[17]||0)+(r[18]||0),m.w||'a','flow',1]);
+function presets(){const AP=ALLP();$('prc').hidden=!AP.length;$('pre').innerHTML=AP.map(([t,ks,sc,,,my],i)=>{const m=codes.filter(c=>pass(RW[c],ks)).sort((a,b)=>sc(RW[b])-sc(RW[a]));
 return '<button class="pc'+(i===PI?' on':'')+(my?' my':' ex')+'" data-i="'+i+'"><div class="t">'+(my?'★ ':'')+t+(my?'<span class="del" data-d="'+i+'" title="刪除">✕</span>':'')+'</div><div class="c"><b>'+m.length+'</b>檔符合</div><div class="x">'+(m.length?'第一：<b>'+RW[m[0]][0]+'</b>'+(m[1]?'、'+RW[m[1]][0]:'')+(m[2]?'、'+RW[m[2]][0]:''):'<span class="mu">今天沒有</span>')+'</div></button>'}).join('');
 $('pre').querySelectorAll('.pc').forEach(b=>b.onclick=e=>{const i=+b.dataset.i;if(e.target.dataset.d!=null){MINE.splice(i,1);saveM(MINE);if(PI===i){PI=-1;on.clear()}else if(PI>i)PI--;render();return}if(PI===i){PI=-1;on.clear()}else{PI=i;on=toMap(AP[i][1]);WHO=AP[i][3];SK=AP[i][4];SD=-1}LIM=50;render()})}
 function filters(){const cd=$('cnd');$('cns').textContent=on.size?'已選 '+on.size+' 個條件':'可以自己疊加，全部同時符合才列出';const ops=k=>'<select data-s="'+k+'">'+OPT[k].map(v=>'<option'+(v==on.get(k)?' selected':'')+'>'+v+'</option>').join('')+'</select>';
@@ -138,6 +132,5 @@ $('tb').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(
 $('tb').querySelectorAll('tr.r').forEach(t=>t.onclick=()=>location.href='chips.html#'+t.dataset.c);
 $('more').hidden=rows.length<=LIM;$('more').onclick=()=>{LIM+=50;render()}}
 $('clr').onclick=()=>{on.clear();PI=-1;LIM=50;render()};
-{const m=location.hash.match(/^#p(\d)$/);if(m&&PRE[+m[1]]){const k=+m[1];if(HX){HX=false}PI=MINE.length+k;on=toMap(PRE[k][1]);WHO=PRE[k][3];SK=PRE[k][4]}}
 render();
 </script></body></html>
