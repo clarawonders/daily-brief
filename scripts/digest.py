@@ -101,6 +101,12 @@ def main():
         print("[提醒] 法人重點失敗：", e)
     out["mkt"] = market_part()
     try:
+        E = json.load(open(f"{R}/data/events.json", encoding="utf-8"))
+        if E.get("d") == out.get("d"):
+            out["ev"] = E.get("ev", [])
+    except Exception as e:
+        print("[提醒] 今日事件讀取失敗：", e)
+    try:
         META = jsobj("revenue-data.js", "const META=")
         D = jsobj("revenue-data.js", "const D=")
         upd = META.get("upd")

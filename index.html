@@ -285,6 +285,10 @@ a.hxv:hover{border-color:var(--ac)}
 .hdx .t3 li{background:transparent!important;border:0!important;border-left:3px solid var(--ac2)!important;border-radius:0 10px 10px 0!important;background:color-mix(in srgb,var(--ac2) 7%,transparent)!important;font-weight:600!important}
 .hdx .t3 .n{background:transparent!important;border:1.5px solid var(--ac2);color:var(--ac2)!important;border-radius:50%!important;font-family:inherit!important;font-size:12.5px!important}
 .hdx .hr h4{color:var(--ac2)}
+.hdx{--or2:#e8730c;--rs2:#8b5cf6}.hdx .evx{grid-column:1/-1;padding:14px 24px 10px;border-top:1px solid var(--ln)}.hdx .evx h4{margin:0 0 8px;font-size:12.5px;color:var(--mu);letter-spacing:.04em}.hdx .evx h4 small{font-weight:400;margin-left:8px}
+.hdx .evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 18px}.hdx .evr{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.55;min-width:0}.hdx .evr a,.hdx .evr b{font-weight:700;color:var(--tx);text-decoration:none;white-space:nowrap}.hdx .evt{color:var(--mu);overflow:hidden;text-overflow:ellipsis}
+.hdx .ekb{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:1px 6px}
+@media(max-width:720px){.hdx .evx{padding:12px 16px 8px}.hdx .evl{grid-template-columns:1fr}.hdx .evt{white-space:normal}}
 .hdx{margin-top:14px}.hdx .hds{margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;background:var(--pn);color:var(--tx);cursor:pointer}.hdx .tk{text-decoration:none;color:inherit}.hdx .tk i.u{color:var(--up)}.hdx .tk i.d{color:var(--dn)}.hdx .nx .u{color:var(--up)}.hdx .nx .d{color:var(--dn)}
 .hdx .fc .rvx{font-size:13px;color:var(--mu)}.hdx .fc .rvl{font-size:13px;color:var(--ac);text-decoration:none;margin-left:auto;white-space:nowrap}
 .hd .rv{font-size:13.5px;color:var(--mu)}.hd .rv a{color:var(--ac)}
@@ -614,7 +618,9 @@ Rr+='</div>';
 const tk=a=>(a||[]).map(([k,n,v])=>'<a class="tk" href="chips.html#'+k+'">'+n+'<i class="'+c(v)+'">'+f(v,1)+'</i></a>').join('');
 let F='';if(ch.F!=null)F='<div class="fc"><h4>外資買超</h4>'+tk(ch.fb)+'</div><div class="fc"><h4>投信買超</h4>'+tk(ch.tb)+'<span class="rvx" style="margin-left:auto">土洋同買 '+ch.both+' 檔</span></div>';
 if(H.rev)F+='<div class="fc"><h4>月營收</h4><span class="rvx">'+H.rev.lbl+' 已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新增 '+H.rev.new+' 家'+(H.rev.nhi.length?'；創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'</span><a class="rvl" href="revenue.html">月營收 →</a></div>';
-let h='<div class="hero">'+L+Rr+F+'</div>';el.className='hdx';
+const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2',重訊:'--rs2'};let E='';
+if(H.ev&&H.ev.length){E='<div class="evx"><h4>今日事件<small>依規則自動篩選</small></h4><div class="evl">'+H.ev.map(e=>'<div class="evr"><span class="ekb" style="--c:var('+(EK[e.k]||'--mu')+')">'+e.k+'</span>'+(e.c?'<a href="chips.html#'+e.c+'">'+e.n+'</a>':'<b>'+e.n+'</b>')+'<span class="evt">'+e.t+'</span></div>').join('')+'</div></div>'}
+let h='<div class="hero">'+L+Rr+E+F+'</div>';el.className='hdx';
 el.innerHTML=h;el.hidden=false;hdSel(H.d)}
 let DGL=[];window.DGS=new Set();
 function hdSel(cur){const dt=document.querySelector('#hd .dt');if(!dt||!DGL.length)return;const sel=document.createElement('select');sel.className='hds';sel.innerHTML=DGL.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+d.slice(5).replace('-','/')+(d===DGL[0]?'（最新）':'')+'</option>').join('');sel.onchange=()=>loadHD(sel.value,true);dt.appendChild(sel)}
