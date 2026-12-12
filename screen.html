@@ -29,7 +29,8 @@ td small{display:block;color:var(--mu);font-size:11.5px}tr.r{cursor:pointer}tr.r
 .kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
 .kp{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--pn)),var(--pn));border:1px solid color-mix(in srgb,var(--c) 30%,var(--ln));box-shadow:var(--sh)}
 .kp .l{font-size:12.5px;color:var(--mu)}.kp .v{font-size:30px;font-weight:800;line-height:1.15;color:var(--c)}.kp .v small{font-size:14px;font-weight:600;color:var(--mu);margin-left:2px}.kp{min-width:0}.kp .v.tx{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp .s{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pc{--c:var(--ac);border-left-color:var(--c)!important}.pc:nth-child(1){--c:var(--up)}.pc:nth-child(2){--c:var(--ac)}.pc:nth-child(3){--c:var(--or)}.pc:nth-child(4){--c:var(--ac2)}.pc:nth-child(5){--c:var(--mu)}
+.pc{--c:var(--ac);border-left-color:var(--c)!important}.pc.ex{--c:var(--mu);opacity:.92}.pc.my{--c:var(--ac)}.pc.my:nth-child(3n+2){--c:var(--up)}.pc.my:nth-child(3n){--c:var(--or)}.pc .del{float:right;color:var(--mu);font-weight:400;padding:0 2px}.pc .del:hover{color:var(--up)}
+#sv{display:inline-flex;gap:6px;align-items:center}#sv input{border:1px solid var(--ln);border-radius:999px;padding:4px 12px;font:inherit;font-size:13px;background:var(--pn);color:var(--tx);width:150px}#sv button{border:1px solid var(--ac);background:var(--ac);color:#fff;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700}
 .pc .c b{color:var(--c)!important;font-size:26px!important}.pc.on{background:color-mix(in srgb,var(--c) 14%,var(--pn))!important;border-color:var(--c)!important}
 .hc{border-radius:6px;padding:2px 6px;display:inline-block}
 .fb{display:grid;grid-template-columns:auto 64px;gap:2px 6px;align-items:center;justify-content:end;font-size:13px}.fb .bt{height:7px;background:var(--alt);border-radius:4px;position:relative;overflow:hidden}.fb .bt i{position:absolute;top:0;bottom:0;border-radius:4px}
@@ -42,10 +43,10 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>綜合選股</h1><div class="sub" id="sub"></div>
 <div class="kpi" id="kpi"></div>
-<section class="card"><h2>一鍵組合<small>點一下套用，再點一次取消</small></h2><div class="pre" id="pre"></div></section>
-<section class="card"><details class="cnd" id="cnd"><summary>自訂條件<small id="cns">可以自己疊加，全部同時符合才列出</small></summary>
+<section class="card"><h2>組合<small>你自己存的排在前面；灰框的是範例</small><button class="clr" id="hx" style="float:right"></button></h2><div class="pre" id="pre"></div></section>
+<section class="card"><details class="cnd" id="cnd" open><summary>自訂條件<small id="cns">可以自己疊加，全部同時符合才列出</small></summary>
 <div class="fl" id="fl"></div></details>
-<div class="bar"><div class="fg"><span>範圍</span><span id="sc"></span></div><div class="fg"><span>法人</span><span id="wh"></span></div><span class="sp"></span><button class="clr" id="clr">清除條件</button></div>
+<div class="bar"><div class="fg"><span>範圍</span><span id="sc"></span></div><div class="fg"><span>法人</span><span id="wh"></span></div><span class="sp"></span><span id="sv"></span><button class="clr" id="clr">清除條件</button></div>
 <div class="cnt" id="cnt"></div>
 <div class="tw"><table id="tb"></table></div><button class="more" id="more" hidden>顯示更多</button>
 <p class="note">營收＝最新公布月份的年增率；「營收新高」＝營收創 13 個月新高；轉正＝年增率由負轉正；加速＝近 3 個月年增比前 3 個月高 10 個百分點以上。法人＝近 5 個交易日買賣超金額（億，估算）。強勢族群＝所屬類股或概念股，近 20 日相對加權排在同類前 25%。點任一列看個股籌碼。</p></section>
@@ -77,16 +78,23 @@ const best=PRE.map(([t,ks])=>[t,codes.filter(c=>pass(RW[c],ks)).length]).sort((a
 const tile=(c,l,v,u,sub)=>'<div class="kp" style="--c:var('+c+')"><div class="l">'+l+'</div><div class="v'+(u?'':' tx')+'">'+v+'<small>'+u+'</small></div><div class="s">'+sub+'</div></div>';
 $('kpi').innerHTML=tile('--up','營收創新高',n(r=>r[8]),'家',(SC.rm||'')+' 公布')+tile('--ac','今日土洋同買',n(r=>r[15]>0&&r[16]>0),'檔','外資、投信同一天買超')+tile('--or','創 60 日新高',n(r=>r[3]),'檔','收盤價創近 60 日新高')+
 tile('--ac2','最強族群',big?big[0].split('（')[0]:'—','',(big?'類股 相對加權 '+fmt(big[1][1])+' 點':'')+(th?'・概念 '+th[0]:''))})();
-function presets(){$('pre').innerHTML=PRE.map(([t,ks,sc],i)=>{const m=codes.filter(c=>pass(RW[c],ks)).sort((a,b)=>sc(RW[b])-sc(RW[a]));
-return '<button class="pc'+(i===PI?' on':'')+'" data-i="'+i+'"><div class="t">'+t+'</div><div class="c"><b>'+m.length+'</b>檔符合</div><div class="x">'+(m.length?'第一：<b>'+RW[m[0]][0]+'</b>'+(m[1]?'、'+RW[m[1]][0]:'')+(m[2]?'、'+RW[m[2]][0]:''):'<span class="mu">今天沒有</span>')+'</div></button>'}).join('');
-$('pre').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(PI===i){PI=-1;on.clear()}else{PI=i;on=new Set(PRE[i][1]);WHO=PRE[i][3];SK=PRE[i][4];SD=-1}LIM=50;render()})}
+const MYK='screen-my-combos',loadM=()=>{try{return JSON.parse(localStorage.getItem(MYK)||'[]')}catch(e){return[]}},saveM=a=>{try{localStorage.setItem(MYK,JSON.stringify(a))}catch(e){}};
+let MINE=loadM();
+let HX=false;try{HX=localStorage.getItem('screen-hide-ex')==='1'}catch(e){}
+const ALLP=()=>MINE.map(m=>[m.n,m.ks,r=>(r[17]||0)+(r[18]||0),m.w||'a','flow',1]).concat(HX?[]:PRE);
+function presets(){const AP=ALLP();$('hx').textContent=HX?'顯示範例':'隱藏範例';$('hx').onclick=()=>{HX=!HX;try{localStorage.setItem('screen-hide-ex',HX?'1':'0')}catch(e){}PI=-1;on.clear();render()};$('pre').innerHTML=(AP.length?'':'<div class="mu" style="font-size:14px">還沒有自己的組合。在下方選好條件，按「存成我的組合」。</div>')+AP.map(([t,ks,sc,,,my],i)=>{const m=codes.filter(c=>pass(RW[c],ks)).sort((a,b)=>sc(RW[b])-sc(RW[a]));
+return '<button class="pc'+(i===PI?' on':'')+(my?' my':' ex')+'" data-i="'+i+'"><div class="t">'+(my?'★ ':'')+t+(my?'<span class="del" data-d="'+i+'" title="刪除">✕</span>':'')+'</div><div class="c"><b>'+m.length+'</b>檔符合</div><div class="x">'+(m.length?'第一：<b>'+RW[m[0]][0]+'</b>'+(m[1]?'、'+RW[m[1]][0]:'')+(m[2]?'、'+RW[m[2]][0]:''):'<span class="mu">今天沒有</span>')+'</div></button>'}).join('');
+$('pre').querySelectorAll('.pc').forEach(b=>b.onclick=e=>{const i=+b.dataset.i;if(e.target.dataset.d!=null){MINE.splice(i,1);saveM(MINE);if(PI===i){PI=-1;on.clear()}else if(PI>i)PI--;render();return}if(PI===i){PI=-1;on.clear()}else{PI=i;on=new Set(AP[i][1]);WHO=AP[i][3];SK=AP[i][4];SD=-1}LIM=50;render()})}
 function filters(){const cd=$('cnd');$('cns').textContent=on.size?'已選 '+on.size+' 個條件':'可以自己疊加，全部同時符合才列出';$('fl').innerHTML=F.map(([g,a])=>'<div class="fg"><span>'+g+'</span>'+a.map(([k,t])=>'<button class="ch'+(on.has(k)?' on':'')+'" data-k="'+k+'">'+t+'</button>').join('')+'</div>').join('');
 $('fl').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);PI=-1;LIM=50;render()});
 const sc=[['all','全市場'],['top100','成交值前 100'],['hp','高價股 120'],['my','我的自選']];
 $('sc').outerHTML='<span id="sc">'+sc.map(([k,t])=>'<button class="ch'+(SCP===k?' on':'')+'" data-s="'+k+'">'+t+'</button>').join(' ')+'</span>';
 $('sc').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{SCP=b.dataset.s;LIM=50;render()});
 $('wh').innerHTML=[['a','合計'],['f','外資'],['t','投信']].map(([k,t])=>'<button class="ch'+(WHO===k?' on':'')+'" data-w="'+k+'">'+t+'</button>').join(' ');
-$('wh').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{WHO=b.dataset.w;render()})}
+$('wh').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{WHO=b.dataset.w;render()});
+const lbl=k=>{for(const[,a] of F)for(const[x,t] of a)if(x===k)return t;return k};
+$('sv').innerHTML=on.size&&PI<0?'<input id="svn" placeholder="幫這個組合取名" value="'+[...on].map(lbl).join('＋').slice(0,24)+'"><button id="svb">存成我的組合</button>':'';
+if($('svb'))$('svb').onclick=()=>{const n=($('svn').value||'').trim()||'我的組合';MINE.push({n,ks:[...on],w:WHO});saveM(MINE);PI=MINE.length-1;render()}}
 const myList=()=>{try{return JSON.parse(localStorage.getItem('chips-my')||'[]')}catch(e){return[]}};
 const COLS=[['name','股票',null],['yoy','營收年增',r=>r[6]],['r20','20 日',r=>r[2]],['flow','法人 5 日（億）',r=>(r[17]||0)+(r[18]||0)],['p5','5 日',r=>WV[WHO][1](r)],['ib','20 日',r=>WV[WHO][2](r)]];
 const heat=(v,cap)=>{if(v==null||!v)return '';const a=Math.min(1,Math.abs(v)/cap)*28+4;return 'background:color-mix(in srgb,var(--'+(v>0?'up':'dn')+') '+a.toFixed(0)+'%,transparent)'};
@@ -100,7 +108,7 @@ let pool=SCP==='all'?codes:SCP==='my'?myList().filter(c=>RW[c]):(SC.L[SCP]||[]).
 let rows=pool.filter(c=>pass(RW[c],on));const col=COLS.find(c=>c[0]===SK)||COLS[3];
 if(col[2])rows.sort((a,b)=>{const x=col[2](RW[a]),y=col[2](RW[b]);return (x==null)-(y==null)||SD*(x-y)});
 {const vis=rows.slice(0,Math.max(LIM,50));MXF=Math.max(1,...vis.map(c=>Math.max(Math.abs(RW[c][17]||0),Math.abs(RW[c][18]||0))));MXT=Math.max(1,...vis.map(c=>Math.abs(WV[WHO][1](RW[c])||0)))}
-$('cnt').innerHTML=on.size?'符合 <b>'+rows.length+'</b> 檔'+(rows.length>LIM?'，先列前 '+LIM+' 檔':''):'尚未選條件，先列出 '+(SCP==='all'?'全市場':'範圍內')+'法人 5 日買超最多的股票；點上方組合或條件開始篩選。';
+$('cnt').innerHTML=on.size?'符合 <b>'+rows.length+'</b> 檔'+(rows.length>LIM?'，先列前 '+LIM+' 檔':''):'尚未選條件，先列出 '+(SCP==='all'?'全市場':'範圍內')+'法人 5 日買超最多的股票；點上方組合或下方條件開始篩選；選好條件後可以「存成我的組合」。';
 if(!on.size&&SK==='flow'&&SD===-1){}
 $('tb').innerHTML='<tr>'+COLS.map(([k,t])=>'<th data-k="'+k+'" class="'+(k===SK?'on':'')+(k==='p5'||k==='r20'?' hm':'')+'">'+(k==='p5'?WV[WHO][0]+' 5 日':k==='ib'?WV[WHO][3]+' 20 日':t)+(k===SK?(SD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
 rows.slice(0,LIM).map(c=>{const r=RW[c],g=r[12],gs=G[g];
@@ -114,6 +122,6 @@ $('tb').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(
 $('tb').querySelectorAll('tr.r').forEach(t=>t.onclick=()=>location.href='chips.html#'+t.dataset.c);
 $('more').hidden=rows.length<=LIM;$('more').onclick=()=>{LIM+=50;render()}}
 $('clr').onclick=()=>{on.clear();PI=-1;LIM=50;render()};
-{const m=location.hash.match(/^#p(\d)$/);if(m&&PRE[+m[1]]){PI=+m[1];on=new Set(PRE[PI][1]);WHO=PRE[PI][3];SK=PRE[PI][4]}}
+{const m=location.hash.match(/^#p(\d)$/);if(m&&PRE[+m[1]]){const k=+m[1];if(HX){HX=false}PI=MINE.length+k;on=new Set(PRE[k][1]);WHO=PRE[k][3];SK=PRE[k][4]}}
 render();
 </script></body></html>
