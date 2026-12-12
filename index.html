@@ -273,6 +273,7 @@ a.hxv:hover{border-color:var(--ac)}
 .hd .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.hd .st div{background:var(--alt);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mu)}.hd .st b{display:block;font-size:18px;color:var(--tx)}
 .hd .ln{font-size:14px;line-height:1.9;margin:0 0 8px}.hd .ln span.k{color:var(--mu);margin-right:4px}.hd .ln a{color:var(--tx);text-decoration:none;font-weight:700}.hd .u,.hd .st b.u{color:var(--up)}.hd .d,.hd .st b.d{color:var(--dn)}
 .hd .pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 8px}.hd .pr a{display:block;background:var(--alt);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:10px;padding:7px 10px;text-decoration:none;color:var(--tx);font-size:12.5px}.hd .pr a b{font-size:17px;margin-right:3px}.hd .pr a .t{font-weight:700;font-size:13.5px}.hd .pr a .x{color:var(--mu)}
+.hd .ln a.mo2{font-weight:400;color:var(--ac);font-size:13px;white-space:nowrap}.hd .ln b{font-weight:800}
 .hd .rv{font-size:13.5px;color:var(--mu)}.hd .rv a{color:var(--ac)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><a class="xbtn" href="sector.html">🧩 族群指數</a><a class="xbtn" href="chips.html">🔎 個股籌碼</a><a class="xbtn" href="screen.html">🎯 綜合選股</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
@@ -577,8 +578,14 @@ const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.
 const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
 let h='<h3>盤後精華<small>'+H.d+'</small><a href="screen.html">綜合選股 →</a></h3>';
 if(H.sec)h+='<p class="s1"><a href="sector.html">'+H.sec+'</a></p>';
-if(ch.F!=null)h+='<div class="st"><div>外資<b class="'+c(ch.F)+'">'+f(ch.F)+' 億</b></div><div>投信<b class="'+c(ch.T)+'">'+f(ch.T)+' 億</b></div><div>土洋同買<b>'+ch.both+' 檔</b></div></div>'+
-'<p class="ln"><span class="k">外資買</span>'+nm(ch.fb)+'<br><span class="k">外資賣</span>'+nm(ch.fs)+'<br><span class="k">投信買</span>'+nm(ch.tb)+'<br><span class="k">投信賣</span>'+nm(ch.ts)+'</p>';
+const M=H.mkt||{},sp=M.spot,fu=M.fut,mg=M.mg,br=M.br,N=v=>Math.abs(v).toLocaleString();
+if(sp)h+='<div class="st"><div>外資（上市）<b class="'+c(sp.f)+'">'+f(sp.f)+' 億</b></div><div>投信<b class="'+c(sp.t)+'">'+f(sp.t)+' 億</b></div><div>自營商<b class="'+c(sp.dl)+'">'+f(sp.dl)+' 億</b></div></div>';
+const mk=[];if(fu)mk.push('外資台指期淨'+(fu.n<0?'空單':'多單')+' '+N(fu.n)+' 口'+(fu.chg?'（'+(fu.n<0?(fu.chg>0?'空單減少 ':'空單增加 '):(fu.chg>0?'多單增加 ':'多單減少 '))+N(fu.chg)+' 口）':''));
+if(mg)mk.push('融資餘額 '+Math.round(mg.loan).toLocaleString()+' 億（'+(mg.chg>=0?'增 ':'減 ')+Math.abs(mg.chg).toFixed(0)+' 億），維持率 '+mg.r.toFixed(1)+'%（<span class="'+c(mg.rc)+'">'+f(mg.rc,1)+'</span> 點）');
+if(mk.length)h+='<p class="ln"><span class="k">大盤</span>'+mk.join('；')+'。 <a class="mo2" href="market.html">大盤籌碼 →</a></p>';
+if(br)h+='<p class="ln"><span class="k">創高</span>創一年新高 <b class="u">'+br.h1+'</b> 家（前日 '+br.h1p+'）、新低 <b class="d">'+br.l1+'</b> 家（前日 '+br.l1p+'）；站上月線 '+br.m20+'%（前日 '+br.m20p+'%）、站上季線 '+br.m60+'%。 <a class="mo2" href="stock.html">股價創高 →</a></p>';
+if(ch.F!=null)h+=
+'<p class="ln"><span class="k">法人</span>土洋同買 '+ch.both+' 檔<br><span class="k">外資買</span>'+nm(ch.fb)+'<br><span class="k">外資賣</span>'+nm(ch.fs)+'<br><span class="k">投信買</span>'+nm(ch.tb)+'<br><span class="k">投信賣</span>'+nm(ch.ts)+'</p>';
 if(H.rev)h+='<p class="rv">月營收 '+H.rev.lbl+'：已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新公布 '+H.rev.new+' 家'+(H.rev.nhi.length?'，其中創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'。<a href="revenue.html">看月營收 →</a></p>';
 el.innerHTML=h;el.hidden=false})();
 </script>
