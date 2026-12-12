@@ -1,0 +1,113 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>族群指數｜觀訊閣</title>
+<style>
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07)}
+:root[data-t=dark]{--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--ac2:#35d0f0;--up:#ff6678;--dn:#3ddc9f;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;color:var(--tx);font:14.5px/1.65 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--bg)}
+main{max-width:1120px;margin:0 auto;padding:18px 16px 40px}
+.top{display:flex;align-items:center;justify-content:space-between}.top a{color:var(--ac);text-decoration:none;font-size:13px}
+button{font:inherit;color:var(--tx);cursor:pointer}
+.top button{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:4px 14px;font-size:13px}
+h1{font-size:26px;margin:10px 0 2px;font-weight:800}.sub{color:var(--mu);font-size:13px}
+.sn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 6px}.sn span{color:var(--mu);font-size:12.5px}
+.sn a{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 14px;font-size:13.5px;text-decoration:none}.sn a.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;pointer-events:none}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:14px;margin:12px 0;box-shadow:var(--sh)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.bar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden;background:var(--alt)}
+.seg button{border:0;background:none;padding:5px 13px;font-size:13px}.seg button.on{background:var(--ac);color:#fff;font-weight:700}
+.chart{position:relative}svg{width:100%;height:auto;display:block;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:var(--sh);z-index:3;white-space:nowrap}
+.tip b{font-weight:700}.lg{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:6px;font-size:12.5px}.lg span{display:inline-flex;align-items:center;gap:5px;cursor:pointer}.lg i{width:14px;height:3px;border-radius:2px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mu);font-size:12.5px;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--pn)}th.on{color:var(--ac)}
+th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;min-width:130px}
+tr.sel td{background:color-mix(in srgb,var(--ac) 7%,transparent)}tr.row{cursor:pointer}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;border:1px solid var(--ln);vertical-align:-1px}
+.u{color:var(--up)}.d{color:var(--dn)}.tg{font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:0 5px;margin-left:6px}
+.mem{font-size:12.5px;color:var(--mu);white-space:normal;text-align:left!important;padding-top:2px!important}
+.cu{margin:0 0 10px}.cu .add{border:1px dashed var(--ac);background:none;color:var(--ac);border-radius:10px;padding:6px 14px;font-size:13.5px}
+.cu input,.cu textarea{width:100%;margin:8px 0 0;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--tx);font:inherit;font-size:14px}
+.cb{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.cb button{border:1px solid var(--ln);background:var(--pn);border-radius:10px;padding:6px 14px;font-size:13.5px}.cb .pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}#cmsg{font-size:12.5px;color:var(--mu)}
+#cls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#cls span{font-size:12.5px;border:1px solid var(--ln);border-radius:999px;padding:2px 6px 2px 12px;background:var(--alt)}#cls button{border:0;background:none;color:var(--mu);padding:0 4px;font-size:13px}
+.sc{overflow:auto;max-height:560px}.note{font-size:12.5px;color:var(--mu);line-height:1.7}
+@media(max-width:640px){main{padding:14px 12px 32px}h1{font-size:22px}.hm{display:none}}
+</style></head><body><main>
+<div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
+<h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
+<nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html">高價股</a><a href="pattern.html">型態篩選</a><a href="sector.html" class="on" aria-current="page">族群指數</a></nav>
+<section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
+<div class="chart" id="cw"><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="lg" id="lg"></div>
+<p class="note" id="cn"></p></section>
+<section class="card"><div class="bar"><b>族群強弱排行</b><span class="sp"></span><div class="seg" id="typ"><button data-t="" class="on">全部</button><button data-t="主題">主題</button><button data-t="產業">產業別</button><button data-t="自訂">自訂</button></div></div>
+<div class="cu" id="cu"><button class="add" id="cadd" type="button">＋ 自訂族群</button><div id="cf" hidden><input id="cnm" placeholder="族群名稱，例如：SpaceX 概念股" maxlength="20"><textarea id="ccd" rows="2" placeholder="股票代號，用空白、逗號或換行分隔，例如：2313 3037 8046"></textarea><div class="cb"><button id="csv" type="button" class="pri">儲存並加入圖表</button><button id="ccl" type="button">取消</button><span id="cmsg"></span></div></div><div id="cls"></div></div>
+<div class="sc"><table id="tb"></table></div>
+<p class="note">指數＝成員股每日漲跌幅的平均（等權重，單檔限 ±11%），起點為資料第一天 = 100。<b>相對加權</b>＝族群報酬減加權指數同期報酬（百分點）。「主題」族群的成員是整理者自行歸類，不是官方分類；「產業別」為證交所分類（成員數 ≥ 5）。價格未還原除權息，除息日會輕微低估。資料來自站內每日收盤，僅供觀察，不構成投資建議。點一列可加入／移出上方圖表。「自訂」族群存在這支瀏覽器裡（換手機或清除瀏覽資料就會消失）；想長期保留並在每天更新，把名稱與代號告訴我，我加進 groups.json。</p></section>
+<p class="note" style="text-align:center;margin-top:18px">觀訊閣・克拉拉 記｜不構成投資建議</p></main>
+<script src="sector-index.js"></script>
+<script>
+const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
+if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
+const tb0=document.getElementById('th');const lab=()=>tb0.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
+tb0.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab();draw()};
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+if(typeof SI==='undefined'){document.querySelector('main').insertAdjacentHTML('beforeend','<p class="card">尚無族群指數資料（sector-index.js）。</p>')}else{
+const D=SI.dates,N=D.length,G=SI.g;let names=Object.keys(G);
+const PAL=['#3b5bfd','#e8730c','#0a8f8a','#c026d3','#d92d45','#8a6d00','#6b7280','#0e9fc4'];
+let mode='rel',rng=63,typ='',sortK='r20',sortD=-1,sel=[];
+const ret=(a,n)=>n>=a.length?null:(a[a.length-1]/a[a.length-1-n]-1)*100;
+const met=k=>{const g=G[k],o={};[[ 'r1',1],['r5',5],['r20',20],['r60',60]].forEach(([f,n])=>{o[f]=ret(g.x,n);const t=ret(SI.tw,n);o['e'+f.slice(1)]=o[f]==null?null:o[f]-t});return o};
+const M={};names.forEach(k=>M[k]=met(k));
+let PX=null,PXP=null;const LSK='sector-custom-v1';
+const loadC=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return{}}},saveC=o=>{try{localStorage.setItem(LSK,JSON.stringify(o))}catch(e){$('cmsg').textContent='瀏覽器無法儲存（無痕模式？）'}};
+const getPX=()=>PXP||(PXP=fetch('data/prices.json').then(r=>r.json()).then(j=>PX=j));
+function build(k,codes){const C=PX.c,ok=codes.filter(c=>C[c]);if(ok.length<1)return false;const out=[100];let lv=100;
+for(let i=1;i<PX.dates.length;i++){let s=0,n=0;ok.forEach(c=>{const a=C[c][i-1],b=C[c][i];if(a&&b&&a>0){s+=Math.max(-.11,Math.min(.11,b/a-1));n++}});lv*=1+(n?s/n:0);out.push(+lv.toFixed(2))}
+if(PX.dates.length!==N)return false;G[k]={t:'自訂',n:ok.length,x:out,m:ok.map(c=>[c,c])};M[k]=met(k);if(!names.includes(k))names.push(k);G[k].bad=codes.filter(c=>!C[c]);return true}
+async function applyCustom(){const o=loadC(),ks=Object.keys(o);names=names.filter(k=>G[k]&&G[k].t!=='自訂'||o[k]);if(ks.length){await getPX();ks.forEach(k=>build(k,o[k]))}
+sel=sel.filter(k=>G[k]);$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
+$('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();delete c[b.dataset.k];saveC(c);delete G[b.dataset.k];delete M[b.dataset.k];names=names.filter(x=>x!==b.dataset.k);sel=sel.filter(x=>x!==b.dataset.k);applyCustom()});draw();rows()}
+sel=names.filter(k=>M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);
+const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
+const fmt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);const cl=v=>v==null?'':v>0?'u':v<0?'d':'';
+function draw(){const svg=$('c');svg.textContent='';const W=720,H=300,L=44,Rr=12,T=10,B=24,n=Math.min(rng,N-1),s0=N-1-n;
+const ser=sel.map(k=>({k,v:G[k].x.slice(s0)})),twv=SI.tw.slice(s0);
+const rb=v=>v.map(x=>x/v[0]*100);
+let lines=ser.map(o=>({k:o.k,c:colorOf(o.k),v:mode==='rel'?rb(o.v).map((x,i)=>x/ (twv[i]/twv[0]*100)*100):rb(o.v)}));
+const twl=mode==='idx'?{k:'加權指數',c:'#8a93ab',v:rb(twv),dash:1}:null;if(twl)lines.push(twl);
+let all=[].concat(...lines.map(l=>l.v));if(mode==='rel')all.push(100);
+let mn=Math.min(...all),mx=Math.max(...all),pd=(mx-mn)*.08||1;mn-=pd;mx+=pd;
+const X=i=>L+i/(n||1)*(W-L-Rr),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
+const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
+const st=getComputedStyle(R),mu=st.getPropertyValue('--mu').trim(),ln=st.getPropertyValue('--ln').trim();
+for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);mk('line',{x1:L,x2:W-Rr,y1:y,y2:y,stroke:ln});mk('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':11,fill:mu}).textContent=v.toFixed(0)}
+if(mode==='rel'){mk('line',{x1:L,x2:W-Rr,y1:Y(100),y2:Y(100),stroke:mu,'stroke-dasharray':'4 3'})}
+const ds=D.slice(s0);[0,Math.floor(n/2),n].forEach((i,j)=>mk('text',{x:X(i),y:H-6,'text-anchor':j==0?'start':j==2?'end':'middle','font-size':11,fill:mu}).textContent=ds[i].slice(5));
+lines.forEach(l=>{mk('path',{d:l.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(''),fill:'none',stroke:l.c,'stroke-width':l.dash?1.6:2.4,'stroke-dasharray':l.dash?'5 4':'none','stroke-linejoin':'round'})});
+const cur=mk('line',{y1:T,y2:H-B,stroke:mu,'stroke-width':1,visibility:'hidden'});
+const tip=$('tip'),cw=$('cw');
+const show=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));
+cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
+tip.innerHTML='<b>'+ds[i]+'</b>'+lines.slice().sort((a,b)=>b.v[i]-a.v[i]).map(l=>'<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+l.c+';margin-right:5px"></i>'+l.k+' '+l.v[i].toFixed(1)+'</div>').join('');tip.hidden=false;
+const cr=cw.getBoundingClientRect();let x=ev.clientX-cr.left+14;const tw_=tip.offsetWidth;if(x+tw_>cr.width)x=ev.clientX-cr.left-tw_-14;if(x<0)x=0;tip.style.left=x+'px';tip.style.top=Math.max(0,ev.clientY-cr.top-20)+'px'};
+let hideT;svg.onpointermove=ev=>{clearTimeout(hideT);show(ev)};svg.onpointerdown=ev=>{clearTimeout(hideT);show(ev)};
+const hide=()=>{tip.hidden=true;cur.setAttribute('visibility','hidden')};
+svg.onpointerleave=ev=>{if(ev.pointerType==='mouse')hide();else{clearTimeout(hideT);hideT=setTimeout(hide,5000)}};
+$('lg').innerHTML=lines.map(l=>'<span data-k="'+l.k+'"><i style="background:'+l.c+(l.dash?';opacity:.6':'')+'"></i>'+l.k+'</span>').join('')||'<span>點下方排行的列，加入要比較的族群</span>';
+$('lg').querySelectorAll('span[data-k]').forEach(s=>s.onclick=()=>{if(G[s.dataset.k]){sel=sel.filter(x=>x!==s.dataset.k);draw();rows()}});
+$('cn').textContent=mode==='rel'?'強弱線＝族群指數 ÷ 加權指數（區間起點 = 100）。線往上＝跑贏大盤，往下＝落後；虛線 100 為與大盤持平。':'指數走勢：區間起點 = 100，灰色虛線為加權指數。'}
+function rows(){const list=names.filter(k=>!typ||G[k].t===typ).sort((a,b)=>sortD*((M[a][sortK]??-1e9)-(M[b][sortK]??-1e9)));
+const cols=[['r1','1 日'],['r5','5 日'],['r20','20 日'],['r60','60 日'],['e20','20 日相對'],['e60','60 日相對']];
+const t=$('tb');t.innerHTML='<thead><tr><th data-k="n" style="cursor:default">族群</th>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(sortK===c[0]?'on':'')+(c[0]==='r5'||c[0]==='e60'?' hm':'')+'">'+c[1]+(sortK===c[0]?(sortD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr></thead><tbody>'+list.map(k=>{const m=M[k],c=colorOf(k);
+return '<tr class="row'+(c?' sel':'')+'" data-k="'+k+'"><td><span class="dot" style="background:'+(c||'transparent')+'"></span>'+k+'<span class="tg">'+G[k].t+' '+G[k].n+'</span></td>'+cols.map(x=>'<td class="'+cl(m[x[0]])+(x[0]==='r5'||x[0]==='e60'?' hm':'')+'">'+fmt(m[x[0]])+'%</td>').join('').replace(/%<\/td>/g,m=>'</td>')+'</tr>'}).join('')+'</tbody>';
+t.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(k==='n')return;if(sortK===k)sortD*=-1;else{sortK=k;sortD=-1}rows()});
+t.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{const k=r.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=8)sel.shift();sel.push(k)}draw();rows()})}
+const seg=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b)});
+seg('mode',b=>{mode=b.dataset.m;draw()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{typ=b.dataset.t;rows()});
+$('cadd').onclick=()=>{$('cf').hidden=false;$('cadd').hidden=true};$('ccl').onclick=()=>{$('cf').hidden=true;$('cadd').hidden=false;$('cmsg').textContent=''};
+$('csv').onclick=async()=>{const nm=$('cnm').value.trim(),cs=[...new Set($('ccd').value.split(/[\s,，、;；]+/).filter(Boolean))];if(!nm||!cs.length){$('cmsg').textContent='請填名稱和至少一個代號';return}
+if(G[nm]&&G[nm].t!=='自訂'){$('cmsg').textContent='名稱和既有族群重複，請換一個';return}
+$('cmsg').textContent='計算中…';await getPX();const ok=cs.filter(c=>PX.c[c]);if(!ok.length){$('cmsg').textContent='找不到這些代號的價格資料';return}
+const o=loadC();o[nm]=cs;saveC(o);await applyCustom();if(!sel.includes(nm)){if(sel.length>=8)sel.shift();sel.push(nm)}draw();rows();
+const bad=cs.filter(c=>!PX.c[c]);$('cmsg').textContent='已儲存'+(bad.length?'；查無價格：'+bad.join('、'):'');$('cnm').value='';$('ccd').value=''};
+applyCustom();window.addEventListener('resize',()=>{});
+}
+</script></body></html>
