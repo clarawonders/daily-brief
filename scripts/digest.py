@@ -49,6 +49,39 @@ def sector_line():
     return s + "。", {"t0": round(t0, 2), "up": up, "dn": dn, "n": n}
 
 
+def market_part():
+    """大盤籌碼頁＋股價創高頁的重點：三大法人現貨、外資台指期、融資、創高／新低、站上均線"""
+    o = {}
+    try:
+        MC = jsobj("market-chips.js")
+        sd = sorted(MC["spot"])
+        a = MC["spot"][sd[-1]]
+        o["spot"] = {"d": sd[-1], "f": round(a["foreign"] / 1e8), "t": round(a["trust"] / 1e8),
+                     "dl": round((a.get("dealer_self", 0) + a.get("dealer_hedge", 0)) / 1e8)}
+        fd = sorted(MC["fut"])
+        fn = lambda d: MC["fut"][d]["TX"]["foreign"]["n"]
+        o["fut"] = {"n": fn(fd[-1]), "chg": fn(fd[-1]) - fn(fd[-2]) if len(fd) > 1 else None}
+    except Exception as e:
+        print("[提醒] 大盤籌碼讀取失敗：", e)
+    try:
+        MG = jsobj("margin-data.js")["days"]
+        x, y = MG[-1], MG[-2]
+        o["mg"] = {"d": x["d"], "loan": x["loan"], "chg": round(x["loan"] - y["loan"], 1), "r": x["r"], "rc": round(x["r"] - y["r"], 1)}
+    except Exception as e:
+        print("[提醒] 融資讀取失敗：", e)
+    try:
+        BR = jsobj("revenue-breadth.js")
+        c = BR["cols"]; rows = [r for r in BR["rows"] if r[c.index("可算20日")]]
+        r, q = rows[-1], rows[-2]
+        g = lambda row, k: row[c.index(k)]
+        pct = lambda row, a, b: round(g(row, a) / g(row, b) * 100) if g(row, b) else None
+        o["br"] = {"d": r[0], "h1": g(r, "新高1Y"), "l1": g(r, "新低1Y"), "h1p": g(q, "新高1Y"), "l1p": g(q, "新低1Y"),
+                   "m20": pct(r, "站上20日均線", "可算20日"), "m60": pct(r, "站上60日均線", "可算60日"), "m20p": pct(q, "站上20日均線", "可算20日")}
+    except Exception as e:
+        print("[提醒] 創高資料讀取失敗：", e)
+    return o
+
+
 def main():
     out = {"d": None}
     try:
@@ -66,6 +99,7 @@ def main():
                        "both": sum(1 for s in S.values() if (s[3] or 0) > 0 and (s[6] or 0) > 0)}
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
+    out["mkt"] = market_part()
     try:
         META = jsobj("revenue-data.js", "const META=")
         D = jsobj("revenue-data.js", "const D=")
