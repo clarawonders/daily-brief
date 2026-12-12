@@ -325,7 +325,7 @@ const CL={查證:['var(--ok)','Verified'],修正:['var(--fx)','Corrected'],待�
 const STC={查證:'var(--ok)',修正:'var(--fx)',待查:'var(--pd)'};
 function ring(c){const tot=c.查證+c.修正+c.待查||1,R0=40,C=2*Math.PI*R0;let off=0,h='';[['查證','var(--ok)'],['修正','var(--fx)'],['待查','var(--pd)']].forEach(([k,col])=>{const L=c[k]/tot*C;if(L>0){h+='<circle r="'+R0+'" cx="50" cy="50" fill="none" stroke="'+col+'" stroke-width="13" stroke-dasharray="'+Math.max(L-2,0.1)+' '+(C-Math.max(L-2,0.1))+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 50 50)"/>';off+=L}});
 return '<svg viewBox="0 0 100 100" role="img" aria-label="查證 '+c.查證+'、修正 '+c.修正+'、待查 '+c.待查+'"><circle r="'+R0+'" cx="50" cy="50" fill="none" stroke="color-mix(in srgb,var(--mu) 14%,transparent)" stroke-width="13"/>'+h+'<text x="50" y="49" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22" fill="var(--tx)">'+(c.查證+c.修正+c.待查)+'</text><text x="50" y="66" text-anchor="middle" font-size="10.5" fill="var(--mu)">則事件</text></svg>'}
-function stTag(c){const t=el('span','st',c);t.style.setProperty('--c',STC[c]||'var(--pd)');return t}
+function stTag(c){if(!c)return document.createTextNode('');const t=el('span','st',c);t.style.setProperty('--c',STC[c]||'var(--pd)');return t}
 const TIP={wordcloud:'今日關鍵字熱度',chain:'題材與個股關聯',close:'盤後資金流向'};
 function renderMk(x){const mk=document.getElementById('mk');mk.textContent='';if(!x||!x.mkt||!x.mkt.length){mk.hidden=true;return}
 x.mkt.forEach(m=>{const t=el('div','mt');t.style.setProperty('--c',m.p==null?'var(--ac2)':m.p>0?'var(--up)':m.p<0?'var(--dn)':'var(--pd)');t.appendChild(el('small','',m.n));const v=el('b','',m.v||'');if(m.p!=null){const e2=el('em',m.p>0?'u':m.p<0?'d':'z',(m.p>0?'+':m.p<0?'−':'')+Math.abs(m.p).toFixed(2)+'%');if(m.v){v.appendChild(document.createTextNode(' '))}t.appendChild(v);if(m.v)t.appendChild(e2);else{v.textContent='';v.appendChild(e2);v.firstChild.style.fontSize='20px'}}else t.appendChild(v);if(m.x)t.appendChild(el('span','',m.x));mk.appendChild(t)});
@@ -379,6 +379,24 @@ const gs=(x.groups||[]);if(gs.length){const g=el('div','hxg');gs.forEach(z=>{con
 r.appendChild(c);ar.appendChild(r)})}
 /* 每天新增一筆（放在最前面或任意位置皆可，會自動依日期排序）；url 填該日 html 檔名 */
 const DAYS=[
+{d:'2026-12-12',w:'週六',title:'週末整理',url:'2026-12-12.html',
+ mkt:[{n:'費半 12/11',p:4.24},{n:'那斯達克 12/11',p:1.09},{n:'台積電 ADR 12/11',p:2.07},{n:'WTI 原油 12/11',v:'77.80',p:-5.02,x:'美元／桶'},{n:'聯發科 11 月營收',v:'715.05 億',p:30.0,x:'月增，單月新高'}],
+ mktNote:'美股 12/11 收盤：費半 +4.24%、那斯達克 +1.09%、道瓊 −0.31%，台積電 ADR +2.07%；WTI 跌 5.02%。下一個台股交易日 12/14（一）。',
+ top:['E03','E04','E05'],
+ extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-12-wordcloud.html'}],
+ summary:'費半 +4.24%、油價跌 5%；Fed 官員放鷹；輝達傳「以租代售」、黃仁勳年薪 1 美元；Nscale 停工凸顯 AI 融資缺口；OpenAI 發布 GPT-6.3 Astra、瞄準 2027 上半年上市；台灣 2GW 算力方案、台塑富邦 300 億 AIDC 等 10 大事件。',
+ groups:[{n:'矽光子／CPO 與光通訊',s:1},{n:'PQC 資安',s:1},{n:'電力／算力基建',s:1},{n:'ABF 載板／關鍵零組件',s:0},{n:'AI 伺服器組裝與基建',s:-1}],
+ focus:['聯發科 2454','訊芯-KY 6451','麗臺 2465','美時 1795','台化 1326','力旺 3529'],
+ events:[{id:'E01',t:'費半 +4.24%、油價急跌',k:'us-market',c:'',s:'台積電 2330 ADR'},{id:'E02',t:'Fed 官員連番放鷹',k:'fed',c:'',s:'—'},{id:'E03',t:'輝達以租代售、黃仁勳年薪 1 美元',k:'nvidia-compliance',c:'',s:'輝達 NVDA、技嘉 2376、廣達 2382'},{id:'E04',t:'Nscale 停工、AI 融資缺口',k:'nscale',c:'',s:'—'},{id:'E05',t:'OpenAI GPT-6.3、IPO、企業收入',k:'openai',c:'',s:'OpenAI'},{id:'E06',t:'台灣智慧國家行動方案 2GW',k:'tw-compute',c:'',s:'台達電 2308、台汽電 8926'},{id:'E07',t:'台塑×富邦 300 億 AIDC',k:'aidc',c:'',s:'台化 1326、南亞 1303、富邦金 2881'},{id:'E08',t:'CNSA 2.0 推動 PQC',k:'pqc',c:'',s:'力旺 3529、智邦 2345'},{id:'E09',t:'ABF 缺貨至 2029、記憶體分歧',k:'abf',c:'',s:'欣興 3037、南電 8046、景碩 3189、美光 MU'},{id:'E10',t:'晶華微 IPO 造假',k:'cn-fraud',c:'',s:'—'}]},
+{d:'2026-12-11',w:'週五',title:'盤前決策儀表板',url:'2026-12-11.html',
+ mkt:[{n:'加權指數 12/10',v:'38,880',p:0.64},{n:'櫃買指數 12/10',v:'310.27',p:2.69},{n:'台積電 12/10',v:'2,110',p:-0.47,x:'外資連 6 日賣超'},{n:'道瓊 美股 12/10',p:-3.13,x:'−1,586.58 點'},{n:'輝達 美股 12/10',p:-5.46,x:'只租不賣'}],
+ mktNote:'台股 12/10 收 38,880（+0.64%）、櫃買 +2.69%；美股 12/10 重挫：道瓊 −3.13%、標普 −2.91%、費半 −4.69%（原文數字，未取得官方收盤表）；台股 12/10 已收盤，美股重挫尚未反映。',
+ top:['E01','E02','E03'],
+ extra:[{t:'📊 全球財經熱詞雲',u:'2026-12-11-wordcloud.html'}],
+ summary:'台股 12/10 收 38,880、櫃買 +2.69%、台積電外資連 6 日賣超；美股 12/10 道瓊 −1,586.58 點，Nscale 暫停 450 億美元資料中心、輝達改「只租不賣」、博通 AI 營收年增 245% 等 10 大事件；查證 6、待查 4。原文「拖累台股」是對 12/11 開盤的推論；大立光 13.8 億購地與 7/24 西屯區購地金額相近、地點不同；花旗美光 1,000 美元目標價沒查到。',
+ groups:[{n:'ASIC／客製化晶片',s:1},{n:'ABF 載板／關鍵零組件',s:1},{n:'矽光子／CPO 與光通訊',s:1},{n:'晶圓代工與先進封裝',s:0},{n:'AI 伺服器組裝與基建',s:-1}],
+ focus:['世芯-KY 3661','大立光 3008','聯發科 2454','技嘉 2376','力積電 6770','台積電 2330'],
+ events:[{id:'E01',t:'美股重挫：CPI 與升息預期',k:'fed',c:'查證',s:'台積電 2330 ADR'},{id:'E02',t:'Nscale 暫停 450 億美元資料中心',k:'nscale',c:'查證',s:'—'},{id:'E03',t:'輝達聽證、只租不賣',k:'nvidia-compliance',c:'查證',s:'輝達 NVDA、技嘉 2376、廣達 2382、緯創 3231'},{id:'E04',t:'博通 AI 營收年增 245%',k:'avgo',c:'查證',s:'博通 AVGO、世芯 3661、創意 3443、聯發科 2454'},{id:'E05',t:'台積電 11 月營收、出口管制',k:'revenue',c:'查證',s:'台積電 2330、力積電 6770、日月光投控 3711'},{id:'E06',t:'KBW 銀行指數進入熊市',k:'bank-kbw',c:'查證',s:'—'},{id:'E07',t:'記憶體現貨價鬆動',k:'memory',c:'待查',s:'美光 MU、閃迪 SNDK'},{id:'E08',t:'ABF 載板缺貨至 2029 年後',k:'abf',c:'待查',s:'欣興 3037、景碩 3189、南電 8046'},{id:'E09',t:'世芯 11 月營收創高',k:'revenue',c:'待查',s:'世芯-KY 3661、創意 3443、聯發科 2454'},{id:'E10',t:'大立光購地擴產',k:'largan-land',c:'待查',s:'大立光 3008、聚積 3527、台光電 2383'}]},
 {d:'2026-12-10',w:'週四',title:'盤前決策儀表板',url:'2026-12-10.html',
  mkt:[{n:'加權指數 12/09',v:'38,633',p:-0.88},{n:'台積電 12/09',v:'2,120',p:-0.47,x:'外資連 5 日賣超'},{n:'佳能 12/09',v:'51.2',p:9.87,x:'漲停'},{n:'美光 美股 12/09',p:11.11,x:'成交額第 1'},{n:'日月光 11 月營收',v:'950.30 億',p:61.6,x:'年增'}],
  mktNote:'台股 12/09 回檔 0.88% 收 38,633；美股 12/09 成交額前三：美光 +11.11%、輝達 +2.28%、SpaceX +2.11%（富途），指數收盤未取得官方數字；Fed 升息 25 個基點、輝達 10-Q 已提交、博通財報已公布。',
@@ -484,7 +502,7 @@ hd.classList.add('cmph');hd.setAttribute('role','button');hd.tabIndex=0;const ic
 const tg=()=>{wrap.hidden=!wrap.hidden;ic.textContent=wrap.hidden?'＋ 展開':'－ 收起';hd.setAttribute('aria-expanded',String(!wrap.hidden))};
 hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};hd.setAttribute('aria-expanded','false')}
 function renderCmp0(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;
-const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro','電源／BBU':'power','先進封測／自動化設備':'test','PQC 資安':'pqc'};
+const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'矽光子／CPO 與光通訊':'optical','電力／算力基建':'power','ABF 載板／關鍵零組件':'parts','AI 伺服器組裝與基建':'server','ASIC／客製化晶片':'foundry','晶圓代工與先進封裝':'foundry','代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro','電源／BBU':'power','先進封測／自動化設備':'test','PQC 資安':'pqc'};
 const hd=el('div','sec');hd.appendChild(el('h3','','今天 vs 昨天'));hd.appendChild(el('small','',fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)));box.appendChild(hd);
 const g=el('div','cg');box.appendChild(g);
 function card(title,cls,big,cap){const c=el('div','cc '+cls);const h=el('div','ch');const l=el('div','chl');l.appendChild(el('h4','',title));l.appendChild(el('small','',cap));h.appendChild(l);const n=el('div','cn');n.appendChild(el('b','',big[0]));if(big[1])n.appendChild(el('em','',big[1]));h.appendChild(n);c.appendChild(h);g.appendChild(c);return c}
