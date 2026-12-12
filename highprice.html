@@ -62,12 +62,13 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 <h1>高價股相對強弱</h1>
 <p class="sub" id="sub"></p>
 <section class="card"><div class="hd"><h2>累積報酬比較（區間起點 = 100）</h2><div class="seg" id="seg"></div></div>
-<div class="lg" id="lg"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="累積報酬比較線圖"></svg><div class="zb" id="zb1"></div>
-<div class="hd" style="margin-top:6px"><h2>高價股組合減加權指數（百分點）</h2></div><svg id="gp" viewBox="0 0 800 110" role="img" aria-label="領先或落後幅度"></svg></section>
-<section class="g3" id="g3"></section>
-<section class="card"><div class="hd"><h2>依股價分層</h2></div><div class="tbl" id="tier"></div></section>
+<div class="lg" id="lg"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="累積報酬比較線圖"></svg>
+<svg id="gp" viewBox="0 0 800 110" style="display:none"></svg>
+<div class="hd" style="margin-top:6px"><h2>外資與投信每日買賣超（高價股，億元）</h2></div><div class="lg"><span style="--c:var(--ac)">外資</span><span style="--c:var(--fx)">投信</span><span id="bnote" style="--c:transparent"></span></div><svg id="bc2" viewBox="0 0 800 150" role="img" aria-label="每日買賣超金額"></svg><div class="zb" id="zb1"></div></section>
+<section class="g3" id="g3" hidden></section>
+<section hidden><div id="tier"></div></section>
 <section class="card" id="cs"><div class="hd"><h2>外資與投信買賣超（高價股前 120 名）</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="x23"> 不含台積電</label><div class="seg" id="seg2"></div></div></div>
-<div class="g3" id="cg" style="margin-top:8px"></div><div class="hd" style="margin-top:10px"><h2 id="bt"></h2></div><div class="lg" id="lg2"></div><svg id="bc" viewBox="0 0 800 200" role="img" aria-label="每日買賣超金額"></svg><div class="zb" id="zb2"></div>
+<div class="g3" id="cg" style="margin-top:8px"></div><div hidden><h2 id="bt"></h2><div id="lg2"></div><svg id="bc" viewBox="0 0 800 200"></svg><div id="zb2"></div></div>
 <div class="c2" id="c2"></div><p class="notes" style="margin:10px 0 0" id="cn"></p></section>
 <section class="card"><div class="hd"><h2>算法與限制</h2></div><ul class="notes" id="nt"></ul></section>
 <div class="foot">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</div>
@@ -118,6 +119,15 @@ const D=s.map((r,i)=>W[i]==null?null:H[i]-W[i]),dv=D.filter(x=>x!=null),m=Math.m
 let q=`<line x1="40" x2="780" y1="${Z}" y2="${Z}" stroke="var(--mu)" opacity=".5"/><text x="34" y="${Z+3}" text-anchor="end">0</text><text x="34" y="14" text-anchor="end">+${m.toFixed(0)}</text><text x="34" y="104" text-anchor="end">-${m.toFixed(0)}</text>`;
 D.forEach((v,i)=>{if(v==null)return;const h=Math.abs(v)/m*48;q+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${v>=0?Z-h:Z}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${v>=0?'var(--up)':'var(--dn)'}" opacity=".75"/>`});
 $('gp').innerHTML=q;
+{const CR=(window.HP&&HP.chips&&HP.chips.rows)||[],BY={};CR.forEach(r=>BY[r[0]]=r);const ex=$('x23')&&$('x23').checked;
+const bv=s.map(r=>{const c=BY[r[0]];return c?[c[1]-(ex?c[6]:0),c[2]-(ex?c[7]:0)]:null}),have=bv.filter(Boolean);
+const mm=Math.max(1,...have.flatMap(v=>[Math.abs(v[0]),Math.abs(v[1])])),Zb=75,bw2=Math.max(1,(740/s.length)/2-.6);
+let q2=`<line x1="40" x2="780" y1="${Zb}" y2="${Zb}" stroke="var(--mu)" opacity=".5"/><text x="34" y="${Zb+3}" text-anchor="end">0</text><text x="34" y="12" text-anchor="end">+${Math.round(mm)}</text><text x="34" y="146" text-anchor="end">−${Math.round(mm)}</text>`;
+bv.forEach((v,i)=>{if(!v)return;[[v[0],'var(--ac)',-bw2],[v[1],'var(--fx)',0]].forEach(([y,c,o])=>{const hh=Math.abs(y)/mm*66;q2+=`<rect x="${(X(i)+o).toFixed(1)}" y="${y>=0?Zb-hh:Zb}" width="${bw2.toFixed(1)}" height="${hh.toFixed(1)}" fill="${c}" opacity=".85"/>`})});
+const fi=bv.findIndex(Boolean);if(fi>0)q2+=`<rect x="40" y="4" width="${(X(fi)-40).toFixed(1)}" height="142" fill="var(--alt)" opacity=".7"/><text x="${((40+X(fi))/2).toFixed(1)}" y="${Zb-6}" text-anchor="middle">法人資料自 ${s[fi][0].slice(5)} 起</text>`;
+$('bc2').innerHTML=q2;$('bnote').textContent=ex?'（不含台積電）':'';
+const f1b=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cb=v=>v>0?'color:var(--up)':v<0?'color:var(--dn)':'';
+hov('bc2',s.length,X,i=>'<b>'+s[i][0]+'</b>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div>無法人資料</div>'))}
 hov('ch',s.length,X,i=>'<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+(H[i]-100>=0?'+':'')+(H[i]-100).toFixed(1)+'%</div>'+(W[i]!=null?'<div>加權指數 '+(W[i]-100>=0?'+':'')+(W[i]-100).toFixed(1)+'%</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+(M[i]-100>=0?'+':'')+(M[i]-100).toFixed(1)+'%</div>')}
 draw();zb1();
 const T=SNAP.top,Mk=SNAP.mkt,I=SNAP.idx;
@@ -133,7 +143,7 @@ $('nt').innerHTML=['線圖：每天以「前一日收盤價」排出前 120 名�
 
 if(CHP&&CHP.rows.length){const R=CHP.rows,WS=[['5 日',5],['20 日',20],['60 日',60]];let wi=1;
 $('seg2').innerHTML='';WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=w[0];b.setAttribute('aria-pressed',i===wi);b.onclick=()=>{wi=i;[...$('seg2').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));cdraw()};$('seg2').appendChild(b)});
-$('x23').onchange=cdraw;
+$('x23').onchange=()=>{cdraw();draw()};
 const fa=(v,d)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toLocaleString('zh-TW',{maximumFractionDigits:d==null?0:d});
 function cdraw(){const ex=$('x23').checked,n=Math.min(WS[wi][1],R.length),s=R.slice(-n);
 const sum=(k,e)=>s.reduce((a,r)=>a+r[k]-(e&&ex?(k===1?r[6]:k===2?r[7]:0):0),0);
@@ -153,5 +163,5 @@ q+=`<text x="40" y="198" text-anchor="start">${bs[0][0].slice(2)}</text><text x=
 const top=(a,k)=>lk.slice().sort((x,y)=>k*(y[3]+y[4])-k*(x[3]+x[4])).slice(0,8),tb=(t,a)=>`<div class="card lst"><h3>${t}</h3><table><tr><th>個股（近 ${CHP.w} 日）</th><th>外資</th><th>投信</th></tr>${a.map(z=>`<tr><td>${z[1]} ${z[0]}</td><td class="${cl(z[3])}">${fa(z[3],1)}</td><td class="${cl(z[4])}">${fa(z[4],1)}</td></tr>`).join('')}</table></div>`;
 $('c2').innerHTML=tb('外資＋投信 買超前 8（億元）',top(lk,1))+tb('外資＋投信 賣超前 8（億元）',top(lk,-1))}
 $('cn').textContent='金額＝買賣超股數 × 當天收盤價（估算）。只含外資與投信，不含自營商，也看不到董監、大戶與其他大額資金。台積電權重極大，可勾「不含台積電」對照。資料天數 '+R.length+' 天（'+R[0][0].slice(5)+' 起）。';
-cdraw();zbrush('zb2',R.map(r=>r[0]),(()=>{let a=0;return R.map(r=>a+=r[1]+r[2])})(),BST,cdraw)}else $('cs').hidden=true;
+cdraw()}else $('cs').hidden=true;
 </script></body></html>
