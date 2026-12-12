@@ -83,7 +83,7 @@ $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();de
 sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);
 const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
 const fmt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);const cl=v=>v==null?'':v>0?'u':v<0?'d':'';
-function draw(){const svg=$('c');svg.textContent='';const W=720,H=300,L=44,Rr=12,T=10,B=24,n=Math.min(rng,N-1),s0=N-1-n;
+function draw(){const svg=$('c');svg.textContent='';const cwW=$('cw').clientWidth||720,PH=cwW<560,W=PH?Math.round(cwW):720,H=PH?Math.round(cwW*.8):300,L=PH?36:44,Rr=PH?6:12,T=PH?16:10,B=PH?26:24,FS=PH?12.5:11,FB=PH?13.5:11.5;svg.setAttribute('viewBox','0 0 '+W+' '+H);const n=Math.min(rng,N-1),s0=N-1-n;
 const ser=sel.map(k=>({k,v:G[k].x.slice(s0)})),twv=SI.tw.slice(s0);
 const rb=v=>v.map(x=>x/v[0]*100);
 let lines=ser.map(o=>({k:o.k,c:colorOf(o.k),v:mode==='rel'?rb(o.v).map((x,i)=>x/ (twv[i]/twv[0]*100)*100):rb(o.v)}));
@@ -93,9 +93,9 @@ let mn=Math.min(...all),mx=Math.max(...all),pd=(mx-mn)*.08||1;mn-=pd;mx+=pd;
 const X=i=>L+i/(n||1)*(W-L-Rr),Y=v=>T+(1-(v-mn)/(mx-mn))*(H-T-B);
 const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);svg.appendChild(e);return e};
 const st=getComputedStyle(R),mu=st.getPropertyValue('--mu').trim(),ln=st.getPropertyValue('--ln').trim();
-for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);mk('line',{x1:L,x2:W-Rr,y1:y,y2:y,stroke:ln,'stroke-dasharray':'2 4',opacity:.8});mk('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':11,fill:mu}).textContent=v.toFixed(0)}
+for(let i=0;i<=4;i++){const v=mn+(mx-mn)*i/4,y=Y(v);mk('line',{x1:L,x2:W-Rr,y1:y,y2:y,stroke:ln,'stroke-dasharray':'2 4',opacity:.8});mk('text',{x:L-6,y:y+4,'text-anchor':'end','font-size':FS,fill:mu}).textContent=v.toFixed(0)}
 if(mode==='rel'){mk('line',{x1:L,x2:W-Rr,y1:Y(100),y2:Y(100),stroke:mu,'stroke-dasharray':'4 3'})}
-const ds=D.slice(s0);[0,Math.floor(n/2),n].forEach((i,j)=>mk('text',{x:X(i),y:H-6,'text-anchor':j==0?'start':j==2?'end':'middle','font-size':11,fill:mu}).textContent=ds[i].slice(5));
+const ds=D.slice(s0);[0,Math.floor(n/2),n].forEach((i,j)=>mk('text',{x:X(i),y:H-7,'text-anchor':j==0?'start':j==2?'end':'middle','font-size':FS,fill:mu}).textContent=ds[i].slice(5));
 const sm=pts=>{const m=pts.length;if(m<3)return pts.map((p,k)=>(k?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('');const dx=[],dy=[],sl=[],t=[];for(let k=0;k<m-1;k++){dx[k]=pts[k+1][0]-pts[k][0];dy[k]=pts[k+1][1]-pts[k][1];sl[k]=dy[k]/dx[k]}
 t[0]=sl[0];t[m-1]=sl[m-2];for(let k=1;k<m-1;k++)t[k]=sl[k-1]*sl[k]<=0?0:(sl[k-1]+sl[k])/2;
 for(let k=0;k<m-1;k++){if(sl[k]===0){t[k]=0;t[k+1]=0}else{const a=t[k]/sl[k],b=t[k+1]/sl[k],s=a*a+b*b;if(s>9){const q=3/Math.sqrt(s);t[k]=q*a*sl[k];t[k+1]=q*b*sl[k]}}}
@@ -108,8 +108,8 @@ if(!l.dash){mk('circle',{cx:X(l.v.length-1),cy:Y(l.v[l.v.length-1]),r:em?3.6:2.2
 {const ls=lines.filter(l=>!l.dash);if(ls.length>=4){const en=ls.map(l=>l.v[l.v.length-1]),mu=en.reduce((a,b)=>a+b,0)/en.length,sd=Math.sqrt(en.reduce((a,b)=>a+(b-mu)*(b-mu),0)/en.length)||1;
 [[ls[en.indexOf(Math.max(...en))],1,'領先'],[ls[en.indexOf(Math.min(...en))],-1,'落後']].forEach(([L,sg,tx])=>{const z=sg*(L.v[L.v.length-1]-mu)/sd;if(z<1.5)return;
 const oth=ls.filter(o=>o!==L);let st=n;for(let i=n;i>=0;i--){const vs=oth.map(o=>o.v[i]),m=vs.reduce((a,b)=>a+b,0)/vs.length,s=Math.sqrt(vs.reduce((a,b)=>a+(b-m)*(b-m),0)/vs.length)||1;if(sg*(L.v[i]-m)/s>=1)st=i;else break}
-if(st<n-2){mk('line',{x1:X(st),x2:X(st),y1:T,y2:H-B,stroke:L.c,'stroke-width':1,'stroke-dasharray':'3 3',opacity:.6});mk('text',{x:st>n*.5?X(st)-4:X(st)+4,'text-anchor':st>n*.5?'end':'start',y:sg>0?T+11:H-B-5,'font-size':11,fill:L.c,'font-weight':700}).textContent=tx+'自 '+ds[st].slice(5)+' 起拉開'}
-const ex=X(n),ey=Y(L.v[n]);mk('circle',{cx:ex,cy:ey,r:4,fill:L.c});const tw2=mk('text',{x:ex-6,y:ey+(sg>0?(ey<T+30?18:-8):(ey>H-B-24?-9:15)),'text-anchor':'end','font-size':11.5,fill:L.c,'font-weight':700});tw2.textContent=L.k.split('（')[0]+'（'+tx+'）'})}}
+if(st<n-2){mk('line',{x1:X(st),x2:X(st),y1:T,y2:H-B,stroke:L.c,'stroke-width':1,'stroke-dasharray':'3 3',opacity:.6});mk('text',{x:st>n*.5?X(st)-4:X(st)+4,'text-anchor':st>n*.5?'end':'start',y:sg>0?T+FS-1:H-B-5,'font-size':FS,fill:L.c,'font-weight':700}).textContent=tx+'自 '+ds[st].slice(5)+' 起拉開'}
+const ex=X(n),ey=Y(L.v[n]);mk('circle',{cx:ex,cy:ey,r:4,fill:L.c});const tw2=mk('text',{x:ex-6,y:ey+(sg>0?(ey<T+30?18:-8):(ey>H-B-24?-9:15)),'text-anchor':'end','font-size':FB,fill:L.c,'font-weight':700});tw2.textContent=L.k.split('（')[0]+'（'+tx+'）'})}}
 const cur=mk('line',{y1:T,y2:H-B,stroke:mu,'stroke-width':1,visibility:'hidden'});
 const tip=$('tip'),cw=$('cw');
 const show=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));
@@ -204,4 +204,5 @@ $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(b.dataset.p)
 $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);draw();rows()};
 applyCustom();window.addEventListener('resize',()=>{});
 }
+let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
 </script></body></html>
