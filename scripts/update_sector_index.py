@@ -89,5 +89,19 @@ for k, g in groups.items():
     res["g"][k] = {"t": g["t"], "n": len(g["codes"]), "x": series(g["codes"]), "m": mem, "tv": round(sum(TV.get(c, 0) for c in g["codes"]), 1)}
     if k in G.get("parent", {}) and G["parent"][k] in groups:
         res["g"][k]["p"] = G["parent"][k]
+# ── 成交值歷史：每天把各族群成交值存起來（同一天重跑不會重複），供「量能放大倍數」使用
+import os
+HP = f"{R}/data/sector-tv-history.json"
+try:
+    H = json.load(open(HP, encoding="utf8"))
+except Exception:
+    H = {}
+if TVD and TV:
+    H[TVD] = {"_t": round(TVT, 1), **{k: v["tv"] for k, v in res["g"].items()}}
+for d in sorted(H)[:-120]:
+    del H[d]
+json.dump(H, open(HP, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+hd = sorted(H)
+res["tvh"] = {"d": hd, "t": [H[d].get("_t") for d in hd], "g": {k: [H[d].get(k) for d in hd] for k in res["g"]}}
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("族群", len(res["g"]), "天數", len(dates), "最新", dates[-1])
