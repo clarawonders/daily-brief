@@ -45,10 +45,22 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .br .tr i{position:absolute;top:2px;bottom:2px;border-radius:3px}.br .vl{text-align:right;font-size:12.5px}.br.on .nm{font-weight:700}.br .dot{margin-right:6px}.note{font-size:12.5px;color:var(--mu);line-height:1.7}
 @media(max-width:640px){main{padding:14px 12px 32px}h1{font-size:22px}.hm{display:none}}
 .sm{margin:12px 0}.sm h2{font-size:16px;margin:0 0 6px;font-weight:800}.sm h2 small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.sm ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.75}.sm li{margin:3px 0}.sm li b{font-weight:700}.sm .one{margin:0;font-size:16px;line-height:1.75}.sm details{margin-top:6px}.sm summary{cursor:pointer;color:var(--ac);font-size:13px}.sm details ul{margin-top:6px;font-size:14px}.sm .mu{color:var(--mu);font-size:13px}
+
+.nhh{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}.nhh b{font-size:16px;font-weight:800;margin-right:auto}
+.nhs{font-size:13.5px;line-height:1.8;background:var(--alt);border:1px solid var(--ln);border-radius:10px;padding:8px 12px;margin:0 0 8px}.nhs .wn{color:var(--mu);font-size:12.5px}
+.nr{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 4px;border-bottom:1px solid var(--ln);cursor:pointer}.nr:last-of-type{border-bottom:0}.nr:hover{background:var(--alt)}
+.nr .rk{width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;background:var(--alt);color:var(--mu);font-size:11.5px;font-weight:700}.nr.top .rk{background:var(--ac);color:#fff}
+.nr .nm{font-weight:700;font-size:14px}.nr .nm small{font-weight:400;color:var(--mu);font-size:12px;margin-left:6px}
+.nr .ct{text-align:right;white-space:nowrap}.nr .ct b{font-size:18px;color:var(--up)}.nr .ct span{font-size:12px;color:var(--mu);margin-left:2px}
+.nr .sb{grid-column:2/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--mu)}
+.mb{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}.mb i{width:7px;background:color-mix(in srgb,var(--up) 55%,transparent);border-radius:2px 2px 0 0;min-height:1px}.mb i:last-child{background:var(--up)}
+.nt2{font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.nt2.n{background:var(--up);color:#fff}.nt2.s{border:1px solid var(--up);color:var(--up)}
+.nm2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px 32px}.nm2 span{font-size:12.5px;border:1px solid var(--ln);border-radius:8px;padding:1px 8px;background:var(--pn)}.nm2 i{font-style:normal;font-size:12px;margin-left:4px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
 <section class="card sm" id="sum" hidden></section>
+<section class="card" id="nhc" hidden></section>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
 <div class="hl" id="hl" hidden></div><div class="chart" id="cw"><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note">類股可全選 18 個，其餘最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
@@ -233,4 +245,42 @@ $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.fil
 applyCustom();window.addEventListener('resize',()=>{});
 }
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
+</script>
+<script>
+/* ---- 主流族群｜創新高家數 ---- */
+(function(){if(typeof SI==='undefined'||!SI.nh)return;const box=document.getElementById('nhc'),G=SI.g,NH=SI.nh,ND=NH.d.length;
+let MD='y',TY='大類',SO='n',OPEN=new Set(),ALL=false;
+try{const v=JSON.parse(localStorage.getItem('sector-nh')||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s}catch(e){}
+const save=()=>{try{localStorage.setItem('sector-nh',JSON.stringify({m:MD,t:TY,s:SO}))}catch(e){}};
+const LB={y:'一年新高',m:'60 日新高'},TL={'大類':'類股','產業':'細產業','主題':'概念股'};
+const sn=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+const seg=(id,opts,cur)=>'<div class="seg" data-g="'+id+'">'+opts.map(([v,t])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+t+'</button>').join('')+'</div>';
+function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);
+const cnt=(k,j)=>G[k].nh[MD][j],rat=(k,j)=>cnt(k,j)/(G[k].n||1);
+const rankDay=j=>ks.filter(k=>cnt(k,j)>0).sort((a,b)=>cnt(b,j)-cnt(a,j)||rat(b,j)-rat(a,j)).slice(0,5);
+const T5=[...Array(ND)].map((_,j)=>new Set(rankDay(j)));
+const streak=k=>{let n=0;for(let j=ND-1;j>=0&&T5[j].has(k);j--)n++;return n};
+let list=ks.filter(k=>cnt(k,ND-1)>0);
+if(SO==='p')list=list.filter(k=>cnt(k,ND-1)>=3).sort((a,b)=>rat(b,ND-1)-rat(a,ND-1)||cnt(b,ND-1)-cnt(a,ND-1));
+else list.sort((a,b)=>cnt(b,ND-1)-cnt(a,ND-1)||rat(b,ND-1)-rat(a,ND-1)||G[b].nh[MD+'u']-G[a].nh[MD+'u']);
+const tot=NH['t'+MD],tt=tot[ND-1],low=MD==='y'?tt<30:tt<60,mxb=Math.max(1,...list.map(k=>Math.max(...G[k].nh[MD])));
+let h='<div class="nhh"><b>主流族群｜創新高家數</b>'+seg('m',[['y','一年新高'],['m','60 日新高']],MD)+seg('t',[['大類','類股'],['產業','細產業'],['主題','概念股']],TY)+seg('s',[['n','依家數'],['p','依比例']],SO)+'</div>';
+const top=list[0];
+h+='<div class="nhs">'+NH.d[ND-1].slice(5).replace('-','/')+' 全市場 <b>'+tt+'</b> 家創 '+LB[MD]+'（近 5 日 '+tot.join('→')+'）';
+if(top)h+='；'+TL[TY]+'創高最多：<b>'+sn(top)+'</b> '+cnt(top,ND-1)+' 家（占 '+(rat(top,ND-1)*100).toFixed(1)+'%）'+(streak(top)>=3?'，已連 '+streak(top)+' 天在前五':'');
+h+='。'+(low?'<div class="wn">今天創高家數偏少，族群排名僅供參考；家數多時「主流」訊號才比較明確。</div>':'')+'</div>';
+if(!list.length)h+='<p class="note">'+(SO==='p'?'今天沒有'+TL[TY]+'族群有 3 家以上創 '+LB[MD]+'（依比例只列 3 家以上）。':'今天沒有'+TL[TY]+'族群的成員創 '+LB[MD]+'。')+'</p>';
+const shown=ALL?list:list.slice(0,10);
+shown.forEach((k,i)=>{const g=G[k],c=cnt(k,ND-1),st=streak(k),nw=T5[ND-1].has(k)&&ND>1&&!T5[ND-2].has(k),days=g.nh[MD];
+h+='<div class="nr'+(i<3?' top':'')+'" data-k="'+k+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+sn(k)+'<small>'+g.n+' 檔</small></span><span class="ct"><b>'+c+'</b><span>家・'+(c/g.n*100).toFixed(1)+'%</span></span>';
+h+='<span class="sb"><span title="近 5 日每日創高家數：'+days.join('、')+'">近 5 日 <span class="mb">'+days.map(v=>'<i style="height:'+Math.max(1,v/mxb*18)+'px"></i>').join('')+'</span></span><span>5 日內共 '+g.nh[MD+'u']+' 檔創高過</span>'+(nw?'<span class="nt2 n">新進前五</span>':'')+(st>=3?'<span class="nt2 s">連 '+st+' 天前五</span>':'')+'</span>';
+if(OPEN.has(k)){const nm={};(g.m||[]).forEach(z=>nm[z[0]]=z);h+='<div class="nm2">'+g.nh[MD+'c'].map(cd=>{const z=nm[cd];return '<span>'+(z?z[1]:cd)+' '+cd+(z&&z[2]!=null?'<i class="'+(z[2]>0?'u':z[2]<0?'d':'')+'">20日 '+pc(z[2])+'</i>':'')+'</span>'}).join('')+'</div>'}
+h+='</div>'});
+if(list.length>10)h+='<button class="bx" id="nhx">'+(ALL?'收合，只看前 10':'展開全部 '+list.length+' 個')+'</button>';
+h+='<p class="note">創新高＝當天收盤價 ≥ 過去 250 日（一年）或 60 日內的最高收盤價（剛上市、資料不足的股票不算）。家數多代表族群裡很多股票同時走強；只有 1～2 家時容易被個股消息左右。點一列看是哪幾檔。</p>';
+box.innerHTML=h;box.hidden=false;
+box.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v,g2=sg.dataset.g;if(g2==='m')MD=v;else if(g2==='t')TY=v;else SO=v;OPEN.clear();ALL=false;save();render()}));
+box.querySelectorAll('.nr').forEach(r=>r.onclick=()=>{const k=r.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()});
+const x=document.getElementById('nhx');if(x)x.onclick=()=>{ALL=!ALL;render()}}
+render()})();
 </script></body></html>
