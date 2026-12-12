@@ -70,6 +70,7 @@ def main():
         SC = jsobj("screener-data.js")
         RW = SC["R"]
         P = [("營收創新高＋投信買超", lambda r: r[8] and r[18] > 0, lambda r: r[18]),
+             ("營收創新高＋外資買超", lambda r: r[8] and r[17] > 0, lambda r: r[17]),
              ("強勢族群裡的法人買超", lambda r: r[14] >= .75 and r[17] > 0 and r[18] > 0, lambda r: r[17] + r[18]),
              ("股價創高＋土洋同買", lambda r: r[3] and r[15] > 0 and r[16] > 0, lambda r: r[15] + r[16]),
              ("營收轉正＋投本比高", lambda r: r[11] and r[19] is not None and r[19] >= .5, lambda r: r[19])]
