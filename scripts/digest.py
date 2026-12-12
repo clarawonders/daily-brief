@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""首頁「盤後精華」：把族群、法人、綜合選股、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
-不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後（screener.py 之後）。"""
+"""首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
+不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
 import json, os, statistics as st, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -66,21 +66,6 @@ def main():
                        "both": sum(1 for s in S.values() if (s[3] or 0) > 0 and (s[6] or 0) > 0)}
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
-    try:
-        SC = jsobj("screener-data.js")
-        RW = SC["R"]
-        P = [("營收創新高＋投信買超", lambda r: r[8] and r[18] > 0, lambda r: r[18]),
-             ("營收創新高＋外資買超", lambda r: r[8] and r[17] > 0, lambda r: r[17]),
-             ("強勢族群裡的法人買超", lambda r: r[14] >= .75 and r[17] > 0 and r[18] > 0, lambda r: r[17] + r[18]),
-             ("股價創高＋土洋同買", lambda r: r[3] and r[15] > 0 and r[16] > 0, lambda r: r[15] + r[16]),
-             ("營收轉正＋投本比高", lambda r: r[11] and r[19] is not None and r[19] >= .5, lambda r: r[19])]
-        pre = []
-        for t, f, sc in P:
-            m = sorted((c for c, r in RW.items() if f(r)), key=lambda c: -sc(RW[c]))
-            pre.append([t, len(m), [[c, RW[c][0]] for c in m[:3]]])
-        out["pre"] = pre
-    except Exception as e:
-        print("[提醒] 選股重點失敗：", e)
     try:
         META = jsobj("revenue-data.js", "const META=")
         D = jsobj("revenue-data.js", "const D=")
