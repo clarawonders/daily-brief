@@ -82,7 +82,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 #mc td .ar{font-style:normal;font-size:9px;margin-left:5px;vertical-align:1px}#mc td .ar.u{color:var(--up)}#mc td .ar.d{color:var(--dn)}#mc .sumln{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--bg2,rgba(127,127,127,.08));font-size:13.5px;line-height:1.75}#mc .sumln b{font-weight:700}#mc #mcmore{display:block;margin:10px auto 0;padding:7px 18px;border:1px solid var(--bd,#d0d5dd);border-radius:999px;background:none;color:var(--mu);font-size:13px;cursor:pointer}#mc tr.xr{display:none}#mc.all tr.xr{display:table-row}
 #mc td small{display:block;font-size:11px;font-weight:600;line-height:1.2}
 #mc .ch svg{overflow:visible}#mc .seg button{white-space:nowrap}
-#mcr,#mcd{flex-wrap:wrap}
+#mcr,#mcd,#mcr2,#mcr3{flex-wrap:wrap}
 .zb{margin-top:6px;user-select:none;-webkit-user-select:none}.zb svg{width:100%;height:40px;display:block;touch-action:none;cursor:ew-resize}.zb .zl{font-size:12px;color:var(--mu);margin-top:2px;text-align:center}</style></head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 
 <h1>大盤籌碼</h1><div class="sub">市場廣度、融資、三大法人買賣超與期貨未平倉：創新高／新低家數、站上均線比例、估算融資維持率、法人現貨與期貨部位趨勢</div>
@@ -103,9 +103,10 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <div class="cbox"><div class="chd"><div class="cap" id="mcc"></div><div class="lgd" id="mcl"></div></div><div class="ch"><svg id="mcv" viewBox="0 0 720 260"></svg><div class="tip" id="mct2" hidden></div></div></div>
 <div id="mcfut" hidden>
 <div class="brh" style="margin-top:22px"><div><b style="font-size:15px">法人未平倉（所有月份）</b><div class="mcsub">外資、投信、自營商在臺股期貨的淨部位，可切換小台、微台</div></div><span class="sp"></span><div class="seg" id="mcd"></div></div>
+<div class="brh" style="margin:0 0 8px"><div class="seg" id="mcr3"></div></div>
 <div class="kp" id="mcn2"></div>
 <div class="cbox"><div class="chd"><div class="cap" id="mcc2"></div><div class="lgd" id="mcl2"></div></div><div class="ch"><svg id="mcv2" viewBox="0 0 720 260"></svg><div class="tip" id="mct3" hidden></div></div></div>
-<div class="cbox" id="mcoi" hidden><div class="chd"><div class="cap" id="mcc4"></div></div><div class="ch"><svg id="mcv4" viewBox="0 0 720 260"></svg><div class="tip" id="mct4" hidden></div></div><p class="mcsub" id="mcn4" style="margin:6px 2px 0"></p></div>
+<div class="cbox" id="mcoi" hidden><div class="brh" style="margin:0 0 8px"><div class="seg" id="mcr2"></div></div><div class="chd"><div class="cap" id="mcc4"></div></div><div class="ch"><svg id="mcv4" viewBox="0 0 720 260"></svg><div class="tip" id="mct4" hidden></div></div><p class="mcsub" id="mcn4" style="margin:6px 2px 0"></p></div>
 <div class="brh" style="margin-top:22px"><div><b style="font-size:15px">近 10 個交易日明細</b><div class="mcsub">單位：口　淨額＝多方－空方　大額交易人看近月契約、法人看所有月份</div></div></div>
 <div class="tbw"><table id="mctb"></table></div>
 </div>
@@ -331,7 +332,7 @@ function drawFut(){
 }
 function render(){
   seg($('mct'),[['spot','現貨買賣超'],['fut','期貨未平倉']],TAB,k=>{TAB=k;render()});
-  seg($('mcr'),RNG,String(N),k=>{N=+k;render()});
+  seg($('mcr'),RNG,String(N),k=>{N=+k;render()});['mcr2','mcr3'].forEach(i=>{const e=$(i);if(e)seg(e,RNG,String(N),k=>{N=+k;render()})});
   $('mcfut').hidden=TAB!=='fut';
   $('mcsub').textContent=TAB==='spot'?'上市三大法人每日買賣超金額，可對照加權指數':'臺股期貨：大額交易人（前五大、前十大、前五特法、前十特法）與法人淨部位';
   if(TAB==='spot'){drawSpot();
