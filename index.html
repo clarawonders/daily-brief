@@ -177,6 +177,11 @@ div.st b{justify-self:end;font:700 12px var(--mono);color:var(--cc)}
 mark{padding:0 1px;border-radius:3px;background:color-mix(in srgb,var(--fx) 30%,transparent);color:inherit}
 
 /* 歷史速覽（時間軸） */
+.hbar{display:flex;gap:8px;align-items:center;margin:0 0 12px}
+.hbar select{flex:1 1 auto;min-width:0;font:500 15px var(--mono);color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:7px 14px}
+.hbar button{width:38px;height:36px;padding:0;font-size:18px;line-height:1}
+.hxl.one{padding-left:0}.hxl.one::before,.hxl.one .hxn{display:none}
+
 .list.hxl{position:relative;padding:2px 0 2px 28px}
 .hxl::before{content:"";position:absolute;left:8px;top:14px;bottom:14px;width:2px;border-radius:1px;background:var(--ln)}
 .hxd{position:relative;margin:0 0 10px}
@@ -333,7 +338,17 @@ a.appendChild(Rt);
 const fc=x.focus||[];if(fc.length){const f=el('div','fc');f.appendChild(el('h4','','焦點個股'));fc.forEach(z=>{const p=String(z).split(' '),cd=p.pop();const t=el('span','tk',p.join(' '));t.appendChild(el('i','',cd));f.appendChild(t)});a.appendChild(f)}
 hero.appendChild(a);
 }
-function renderList(rows){ar.textContent='';ar.className='list hxl';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
+function renderList(rows){
+let hs=document.getElementById('hsel');
+if(!hs){const bar=el('div','hbar');hs=document.createElement('select');hs.id='hsel';hs.setAttribute('aria-label','選擇日期');
+const pv=el('button','', '‹'),nx=el('button','', '›');pv.type=nx.type='button';pv.setAttribute('aria-label','前一天（較舊）');nx.setAttribute('aria-label','後一天（較新）');
+bar.appendChild(pv);bar.appendChild(hs);bar.appendChild(nx);ar.parentNode.insertBefore(bar,ar);
+const go=d=>{const i=Math.max(0,Math.min(hs.options.length-1,hs.selectedIndex+d));hs.selectedIndex=i;hs.dispatchEvent(new Event('change'))};
+pv.onclick=()=>go(1);nx.onclick=()=>go(-1)}
+hs.textContent='';rows.forEach((x,i)=>{const o=document.createElement('option');o.value=i;o.textContent=fmt(x.d).slice(5)+' '+(x.w||'')+(WE(x.w)?'・休市':'');hs.appendChild(o)});
+hs.onchange=()=>drawOne(rows[+hs.value]?[rows[+hs.value]]:[]);
+drawOne(rows.length?[rows[0]]:[])}
+function drawOne(rows){ar.textContent='';ar.className='list hxl one';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 const SC={查證:'var(--ok)',修正:'var(--fx)',待查:'var(--pd)'};
 rows.forEach(x=>{const url=x.url,ok=okUrl(url),we=WE(x.w),cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;
 const r=el('div','hxd'+(we?' we':''));
