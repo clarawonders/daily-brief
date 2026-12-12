@@ -340,7 +340,7 @@ function ring(c){const tot=c.查證+c.修正+c.待查||1,R0=40,C=2*Math.PI*R0;le
 return '<svg viewBox="0 0 100 100" role="img" aria-label="查證 '+c.查證+'、修正 '+c.修正+'、待查 '+c.待查+'"><circle r="'+R0+'" cx="50" cy="50" fill="none" stroke="color-mix(in srgb,var(--mu) 14%,transparent)" stroke-width="13"/>'+h+'<text x="50" y="49" text-anchor="middle" font-family="JetBrains Mono,monospace" font-weight="700" font-size="22" fill="var(--tx)">'+(c.查證+c.修正+c.待查)+'</text><text x="50" y="66" text-anchor="middle" font-size="10.5" fill="var(--mu)">則事件</text></svg>'}
 function stTag(c){const t=el('span','st',c);t.style.setProperty('--c',STC[c]||'var(--pd)');return t}
 const TIP={wordcloud:'今日關鍵字熱度',chain:'題材與個股關聯',close:'盤後資金流向'};
-function renderMk(x){const mk=document.getElementById('mk');mk.textContent='';if(!x||!x.mkt||!x.mkt.length){mk.hidden=true;return}
+function renderMk(x){const mk=document.getElementById('mk');mk.textContent='';mk.hidden=true;return;/* 市場卡片已移除（速覽內已有） */
 x.mkt.forEach(m=>{const t=el('div','mt');t.style.setProperty('--c',m.p==null?'var(--ac2)':m.p>0?'var(--up)':m.p<0?'var(--dn)':'var(--pd)');t.appendChild(el('small','',m.n));const v=el('b','',m.v||'');if(m.p!=null){const e2=el('em',m.p>0?'u':m.p<0?'d':'z',(m.p>0?'+':m.p<0?'−':'')+Math.abs(m.p).toFixed(2)+'%');if(m.v){v.appendChild(document.createTextNode(' '))}t.appendChild(v);if(m.v)t.appendChild(e2);else{v.textContent='';v.appendChild(e2);v.firstChild.style.fontSize='20px'}}else t.appendChild(v);if(m.x)t.appendChild(el('span','',m.x));mk.appendChild(t)});
 mk.style.setProperty('--n',x.mkt.length);if(x.mktNote)mk.appendChild(el('p','mkn',x.mktNote));mk.hidden=false}
 const WE=w=>/週[六日]/.test(w||'');
