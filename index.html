@@ -285,7 +285,7 @@ a.hxv:hover{border-color:var(--ac)}
 .hdx .t3 li{background:transparent!important;border:0!important;border-left:3px solid var(--ac2)!important;border-radius:0 10px 10px 0!important;background:color-mix(in srgb,var(--ac2) 7%,transparent)!important;font-weight:600!important}
 .hdx .t3 .n{background:transparent!important;border:1.5px solid var(--ac2);color:var(--ac2)!important;border-radius:50%!important;font-family:inherit!important;font-size:12.5px!important}
 .hdx .hr h4{color:var(--ac2)}
-.hdx{margin-top:14px}.hdx .tk{text-decoration:none;color:inherit}.hdx .tk i.u{color:var(--up)}.hdx .tk i.d{color:var(--dn)}.hdx .nx .u{color:var(--up)}.hdx .nx .d{color:var(--dn)}
+.hdx{margin-top:14px}.hdx .hds{margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;background:var(--pn);color:var(--tx);cursor:pointer}.hdx .tk{text-decoration:none;color:inherit}.hdx .tk i.u{color:var(--up)}.hdx .tk i.d{color:var(--dn)}.hdx .nx .u{color:var(--up)}.hdx .nx .d{color:var(--dn)}
 .hdx .fc .rvx{font-size:13px;color:var(--mu)}.hdx .fc .rvl{font-size:13px;color:var(--ac);text-decoration:none;margin-left:auto;white-space:nowrap}
 .hd .rv{font-size:13.5px;color:var(--mu)}.hd .rv a{color:var(--ac)}
 .xnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin:12px 0 14px}.xnav .xbtn{display:flex;align-items:center;justify-content:center;padding:7px 8px;font-size:13px}
@@ -367,7 +367,7 @@ const evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id==
 if(top.length){const w=el('div','hxe');top.slice(0,3).forEach((e,i)=>{const t=el(ok?'a':'div','hxv');if(ok)t.href=url;const nm=el('i','',String(i+1));t.appendChild(nm);t.appendChild(el('span','',e.t));const sq=el('em','',e.c||'');sq.style.setProperty('--c',SC[e.c]||'var(--pd)');t.appendChild(sq);w.appendChild(t)});c.appendChild(w)}
 const foot=el('div','hxf');
 if(x.summary){const dt=document.createElement('details');dt.className='hxs';dt.appendChild(el('summary','','當日摘要'));dt.appendChild(el('p','',x.summary));foot.appendChild(dt)}
-const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u)));
+const lk=(okUrl(x.card)?[{t:'🖼 今日重點圖',u:x.card}]:[]).concat((x.extra||[]).filter(l=>okUrl(l.u))).concat(window.DGS&&DGS.has(x.d)?[{t:'🌙 盤後精華',u:'?hd='+x.d+'#hd'}]:[]);
 if(lk.length){const w=el('div','rx');lk.forEach(l=>{const k=el('a','rxl'+(/-close/.test(l.u)?' cl':''),l.t);k.href=l.u;w.appendChild(k)});foot.appendChild(w)}
 if(foot.childNodes.length)c.appendChild(foot);
 const gs=(x.groups||[]);if(gs.length){const g=el('div','hxg');gs.forEach(z=>{const i=el('i');i.style.background=z.s>0?'var(--up)':z.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(z.s)/3);i.title=z.n+' '+z.s;g.appendChild(i)});h.querySelector('.hxm')?h.querySelector('.hxm').appendChild(g):h.appendChild(g)}
@@ -591,7 +591,7 @@ const en=LANG==='en';h.textContent=ios?(en?'iPhone / iPad: tap the browser\'s Sh
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script><script src="home-digest.js"></script>
 <script>
-(function(){const H=window.HD,el=document.getElementById('hd');if(!H||!H.d)return;
+function renderHD(H){const el=document.getElementById('hd');if(!H||!H.d)return;
 const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.chip||{};
 const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
 const M=H.mkt||{},sp=M.spot,fu=M.fut,mg=M.mg,br=M.br,N=v=>Math.abs(v).toLocaleString();
@@ -615,6 +615,12 @@ const tk=a=>(a||[]).map(([k,n,v])=>'<a class="tk" href="chips.html#'+k+'">'+n+'<
 let F='';if(ch.F!=null)F='<div class="fc"><h4>外資買超</h4>'+tk(ch.fb)+'</div><div class="fc"><h4>投信買超</h4>'+tk(ch.tb)+'<span class="rvx" style="margin-left:auto">土洋同買 '+ch.both+' 檔</span></div>';
 if(H.rev)F+='<div class="fc"><h4>月營收</h4><span class="rvx">'+H.rev.lbl+' 已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新增 '+H.rev.new+' 家'+(H.rev.nhi.length?'；創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'</span><a class="rvl" href="revenue.html">月營收 →</a></div>';
 let h='<div class="hero">'+L+Rr+F+'</div>';el.className='hdx';
-el.innerHTML=h;el.hidden=false})();
+el.innerHTML=h;el.hidden=false;hdSel(H.d)}
+let DGL=[];window.DGS=new Set();
+function hdSel(cur){const dt=document.querySelector('#hd .dt');if(!dt||!DGL.length)return;const sel=document.createElement('select');sel.className='hds';sel.innerHTML=DGL.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+d.slice(5).replace('-','/')+(d===DGL[0]?'（最新）':'')+'</option>').join('');sel.onchange=()=>loadHD(sel.value,true);dt.appendChild(sel)}
+async function loadHD(d,scroll){try{const H=d===(window.HD&&HD.d)?HD:await (await fetch('digest/'+d+'.json',{cache:'no-store'})).json();renderHD(H);if(scroll)document.getElementById('hd').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
+renderHD(window.HD);
+fetch('digest/index.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{DGL=L;window.DGS=new Set(L);const q=new URLSearchParams(location.search).get('hd');if(q&&DGS.has(q))loadHD(q,true);else renderHD(window.HD);try{renderAll()}catch(e){}}).catch(()=>{});
+
 </script>
 </body></html>

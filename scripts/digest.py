@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
 不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
-import json, os, statistics as st, datetime as dt
+import json, os, re, statistics as st, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -112,6 +112,11 @@ def main():
     except Exception as e:
         print("[提醒] 月營收重點失敗：", e)
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
+        os.makedirs(f"{R}/digest", exist_ok=True)
+        json.dump(out, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        ds = sorted((f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f)), reverse=True)
+        json.dump(ds, open(f"{R}/digest/index.json", "w", encoding="utf-8"))
     print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
 
 
