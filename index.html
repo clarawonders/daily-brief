@@ -13,6 +13,16 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 .u{color:var(--up)}.d{color:var(--dn)}.z{color:var(--mu)}
 
 /* 刊頭 */
+.cmph{cursor:pointer;display:flex;align-items:baseline;gap:10px;padding:10px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:12px}
+.cmph .cmpi{margin-left:auto;font-size:13px;color:var(--ac)}
+.cmpb{margin-top:12px}
+
+.brand{order:0;flex:1 1 auto;display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap}
+.brand h1{flex:0 0 auto}
+.by{font:13px/1.55 var(--serif);color:var(--mu);letter-spacing:.06em;border-left:1px solid var(--ln);padding-left:14px}
+.intro,#ud,#mk,#inh{display:none!important}
+#hero{margin-top:22px}
+
 .top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:14px;border-bottom:2px solid var(--tx)}
 .top::after{content:"";order:3;flex-basis:100%;height:0}
 .top h1{order:0;flex:1 1 auto;margin:0;font:900 30px/1 var(--serif);letter-spacing:.06em;display:flex;align-items:center;gap:12px}
@@ -280,7 +290,7 @@ body{line-height:1.85}
 .sec{margin:48px 0 16px}#t3{margin:48px 0 16px}.sr{margin-top:48px}
 @media(max-width:720px){.intro{grid-template-columns:1fr;gap:18px;margin:26px 0 30px}.ph{order:-1;width:96px}.lead{font-size:14.5px}.intro .sub{font-size:21px}.bio{font-size:13px}.hl,.hr{padding:24px 20px}.fc{padding:14px 20px}}
 </style></head><body><div class="w">
-<div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
+<div class="top"><div class="brand"><h1 id="t1">觀訊閣</h1><span class="by">在流動的時間裡閱讀、觀察與演算。<br>克拉拉 記</span></div><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <div class="intro"><div><p class="sub" id="t2">收羅市場線索，以眼，不斷言</p><p class="lead">每天整理盤前的市場線索。</p><p class="bio">在流動的時間裡閱讀、觀察與演算。<br>克拉拉 記</p></div></div>
 <div class="ud" id="ud"></div>
 <div class="note" id="inh" hidden></div>
@@ -468,7 +478,12 @@ const L=(typeof LANG!=='undefined'&&LANG==='en')?en:zh,m=document.getElementById
 function tick(){const o={};F.formatToParts(new Date()).forEach(p=>o[p.type]=p.value);document.getElementById('ck').textContent=o.year+'/'+o.month+'/'+o.day+' '+o.hour+':'+o.minute+' '+tr('tpe')}setInterval(tick,30000);
 
 /* ---- 今天 vs 昨天 ---- */
-function renderCmp(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;
+function renderCmp(){renderCmp0();const box=document.getElementById('cmp');if(box.hidden)return;const hd=box.querySelector('.sec');if(!hd)return;
+const wrap=el('div','cmpb');while(hd.nextSibling)wrap.appendChild(hd.nextSibling);wrap.hidden=true;box.appendChild(wrap);
+hd.classList.add('cmph');hd.setAttribute('role','button');hd.tabIndex=0;const ic=el('span','cmpi','＋ 展開');hd.appendChild(ic);
+const tg=()=>{wrap.hidden=!wrap.hidden;ic.textContent=wrap.hidden?'＋ 展開':'－ 收起';hd.setAttribute('aria-expanded',String(!wrap.hidden))};
+hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}};hd.setAttribute('aria-expanded','false')}
+function renderCmp0(){const box=document.getElementById('cmp');box.textContent='';box.hidden=true;if(rows.length<2)return;
 const t=rows[0],y=rows[1],fs=n=>(n>0?'+':'')+n,GK={'代工／ASIC／封測':'foundry','ASIC／先進封裝':'foundry','MLCC／ABF':'parts','燃料電池／電力':'power','電力／散熱':'power','太空算力／綠能':'power','記憶體':'memory','伺服器／連接':'server','伺服器／合規':'server','光通訊／CPO':'optical','光通訊／矽光子／CPO':'optical','ASIC／封裝':'foundry','消費電子／PA':'consumer','消費電子／平價手機 PA':'consumer','被動元件／MLCC':'parts','光通訊／PQC':'optical','CCL／玻纖':'ccl','測試／封測':'test','總經／利率':'macro','電源／BBU':'power','先進封測／自動化設備':'test','PQC 資安':'pqc'};
 const hd=el('div','sec');hd.appendChild(el('h3','','今天 vs 昨天'));hd.appendChild(el('small','',fmt(t.d).slice(5)+' 對 '+fmt(y.d).slice(5)));box.appendChild(hd);
 const g=el('div','cg');box.appendChild(g);
