@@ -25,5 +25,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json data/first_seen.json revenue-data.js revenue-all.js
-          git add screener-data.js home-digest.js || true
+          git add screener-data.js home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新月營收" && git pull --rebase -X theirs && git push)

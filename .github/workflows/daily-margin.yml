@@ -40,5 +40,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add margin-data.js data/margin-history.json || true
           git add chips-data.js chips data/margin-stock.json || true
-          git add home-digest.js || true
+          git add home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新大盤融資" && git pull --rebase -X theirs && git push)
