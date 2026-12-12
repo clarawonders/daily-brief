@@ -89,6 +89,29 @@ for k, g in groups.items():
     res["g"][k] = {"t": g["t"], "n": len(g["codes"]), "x": series(g["codes"]), "m": mem, "tv": round(sum(TV.get(c, 0) for c in g["codes"]), 1)}
     if k in G.get("parent", {}) and G["parent"][k] in groups:
         res["g"][k]["p"] = G["parent"][k]
+# ── 創新高家數：近 5 個交易日，每檔是否創一年（250 日）／60 日收盤新高；用來看哪個族群是主流
+NHD = 5
+UNIV = [x["c"] for x in D["all"] if x["c"] in C]
+def is_hi(a, t, win, need):
+    v = a[t]
+    if not v: return False
+    w = [x for x in a[max(0, t - win + 1):t + 1] if x]
+    return len(w) >= need and v >= max(w)
+NT = len(dates)
+HI = {"y": {}, "m": {}}
+for c in set(UNIV) | {c for g in groups.values() for c in g["codes"] if c in C}:
+    a = C[c]
+    HI["y"][c] = [is_hi(a, t, 250, 200) for t in range(NT - NHD, NT)]
+    HI["m"][c] = [is_hi(a, t, 60, 55) for t in range(NT - NHD, NT)]
+res["nh"] = {"d": dates[-NHD:], **{"t" + m: [sum(1 for c in UNIV if HI[m][c][j]) for j in range(NHD)] for m in "ym"}}
+for k, g in groups.items():
+    cs = [c for c in g["codes"] if c in C]
+    o = {}
+    for m in "ym":
+        o[m] = [sum(1 for c in cs if HI[m][c][j]) for j in range(NHD)]
+        o[m + "c"] = [c for c in cs if HI[m][c][-1]]
+        o[m + "u"] = sum(1 for c in cs if any(HI[m][c]))
+    res["g"][k]["nh"] = o
 # ── 成交值歷史：每天把各族群成交值存起來（同一天重跑不會重複），供「量能放大倍數」使用
 import os
 HP = f"{R}/data/sector-tv-history.json"
