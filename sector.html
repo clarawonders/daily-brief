@@ -23,7 +23,9 @@ th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal;
 tr.sel td{background:color-mix(in srgb,var(--ac) 7%,transparent)}tr.row{cursor:pointer}
 .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;border:1px solid var(--ln);vertical-align:-1px}
 .u{color:var(--up)}.d{color:var(--dn)}.tg{font-size:11px;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:0 5px;margin-left:6px}
-.mem{font-size:12.5px;color:var(--mu);white-space:normal;text-align:left!important;padding-top:2px!important}
+.ex{border:0;background:none;color:var(--ac);font-size:14px;padding:0 6px 0 0;cursor:pointer}
+.mrow td{background:var(--alt);padding:8px 10px!important}.mem{display:flex;flex-wrap:wrap;gap:6px 8px;max-height:220px;overflow:auto;white-space:normal;text-align:left}
+.mem span{font-size:12.5px;border:1px solid var(--ln);border-radius:8px;padding:1px 8px;background:var(--pn);color:var(--tx)}.mem i{font-style:normal;font-size:12px}
 .cu{margin:0 0 10px}.cu .add{border:1px dashed var(--ac);background:none;color:var(--ac);border-radius:10px;padding:6px 14px;font-size:13.5px}
 .cu input,.cu textarea{width:100%;margin:8px 0 0;padding:8px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--tx);font:inherit;font-size:14px}
 .cb{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}.cb button{border:1px solid var(--ln);background:var(--pn);border-radius:10px;padding:6px 14px;font-size:13.5px}.cb .pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}#cmsg{font-size:12.5px;color:var(--mu)}
@@ -39,7 +41,7 @@ tr.sel td{background:color-mix(in srgb,var(--ac) 7%,transparent)}tr.row{cursor:p
 <section class="card"><div class="bar"><b>族群強弱排行</b><span class="sp"></span><div class="seg" id="typ"><button data-t="大類" class="on">大類</button><button data-t="主題">細分主題</button><button data-t="產業">產業別</button><button data-t="自訂">自訂</button><button data-t="">全部</button></div></div>
 <div class="cu" id="cu"><button class="add" id="cadd" type="button">＋ 自訂族群</button><div id="cf" hidden><input id="cnm" placeholder="族群名稱，例如：SpaceX 概念股" maxlength="20"><textarea id="ccd" rows="2" placeholder="股票代號，用空白、逗號或換行分隔，例如：2313 3037 8046"></textarea><div class="cb"><button id="csv" type="button" class="pri">儲存並加入圖表</button><button id="ccl" type="button">取消</button><span id="cmsg"></span></div></div><div id="cls"></div></div>
 <div class="sc"><table id="tb"></table></div>
-<p class="note">指數＝成員股每日漲跌幅的平均（等權重，單檔限 ±11%），起點為資料第一天 = 100。<b>相對加權</b>＝族群報酬減加權指數同期報酬（百分點）。「主題」族群的成員是整理者自行歸類，不是官方分類；「大類」是把證交所產業別合併成約 18 個大分類（同一檔股票只算在一個大類裡）；「產業別」為證交所分類（成員數 ≥ 5）。價格未還原除權息，除息日會輕微低估。資料來自站內每日收盤，僅供觀察，不構成投資建議。點一列可加入／移出上方圖表。「自訂」族群存在這支瀏覽器裡（換手機或清除瀏覽資料就會消失）；想長期保留並在每天更新，把名稱與代號告訴我，我加進 groups.json。</p></section>
+<p class="note">指數＝成員股每日漲跌幅的平均（等權重，單檔限 ±11%），起點為資料第一天 = 100。<b>相對加權</b>＝族群報酬減加權指數同期報酬（百分點）。「主題」族群的成員是整理者自行歸類，不是官方分類；「大類」是把證交所產業別合併成約 18 個大分類（同一檔股票只算在一個大類裡）；「產業別」為證交所分類（成員數 ≥ 5）。價格未還原除權息，除息日會輕微低估。資料來自站內每日收盤，僅供觀察，不構成投資建議。點一列可加入／移出上方圖表；點名稱前的 ▸ 看成分股（依 20 日漲幅排序）。切換上方的類別，圖表會跟著換成該類別最強的 5 個。「自訂」族群存在這支瀏覽器裡（換手機或清除瀏覽資料就會消失）；想長期保留並在每天更新，把名稱與代號告訴我，我加進 groups.json。</p></section>
 <p class="note" style="text-align:center;margin-top:18px">觀訊閣・克拉拉 記｜不構成投資建議</p></main>
 <script src="sector-index.js"></script>
 <script>
@@ -51,7 +53,7 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 if(typeof SI==='undefined'){document.querySelector('main').insertAdjacentHTML('beforeend','<p class="card">尚無族群指數資料（sector-index.js）。</p>')}else{
 const D=SI.dates,N=D.length,G=SI.g;let names=Object.keys(G);
 const PAL=['#3b5bfd','#e8730c','#0a8f8a','#c026d3','#d92d45','#8a6d00','#6b7280','#0e9fc4','#7c3aed','#16a34a','#be185d','#0369a1'],MAXS=12;
-let mode='rel',rng=63,typ='大類',sortK='r20',sortD=-1,sel=[];
+let EX=new Set(),mode='rel',rng=63,typ='大類',sortK='r20',sortD=-1,sel=[];
 const ret=(a,n)=>n>=a.length?null:(a[a.length-1]/a[a.length-1-n]-1)*100;
 const met=k=>{const g=G[k],o={};[[ 'r1',1],['r5',5],['r20',20],['r60',60]].forEach(([f,n])=>{o[f]=ret(g.x,n);const t=ret(SI.tw,n);o['e'+f.slice(1)]=o[f]==null?null:o[f]-t});return o};
 const M={};names.forEach(k=>M[k]=met(k));
@@ -60,7 +62,7 @@ const loadC=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e)
 const getPX=()=>PXP||(PXP=fetch('data/prices.json').then(r=>r.json()).then(j=>PX=j));
 function build(k,codes){const C=PX.c,ok=codes.filter(c=>C[c]);if(ok.length<1)return false;const out=[100];let lv=100;
 for(let i=1;i<PX.dates.length;i++){let s=0,n=0;ok.forEach(c=>{const a=C[c][i-1],b=C[c][i];if(a&&b&&a>0){s+=Math.max(-.11,Math.min(.11,b/a-1));n++}});lv*=1+(n?s/n:0);out.push(+lv.toFixed(2))}
-if(PX.dates.length!==N)return false;G[k]={t:'自訂',n:ok.length,x:out,m:ok.map(c=>[c,c])};M[k]=met(k);if(!names.includes(k))names.push(k);G[k].bad=codes.filter(c=>!C[c]);return true}
+if(PX.dates.length!==N)return false;const rr=(c,n)=>{const a=C[c],l=a.length;return a[l-1]&&a[l-1-n]?+((a[l-1]/a[l-1-n]-1)*100).toFixed(1):null};G[k]={t:'自訂',n:ok.length,x:out,m:ok.map(c=>[c,c,rr(c,20),rr(c,60)]).sort((a,b)=>(b[2]??-999)-(a[2]??-999))};M[k]=met(k);if(!names.includes(k))names.push(k);G[k].bad=codes.filter(c=>!C[c]);return true}
 async function applyCustom(){const o=loadC(),ks=Object.keys(o);names=names.filter(k=>G[k]&&G[k].t!=='自訂'||o[k]);if(ks.length){await getPX();ks.forEach(k=>build(k,o[k]))}
 sel=sel.filter(k=>G[k]);$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
 $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();delete c[b.dataset.k];saveC(c);delete G[b.dataset.k];delete M[b.dataset.k];names=names.filter(x=>x!==b.dataset.k);sel=sel.filter(x=>x!==b.dataset.k);applyCustom()});draw();rows()}
@@ -96,11 +98,12 @@ $('cn').textContent=mode==='rel'?'強弱線＝族群指數 ÷ 加權指數（區
 function rows(){const list=names.filter(k=>!typ||G[k].t===typ).sort((a,b)=>sortD*((M[a][sortK]??-1e9)-(M[b][sortK]??-1e9)));
 const cols=[['r1','1 日'],['r5','5 日'],['r20','20 日'],['r60','60 日'],['e20','20 日相對'],['e60','60 日相對']];
 const t=$('tb');t.innerHTML='<thead><tr><th data-k="n" style="cursor:default">族群</th>'+cols.map(c=>'<th data-k="'+c[0]+'" class="'+(sortK===c[0]?'on':'')+(c[0]==='r5'||c[0]==='e60'?' hm':'')+'">'+c[1]+(sortK===c[0]?(sortD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr></thead><tbody>'+list.map(k=>{const m=M[k],c=colorOf(k);
-return '<tr class="row'+(c?' sel':'')+'" data-k="'+k+'"><td><span class="dot" style="background:'+(c||'transparent')+'"></span>'+k+'<span class="tg">'+G[k].t+' '+G[k].n+'</span></td>'+cols.map(x=>'<td class="'+cl(m[x[0]])+(x[0]==='r5'||x[0]==='e60'?' hm':'')+'">'+fmt(m[x[0]])+'%</td>').join('').replace(/%<\/td>/g,m=>'</td>')+'</tr>'}).join('')+'</tbody>';
+return '<tr class="row'+(c?' sel':'')+'" data-k="'+k+'"><td><button class="ex" data-k="'+k+'" title="看成分股">'+(EX.has(k)?'▾':'▸')+'</button><span class="dot" style="background:'+(c||'transparent')+'"></span>'+k+'<span class="tg">'+G[k].t+' '+G[k].n+'</span></td>'+cols.map(x=>'<td class="'+cl(m[x[0]])+(x[0]==='r5'||x[0]==='e60'?' hm':'')+'">'+fmt(m[x[0]])+'%</td>').join('').replace(/%<\/td>/g,m=>'</td>')+'</tr>'+(EX.has(k)?'<tr class="mrow"><td colspan="7"><div class="mem">'+G[k].m.map(z=>'<span><b>'+z[1]+'</b> '+(z[1]===z[0]?'':z[0]+' ')+'<i class="'+cl(z[2])+'">20日 '+fmt(z[2])+'%</i></span>').join('')+'</div></td></tr>':'')}).join('')+'</tbody>';
 t.querySelectorAll('th[data-k]').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(k==='n')return;if(sortK===k)sortD*=-1;else{sortK=k;sortD=-1}rows()});
+t.querySelectorAll('button.ex').forEach(b=>b.onclick=ev=>{ev.stopPropagation();const k=b.dataset.k;EX.has(k)?EX.delete(k):EX.add(k);rows()});
 t.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{const k=r.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=MAXS)sel.shift();sel.push(k)}draw();rows()})}
 const seg=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b)});
-seg('mode',b=>{mode=b.dataset.m;draw()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{typ=b.dataset.t;rows()});
+seg('mode',b=>{mode=b.dataset.m;draw()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{typ=b.dataset.t;sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,typ==='自訂'?12:5);draw();rows()});
 $('cadd').onclick=()=>{$('cf').hidden=false;$('cadd').hidden=true};$('ccl').onclick=()=>{$('cf').hidden=true;$('cadd').hidden=false;$('cmsg').textContent=''};
 $('csv').onclick=async()=>{const nm=$('cnm').value.trim(),cs=[...new Set($('ccd').value.split(/[\s,，、;；]+/).filter(Boolean))];if(!nm||!cs.length){$('cmsg').textContent='請填名稱和至少一個代號';return}
 if(G[nm]&&G[nm].t!=='自訂'){$('cmsg').textContent='名稱和既有族群重複，請換一個';return}
