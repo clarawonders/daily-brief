@@ -24,6 +24,9 @@ jobs:
       - name: 補抓前 100 名的過去名單（只在歷史不足 20 天時執行；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/top100_backfill.py
+      - name: 族群指數（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/update_sector_index.py
       - name: 前 100 名狀態（失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -42,4 +45,5 @@ jobs:
           git add pattern-secret.js || true
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
+          git add sector-index.js data/sector-tv-history.json || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase && git push)
