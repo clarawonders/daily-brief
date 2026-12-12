@@ -44,6 +44,9 @@ jobs:
       - name: 綜合選股（合併營收・籌碼・股價・族群；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/screener.py
+      - name: 今日指標性事件（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/events.py
       - name: 首頁盤後精華（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/digest.py
@@ -62,4 +65,5 @@ jobs:
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
           git add home-digest.js digest || true
+          git add data/events.json data/tv-history.json || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)
