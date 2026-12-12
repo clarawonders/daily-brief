@@ -301,11 +301,11 @@ a.hxv:hover{border-color:var(--ac)}
 .top .ud{margin:0;position:relative;order:1}.top #th{order:2}.top .ud details{position:relative}.top .ud ul{position:absolute;right:0;top:110%;z-index:30;width:min(320px,86vw);box-shadow:0 8px 24px rgba(0,0,0,.12)}
 @media(max-width:480px){.top .ud{order:3}.top .ud ul{left:0;right:auto}.xnav{grid-template-columns:repeat(2,1fr)}.top h1{flex:1}.top #th{order:0!important;margin-left:auto}.top #ck{order:2!important}}
 </style></head><body><div class="w">
-<div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
+<div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
 <nav class="xnav"><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><a class="xbtn" href="sector.html">🧩 族群指數</a><a class="xbtn" href="chips.html">🔎 個股籌碼</a><a class="xbtn" href="screen.html">🎯 綜合選股</a></nav>
-<div class="note" id="inh" hidden></div>
+<div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 <div class="mk" id="mk" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
 <div class="blk hd" id="hd" hidden></div>
@@ -593,8 +593,8 @@ if(matchMedia('(display-mode: standalone)').matches||navigator.standalone===true
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=false});
 addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
-if(ios)b.hidden=false;
-b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.finally(()=>{dp=null;b.hidden=true});return}
+b.hidden=false;
+b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.then(r=>{if(r&&r.outcome==='accepted')b.hidden=true}).finally(()=>{dp=null});return}
 const en=LANG==='en';h.textContent=ios?(en?'iPhone / iPad: tap the browser\'s Share button, choose "Add to Home Screen", then "Add".':'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。'):(en?'Use the browser menu: "Install app" or "Add to Home screen".':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。');h.hidden=!h.hidden};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script><script src="home-digest.js"></script>
