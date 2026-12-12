@@ -196,6 +196,19 @@ def build():
     s = open(f"{R}/revenue-data.js", encoding="utf-8").read()
     D, _ = json.JSONDecoder().raw_decode(s[s.index("const D=") + 8:])
     name = {x["c"]: x["n"] for x in D["all"]}
+    for src, key in (("revenue-all.js", None), ("revenue-trade.js", "v")):   # 再用全部月營收名單、成交值資料補名稱（含金控、ETF）
+        try:
+            t = open(f"{R}/{src}", encoding="utf-8").read()
+            o = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0]
+            if key is None:
+                for x in o:
+                    name.setdefault(x["c"], x["n"])
+            else:
+                for c, v in o[key].items():
+                    if len(v) > 4 and isinstance(v[4], str) and v[4]:
+                        name.setdefault(c, v[4])
+        except Exception as e:
+            print(f"[提醒] {src} 名稱讀取失敗：", e)
     try:                                               # 月營收清單沒有的（如部分 KY 股），用前 100 名名單補名稱
         for r in jsobj(f"{R}/top100-data.js")["rows"]:
             name.setdefault(r["c"], r["n"])
