@@ -83,11 +83,17 @@ def main():
         big = next((k for k in gs if G.get(k, [""])[0] == "大類"), "")
         th = sorted((k for k in gs if G.get(k, [""])[0] == "主題"), key=lambda k: -G[k][2])[:3]
         gbest = max([G[k][2] for k in gs if k in G] or [0])
+        gworst = min([G[k][2] for k in gs if k in G] or [1])
+        y1 = px[-250:]
+        hi250, lo250, lo60 = int(cl >= max(y1)), int(cl <= min(y1)), int(cl <= min(px[-60:]))
+        ma240 = sum(px[-240:]) / len(px[-240:])
         # R：[名稱, 收盤, 20日%, 60日新高, 站上20日線, 站上60日線, 營收年增%, 前月年增%, 營收13月新高, 3個月動能(1加速/-1減速),
-        #     年增連續月數, 年增轉正, 大類族群, [概念族群], 所屬族群最強百分位, 外資1日億, 投信1日億, 外資5日億, 投信5日億, 投本比20日%, 外資連續, 投信連續, 外本比20日%, 近 21 日走勢（相對起點 %，畫迷你線用）]
+        #     年增連續月數, 年增轉正, 大類族群, [概念族群], 所屬族群最強百分位, 外資1日億, 投信1日億, 外資5日億, 投信5日億, 投本比20日%, 外資連續, 投信連續, 外本比20日%, 近 21 日走勢（相對起點 %，畫迷你線用）,
+        #     一年新高, 一年新低, 60日新低, 站上年線, 融資5日%, 千張大戶週增減(百分點), 所屬族群最弱百分位]
         out[c] = [s[0], cl, r20, hi60, int(cl > ma20), int(cl > ma60), yoy, yp, rh, mo, st, turn, big, th, gbest,
                   s[3], s[6], s[4], s[7], s[19] if len(s) > 19 else None, s[9], s[10], s[17] if len(s) > 17 else None,
-                  [round((v / px[-21] - 1) * 100) for v in px[-21:]]]
+                  [round((v / px[-21] - 1) * 100) for v in px[-21:]],
+                  hi250, lo250, lo60, int(cl > ma240), s[11] if len(s) > 11 else None, s[14] if len(s) > 14 else None, gworst]
     used = {k for r in out.values() for k in ([r[12]] + r[13]) if k}
     res = {"d": CK.get("d"), "rm": META.get("lbl"), "G": {k: G[k] for k in used if k in G}, "R": out,
            "L": CK.get("L", {})}
