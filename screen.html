@@ -25,13 +25,26 @@ td small{display:block;color:var(--mu);font-size:11.5px}tr.r{cursor:pointer}tr.r
 .more{display:block;margin:10px auto 0;border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:5px 16px;color:var(--ac)}
 .note{font-size:12.5px;color:var(--mu);line-height:1.7}
 @media(max-width:640px){.pre{grid-template-columns:1fr 1fr}.pc{padding:8px 9px}.pc .t{font-size:14px}main{padding:14px 12px 32px}h1{font-size:22px}.hm{display:none}table{font-size:13px}th,td{padding:7px 3px}td:first-child{min-width:104px}}
+.mo{display:none!important}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px}
+.kp{border-radius:14px;padding:12px 14px;background:linear-gradient(135deg,color-mix(in srgb,var(--c) 16%,var(--pn)),var(--pn));border:1px solid color-mix(in srgb,var(--c) 30%,var(--ln));box-shadow:var(--sh)}
+.kp .l{font-size:12.5px;color:var(--mu)}.kp .v{font-size:30px;font-weight:800;line-height:1.15;color:var(--c)}.kp .v small{font-size:14px;font-weight:600;color:var(--mu);margin-left:2px}.kp{min-width:0}.kp .v.tx{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kp .s{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc{--c:var(--ac);border-left-color:var(--c)!important}.pc:nth-child(1){--c:var(--up)}.pc:nth-child(2){--c:var(--ac)}.pc:nth-child(3){--c:var(--or)}.pc:nth-child(4){--c:var(--ac2)}
+.pc .c b{color:var(--c)!important;font-size:26px!important}.pc.on{background:color-mix(in srgb,var(--c) 14%,var(--pn))!important;border-color:var(--c)!important}
+.hc{border-radius:6px;padding:2px 6px;display:inline-block}
+.fb{display:grid;grid-template-columns:auto 64px;gap:2px 6px;align-items:center;justify-content:end;font-size:13px}.fb .bt{height:7px;background:var(--alt);border-radius:4px;position:relative;overflow:hidden}.fb .bt i{position:absolute;top:0;bottom:0;border-radius:4px}
+.spk{display:inline-block;vertical-align:-4px;margin-left:6px}
+.cnd summary{cursor:pointer;font-size:17px;font-weight:800;list-style:none}.cnd summary::-webkit-details-marker{display:none}.cnd summary small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.cnd summary::after{content:' ▾';color:var(--mu);font-size:13px}.cnd[open] summary::after{content:' ▴'}
+.ch{font-size:13px;padding:3px 11px}
+@media(max-width:640px){.kpi{grid-template-columns:1fr 1fr}.kp .v{font-size:26px}.kp .v.tx{font-size:18px}.spk{display:none}.fb{grid-template-columns:auto}.fb .bt{display:none}.yh{display:none}.mo{display:inline-block!important}small.mo{display:block!important}.hc{padding:1px 3px}table{font-size:12.5px}th,td{padding:7px 2px}td:first-child{min-width:84px}td small{font-size:11px}th{font-size:11.5px}}
 footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>綜合選股</h1><div class="sub" id="sub"></div>
+<div class="kpi" id="kpi"></div>
 <section class="card"><h2>一鍵組合<small>點一下套用，再點一次取消</small></h2><div class="pre" id="pre"></div></section>
-<section class="card"><h2>條件<small>可以自己疊加，全部同時符合才列出</small></h2>
-<div class="fl" id="fl"></div>
+<section class="card"><details class="cnd" id="cnd"><summary>自訂條件<small id="cns">可以自己疊加，全部同時符合才列出</small></summary>
+<div class="fl" id="fl"></div></details>
 <div class="bar"><div class="fg"><span>範圍</span><span id="sc"></span></div><span class="sp"></span><button class="clr" id="clr">清除條件</button></div>
 <div class="cnt" id="cnt"></div>
 <div class="tw"><table id="tb"></table></div><button class="more" id="more" hidden>顯示更多</button>
@@ -56,28 +69,43 @@ const FN={};F.forEach(([,a])=>a.forEach(([k,,f])=>FN[k]=f));
 const PRE=[['營收創新高＋投信買超',['rh','t5'],r=>r[18]],['強勢族群裡的法人買超',['sg','f5','t5'],r=>r[17]+r[18]],['股價創高＋土洋同買',['h60','both'],r=>r[15]+r[16]],['營收轉正＋投本比高',['turn','ib'],r=>r[19]]];
 let on=new Set(),SCP='all',SK='flow',SD=-1,LIM=50,PI=-1;
 const pass=(r,ks)=>[...ks].every(k=>FN[k](r));
+
+(function(){const A=Object.values(RW),n=f=>A.filter(f).length;
+const big=Object.entries(G).filter(([,g])=>g[0]==='大類').sort((a,b)=>b[1][1]-a[1][1])[0],th=Object.entries(G).filter(([,g])=>g[0]==='主題').sort((a,b)=>b[1][1]-a[1][1])[0];
+const best=PRE.map(([t,ks])=>[t,codes.filter(c=>pass(RW[c],ks)).length]).sort((a,b)=>b[1]-a[1])[0];
+const tile=(c,l,v,u,sub)=>'<div class="kp" style="--c:var('+c+')"><div class="l">'+l+'</div><div class="v'+(u?'':' tx')+'">'+v+'<small>'+u+'</small></div><div class="s">'+sub+'</div></div>';
+$('kpi').innerHTML=tile('--up','營收創新高',n(r=>r[8]),'家',(SC.rm||'')+' 公布')+tile('--ac','今日土洋同買',n(r=>r[15]>0&&r[16]>0),'檔','外資、投信同一天買超')+tile('--or','創 60 日新高',n(r=>r[3]),'檔','收盤價創近 60 日新高')+
+tile('--ac2','最強族群',big?big[0].split('（')[0]:'—','',(big?'類股 相對加權 '+fmt(big[1][1])+' 點':'')+(th?'・概念 '+th[0]:''))})();
 function presets(){$('pre').innerHTML=PRE.map(([t,ks,sc],i)=>{const m=codes.filter(c=>pass(RW[c],ks)).sort((a,b)=>sc(RW[b])-sc(RW[a]));
 return '<button class="pc'+(i===PI?' on':'')+'" data-i="'+i+'"><div class="t">'+t+'</div><div class="c"><b>'+m.length+'</b>檔符合</div><div class="x">'+(m.length?'第一：<b>'+RW[m[0]][0]+'</b>'+(m[1]?'、'+RW[m[1]][0]:'')+(m[2]?'、'+RW[m[2]][0]:''):'<span class="mu">今天沒有</span>')+'</div></button>'}).join('');
 $('pre').querySelectorAll('.pc').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(PI===i){PI=-1;on.clear()}else{PI=i;on=new Set(PRE[i][1]);SK=['t5','flow','flow','ib'][i];SD=-1}LIM=50;render()})}
-function filters(){$('fl').innerHTML=F.map(([g,a])=>'<div class="fg"><span>'+g+'</span>'+a.map(([k,t])=>'<button class="ch'+(on.has(k)?' on':'')+'" data-k="'+k+'">'+t+'</button>').join('')+'</div>').join('');
+function filters(){const cd=$('cnd');$('cns').textContent=on.size?'已選 '+on.size+' 個條件':'可以自己疊加，全部同時符合才列出';$('fl').innerHTML=F.map(([g,a])=>'<div class="fg"><span>'+g+'</span>'+a.map(([k,t])=>'<button class="ch'+(on.has(k)?' on':'')+'" data-k="'+k+'">'+t+'</button>').join('')+'</div>').join('');
 $('fl').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{const k=b.dataset.k;on.has(k)?on.delete(k):on.add(k);PI=-1;LIM=50;render()});
 const sc=[['all','全市場'],['top100','成交值前 100'],['hp','高價股 120'],['my','我的自選']];
 $('sc').outerHTML='<span id="sc">'+sc.map(([k,t])=>'<button class="ch'+(SCP===k?' on':'')+'" data-s="'+k+'">'+t+'</button>').join(' ')+'</span>';
 $('sc').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{SCP=b.dataset.s;LIM=50;render()})}
 const myList=()=>{try{return JSON.parse(localStorage.getItem('chips-my')||'[]')}catch(e){return[]}};
 const COLS=[['name','股票',null],['yoy','營收年增',r=>r[6]],['r20','20 日',r=>r[2]],['flow','法人 5 日（億）',r=>(r[17]||0)+(r[18]||0)],['t5','投信 5 日',r=>r[18]],['ib','投本比 20 日',r=>r[19]]];
+const heat=(v,cap)=>{if(v==null||!v)return '';const a=Math.min(1,Math.abs(v)/cap)*28+4;return 'background:color-mix(in srgb,var(--'+(v>0?'up':'dn')+') '+a.toFixed(0)+'%,transparent)'};
+let MXF=1,MXT=1;
+const fbar=(f,t)=>{const b=(v,m)=>{const w=Math.min(50,Math.abs(v||0)/m*50);return '<div class="bt"><i style="'+(v>=0?'left:50%':'right:50%')+';width:'+w.toFixed(0)+'%;background:var(--'+((v||0)>=0?'up':'dn')+')"></i></div>'};
+return '<div class="fb"><span class="'+cl(f)+'">外 '+fmt(f,1)+'</span>'+b(f,MXF)+'<span class="'+cl(t)+'">投 '+fmt(t,1)+'</span>'+b(t,MXF)+'</div>'};
+const spark=a=>{if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math.max(...a),w=56,h=18,X=i=>i/(a.length-1)*w,Y=v=>h-1-(v-mn)/((mx-mn)||1)*(h-2);
+return '<svg class="spk" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path d="'+a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'" fill="none" stroke="var(--'+(a[a.length-1]>=0?'up':'dn')+')" stroke-width="1.6"/></svg>'};
 function render(){presets();filters();
 let pool=SCP==='all'?codes:SCP==='my'?myList().filter(c=>RW[c]):(SC.L[SCP]||[]).filter(c=>RW[c]);
 let rows=pool.filter(c=>pass(RW[c],on));const col=COLS.find(c=>c[0]===SK)||COLS[3];
 if(col[2])rows.sort((a,b)=>{const x=col[2](RW[a]),y=col[2](RW[b]);return (x==null)-(y==null)||SD*(x-y)});
+{const vis=rows.slice(0,Math.max(LIM,50));MXF=Math.max(1,...vis.map(c=>Math.max(Math.abs(RW[c][17]||0),Math.abs(RW[c][18]||0))));MXT=Math.max(1,...vis.map(c=>Math.abs(RW[c][18]||0)))}
 $('cnt').innerHTML=on.size?'符合 <b>'+rows.length+'</b> 檔'+(rows.length>LIM?'，先列前 '+LIM+' 檔':''):'尚未選條件，先列出 '+(SCP==='all'?'全市場':'範圍內')+'法人 5 日買超最多的股票；點上方組合或條件開始篩選。';
 if(!on.size&&SK==='flow'&&SD===-1){}
-$('tb').innerHTML='<tr>'+COLS.map(([k,t])=>'<th data-k="'+k+'" class="'+(k===SK?'on':'')+(k==='t5'?' hm':'')+'">'+t+(k===SK?(SD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
+$('tb').innerHTML='<tr>'+COLS.map(([k,t])=>'<th data-k="'+k+'" class="'+(k===SK?'on':'')+(k==='t5'||k==='r20'?' hm':'')+'">'+t+(k===SK?(SD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
 rows.slice(0,LIM).map(c=>{const r=RW[c],g=r[12],gs=G[g];
-const tags=(r[14]>=.75?'<span class="tg r">強勢族群</span>':'')+(r[3]?'<span class="tg o">60 日新高</span>':'')+(r[15]>0&&r[16]>0?'<span class="tg g">土洋同買</span>':'')+(r[21]>=3?'<span class="tg g">投信連買'+r[21]+'</span>':'');
+const sp=spark(r[23]);
+const tags=(r[8]?'<span class="tg r mo">營收新高</span>':'')+(r[14]>=.75?'<span class="tg r">強勢族群</span>':'')+(r[3]?'<span class="tg o">60 日新高</span>':'')+(r[15]>0&&r[16]>0?'<span class="tg g">土洋同買</span>':'')+(r[21]>=3?'<span class="tg g">投信連買'+r[21]+'</span>':'');
 const th=(g?g.split('（')[0]:'')+(r[13].length?'・'+r[13][0]:'');
-const yt=(r[8]?'<span class="tg r" style="margin:0 4px 0 0">營收新高</span>':'')+'<span class="'+cl(r[6])+'">'+fmt(r[6])+'%</span><small>'+(r[11]?'轉正':r[9]===1?'加速':r[9]===-1?'減速':'前月 '+fmt(r[7])+'%')+'</small>';
-return '<tr class="r" data-c="'+c+'"><td><b>'+r[0]+'</b> <span class="mu" style="font-size:12px">'+c+'</span><small>'+th+'</small>'+tags+'</td><td>'+yt+'</td><td class="'+cl(r[2])+'">'+fmt(r[2])+'%</td><td><span class="'+cl(r[17])+'">外 '+fmt(r[17],1)+'</span><small class="'+cl(r[18])+'">投 '+fmt(r[18],1)+'</small></td><td class="hm '+cl(r[18])+'">'+fmt(r[18],2)+'</td><td class="'+cl(r[19])+'">'+(r[19]==null?'—':fmt(r[19],2)+'%')+'</td></tr>'}).join('')+
+const yt=(r[8]?'<span class="tg r yh" style="margin:0 4px 0 0">營收新高</span>':'')+'<span class="hc '+cl(r[6])+'" style="'+heat(r[6],100)+'">'+fmt(r[6])+'%</span><small>'+(r[11]?'轉正':r[9]===1?'加速':r[9]===-1?'減速':'前月 '+fmt(r[7])+'%')+'</small>';
+return '<tr class="r" data-c="'+c+'"><td><b>'+r[0]+'</b> <span class="mu" style="font-size:12px">'+c+'</span>'+sp+'<small>'+th+'</small>'+tags+'<small class="mo" style="display:none">20 日 <span class="'+cl(r[2])+'">'+fmt(r[2])+'%</span></small></td><td>'+yt+'</td><td class="hm"><span class="hc '+cl(r[2])+'" style="'+heat(r[2],20)+'">'+fmt(r[2])+'%</span></td><td>'+fbar(r[17],r[18])+'</td><td class="hm"><span class="hc '+cl(r[18])+'" style="'+heat(r[18],MXT)+'">'+fmt(r[18],2)+'</span></td><td>'+(r[19]==null?'<span class="mu">—</span>':'<span class="hc '+cl(r[19])+'" style="'+heat(r[19],2)+'">'+fmt(r[19],2)+'%</span>')+'</td></tr>'}).join('')+
 (rows.length?'':'<tr><td colspan="6" class="mu" style="text-align:center;padding:16px">沒有同時符合的股票，試著少選一個條件</td></tr>');
 $('tb').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(k==='name')return;if(SK===k)SD=-SD;else{SK=k;SD=-1}render()});
 $('tb').querySelectorAll('tr.r').forEach(t=>t.onclick=()=>location.href='chips.html#'+t.dataset.c);
