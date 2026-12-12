@@ -58,7 +58,7 @@ jobs:
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git add sector-index.js data/sector-tv-history.json || true
-          git add hp-data.js || true
+          git add hp-data.js data/hp-chips-hist.json || true
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
           git add home-digest.js || true
