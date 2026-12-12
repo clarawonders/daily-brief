@@ -289,13 +289,14 @@ a.hxv:hover{border-color:var(--ac)}
 .hdx .fc .rvx{font-size:13px;color:var(--mu)}.hdx .fc .rvl{font-size:13px;color:var(--ac);text-decoration:none;margin-left:auto;white-space:nowrap}
 .hd .rv{font-size:13.5px;color:var(--mu)}.hd .rv a{color:var(--ac)}
 .xnav{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;margin:12px 0 14px}.xnav .xbtn{display:flex;align-items:center;justify-content:center;padding:7px 8px;font-size:13px}
-@media(max-width:480px){.xnav{grid-template-columns:repeat(2,1fr)}.top h1{flex:1}.top #th{order:0!important;margin-left:auto}.top #ck{order:2!important}}
+
+.top .ud{margin:0;position:relative;order:1}.top #th{order:2}.top .ud details{position:relative}.top .ud ul{position:absolute;right:0;top:110%;z-index:30;width:min(320px,86vw);box-shadow:0 8px 24px rgba(0,0,0,.12)}
+@media(max-width:480px){.top .ud{order:3}.top .ud ul{left:0;right:auto}.xnav{grid-template-columns:repeat(2,1fr)}.top h1{flex:1}.top #th{order:0!important;margin-left:auto}.top #ck{order:2!important}}
 </style></head><body><div class="w">
-<div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
+<div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
 <nav class="xnav"><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><a class="xbtn" href="sector.html">🧩 族群指數</a><a class="xbtn" href="chips.html">🔎 個股籌碼</a><a class="xbtn" href="screen.html">🎯 綜合選股</a></nav>
-<div class="ud" id="ud"></div>
 <div class="note" id="inh" hidden></div>
 <div class="mk" id="mk" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
