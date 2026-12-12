@@ -33,7 +33,6 @@ tr.sel td{background:color-mix(in srgb,var(--ac) 7%,transparent)}tr.row{cursor:p
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
-<nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html">高價股</a><a href="pattern.html">型態篩選</a><a href="sector.html" class="on" aria-current="page">族群指數</a></nav>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
 <div class="chart" id="cw"><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="clr" type="button">清除全部</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note">最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
