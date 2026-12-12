@@ -44,9 +44,11 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .br .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br .tr{position:relative;height:16px}.br .tr:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ln)}
 .br .tr i{position:absolute;top:2px;bottom:2px;border-radius:3px}.br .vl{text-align:right;font-size:12.5px}.br.on .nm{font-weight:700}.br .dot{margin-right:6px}.note{font-size:12.5px;color:var(--mu);line-height:1.7}
 @media(max-width:640px){main{padding:14px 12px 32px}h1{font-size:22px}.hm{display:none}}
+.sm{margin:12px 0}.sm h2{font-size:16px;margin:0 0 6px;font-weight:800}.sm h2 small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.sm ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.75}.sm li{margin:3px 0}.sm li b{font-weight:700}.sm .mu{color:var(--mu);font-size:13px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
+<section class="card sm" id="sum" hidden></section>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
 <div class="hl" id="hl" hidden></div><div class="chart" id="cw"><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note">類股可全選 18 個，其餘最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
@@ -165,7 +167,28 @@ $('bars').innerHTML=out;if($('bx'))$('bx').onclick=()=>{BX=!BX;bars()};
 void(0);(()=>{})();
 $('bars').querySelectorAll('.br').forEach(r=>r.onclick=()=>{const k=r.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows()});
 $('bn').textContent=(BM==='e'?'相對加權＝族群報酬減加權指數同期報酬（百分點），':'絕對報酬＝族群本身漲跌幅，')+'近 '+BP+' 日；紅＝強／漲，綠＝弱／跌，由強到弱排序。點一列可加入上方圖表。'}
-function rows(){computeFlags();hl();const srt=arr=>arr.sort((a,b)=>sortD*((M[a][sortK]??-1e9)-(M[b][sortK]??-1e9)));
+function sumUp(){const el=$('sum');const ks=names.filter(k=>G[k]&&G[k].t==='大類'&&G[k].x&&G[k].x.length>=70);if(ks.length<4){el.hidden=true;return}
+const tw=SI.tw,TN=tw.length,dr=a=>(a[a.length-1]/a[a.length-2]-1)*100,dp=a=>(a[a.length-2]/a[a.length-3]-1)*100,pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+const cu=v=>'<span class="'+(v>0?'u':v<0?'d':'')+'">'+pc(v)+'</span>';
+const d=ks.map(k=>[k,dr(G[k].x),dp(G[k].x)]),up=d.filter(z=>z[1]>0).length,dn=d.filter(z=>z[1]<0).length,n=d.length,t0=dr(tw);
+const L=[];
+let s1='加權 '+cu(t0)+'；'+n+' 個類股 '+up+' 漲 '+dn+' 跌，';s1+=dn>=n*.8?'<b>普跌</b>，主要是大盤整體因素':up>=n*.8?'<b>普漲</b>，主要是大盤整體因素':'<b>漲跌互見</b>，族群間有分化';
+if(DJN['大類'])s1+='（'+(DJN['大類'].startsWith('急降')?'多數類股同步急降':'多數類股同步急升')+'）';L.push(s1+'。');
+const sn=k=>k.split('（')[0],wide=dn>=n*.8||up>=n*.8,sd=d.slice().sort((a,b)=>b[1]-a[1]),fx=z=>'<b>'+sn(z[0])+'</b> '+cu(z[1])+(!wide&&z[1]*z[2]<0?'（前日 '+pc(z[2])+'，反轉）':'');
+L.push((dn===n?'今日跌最少 ':up===n?'今日漲最多 ':'今日最強 ')+sd.slice(0,2).map(fx).join('、')+'；'+(dn===n?'跌最重 ':up===n?'漲最少 ':'最弱 ')+sd.slice(-2).reverse().map(fx).join('、')+'。');
+const fl=nm=>ks.filter(k=>FL[k]&&FL[k].some(f=>f[0]===nm));
+const since=k=>{const W=Math.min(63,TN-1),s0=TN-1-W,rs=o=>{const x=G[o].x;return i=>x[i]/x[s0]/(tw[i]/tw[s0])},me=rs(k),oth=ks.filter(o=>o!==k).map(rs),sg=Math.sign(me(TN-1)-1)||1;let st=TN-1;
+for(let i=TN-1;i>=s0;i--){const v=oth.map(f=>f(i)),m=v.reduce((a,b)=>a+b,0)/v.length,sv=Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/v.length)||1e-9,z=(me(i)-m)/sv;if((sg>0?z:-z)>=1)st=i;else break}return st<TN-3?D[st].slice(5):null};
+const ld=fl('領先'),lg=fl('落後');
+if(ld.length)L.push('中期領先：'+ld.map(k=>{const b=M[k].bi,ss=since(k);return '<b>'+sn(k)+'</b>（近 20 日相對加權 '+fmt(M[k].e20)+'%'+(ss?'，自 '+ss+' 起拉開':'')+(b?'，廣度 '+b.bt+'% 成分股贏大盤'+(b.bt<40?'，<b>靠少數股撐</b>':b.bt>=60?'，<b>多數股一起強</b>':''):'')+'）'}).join('、')+'。');
+if(lg.length)L.push('中期落後：'+lg.map(k=>'<b>'+sn(k)+'</b>（近 20 日 '+fmt(M[k].e20)+'%）').join('、')+'。');
+const ts=fl('轉強'),tk=fl('轉弱'),hi=fl('強勢創高');
+if(ts.length||tk.length)L.push('近 5 日排名變化：'+(ts.length?'轉強 <b>'+ts.map(sn).join('、')+'</b>':'')+(ts.length&&tk.length?'；':'')+(tk.length?'轉弱 <b>'+tk.map(sn).join('、')+'</b>':'')+'。');
+if(hi.length)L.push('相對強弱線創 60 日新高：<b>'+hi.map(sn).join('、')+'</b>。');
+const th=names.filter(k=>G[k]&&G[k].t==='主題'&&FL[k]&&FL[k].some(f=>f[0]==='領先')).sort((a,b)=>(M[b].e20??0)-(M[a].e20??0)).slice(0,3);
+if(th.length)L.push('概念股領先：'+th.map(k=>'<b>'+k+'</b> '+fmt(M[k].e20)+'%').join('、')+'。');
+el.innerHTML='<h2>今日重點<small>資料日 '+D[TN-1]+'・依規則自動產生</small></h2><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';el.hidden=false}
+function rows(){computeFlags();hl();try{sumUp()}catch(e){console.error(e)}const srt=arr=>arr.sort((a,b)=>sortD*((M[a][sortK]??-1e9)-(M[b][sortK]??-1e9)));
 const list=srt(names.filter(k=>!typ||G[k].t===typ));
 const cols=[['r1','1 日'],['r5','5 日'],['r20','20 日'],['r60','60 日'],['e20','20 日相對'],['e60','60 日相對'],['br','廣度（贏大盤）'],['tv','今日成交值（億）'],['tvx','量能（今日÷近20日均）']].filter(c=>c[0]!=='tvx'||names.some(k=>M[k]&&M[k].tvx!=null));
 const rowH=(k,kid)=>{const m=M[k],c=colorOf(k),ks=typ==='大類'&&!kid?kidsOf(k):[];
