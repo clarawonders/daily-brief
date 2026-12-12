@@ -41,6 +41,12 @@ jobs:
       - name: 個股籌碼（集保大戶每週一份＋重建個股籌碼頁；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/stock_chips.py --tdcc
+      - name: 綜合選股（合併營收・籌碼・股價・族群；失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/screener.py
+      - name: 首頁盤後精華（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/digest.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
@@ -54,4 +60,6 @@ jobs:
           git add sector-index.js data/sector-tv-history.json || true
           git add hp-data.js || true
           git add chips-data.js chips data/tdcc.json || true
+          git add screener-data.js || true
+          git add home-digest.js || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)
