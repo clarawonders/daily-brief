@@ -142,6 +142,33 @@ def main():
             snap["tiers"].append(dict(name=name, **summ(cs)))
 
     # ---- 3. 外資／投信買賣超（金額，億元）----
+    # 每日彙總另存 data/hp-chips-hist.json，舊日子不會因 chip-history 只留 80 天而消失，時間軸可一直拉長。
+    # 手動回補：設 HP_BACKFILL=天數，會向證交所／櫃買補抓 chip-history 沒有的舊日子（只在記憶體彙總，不存個股明細）。
+    HPH = "data/hp-chips-hist.json"
+    hist_rows = jload(HPH, {}) or {}
+    bf = int(os.environ.get("HP_BACKFILL", "0") or 0)
+    if bf:
+        import sys, time
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import chips as CK
+        miss = [d for d in dates[1:] if d not in CH and d not in hist_rows][-bf:]
+        print(f"回補 {len(miss)} 天：{miss[0] if miss else '-'} ～ {miss[-1] if miss else '-'}")
+        for d in miss:
+            try:
+                dd = dt.date.fromisoformat(d)
+                a = CK.twse_day(dd) or {}
+                time.sleep(CK.SLEEP)
+                try:
+                    a.update(CK.tpex_day(dd) or {})
+                except Exception as e:
+                    print(f"[提醒] {d} 上櫃失敗：{e}")
+                time.sleep(CK.SLEEP)
+                if len(a) > 500:
+                    CH[d] = a
+                else:
+                    print(f"{d} 資料不足，略過")
+            except Exception as e:
+                print(f"[提醒] {d} 回補失敗：{e}")
     cd = [d for d in sorted(CH) if d in dates]
     drows, stock_amt = [], {}
     for d in cd:
@@ -167,6 +194,12 @@ def main():
                 if c == "2330":
                     f23, t23 = fv, tv
         drows.append([d, round(ft, 2), round(tt, 2), round(fa, 2), round(ta, 2), len(topset), round(f23, 2), round(t23, 2)])
+    for r in drows:
+        hist_rows[r[0]] = r
+    os.makedirs("data", exist_ok=True)
+    with open(HPH, "w", encoding="utf-8") as fh:
+        json.dump(hist_rows, fh, ensure_ascii=False, separators=(",", ":"))
+    drows = [hist_rows[k] for k in sorted(hist_rows)]
     # 最新名單在最近 W 天的個股累計
     W = 20
     last = cd[-W:]
