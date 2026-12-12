@@ -55,7 +55,7 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 .notes{font-size:12.5px;color:var(--mu);line-height:1.75}.notes li{margin:3px 0}
 .foot{margin-top:18px;font-size:12px;color:var(--mu)}
 @media(max-width:760px){.g3{grid-template-columns:1fr}}
-.zb{margin:4px 0 2px}.zl{font-size:12px;color:var(--mu);margin-top:2px}.hptip{position:fixed;z-index:60;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap}.hptip b{font-weight:700}.hptip .tsep{border-top:1px solid var(--ln);margin:4px 0}.hptip .mu{color:var(--mu)}
+.zb{margin:4px 0 2px}.zl{font-size:12px;color:var(--mu);margin-top:2px}.hptip{position:fixed;z-index:60;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.12);white-space:nowrap}:root{--rsc:#a855f7}:root[data-theme=dark]{--rsc:#d39bff}.rst{margin-left:auto;font-size:12.5px}.rsn{font-size:12px;color:var(--mu);width:100%}.hptip b{font-weight:700}.hptip .tsep{border-top:1px solid var(--ln);margin:4px 0}.hptip .mu{color:var(--mu)}
 </style></head><body><div class="w">
 <div class="top"><a href="./">← 回首頁</a><button id="th" style="border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:10px;padding:3px 12px;cursor:pointer;font:inherit">深色</button></div>
 <nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html" class="on" aria-current="page">高價股</a><a href="pattern.html">型態篩選</a></nav>
@@ -92,6 +92,7 @@ function tipHide(){if(TIP)TIP.hidden=true}
 function hov(svgId,n,X,html){const svg=$(svgId),vb=svg.viewBox.baseVal,ln=mke('line',{y1:6,y2:vb.height-14,stroke:'var(--mu)','stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(ln);
 const f=ev=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*vb.width;let best=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(X(i)-x);if(d<bd){bd=d;best=i}}ln.setAttribute('x1',X(best));ln.setAttribute('x2',X(best));ln.setAttribute('visibility','visible');tipShow(ev,html(best))};
 svg.onpointermove=f;svg.onpointerdown=f;svg.onpointerleave=()=>{tipHide();ln.setAttribute('visibility','hidden')}}
+function showRS(){try{return localStorage.getItem('hp-rs')!=='0'}catch(e){return true}}
 function hov2(ids,n,X,html){const L=ids.map(id=>{const svg=$(id),vb=svg.viewBox.baseVal,ln=mke('line',{y1:4,y2:vb.height-4,stroke:'var(--mu)','stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(ln);return [svg,vb,ln]});
 const show=(ev,svg,vb)=>{const r=svg.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*vb.width;let best=0,bd=1e9;for(let i=0;i<n;i++){const d=Math.abs(X(i)-x);if(d<bd){bd=d;best=i}}L.forEach(([,,ln])=>{ln.setAttribute('x1',X(best));ln.setAttribute('x2',X(best));ln.setAttribute('visibility','visible')});tipShow(ev,html(best))};
 L.forEach(([svg,vb])=>{svg.onpointermove=e=>show(e,svg,vb);svg.onpointerdown=e=>show(e,svg,vb);svg.onpointerleave=()=>{tipHide();L.forEach(([,,ln])=>ln.setAttribute('visibility','hidden'))}})}
@@ -108,16 +109,20 @@ svg.onpointerup=svg.onpointercancel=()=>{D=null}}
 const zb1=()=>zbrush('zb1',DATA.map(r=>r[0]),DATA.map(r=>r[1]),ST,()=>{[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',false));draw()});
 function draw(){if(ST.a==null){ST.b=DATA.length-1;ST.a=Math.max(0,ST.b-P[cur][1])}const s=DATA.slice(ST.a,ST.b+1),b=s[0];
 const H=s.map(r=>r[1]/b[1]*100),M=s.map(r=>r[2]/b[2]*100),W=s.map(r=>r[3]&&b[3]?r[3]/b[3]*100:null);
-const all=[...H,...M,...W.filter(x=>x!=null)],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.08||1,y0=lo-pad,y1=hi+pad;
+const RA=DATA.map(r=>r[3]?r[1]/r[3]:null),BRK=RA.map((v,i)=>{if(v==null||i<21)return 0;const w=RA.slice(i-20,i).filter(x=>x!=null);if(w.length<15)return 0;return v<Math.min(...w)?1:0}),FST=(()=>{let last=-99;return BRK.map((v,i)=>{if(v&&!BRK[i-1]&&i-last>=5){last=i;return 1}if(v)last=i;return 0})})();
+const ra0=RA[ST.a]||RA.slice(ST.a).find(x=>x!=null),RS=s.map((r,i)=>RA[ST.a+i]!=null&&ra0?RA[ST.a+i]/ra0*100:null),SR=showRS();
+const all=[...H,...M,...W.filter(x=>x!=null),...(SR?RS.filter(x=>x!=null):[])],lo=Math.min(...all),hi=Math.max(...all),pad=(hi-lo)*.08||1,y0=lo-pad,y1=hi+pad;
 const X=i=>40+i*(740/(s.length-1)),Y=v=>12+(1-(v-y0)/(y1-y0))*240;
 const path=a=>a.map((v,i)=>v==null?'':(i&&a[i-1]!=null?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('');
 let g='';for(let k=0;k<5;k++){const v=y0+(y1-y0)*k/4;g+=`<line x1="40" x2="780" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--ln)" stroke-width="1"/><text x="34" y="${Y(v)+3}" text-anchor="end">${v.toFixed(0)}</text>`}
 g+=`<line x1="40" x2="780" y1="${Y(100)}" y2="${Y(100)}" stroke="var(--mu)" stroke-dasharray="3 3" opacity=".6"/>`;
 const dl=[0,Math.floor((s.length-1)/2),s.length-1];dl.forEach(i=>{g+=`<text x="${X(i)}" y="272" text-anchor="${i===0?'start':i===s.length-1?'end':'middle'}">${s[i][0].slice(2)}</text>`});
+if(SR){g+=`<path d="${path(RS)}" fill="none" stroke="var(--rsc)" stroke-width="2" opacity=".9"/>`;s.forEach((r,i)=>{if(FST[ST.a+i]&&RS[i]!=null)g+=`<path d="M${(X(i)-5).toFixed(1)} ${(Y(RS[i])+5).toFixed(1)}h10l-5 9z" fill="var(--dn)"/>`})}
 g+=`<path d="${path(M)}" fill="none" stroke="${COL.m}" stroke-width="2"/><path d="${path(W)}" fill="none" stroke="${COL.w}" stroke-width="2" stroke-dasharray="5 3"/><path d="${path(H)}" fill="none" stroke="${COL.h}" stroke-width="2.6"/>`;
 $('ch').innerHTML=g;
 const last=a=>a[a.length-1];
-$('lg').innerHTML=[['高價股前 120',COL.h,H],['加權指數',COL.w,W],['全市場平均',COL.m,M]].map(([n,c,a])=>`<span style="--c:${c}">${n}<b>${last(a)==null?'—':(last(a)-100>0?'+':'')+(last(a)-100).toFixed(1)+'%'}</b></span>`).join('');
+$('lg').innerHTML=[['高價股前 120',COL.h,H],['加權指數',COL.w,W],['全市場平均',COL.m,M]].concat(SR?[['相對強弱（高價股÷加權）','var(--rsc)',RS]]:[]).map(([n,c,a])=>`<span style="--c:${c}">${n}<b>${last(a)==null?'—':(last(a)-100>0?'+':'')+(last(a)-100).toFixed(1)+'%'}</b></span>`).join('')+`<label class="chk rst"><input type="checkbox" id="rsb"${SR?' checked':''}> 顯示相對強弱線</label>`+(SR?'<span class="rsn">▼＝相對強弱跌破近 20 日低點（第一天）</span>':'');
+$('rsb').onchange=e=>{try{localStorage.setItem('hp-rs',e.target.checked?'1':'0')}catch(_){}draw()};
 const D=s.map((r,i)=>W[i]==null?null:H[i]-W[i]),dv=D.filter(x=>x!=null),m=Math.max(1,...dv.map(Math.abs)),Z=55,bw=Math.max(1,740/s.length-1);
 let q=`<line x1="40" x2="780" y1="${Z}" y2="${Z}" stroke="var(--mu)" opacity=".5"/><text x="34" y="${Z+3}" text-anchor="end">0</text><text x="34" y="14" text-anchor="end">+${m.toFixed(0)}</text><text x="34" y="104" text-anchor="end">-${m.toFixed(0)}</text>`;
 D.forEach((v,i)=>{if(v==null)return;const h=Math.abs(v)/m*48;q+=`<rect x="${(X(i)-bw/2).toFixed(1)}" y="${v>=0?Z-h:Z}" width="${bw.toFixed(1)}" height="${h.toFixed(1)}" fill="${v>=0?'var(--up)':'var(--dn)'}" opacity=".75"/>`});
@@ -131,7 +136,7 @@ const fi=bv.findIndex(Boolean);if(fi>0)q2+=`<rect x="40" y="4" width="${(X(fi)-4
 $('bc2').innerHTML=q2;$('bnote').textContent=ex?'（不含台積電）':'';
 window._BV=bv;}
 hov2(['ch','bc2'],s.length,X,i=>{const bv=window._BV||[],f1b=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cb=v=>v>0?'color:var(--up)':v<0?'color:var(--dn)':'',pc=v=>(v-100>=0?'+':'')+(v-100).toFixed(1)+'%';
-return '<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+pc(H[i])+'</div>'+(W[i]!=null?'<div>加權指數 '+pc(W[i])+'</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+pc(M[i])+'</div><div class="tsep"></div>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div class="mu">當天無法人資料</div>')})}
+return '<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+pc(H[i])+'</div>'+(W[i]!=null?'<div>加權指數 '+pc(W[i])+'</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+pc(M[i])+'</div>'+(SR&&RS[i]!=null?'<div style="color:var(--rsc)">相對強弱 '+pc(RS[i])+(BRK[ST.a+i]?'・<b style="color:var(--dn)">跌破 20 日低</b>':'')+'</div>':'')+'<div class="tsep"></div>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div class="mu">當天無法人資料</div>')})}
 draw();zb1();
 const T=SNAP.top,Mk=SNAP.mkt,I=SNAP.idx;
 function card(t,rows,gap){return `<div class="card k"><h3>${t}</h3><table><tr><th></th><th>一週</th><th>一個月</th><th>一季</th></tr>${rows.map(r=>`<tr class="${r[3]?'hi':''}"><td>${r[0]}</td>${r[1].map(v=>`<td class="${cl(v)}">${f1(v)}</td>`).join('')}</tr>`).join('')}</table><div class="gap">${gap}</div></div>`}
