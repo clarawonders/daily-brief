@@ -1,0 +1,19 @@
+/* 觀訊閣 共用主題：墨藍＋紙灰，襯線標題，無動畫。紅漲綠跌保留。各頁在自己的 <style> 之後引用本檔。 */
+:root{--serif:"Noto Serif TC","Songti TC",PMingLiU,serif;--mono:"JetBrains Mono",ui-monospace,monospace;
+--bg:#f1f2f4;--pn:#fff;--alt:#f6f7f9;--ln:#dcdfe5;--tx:#161b24;--mu:#5d6675;--ac:#1f3d73;--ac2:#2f6f8f;--sd:#1f3d73;--bl:#e6ecf6;
+--up:#c8283d;--dn:#0b7a55;--or:#c9790a;--mgl:#8c3d8f;--mgr:#0f766e;--sh:0 1px 2px rgba(22,27,36,.05);--glow:0 1px 2px rgba(22,27,36,.05);--hdr:#f1f2f4ee}
+:root[data-theme=dark],:root[data-t=dark]{--bg:#0d1117;--pn:#151a22;--alt:#1b212b;--ln:#2a323f;--tx:#e6eaf0;--mu:#9aa4b4;--ac:#8fb0ee;--ac2:#6bb3d1;--sd:#a9c3f2;--bl:#1b2740;
+--up:#ff6b7d;--dn:#3fd49b;--or:#f0a64a;--mgl:#d29be0;--mgr:#4fd1c5;--sh:0 1px 2px rgba(0,0,0,.3);--glow:0 1px 2px rgba(0,0,0,.3);--hdr:#0d1117ee}
+body{background:var(--bg)!important}
+h1,h2,h3{font-family:var(--serif)}
+h1{font-weight:900;letter-spacing:.06em}
+h1::before{content:"觀";display:inline-grid;place-items:center;width:32px;height:32px;margin-right:10px;border-radius:6px;background:var(--ac);color:var(--bg);font:900 18px/1 var(--serif);letter-spacing:0;vertical-align:middle}
+.sub{font-family:var(--serif);letter-spacing:.04em}
+.top{padding-bottom:10px;border-bottom:2px solid var(--tx)}
+*{transition:none!important}
+.k:hover{transform:none}
+.k::before,.mt::before{background:var(--ln)}
+.k.on::before{background:var(--ac)}
+.k b,.mt b{font-family:var(--serif)}
+button,.seg button{border-radius:999px}
+.seg button.on,button.on{background:var(--ac);border-color:var(--ac);color:var(--bg)}

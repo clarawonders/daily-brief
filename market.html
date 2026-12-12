@@ -83,7 +83,8 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 #mc td small{display:block;font-size:11px;font-weight:600;line-height:1.2}
 #mc .ch svg{overflow:visible}#mc .seg button{white-space:nowrap}
 #mcr,#mcd,#mcr2,#mcr3{flex-wrap:wrap}
-.zb{margin-top:6px;user-select:none;-webkit-user-select:none}.zb svg{width:100%;height:40px;display:block;touch-action:none;cursor:ew-resize}.zb .zl{font-size:12px;color:var(--mu);margin-top:2px;text-align:center}</style></head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
+.zb{margin-top:6px;user-select:none;-webkit-user-select:none}.zb svg{width:100%;height:40px;display:block;touch-action:none;cursor:ew-resize}.zb .zl{font-size:12px;color:var(--mu);margin-top:2px;text-align:center}</style><link rel="stylesheet" href="theme.css">
+</head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 
 <h1>大盤籌碼</h1><div class="sub">市場廣度、融資、三大法人買賣超與期貨未平倉：創新高／新低家數、站上均線比例、估算融資維持率、法人現貨與期貨部位趨勢</div>
 <section class="br" id="br">
@@ -321,7 +322,7 @@ function drawFut(){
    if(!dd.length){empty($('mcv4'),'全市場未平倉資料累積中');$('mcn4').textContent='';return}
    const v=dd.map(d=>-(futNet(d,CON,'foreign')+futNet(d,CON,'trust')+futNet(d,CON,'dealer'))/OIT[d][CON]*100),L=v[v.length-1],P=v.length>1?v[v.length-2]:null;
    lines($('mcv4'),$('mct4'),dd,[{k:'oi',n:nm+'散戶淨多空比（%）',c:'#0e9fc4',w:2.4,v:v.map(x=>Math.round(x*10)/10)}]);
-   $('mcn4').innerHTML=dd[dd.length-1].slice(5).replace('-','/')+'　散戶淨多空比 <b class="'+cl(L)+'">'+(L>0?'+':L<0?'−':'')+Math.abs(L).toFixed(1)+'%</b>'+(P==null?'':'（較前日 '+(L-P>0?'+':'−')+Math.abs(L-P).toFixed(1)+' 點）')+'　總未平倉 '+OIT[dd[dd.length-1]][CON].toLocaleString('en-US')+' 口。這是由法人部位反推的估算，不是期交所公布的散戶統計，也不是買賣訊號。'})();
+   $('mcn4').innerHTML=dd[dd.length-1].slice(5).replace('-','/')+'　散戶淨多空比 <b class="'+cl(L)+'">'+(L>0?'+':L<0?'−':'')+Math.abs(L).toFixed(1)+'%</b>'+(P==null?'':'（較前日 '+(L-P>0?'+':'−')+Math.abs(L-P).toFixed(1)+' 點）')+'　總未平倉 '+OIT[dd[dd.length-1]][CON].toLocaleString('en-US')+' 口。全市場未平倉的資料目前從 '+Object.keys(OIT).filter(d=>OIT[d][CON]).sort()[0]+' 起，之後每天累積。這是由法人部位反推的估算，不是期交所公布的散戶統計，也不是買賣訊號。'})();
   // 明細表（數字底色長條＝相對大小）
   const td=Array.from(new Set(futD.concat(lgD))).sort().slice(-10).reverse();
   const cols=[d=>lgNet(d,'t5'),d=>lgNet(d,'t10'),d=>lgNet(d,'s5'),d=>lgNet(d,'s10'),d=>futNet(d,CON,'foreign'),d=>futNet(d,CON,'trust'),d=>futNet(d,CON,'dealer')];
