@@ -93,8 +93,8 @@ lines.forEach(l=>{mk('path',{d:l.v.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(
 {const ls=lines.filter(l=>!l.dash);if(ls.length>=4){const en=ls.map(l=>l.v[l.v.length-1]),mu=en.reduce((a,b)=>a+b,0)/en.length,sd=Math.sqrt(en.reduce((a,b)=>a+(b-mu)*(b-mu),0)/en.length)||1;
 [[ls[en.indexOf(Math.max(...en))],1,'領先'],[ls[en.indexOf(Math.min(...en))],-1,'落後']].forEach(([L,sg,tx])=>{const z=sg*(L.v[L.v.length-1]-mu)/sd;if(z<1.5)return;
 const oth=ls.filter(o=>o!==L);let st=n;for(let i=n;i>=0;i--){const vs=oth.map(o=>o.v[i]),m=vs.reduce((a,b)=>a+b,0)/vs.length,s=Math.sqrt(vs.reduce((a,b)=>a+(b-m)*(b-m),0)/vs.length)||1;if(sg*(L.v[i]-m)/s>=1)st=i;else break}
-if(st<n-2){mk('line',{x1:X(st),x2:X(st),y1:T,y2:H-B,stroke:L.c,'stroke-width':1,'stroke-dasharray':'3 3',opacity:.6});mk('text',{x:Math.min(X(st)+4,W-130),y:sg>0?T+11:H-B-5,'font-size':11,fill:L.c,'font-weight':700}).textContent=tx+'自 '+ds[st].slice(5)+' 起拉開'}
-const ex=X(n),ey=Y(L.v[n]);mk('circle',{cx:ex,cy:ey,r:4,fill:L.c});const tw2=mk('text',{x:ex-6,y:ey+(sg>0?-8:15),'text-anchor':'end','font-size':11.5,fill:L.c,'font-weight':700});tw2.textContent=L.k.split('（')[0]+'（'+tx+'）'})}}
+if(st<n-2){mk('line',{x1:X(st),x2:X(st),y1:T,y2:H-B,stroke:L.c,'stroke-width':1,'stroke-dasharray':'3 3',opacity:.6});mk('text',{x:st>n*.5?X(st)-4:X(st)+4,'text-anchor':st>n*.5?'end':'start',y:sg>0?T+11:H-B-5,'font-size':11,fill:L.c,'font-weight':700}).textContent=tx+'自 '+ds[st].slice(5)+' 起拉開'}
+const ex=X(n),ey=Y(L.v[n]);mk('circle',{cx:ex,cy:ey,r:4,fill:L.c});const tw2=mk('text',{x:ex-6,y:ey+(sg>0?(ey<T+30?18:-8):(ey>H-B-24?-9:15)),'text-anchor':'end','font-size':11.5,fill:L.c,'font-weight':700});tw2.textContent=L.k.split('（')[0]+'（'+tx+'）'})}}
 const cur=mk('line',{y1:T,y2:H-B,stroke:mu,'stroke-width':1,visibility:'hidden'});
 const tip=$('tip'),cw=$('cw');
 const show=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));
