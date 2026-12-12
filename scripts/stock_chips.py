@@ -201,6 +201,19 @@ def build():
         sys.exit("沒有籌碼資料")
     pidx = {d: i for i, d in enumerate(P["dates"])}
     weeks = sorted(TD)
+    try:                                               # 發行股數＝最新一季股本(千元) × 1000 ÷ 面額 10 元（少數非 10 元面額的公司會有誤差）
+        BQ = load(f"{R}/data/funding-bs.json", {}).get("q", {})
+        cap = {c: v[1] * 100 for c, v in BQ[max(BQ)].items() if v and v[1]} if BQ else {}
+    except Exception as e:
+        print("[提醒] 股本讀取失敗：", e); cap = {}
+    rdates = sorted(CH)
+
+    def ratio(c, j, n):                                # 近 n 日累計買賣超股數 ÷ 發行股數（%）
+        sh = cap.get(c)
+        if not sh:
+            return None
+        t = sum((CH[d].get(c) or [0, 0])[j] for d in rdates[-n:])
+        return round(t / sh * 100, 3)
     codes = sorted(c for c in set(name) | set(P["c"]) if STOCK.fullmatch(c) and c in P["c"])
 
     def series(c):
@@ -258,12 +271,13 @@ def build():
         px = [x for x in P["c"].get(c, []) if x]
         r20 = round((px[-1] / px[-21] - 1) * 100, 1) if len(px) > 21 and px[-21] else None
         dd = round(tw[-1][1] - tw[-2][1], 2) if len(tw) >= 2 else None
-        # S：[名稱, 收盤, 20日漲跌%, 外資1日億, 外資5日億, 外資20日億, 投信1日億, 投信5日億, 投信20日億, 外資連續天數, 投信連續天數, 融資5日%, 融券5日%, 千張大戶%, 大戶週增減(百分點), 股東人數週增減%]
+        # S：[名稱, 收盤, 20日漲跌%, 外資1日億, 外資5日億, 外資20日億, 投信1日億, 投信5日億, 投信20日億, 外資連續天數, 投信連續天數, 融資5日%, 融券5日%, 千張大戶%, 大戶週增減(百分點), 股東人數週增減%, 外本比5日%, 外本比20日%, 投本比5日%, 投本比20日%]
         hp = None
         if len(tw) >= 2 and tw[-2][3]:
             hp = round((tw[-1][3] / tw[-2][3] - 1) * 100, 2)
         S[c] = [name.get(c, c), lc, r20, amt(fo, cl, 1), amt(fo, cl, 5), amt(fo, cl, 20), amt(it, cl, 1), amt(it, cl, 5), amt(it, cl, 20),
-                streak(fo), streak(it), chg(mg, 5), chg(sh, 5), tw[-1][1] if tw else None, dd, hp]
+                streak(fo), streak(it), chg(mg, 5), chg(sh, 5), tw[-1][1] if tw else None, dd, hp,
+                ratio(c, 0, 5), ratio(c, 0, 20), ratio(c, 1, 5), ratio(c, 1, 20)]
         shards.setdefault(c[:2], {})[c] = {"c": cl, "f": fo, "i": it, "m": mg, "s": sh, "w": tw}
     try:
         T = jsobj(f"{R}/top100-data.js")
