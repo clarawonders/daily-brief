@@ -83,5 +83,6 @@ $('tb').querySelectorAll('th').forEach(h=>h.onclick=()=>{const k=h.dataset.k;if(
 $('tb').querySelectorAll('tr.r').forEach(t=>t.onclick=()=>location.href='chips.html#'+t.dataset.c);
 $('more').hidden=rows.length<=LIM;$('more').onclick=()=>{LIM+=50;render()}}
 $('clr').onclick=()=>{on.clear();PI=-1;LIM=50;render()};
+{const m=location.hash.match(/^#p(\d)$/);if(m&&PRE[+m[1]]){PI=+m[1];on=new Set(PRE[PI][1]);SK=['t5','flow','flow','ib'][PI]}}
 render();
 </script></body></html>

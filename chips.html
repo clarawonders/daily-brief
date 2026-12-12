@@ -156,12 +156,12 @@ return '<tr class="r" data-c="'+c+'"><td><span class="rk">'+(i+1)+'</span>'+(s[0
 $('tb').querySelectorAll('tr.r').forEach(r=>r.onclick=()=>pick(r.dataset.c));
 $('rkn').textContent='買賣超金額＝每日買賣超張數 × 當日收盤價加總（億元，估算）。連續＝連續買超（賣超）的交易日數。融資 5 日＝融資餘額 5 個交易日的增減 %。大戶週變化＝千張大戶持股比例比上一週增減的百分點。投本比／外本比＝近 5 或 20 個交易日投信／外資累計買賣超股數 ÷ 發行股數（股本取最新一季財報，以面額 10 元換算）。'}
 /* 今日重點 */
-(function(){const A=codes.map(c=>[c,S[c]]).filter(([c,s])=>s[3]!=null&&!c.startsWith('0')),sum=i=>A.reduce((a,[,s])=>a+(s[i]||0),0),F=sum(3),T=sum(6);
+(function(){const A=codes.map(c=>[c,S[c]]).filter(([c,s])=>s[3]!=null&&!c.startsWith('0')),sum=i=>codes.reduce((a,c)=>a+(S[c][i]||0),0),F=sum(3),T=sum(6);
 const best=(f,d=1)=>A.filter(([,s])=>f(s)!=null).sort((a,b)=>d*(f(b[1])-f(a[1])))[0],nm=c=>S[c][0];
 const fb=A.filter(([,s])=>s[3]>0).sort((a,b)=>b[1][3]-a[1][3]).slice(0,3).map(([c])=>nm(c)),fs=A.filter(([,s])=>s[3]<0).sort((a,b)=>a[1][3]-b[1][3]).slice(0,3).map(([c])=>nm(c));
 const both=A.filter(([,s])=>s[3]>0&&s[6]>0).length;
 $('hld').textContent='資料日 '+(CK.d||'');
-$('hl1').innerHTML=(CK.d||'').slice(5)+' 外資合計'+(F>=0?'買超':'賣超')+' <b class="'+cl(F)+'">'+Math.abs(F).toFixed(0)+' 億</b>、投信'+(T>=0?'買超':'賣超')+' <b class="'+cl(T)+'">'+Math.abs(T).toFixed(0)+' 億</b>（估算）；外資買最多 <b>'+fb.join('、')+'</b>，賣最多 <b>'+fs.join('、')+'</b>；土洋同買 '+both+' 檔（不含 ETF）。';
+$('hl1').innerHTML=(CK.d||'').slice(5)+' 外資合計'+(F>=0?'買超':'賣超')+' <b class="'+cl(F)+'">'+Math.abs(F).toFixed(0)+' 億</b>、投信'+(T>=0?'買超':'賣超')+' <b class="'+cl(T)+'">'+Math.abs(T).toFixed(0)+' 億</b>（估算）；外資買最多 <b>'+fb.join('、')+'</b>，賣最多 <b>'+fs.join('、')+'</b>；土洋同買 '+both+' 檔（合計含 ETF，名單不含）。';
 const tl=(k,c,v,cls)=>c?'<div class="tile '+cls+'" data-c="'+c+'"><div class="k">'+k+'</div><div class="n">'+nm(c)+'</div><div class="v">'+v+'</div></div>':'';
 const L=x=>(x>0?'+':'')+Math.round(x).toLocaleString()+' 張';
 const t=[];let r;

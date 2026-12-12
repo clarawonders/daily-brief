@@ -268,6 +268,12 @@ a.hxv:hover{border-color:var(--ac)}
 .fl-c .fb{white-space:nowrap;flex:none}.fr>div{min-width:0;flex:1}
 .fb.tp{position:relative;overflow:hidden}.fb.tp::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:calc(var(--w)*100%);background:var(--ac2);opacity:.65}
 .fx{margin:8px 0 0 60px;font-size:12px;font-weight:700;color:var(--sd);background:none;border:0;cursor:pointer;padding:0}
+.hd h3{margin:0 0 6px;font-size:17px}.hd h3 small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.hd h3 a{float:right;font-size:13px;font-weight:400;color:var(--ac);text-decoration:none}
+.hd .s1{font-size:15.5px;line-height:1.75;margin:0 0 10px}.hd .s1 a{color:inherit;text-decoration:none}
+.hd .st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}.hd .st div{background:var(--alt);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;color:var(--mu)}.hd .st b{display:block;font-size:18px;color:var(--tx)}
+.hd .ln{font-size:14px;line-height:1.9;margin:0 0 8px}.hd .ln span.k{color:var(--mu);margin-right:4px}.hd .ln a{color:var(--tx);text-decoration:none;font-weight:700}.hd .u,.hd .st b.u{color:var(--up)}.hd .d,.hd .st b.d{color:var(--dn)}
+.hd .pr{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 8px}.hd .pr a{display:block;background:var(--alt);border:1px solid var(--ln);border-left:4px solid var(--ac);border-radius:10px;padding:7px 10px;text-decoration:none;color:var(--tx);font-size:12.5px}.hd .pr a b{font-size:17px;margin-right:3px}.hd .pr a .t{font-weight:700;font-size:13.5px}.hd .pr a .x{color:var(--mu)}
+.hd .rv{font-size:13.5px;color:var(--mu)}.hd .rv a{color:var(--ac)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><a class="xbtn" href="sector.html">🧩 族群指數</a><a class="xbtn" href="chips.html">🔎 個股籌碼</a><a class="xbtn" href="screen.html">🎯 綜合選股</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
@@ -275,6 +281,7 @@ a.hxv:hover{border-color:var(--ac)}
 <div class="note" id="inh" hidden></div>
 <div class="mk" id="mk" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
+<div class="blk hd" id="hd" hidden></div>
 <div class="blk" id="cmp" hidden></div>
 <section class="sr" id="sr" aria-label="搜尋與篩選"><div class="sbx"><input id="q" type="search" placeholder="搜尋事件、個股、代號、族群（按 / 開始）" autocomplete="off"><button id="qc" type="button" hidden>清除</button></div><div id="fl"></div><div id="res" hidden></div></section>
 <h3 id="t3">歷史速覽</h3>
@@ -563,4 +570,17 @@ if(ios)b.hidden=false;
 b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.finally(()=>{dp=null;b.hidden=true});return}
 const en=LANG==='en';h.textContent=ios?(en?'iPhone / iPad: tap the browser\'s Share button, choose "Add to Home Screen", then "Add".':'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。'):(en?'Use the browser menu: "Install app" or "Add to Home screen".':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。');h.hidden=!h.hidden};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
-</script></body></html>
+</script><script src="home-digest.js"></script>
+<script>
+(function(){const H=window.HD,el=document.getElementById('hd');if(!H||!H.d)return;
+const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.chip||{};
+const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
+let h='<h3>盤後精華<small>'+H.d+'</small><a href="screen.html">綜合選股 →</a></h3>';
+if(H.sec)h+='<p class="s1"><a href="sector.html">'+H.sec+'</a></p>';
+if(ch.F!=null)h+='<div class="st"><div>外資<b class="'+c(ch.F)+'">'+f(ch.F)+' 億</b></div><div>投信<b class="'+c(ch.T)+'">'+f(ch.T)+' 億</b></div><div>土洋同買<b>'+ch.both+' 檔</b></div></div>'+
+'<p class="ln"><span class="k">外資買</span>'+nm(ch.fb)+'<br><span class="k">外資賣</span>'+nm(ch.fs)+'<br><span class="k">投信買</span>'+nm(ch.tb)+'<br><span class="k">投信賣</span>'+nm(ch.ts)+'</p>';
+if(H.pre)h+='<div class="pr">'+H.pre.map(([t,n,a],i)=>'<a href="screen.html#p'+i+'"><div class="t">'+t+'</div><b>'+n+'</b>檔<div class="x">'+(a.length?a.map(x=>x[1]).join('、'):'今天沒有')+'</div></a>').join('')+'</div>';
+if(H.rev)h+='<p class="rv">月營收 '+H.rev.lbl+'：已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新公布 '+H.rev.new+' 家'+(H.rev.nhi.length?'，其中創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'。<a href="revenue.html">看月營收 →</a></p>';
+el.innerHTML=h;el.hidden=false})();
+</script>
+</body></html>
