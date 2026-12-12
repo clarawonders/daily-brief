@@ -82,7 +82,7 @@ if(PX.dates.length!==N)return false;const rr=(c,n)=>{const a=C[c],l=a.length;ret
 async function applyCustom(){const o=loadC(),ks=Object.keys(o);names=names.filter(k=>G[k]&&G[k].t!=='自訂'||o[k]);if(ks.length){await getPX();ks.forEach(k=>build(k,o[k]))}
 sel=sel.filter(k=>G[k]);$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
 $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();delete c[b.dataset.k];saveC(c);delete G[b.dataset.k];delete M[b.dataset.k];names=names.filter(x=>x!==b.dataset.k);sel=sel.filter(x=>x!==b.dataset.k);applyCustom()});draw();rows()}
-sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);
+sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,18);
 const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
 const fmt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);const cl=v=>v==null?'':v>0?'u':v<0?'d':'';
 function draw(){const svg=$('c');svg.textContent='';const cwW=$('cw').clientWidth||720,PH=cwW<560,W=PH?Math.round(cwW):720,H=PH?Math.round(cwW*.8):300,L=PH?36:44,Rr=PH?6:12,T=PH?16:10,B=PH?26:24,FS=PH?12.5:11,FB=PH?13.5:11.5;svg.setAttribute('viewBox','0 0 '+W+' '+H);const n=Math.min(rng,N-1),s0=N-1-n;
@@ -206,7 +206,7 @@ if(b.dataset.a==='m'){EX.has(k)?EX.delete(k):EX.add(k)}
 else{if(CH.has(k)){CH.delete(k);selTop()}else{CH.add(k);const ks=kidsOf(k).filter(x=>M[x].e20!=null).sort((p,q)=>M[q].e20-M[p].e20).slice(0,mx()-1);sel=[k].concat(ks);draw()}}
 rows()});
 t.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{const k=r.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows()});bars()}
-function selTop(){sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,typ==='自訂'?12:5);draw()}
+function selTop(){sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,typ==='自訂'||typ==='大類'?mx():5);draw()}
 const seg=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b)});
 seg('mode',b=>{mode=b.dataset.m;draw()});seg('bm',b=>{BM=b.dataset.m;bars()});seg('bp',b=>{BP=+b.dataset.p;bars()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{typ=b.dataset.t;CH.clear();selTop();rows()});
 $('cadd').onclick=()=>{$('cf').hidden=false;$('cadd').hidden=true};$('ccl').onclick=()=>{$('cf').hidden=true;$('cadd').hidden=false;$('cmsg').textContent=''};
