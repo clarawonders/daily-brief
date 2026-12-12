@@ -10,6 +10,13 @@ G = json.load(open(f"{R}/groups.json", encoding="utf8"))
 s = open(f"{R}/revenue-data.js", encoding="utf8").read()
 D, _ = json.JSONDecoder().raw_decode(s[s.index("const D=") + 8:])
 dates, C = P["dates"], P["c"]
+try:
+    _t = open(f"{R}/revenue-trade.js", encoding="utf8").read()
+    TR = json.loads(_t[_t.index("=") + 1:].strip().rstrip(";"))
+    TV = {c: v[0] for c, v in TR["v"].items()}
+    TVD, TVT = TR["d"], sum(TV.values())
+except Exception as e:
+    print("成交值讀取失敗：", e); TV, TVD, TVT = {}, None, 0
 name = {x["c"]: x["n"] for x in D["all"]}
 name.update(G.get("names", {}))
 ind = {}
@@ -72,14 +79,14 @@ def tw():
         out.append((d, v))
     base = next(v for _, v in out if v)
     return [round((v or base) / base * 100, 2) for _, v in out]
-res = {"dates": dates, "tw": tw(), "g": {}}
+res = {"dates": dates, "tw": tw(), "g": {}, "tvd": TVD, "tvt": round(TVT, 1)}
 for k, g in groups.items():
     def rr(c, n):
         a = C[c]
         return round((a[-1] / a[-1 - n] - 1) * 100, 1) if a[-1] and a[-1 - n] else None
-    mem = [[c, name.get(c, c), rr(c, 20), rr(c, 60)] for c in g["codes"] if C[c][-1]]
+    mem = [[c, name.get(c, c), rr(c, 20), rr(c, 60), TV.get(c)] for c in g["codes"] if C[c][-1]]
     mem.sort(key=lambda z: -(z[2] if z[2] is not None else -999))
-    res["g"][k] = {"t": g["t"], "n": len(g["codes"]), "x": series(g["codes"]), "m": mem}
+    res["g"][k] = {"t": g["t"], "n": len(g["codes"]), "x": series(g["codes"]), "m": mem, "tv": round(sum(TV.get(c, 0) for c in g["codes"]), 1)}
     if k in G.get("parent", {}) and G["parent"][k] in groups:
         res["g"][k]["p"] = G["parent"][k]
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
