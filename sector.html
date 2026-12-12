@@ -44,7 +44,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .br .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.br .tr{position:relative;height:16px}.br .tr:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--ln)}
 .br .tr i{position:absolute;top:2px;bottom:2px;border-radius:3px}.br .vl{text-align:right;font-size:12.5px}.br.on .nm{font-weight:700}.br .dot{margin-right:6px}.note{font-size:12.5px;color:var(--mu);line-height:1.7}
 @media(max-width:640px){main{padding:14px 12px 32px}h1{font-size:22px}.hm{display:none}}
-.sm{margin:12px 0}.sm h2{font-size:16px;margin:0 0 6px;font-weight:800}.sm h2 small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.sm ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.75}.sm li{margin:3px 0}.sm li b{font-weight:700}.sm .mu{color:var(--mu);font-size:13px}
+.sm{margin:12px 0}.sm h2{font-size:16px;margin:0 0 6px;font-weight:800}.sm h2 small{font-weight:400;color:var(--mu);font-size:12.5px;margin-left:6px}.sm ul{margin:0;padding-left:1.1em;font-size:15px;line-height:1.75}.sm li{margin:3px 0}.sm li b{font-weight:700}.sm .one{margin:0;font-size:16px;line-height:1.75}.sm details{margin-top:6px}.sm summary{cursor:pointer;color:var(--ac);font-size:13px}.sm details ul{margin-top:6px;font-size:14px}.sm .mu{color:var(--mu);font-size:13px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
@@ -187,7 +187,12 @@ if(ts.length||tk.length)L.push('近 5 日排名變化：'+(ts.length?'轉強 <b>
 if(hi.length)L.push('相對強弱線創 60 日新高：<b>'+hi.map(sn).join('、')+'</b>。');
 const th=names.filter(k=>G[k]&&G[k].t==='主題'&&FL[k]&&FL[k].some(f=>f[0]==='領先')).sort((a,b)=>(M[b].e20??0)-(M[a].e20??0)).slice(0,3);
 if(th.length)L.push('概念股領先：'+th.map(k=>'<b>'+k+'</b> '+fmt(M[k].e20)+'%').join('、')+'。');
-el.innerHTML='<h2>今日重點<small>資料日 '+D[TN-1]+'・依規則自動產生</small></h2><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>';el.hidden=false}
+const bw=dn>=n*.8?'普跌':up>=n*.8?'普漲':'漲跌互見',hd=sd[0],tl=sd[sd.length-1];
+let one='大盤'+bw+'（加權 '+cu(t0)+'）'+(dn>=n*.8?'，<b>'+sn(tl[0])+'</b>跌最重':up>=n*.8?'，<b>'+sn(hd[0])+'</b>漲最多':'，<b>'+sn(hd[0])+'</b>最強、<b>'+sn(tl[0])+'</b>最弱');
+if(ld.length)one+='；中期'+(ld.length===1?'只有':'由')+' <b>'+ld.slice(0,2).map(sn).join('、')+'</b> 領先';
+if(ts.length)one+='，近 5 日轉強的是 <b>'+ts.slice(0,3).map(sn).join('、')+'</b>'+(ts.length>3?' 等':'');
+one+='。';
+el.innerHTML='<h2>今日重點<small>資料日 '+D[TN-1]+'・自動產生</small></h2><p class="one">'+one+'</p><details><summary>看細節</summary><ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>';el.hidden=false}
 function rows(){computeFlags();hl();try{sumUp()}catch(e){console.error(e)}const srt=arr=>arr.sort((a,b)=>sortD*((M[a][sortK]??-1e9)-(M[b][sortK]??-1e9)));
 const list=srt(names.filter(k=>!typ||G[k].t===typ));
 const cols=[['r1','1 日'],['r5','5 日'],['r20','20 日'],['r60','60 日'],['e20','20 日相對'],['e60','60 日相對'],['br','廣度（贏大盤）'],['tv','今日成交值（億）'],['tvx','量能（今日÷近20日均）']].filter(c=>c[0]!=='tvx'||names.some(k=>M[k]&&M[k].tvx!=null));
