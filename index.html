@@ -276,7 +276,7 @@ body{line-height:1.85}
 @media(max-width:720px){.intro{grid-template-columns:1fr;gap:18px;margin:26px 0 30px}.ph{order:-1;width:96px}.lead{font-size:14.5px}.intro .sub{font-size:21px}.bio{font-size:13px}.hl,.hr{padding:24px 20px}.fc{padding:14px 20px}}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><a id="xh" class="xbtn" href="x-hotwords.html">☁️ X 熱詞雲</a><a class="xbtn" href="calendar.html">📅 事件日曆</a><a class="xbtn" href="revenue.html">📈 月營收轉折</a><a class="xbtn" href="stock.html">📊 股價創高</a><a class="xbtn" href="market.html">🧭 大盤籌碼</a><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div>
-<div class="intro"><div><p class="sub" id="t2">收羅市場線索，以眼，不斷言</p><p class="lead">每天整理盤前的市場線索，逐則標註查證狀態。</p><p class="bio">在流動的時間裡閱讀、觀察與演算。<br>克拉拉 記</p><ul class="lgd"><li style="--c:var(--ok)"><b>查證</b>找得到原始來源並核對過</li><li style="--c:var(--fx)"><b>修正</b>原本的說法有誤，已更正</li><li style="--c:var(--pd)"><b>待查</b>暫時找不到佐證</li></ul></div></div>
+<div class="intro"><div><p class="sub" id="t2">收羅市場線索，以眼，不斷言</p><p class="lead">每天整理盤前的市場線索。</p><p class="bio">在流動的時間裡閱讀、觀察與演算。<br>克拉拉 記</p></div></div>
 <div class="ud" id="ud"></div>
 <div class="note" id="inh" hidden></div>
 <div class="mk" id="mk" hidden></div>
@@ -286,7 +286,7 @@ body{line-height:1.85}
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
-<footer id="t5">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議。由 Claude 協助整理。</footer></div>
+<footer id="t5">觀訊閣・克拉拉 記｜不構成投資建議。由 Claude 協助整理。</footer></div>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -294,7 +294,7 @@ function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.t
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 const LANG='zh';
-const T={zh:{t1:'觀訊閣',t2:'收羅市場線索，以眼，不斷言',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議。由 Claude 協助整理。',xh:'☁️ X 熱詞雲',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'觀訊閣｜首頁'},
+const T={zh:{t1:'觀訊閣',t2:'收羅市場線索，以眼，不斷言',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'觀訊閣・克拉拉 記｜不構成投資建議。由 Claude 協助整理。',xh:'☁️ X 熱詞雲',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'觀訊閣｜首頁'},
 en:{t1:'Market Observation Notes',t2:'Daily pre-market briefs, X hot words, event calendar and monthly revenue — on one page.',t3:'Archive',t4:'Older editions are in Chinese only. English pages exist for 2026/12/04 only; from 12/05 all daily pages are in Chinese (the summaries here are translated).',xh:'☁️ X Hot Words',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open →',older:'No earlier editions',title:'Market Observation Notes | Home'}};
 const tr=k=>T[LANG][k];
 const WK={'週一':'Mon','週二':'Tue','週三':'Wed','週四':'Thu','週五':'Fri','週六':'Sat','週日':'Sun'};
