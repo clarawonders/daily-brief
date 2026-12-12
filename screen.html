@@ -123,7 +123,8 @@ let pool=SCP==='all'?codes:SCP==='my'?myList().filter(c=>RW[c]):(SC.L[SCP]||[]).
 let rows=pool.filter(c=>pass(RW[c],on));const col=COLS.find(c=>c[0]===SK)||COLS[3];
 if(col[2])rows.sort((a,b)=>{const x=col[2](RW[a]),y=col[2](RW[b]);return (x==null)-(y==null)||SD*(x-y)});
 {const vis=rows.slice(0,Math.max(LIM,50));MXF=Math.max(1,...vis.map(c=>Math.max(Math.abs(RW[c][17]||0),Math.abs(RW[c][18]||0))));MXT=Math.max(1,...vis.map(c=>Math.abs(WV[WHO][1](RW[c])||0)))}
-$('cnt').innerHTML=on.size?'符合 <b>'+rows.length+'</b> 檔'+(rows.length>LIM?'，先列前 '+LIM+' 檔':''):'尚未選條件，先列出 '+(SCP==='all'?'全市場':'範圍內')+'法人 5 日買超最多的股票；點上方組合或下方條件開始篩選；選好條件後可以「存成我的組合」。';
+$('cnt').innerHTML=on.size?'符合 <b>'+rows.length+'</b> 檔'+(rows.length>LIM?'，先列前 '+LIM+' 檔':''):(SCP==='my'?'我的自選共 <b>'+rows.length+'</b> 檔（尚未加條件）':'<span class="mu">選好條件，或點上方的組合，符合的股票就會列在這裡。</span>');
+if(!on.size&&SCP!=='my'){$('tb').innerHTML='';$('more').hidden=true;return}
 if(!on.size&&SK==='flow'&&SD===-1){}
 $('tb').innerHTML='<tr>'+COLS.map(([k,t])=>'<th data-k="'+k+'" class="'+(k===SK?'on':'')+(k==='p5'||k==='r20'?' hm':'')+'">'+(k==='p5'?WV[WHO][0]+' 5 日':k==='ib'?WV[WHO][3]+' 20 日':t)+(k===SK?(SD<0?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
 rows.slice(0,LIM).map(c=>{const r=RW[c],g=r[12],gs=G[g];
