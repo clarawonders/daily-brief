@@ -1,0 +1,29 @@
+name: 高價股法人回補（手動）
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "這次往回補幾個交易日（一次 60 天約 5 分鐘，可分次跑）"
+        default: "60"
+permissions:
+  contents: write
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 回補並重算高價股
+        env:
+          HP_BACKFILL: ${{ github.event.inputs.days }}
+        run: python scripts/update_highprice.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add hp-data.js data/hp-chips-hist.json
+          git diff --cached --quiet || (git commit -m "高價股法人回補" && git pull --rebase -X theirs && git push)
