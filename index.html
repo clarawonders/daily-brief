@@ -41,6 +41,7 @@ h4{margin:0 0 6px;font-size:12px;letter-spacing:.1em;color:var(--mu);font-weight
 .hb .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--mu);opacity:.5}
 .hb .tr i{position:absolute;top:0;bottom:0;border-radius:5px}
 .hb b{font:700 13px var(--mono);text-align:right}
+.hb2{grid-template-columns:minmax(0,1fr) 76px 38px 54px 14px!important;gap:6px!important}.hb2 span small{color:var(--mu);font:400 11px var(--mono);margin-left:5px}.hb2 em{white-space:nowrap;font:400 11.5px var(--mono);color:var(--mu);text-align:right;font-style:normal}.hb2 .ar{font-style:normal;font-weight:700;text-align:center}.hb2 .ar.u{color:var(--up)}.hb2 .ar.d{color:var(--dn)}.hb2 .ar.z{color:var(--mu)}
 .u{color:var(--up)}.d{color:var(--dn)}.z{color:var(--mu)}
 .fc{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:12px 26px;border-top:1px solid var(--ln)}
 .fc h4{margin:0 8px 0 0}
@@ -633,10 +634,12 @@ async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let
  render({px,chg,val,hi,lo,tw,t:tm?tm.slice(0,5):''})}
 function render(D){const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
  Object.entries(LM.g).forEach(([k,v])=>{const cs=v[1].map(i=>LC[i]),rs=cs.map(x=>D.chg[x]).filter(x=>x!=null).map(x=>Math.max(-11,Math.min(11,x)));if(!rs.length)return;const gv=cs.reduce((a,x)=>a+(D.val[x]||0),0),sh=TV?gv/TV*100:null;
-  G[k]={t:v[0],r:rs.reduce((a,b)=>a+b,0)/rs.length,up:rs.filter(x=>x>0).length/rs.length,e20:v[2],sh:sh,b:v[3],dp:sh!=null&&v[3]!=null?sh-v[3]:null,v:gv}});
+  G[k]={t:v[0],cs:cs,r:rs.reduce((a,b)=>a+b,0)/rs.length,up:rs.filter(x=>x>0).length/rs.length,e20:v[2],sh:sh,b:v[3],dp:sh!=null&&v[3]!=null?sh-v[3]:null,v:gv}});
  const big=Object.keys(G).filter(k=>G[k].t==='大').sort((a,b)=>G[b].r-G[a].r),th=Object.keys(G).filter(k=>G[k].t==='主').sort((a,b)=>G[b].r-G[a].r);
  let nh=0,nl=0,nu=0,nd=0;LC.forEach((x,i)=>{if(XO.has(i))return;const v=D.px[x],ch=D.chg[x];if(ch!=null){if(ch>0)nu++;else if(ch<0)nd++}if(v&&LM.y[i]!=null&&v>=LM.y[i])nh++;else if(v&&LM.l&&LM.l[i]!=null&&v<=LM.l[i])nl++});
  const bm=D.tw!=null?D.tw:(big.length?big.reduce((a,k)=>a+G[k].r,0)/big.length:0);
+ /* 跟加權比：贏大盤幾個百分點、幾檔贏大盤、族群平均在今天高低區間的位置（盤中方向） */
+ Object.values(G).forEach(g=>{let bt=0,bn=0,ps=0,pn=0;g.cs.forEach(x=>{const ch=D.chg[x];if(ch==null)return;bn++;if(ch>bm)bt++;const v=D.px[x],h=D.hi[x],l=D.lo[x];if(v&&h>l){ps+=(v-l)/(h-l);pn++}});g.rel=g.r-bm;g.bt=bt;g.bn=bn;g.ps=pn?ps/pn:null});
  const alr=Object.keys(G).filter(k=>G[k].r-bm>=2&&G[k].up>=.6).sort((a,b)=>G[b].r-G[a].r);
  let AT={};try{const a=JSON.parse(localStorage.getItem('sector-alerts')||'{}');if(a.d===tpe().d)AT=a.k||{}}catch(e){}
  /* 資金流向：族群成交佔比 vs 近 N 日平均佔比（百分點變化） */
@@ -675,9 +678,10 @@ function render(D){const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.
   const all=H.concat([nh]),mxh=Math.max(5,...all),Wb=230,Hb=46,bw=Wb/all.length;
   const svg='<svg viewBox="0 0 '+Wb+' '+(Hb+12)+'" style="width:100%;height:auto;display:block">'+all.map((v,i)=>{const h=Math.max(1,v/mxh*Hb),lv=i===all.length-1;return '<rect x="'+(i*bw+1).toFixed(1)+'" y="'+(Hb-h).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(lv?'var(--ac2)':'color-mix(in srgb,var(--up) 45%,transparent)')+'"><title>'+(lv?'盤中':LM.nh[i][0].slice(5))+'：'+v+' 家</title></rect>'}).join('')+'<text x="0" y="'+(Hb+11)+'" font-size="9" fill="var(--mu)">'+LM.nh[0][0].slice(5).replace('-','/')+'</text><text x="'+Wb+'" y="'+(Hb+11)+'" font-size="9" fill="var(--ac2)" text-anchor="end" font-weight="700">盤中</text></svg>';
   NHB='<div><h4>一年新高家數　<span style="color:var(--tx);font-size:15px">'+nh+'</span> 家<small style="color:var(--mu);font-weight:400">　新低 '+nl+' 家</small></h4>'+svg+'<p class="lvm" style="margin:6px 0 0">'+tr+'。'+slope+'。</p></div>'}
- const mx=Math.max(1,...big.map(k=>Math.abs(G[k].r)),...th.slice(0,3).map(k=>Math.abs(G[k].r)));
- const bar=(k)=>{const v=G[k].r;return '<div class="hb"><span>'+sn(k)+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+f(v)+'%</b></div>'};
- let R='<div class="hr">'+NHB+'<div><h4>類股 盤中最強／最弱</h4><div class="heat">'+big.slice(0,3).map(bar).join('')+big.slice(-3).map(bar).join('')+'</div></div><div><h4>概念股 衝最快</h4><div class="heat">'+th.slice(0,3).map(bar).join('')+'</div></div></div>';
+ const mx=Math.max(1,...big.map(k=>Math.abs(G[k].rel)),...th.slice(0,3).map(k=>Math.abs(G[k].rel)));
+ const arw=p=>p==null?'':p>=.6?'<i class="ar u" title="守在今天高檔">↗</i>':p<=.4?'<i class="ar d" title="從高點被賣下來">↘</i>':'<i class="ar z" title="在今天高低區間中間">→</i>';
+ const bar=(k)=>{const g=G[k],v=g.rel;return '<div class="hb hb2"><span title="'+sn(k)+' 盤中 '+f(g.r)+'%">'+sn(k)+'<small>'+f(g.r)+'%</small></span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+f(v)+'</b><em title="成分股中贏過加權的檔數">'+g.bt+'／'+g.bn+'</em>'+arw(g.ps)+'</div>'};
+ let R='<div class="hr">'+NHB+'<div><h4>類股 最強／最弱<small style="color:var(--mu);font-weight:400">　贏大盤點數・贏大盤檔數・方向</small></h4><div class="heat">'+big.slice(0,3).map(bar).join('')+big.slice(-3).map(bar).join('')+'</div></div><div><h4>概念股 最強</h4><div class="heat">'+th.slice(0,3).map(bar).join('')+'</div></div></div>';
  let E='<div class="evx"><h4>盤中異動<small>贏加權 2 個百分點以上、六成以上成分股在漲・點了看族群指數</small></h4><div class="evc">'+(alr.length?alr.slice(0,10).map(k=>'<a class="evn" href="sector.html">'+sn(k)+'<i class="u">'+f(G[k].r)+'%</i>'+(AT[k]?'<i>'+AT[k].t+' 起</i>':'')+'</a>').join(''):'<span class="evh">目前沒有族群符合條件</span>')+'</div></div>';
  let F='<div class="lvf"><span>'+(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>｜':'')+'上漲 '+nu.toLocaleString()+'・下跌 '+nd.toLocaleString()+' 家｜一年新高 '+nh+'・新低 '+nl+' 家｜成交 '+Math.round(TV).toLocaleString()+' 億｜報價 '+Object.keys(D.px).length.toLocaleString()+'／'+LC.length.toLocaleString()+' 檔</span><span>'+(inMkt()?'每 90 秒更新':'今日收盤數字')+'</span><a href="sector.html">族群指數 →</a></div>';
  const tx=h=>h.replace(/<[^>]+>/g,'').replace(/\+([\d.]+)%/g,'漲 $1%').replace(/-([\d.]+)%/g,'跌 $1%').replace(/→/g,'到').replace(/（/g,'，').replace(/）/g,'，').replace(/，([、。；])/g,'$1');
