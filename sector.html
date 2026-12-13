@@ -85,6 +85,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .ro[hidden],.hl[hidden]{display:none!important}
 @media(max-width:560px){.pgb{flex-wrap:wrap;row-gap:6px}.pgt{width:100%}.pgt button{flex:1}#pgf,#pgb2{flex:1 1 0;min-width:0;max-width:none}}
 #lg span.dk{cursor:pointer}#lg span.dk:hover{text-decoration:underline}#lg .lx{font-weight:400;color:var(--mu);margin-left:4px;padding:0 3px;font-size:11px;cursor:pointer}#lg .lx:hover{color:var(--up)}
+@media(max-width:640px){#lg span.dk{border:1px solid var(--ln);border-radius:999px;padding:2px 8px;background:var(--pn)}#lg span.dk::after{content:" ›";color:var(--ac)}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -206,7 +207,7 @@ const tip=$('tip'),cw=$('cw');
 const show=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));
 cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
 const mob=ev.pointerType!=='mouse'||innerWidth<640,srt=lines.slice().sort((a,b)=>b.v[i]-a.v[i]);
-if(mob){tip.hidden=true;const ro=$('ro');ro.hidden=false;ro.innerHTML='<div class="h">'+ds[i]+'<small style="font-weight:400;color:var(--mu);margin-left:6px">點名稱看個股</small></div>'+srt.map(l=>'<div data-k="'+l.k+'" style="cursor:pointer"><span class="n"><i style="background:'+l.c+'"></i>'+l.k+'</span><b>'+l.v[i].toFixed(1)+'</b></div>').join('');ro.querySelectorAll('div[data-k]').forEach(d=>d.onclick=()=>drillTo(d.dataset.k));return}
+if(mob){tip.hidden=true;const ro=$('ro');ro.hidden=false;ro.innerHTML='<div class="h">'+ds[i]+'<small style="font-weight:400;color:var(--ac);margin-left:6px">點一列 › 看個股走勢</small></div>'+srt.map(l=>'<div data-k="'+l.k+'" style="cursor:pointer"><span class="n"><i style="background:'+l.c+'"></i>'+l.k+'</span><b>'+l.v[i].toFixed(1)+(G[l.k]?' <span style="color:var(--ac)">›</span>':'')+'</b></div>').join('');ro.querySelectorAll('div[data-k]').forEach(d=>d.onclick=()=>drillTo(d.dataset.k));return}
 $('ro').hidden=true;
 tip.innerHTML='<b>'+ds[i]+'</b>'+lines.slice().sort((a,b)=>b.v[i]-a.v[i]).map(l=>'<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+l.c+';margin-right:5px"></i>'+l.k+' '+l.v[i].toFixed(1)+'</div>').join('');tip.hidden=false;
 const cr=cw.getBoundingClientRect();let x=ev.clientX-cr.left+14;const tw_=tip.offsetWidth;if(x+tw_>cr.width)x=ev.clientX-cr.left-tw_-14;if(x<0)x=0;tip.style.left=x+'px';tip.style.top=Math.max(0,ev.clientY-cr.top-20)+'px'};
