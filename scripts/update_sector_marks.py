@@ -93,5 +93,21 @@ out = {"d": D[-1], "dates": D[start:], "g": {k: MK[k][start:].decode() for k in 
        "note": "1=只有創高前3（醞釀中） 2=創高＋漲幅同時前3 3=近60日第一次（新主流浮現）"}
 txt = "window.SM=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n"
 open(f"{R}/sector-marks.js", "w", encoding="utf8").write(txt)
+
+# 4. 盤中暫估用的小檔 live-mainstream.js（戰情室／族群頁盤中算 ★）：
+#    明天的價格 ≥ 前 249 日最高（且有效天數夠）＝創一年新高；族群 20 日漲幅＝r ×（1＋今日成員平均漲跌）
+LC, LY = [], []
+for c in codes:
+    a = C[c]; w = [x for x in a[N - (WIN - 1):] if x]
+    if len(w) >= MINW - 1:
+        LC.append(c); LY.append(max(w))
+IXC = {c: i for i, c in enumerate(LC)}
+LG = {}
+for k, cs in GRP.items():
+    LG[k] = {"t": SI["g"][k]["t"], "m": [c for c in cs], "r": round(IX[k][N - 1] / IX[k][N - 20], 5),
+             "q": int(b"2" in MK[k][N - (QUIET - 1):] or b"3" in MK[k][N - (QUIET - 1):])}
+lv = {"d": D[-1], "c": LC, "y": LY, "g": LG, "nm": {c: NAME.get(c, c) for c in codes}, "top": TOP, "thr": THR}
+open(f"{R}/live-mainstream.js", "w", encoding="utf8").write("window.SML=" + json.dumps(lv, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print(f"live-mainstream.js {os.path.getsize(f'{R}/live-mainstream.js') / 1024:.0f} KB", flush=True)
 big = sum(v.count("3") for v in out["g"].values())
 print(f"完成：sector-marks.js {len(txt) / 1024:.0f} KB，{len(out['dates'])} 天，新主流大★ {big} 次（{time.time() - t0:.0f} 秒）", flush=True)
