@@ -7,6 +7,7 @@
      data/prices.json 已有的日子直接沿用，不重抓。中途被中斷，重跑會從快取接續。
   2. 每天算一行彙總（新高／新低家數、站上月線比例、上漲下跌家數、加權、櫃買、成交金額、融資（上市）、
      類股／概念股脫鉤統計），存成 data/signals-long.json（約 150KB）。
+  3. 順便算每個族群的長期指數，存成 sector-long.js（給族群指數頁的自訂區間拖曳軸）。
 
 類股／概念股成員用目前 sector-index.js 的名單往回推（下市的股票不在名單內，結果會稍微偏樂觀）。
 用法：python scripts/backfill_long.py            （預設從 2021-01 起）
@@ -207,6 +208,26 @@ def gseries(cs):
 
 GS = {ty: {k: gseries(cs) for k, cs in d.items() if len(cs) >= 3} for ty, d in GRP.items()}
 TWS = [TW.get(d) for d in D]
+
+# ── 5b. 族群指數長期歷史 sector-long.js（給族群指數頁的自訂區間拖曳軸；算法同 update_sector_index.py）──
+def sseries(cs):
+    out, lv = [100.0], 100.0
+    for t in range(1, NT):
+        rs = [max(-.11, min(.11, C[c][t] / C[c][t - 1] - 1)) for c in cs if C[c][t] and C[c][t - 1]]
+        lv *= 1 + (sum(rs) / len(rs) if rs else 0)
+        out.append(round(lv, 1))
+    return out
+
+
+_tw, _last = [], None
+for d in D:
+    _last = TW.get(d) or _last
+    _tw.append(_last)
+_b = next(v for v in _tw if v)
+SL = {"dates": D, "tw": [round((v or _b) / _b * 100, 1) for v in _tw],
+      "g": {k: sseries([z[0] for z in g["m"] if z[0] in C]) for k, g in SI["g"].items() if g.get("t") in ("大類", "產業", "主題")}}
+open("sector-long.js", "w", encoding="utf8").write("window.SIL=" + json.dumps(SL, ensure_ascii=False, separators=(",", ":")) + ";\n")
+print(f"族群長期指數：sector-long.js {len(SL['g'])} 個族群、{NT} 天，{os.path.getsize('sector-long.js') / 1024:.0f} KB", flush=True)
 
 
 # ── 6. 每日彙總 ──
