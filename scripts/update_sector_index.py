@@ -112,6 +112,14 @@ for k, g in groups.items():
         o[m + "c"] = [c for c in cs if HI[m][c][-1]]
         o[m + "u"] = sum(1 for c in cs if any(HI[m][c]))
     res["g"][k]["nh"] = o
+# ── 盤中即時用的門檻：明天盤中價格 ≥ 這個價就算創新高（一年＝前 249 日最高收盤，60 日＝前 59 日最高收盤）
+LVC = sorted(set(UNIV) | {c for g in groups.values() for c in g["codes"] if c in C})
+def thr(a, win, need):
+    w = [x for x in a[-(win - 1):] if x]
+    return max(w) if len(w) >= need else None
+res["lv"] = {"d": dates[-1], "u": len(UNIV), "c": ",".join(LVC),
+             "y": [thr(C[c], 250, 199) for c in LVC], "m": [thr(C[c], 60, 54) for c in LVC],
+             "x": [i for i, c in enumerate(LVC) if c not in set(UNIV)]}
 # ── 成交值歷史：每天把各族群成交值存起來（同一天重跑不會重複），供「量能放大倍數」使用
 import os
 HP = f"{R}/data/sector-tv-history.json"
