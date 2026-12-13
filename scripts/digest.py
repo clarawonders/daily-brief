@@ -82,6 +82,31 @@ def market_part():
     return o
 
 
+def turn_part():
+    """大盤轉折檢核（同大盤籌碼頁的檢核卡）：近 20 日亮過幾種頭部警訊。"""
+    S = json.load(open(f"{R}/data/signals-long.json", encoding="utf-8"))
+    C = S["cols"]; Rw = [dict(zip(C, r)) for r in S["rows"]]; N = len(Rw)
+    tw, ot = [], []
+    for i, r in enumerate(Rw):
+        tw.append(r["tw"] if r["tw"] is not None else tw[i - 1]); ot.append(r["otc"] if r["otc"] is not None else ot[i - 1])
+    hi = lambda a, i, w: max(a[max(0, i - w + 1):i + 1])
+    pct = lambda r, k: (r[k] or 0) / r["n"] * 100
+    near = lambda i: tw[i] >= hi(tw, i, 120) * .97
+
+    def mg(i):
+        a, b = Rw[i]["ml"], (Rw[i - 60]["ml"] if i >= 60 else None)
+        return a / b - 1 if a and b else None
+    T = [("3 個月新低偏多", lambda i: i >= 60 and near(i) and pct(Rw[i], "nl3") >= 8),
+         ("類股離高點", lambda i: Rw[i]["Bfar"] is not None and near(i) and Rw[i]["Bfar"] >= 8),
+         ("概念股離高點", lambda i: Rw[i]["Tfar"] is not None and near(i) and Rw[i]["Tfar"] >= 12),
+         ("櫃買沒跟上", lambda i: i >= 60 and tw[i] >= hi(tw, i, 60) and ot[i] <= hi(ot, i, 60) * .95),
+         ("站上月線少", lambda i: i >= 60 and near(i) and (Rw[i]["a20"] if Rw[i]["a20"] is not None else 100) < 40),
+         ("融資大增", lambda i: (mg(i) or 0) >= .25)]
+    L = N - 1
+    lit = [n for n, f in T if any(f(i) for i in range(max(0, L - 19), L + 1))]
+    return {"d": Rw[L]["d"], "n": len(lit), "lit": lit, "dh": round((tw[L] / hi(tw, L, 120) - 1) * 100, 1)}
+
+
 def main():
     out = {"d": None}
     try:
@@ -100,6 +125,10 @@ def main():
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
     out["mkt"] = market_part()
+    try:
+        out["turn"] = turn_part()
+    except Exception as e:
+        print("[提醒] 轉折檢核失敗：", e)
     try:
         E = json.load(open(f"{R}/data/events.json", encoding="utf-8"))
         if E.get("d") == out.get("d"):
