@@ -610,7 +610,7 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 const DEFW='https://twse-live.rainwords29.workers.dev',KM='sector-live-mkt';
 const W=()=>{try{return localStorage.getItem('sector-live-url')||DEFW}catch(e){return DEFW}};
 const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
-const ok=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&LM.d<t.d};
+const PV=/[?&]preview/.test(location.search);const ok=()=>{if(PV)return true;const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&LM.d<t.d};
 const inMkt=()=>{const t=tpe();return t.hm<=13*60+35};
 const LC=LM.c.split(','),XO=new Set(LM.x||[]),sn=k=>k.split('（')[0],f=(v,d=1)=>(v>0?'+':'')+v.toFixed(d),c=v=>v>0?'u':v<0?'d':'z';
 let busy=false,timer=null;
@@ -638,7 +638,7 @@ function render(D){let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val
  let sm=fin.length?'資金流入 <b>'+fin.map(sn).join('、')+'</b>'+(fout.length?'；流出 <b>'+fout.map(sn).join('、')+'</b>':'')+'。':(fout.length?'資金流出 <b>'+fout.map(sn).join('、')+'</b>，沒有明顯流入的族群。':'各族群成交佔比和平常差不多，沒有明顯的資金移動。');
  sm+='類股 '+lu+' 漲 '+(bn-lu)+' 跌，<b>'+sn(big[0])+'</b> 最強（'+f(G[big[0]].r)+'%）、<b>'+sn(big[bn-1])+'</b> 最弱（'+f(G[big[bn-1]].r)+'%）。';
  const li=(k,io)=>'<li'+(io?'':' style="border-left-color:var(--dn)!important;background:color-mix(in srgb,var(--dn) 6%,transparent)!important"')+'><span class="n"'+(io?'':' style="border-color:var(--dn);color:var(--dn)!important"')+'>'+(io?'入':'出')+'</span><span><b>'+sn(k)+'</b>'+ty(k)+'　成交佔比 '+p2(G[k].b)+' → <b>'+p2(G[k].sh)+'</b>（'+(G[k].dp>0?'+':'')+G[k].dp.toFixed(1)+' 點）・盤中 <b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b></span></li>';
- let L='<div class="hl"><div class="dt"><span class="tag">盤中</span><b>'+hh+'</b><i>週'+WK[t.wd]+' · '+t.d.slice(5).replace('-','/')+'</i></div><h2><span class="lvd"></span>盤中焦點・資金流向</h2><p class="sm">'+sm+'</p>'
+ let L='<div class="hl"><div class="dt"><span class="tag">盤中</span><b>'+hh+'</b><i>週'+WK[t.wd]+' · '+t.d.slice(5).replace('-','/')+'</i></div><h2><span class="lvd"></span>盤中焦點・資金流向'+(PV?'<small style="font-size:12px;color:var(--mu);font-weight:400;margin-left:8px">預覽：非盤中時顯示最近一個交易日的收盤數字</small>':'')+'</h2><p class="sm">'+sm+'</p>'
   +((fin.length||fout.length)?'<ol class="t3">'+fin.map(k=>li(k,1)).join('')+fout.map(k=>li(k,0)).join('')+'</ol>':'')
   +'<p class="lvm">成交佔比＝族群成交值占全市場的比例，和'+BN+'比較；比例拉高＝資金往這裡集中。</p></div>';
 
