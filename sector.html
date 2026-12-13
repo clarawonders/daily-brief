@@ -257,31 +257,34 @@ let MD='y',TY='大類',SO='n',OPEN=new Set(),ALL=false,LIVE=null,LON=false,BUSY=
 const K='sector-nh',KW='sector-live-url',KM='sector-live-mkt';
 try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s;LON=!!v.l}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify({m:MD,t:TY,s:SO,l:LON}))}catch(e){}};
-const getW=()=>{try{return localStorage.getItem(KW)||''}catch(e){return''}};
+const DEFW='https://twse-live.rainwords29.workers.dev';
+const getW=()=>{try{return localStorage.getItem(KW)||DEFW}catch(e){return DEFW}};
 const LB={y:'一年新高',m:'60 日新高'},TL={'大類':'類股','產業':'細產業','主題':'概念股'};
 const sn=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
 const seg=(id,opts,cur)=>'<div class="seg" data-g="'+id+'">'+opts.map(([v,t])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+t+'</button>').join('')+'</div>';
 const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
 const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35};
+/* 盤中模式只在「交易日 9:00 之後、且當天盤後資料還沒更新」時有效；盤後資料一更新就自動改用正式數字 */
+const liveOK=()=>{const t=tpe();return !!LV&&t.wd>0&&t.wd<6&&t.hm>=9*60-2&&LV.d<t.d};
 /* ---- 盤中抓價 ---- */
 const LC=LV?LV.c.split(','):[],XO=new Set(LV?LV.x:[]);
 async function fetchLive(){const W=getW();if(!W||!LV||BUSY)return;BUSY=true;ERR='';render();
 let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
 const q=[];LC.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
-const ch=[];for(let i=0;i<q.length;i+=90)ch.push(q.slice(i,i+90).join('|'));
+const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
 const px={};let ok=0,bad=0,tm='';
 const one=async e=>{try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray){bad++;return}ok++;
 j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0)px[m.c]=v;if(m.t&&m.t>tm)tm=m.t})}catch(err){bad++}};
-for(let i=0;i<ch.length;i+=4)await Promise.all(ch.slice(i,i+4).map(one));
+for(let i=0;i<ch.length;i+=3){await Promise.all(ch.slice(i,i+3).map(one));await new Promise(r=>setTimeout(r,150))}
 try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}
 BUSY=false;
 if(!ok){ERR='抓不到即時報價（'+bad+' 次失敗）。可能是轉接網址打錯，或證交所擋住了 Cloudflare。';LIVE=null;render();return}
 const hy=new Set(),hm=new Set();let ty=0,tm2=0;LC.forEach((c,i)=>{const v=px[c];if(!v)return;if(LV.y[i]!=null&&v>=LV.y[i]){hy.add(c);if(!XO.has(i))ty++}if(LV.m[i]!=null&&v>=LV.m[i]){hm.add(c);if(!XO.has(i))tm2++}});
 const now=tpe();LIVE={y:hy,m:hm,ty,tm:tm2,n:Object.keys(px).length,t:tm?tm.slice(0,5):String(Math.floor(now.hm/60)).padStart(2,'0')+':'+String(now.hm%60).padStart(2,'0'),shift:LV.d<now.d,bad};render()}
-function loop(){clearTimeout(timer);if(!LON||!getW())return;if(inMkt()||!LIVE)fetchLive();timer=setTimeout(loop,90e3)}
+function loop(){clearTimeout(timer);if(!LON||!getW())return;if(!liveOK()){LIVE=null;render();timer=setTimeout(loop,90e3);return}if(inMkt()||!LIVE)fetchLive();timer=setTimeout(loop,90e3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else if(LON)loop()});
 /* ---- 畫面 ---- */
-function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);const L=LON&&LIVE;
+function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);const L=LON&&LIVE&&liveOK();
 const mem=k=>(G[k].m||[]).map(z=>z[0]);
 const liveC=k=>mem(k).filter(c=>LIVE[MD].has(c));
 const days=k=>{const h=G[k].nh[MD];if(!L)return h;const v=liveC(k).length;return LIVE.shift?h.slice(1).concat(v):h.slice(0,-1).concat(v)};
@@ -299,7 +302,8 @@ let h='<div class="nhh"><b>主流族群｜創新高家數</b>'+seg('m',[['y','�
 /* 盤中列 */
 const W=getW();h+='<div class="lvb">';
 if(LV&&W){h+='<button id="lvo" class="'+(LON?'on':'')+'">⚡ 盤中即時'+(LON?'：開':'')+'</button>';
-if(LON)h+=BUSY?'<span>抓取中…</span>':L?'<span>'+LIVE.t+' 更新・'+LIVE.n.toLocaleString()+' 檔有報價'+(inMkt()?'・盤中每 90 秒自動更新':'')+'</span><button id="lvr">重新整理</button>':'';
+if(LON&&!liveOK())h+='<span>'+(tpe().wd>0&&tpe().wd<6&&tpe().hm<9*60-2?'9:00 開盤後自動切換成盤中數字':'目前顯示盤後正式數字')+'</span>';
+else if(LON)h+=BUSY?'<span>抓取中…</span>':L?'<span>'+LIVE.t+' 更新・'+LIVE.n.toLocaleString()+' 檔有報價'+(inMkt()?'・盤中每 90 秒自動更新':'')+'</span><button id="lvr">重新整理</button>':'';
 h+='<button id="lvs2" style="margin-left:auto">設定</button>'}
 else if(LV)h+='<button id="lvs2">⚡ 開啟盤中即時（需先設定一次）</button>';
 if(ERR)h+='<span class="er">'+ERR+'</span>';
