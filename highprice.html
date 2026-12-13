@@ -61,20 +61,29 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 #hq .qbox{position:relative}#hq .qd{width:100%;height:auto;display:block;touch-action:manipulation}#hq .ql{font-size:12px;fill:var(--tx);paint-order:stroke;stroke:var(--pn);stroke-width:3px;stroke-linejoin:round}#hq .ax{font-size:11px;fill:var(--mu)}#hq .zt{font-size:13px;font-weight:700}
 #hq .qtip{position:absolute;display:none;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;font-size:12.5px;line-height:1.6;box-shadow:0 6px 20px rgba(0,0,0,.15);max-width:280px;z-index:5}#hq .qtip .u{color:var(--up)}#hq .qtip .d{color:var(--dn)}
 #hq .lgd{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12.5px;color:var(--mu);margin-top:6px}#hq .lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}#hq .hint{font-size:12px;color:var(--mu);margin:6px 0 0;line-height:1.6}
+
+.hbn{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:2px 0 8px}.hbn .u{color:var(--up)}.hbn .d{color:var(--dn)}.hbn small{color:var(--mu)}
+.hbc{display:grid;grid-template-columns:3fr 2fr;gap:14px}.hbc svg{width:100%;height:auto;display:block}.hbcap{font-size:12.5px;color:var(--mu);margin-bottom:2px}
+@media(max-width:760px){.hbc{grid-template-columns:1fr}}
 </style></head><body><div class="w">
 <div class="top"><a href="./">← 回首頁</a><button id="th" style="border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:10px;padding:3px 12px;cursor:pointer;font:inherit">深色</button></div>
 <nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html" class="on" aria-current="page">高價股</a><a href="pattern.html">型態篩選</a></nav>
 <h1>高價股相對強弱</h1>
 <p class="sub" id="sub"></p>
+<section class="card hq-or" id="hq" hidden><div class="hd"><h2>整天的強弱，一張圖看完（高價股前 120 名）</h2><div class="seg" id="hqx"><button data-xm="rel">橫軸：相對加權</button><button data-xm="chg">橫軸：當日漲跌幅</button></div></div><div class="qbox"><div id="hqw"></div><div class="qtip" id="hqt"></div></div><div id="hql"></div><p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。圓圈大小＝成交值。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值和距一年高點。</p></section>
 <section class="card"><div class="hd"><h2>累積報酬比較（區間起點 = 100）</h2><div class="seg" id="seg"></div></div>
 <div class="lg" id="lg"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="累積報酬比較線圖"></svg>
 <svg id="gp" viewBox="0 0 800 110" style="display:none"></svg>
 <div class="hd" style="margin-top:6px"><h2>外資與投信每日買賣超（高價股，億元）</h2></div><div class="lg"><span style="--c:var(--ac)">外資</span><span style="--c:var(--fx)">投信</span><span id="bnote" style="--c:transparent"></span></div><svg id="bc2" viewBox="0 0 800 150" role="img" aria-label="每日買賣超金額"></svg><div class="zb" id="zb1"></div></section>
-<section class="card hq-or" id="hq" hidden><div class="hd"><h2>整天的強弱，一張圖看完（高價股前 120 名）</h2><div class="seg" id="hqx"><button data-xm="rel">橫軸：相對加權</button><button data-xm="chg">橫軸：當日漲跌幅</button></div></div><div class="qbox"><div id="hqw"></div><div class="qtip" id="hqt"></div></div><div id="hql"></div><p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。圓圈大小＝成交值。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值和距一年高點。</p></section>
+<section class="card" id="hb" hidden><div class="hd"><h2>高價股強弱（前 120 名的創新高／新低）</h2><div class="seg" id="hbw"><button data-w="0">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div></div>
+<div class="hbn" id="hbn"></div>
+<div class="hbc"><div><div class="hbcap" id="hbcap"></div><svg id="hb1" viewBox="0 0 720 230" role="img" aria-label="高價股創新高新低家數"></svg></div><div><div class="hbcap">站上均線的比例（藍＝20 日、橘＝60 日）</div><svg id="hb2" viewBox="0 0 480 230" role="img" aria-label="高價股站上均線比例"></svg></div></div>
+<div class="zb" id="hbz"></div>
+<p class="notes" style="margin:8px 0 0">每天用前一交易日收盤價排出前 120 名，再算當天收盤 ≥ 前 N 日最高（新高）、≤ 前 N 日最低（新低）的家數；1 個月＝20 日、3 個月＝60 日、半年＝120 日、1 年＝240 日。價格未還原除權息。收盤價歷史約一年，所以「1 年」只有最近幾週有資料，「半年」從今年中開始。可和大盤籌碼頁的全市場版對照，看高價股是先轉弱還是後轉弱。</p></section>
 <section class="g3" id="g3" style="display:none"></section>
 <section hidden><div id="tier"></div></section>
 <section class="card" id="cs"><div class="hd"><h2>外資與投信買賣超（高價股前 120 名）</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="x23"> 不含台積電</label><div class="seg" id="seg2"></div></div></div>
-<div class="g3" id="cg" style="margin-top:8px"></div><div hidden><h2 id="bt"></h2><div id="lg2"></div><svg id="bc" viewBox="0 0 800 200"></svg><div id="zb2"></div></div>
+<div class="g3" id="cg" style="display:none"></div><div hidden><h2 id="bt"></h2><div id="lg2"></div><svg id="bc" viewBox="0 0 800 200"></svg><div id="zb2"></div></div>
 <div class="c2" id="c2"></div><p class="notes" style="margin:10px 0 0" id="cn"></p></section>
 <section class="card"><div class="hd"><h2>算法與限制</h2></div><ul class="notes" id="nt"></ul></section>
 <div class="foot">觀訊閣・克拉拉 記｜線索附查證狀態，不構成投資建議</div>
@@ -227,5 +236,43 @@ tp.style.display='block';const w=bx.getBoundingClientRect(),x=e.clientX-w.left,y
 ['mousemove','click'].forEach(t=>$('hqw').addEventListener(t,tip));$('hqw').addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)$('hqt').style.display='none'});
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#hqw')))$('hqt').style.display='none'});
 draw();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150)})})();
+</script>
+<script>
+/* ---- 高價股前 120 名：創 N 日新高／新低（仿大盤強弱） ---- */
+(function(){const BRW=(typeof HP!=='undefined'&&HP.br)||[];if(!BRW.length)return;$('hb').hidden=false;
+const NMW=['1個月','3個月','半年','1年'];let W=0;try{W=+(localStorage.getItem('hp-bw')||0)||0}catch(e){}
+const f1=v=>v==null?'–':(Math.round(v*10)/10).toString(),md=d=>d.slice(5).replace('-','/');
+const rowsW=()=>BRW.filter(r=>r[2+W]!=null);const RG={a:null,b:null};let ALLR=[];
+function view(){return RG.a==null?ALLR:ALLR.slice(RG.a,RG.b+1)}
+function nums(rows){const el=$('hbn');if(!rows.length){el.innerHTML='<small>這個期間的歷史還在累積，暫時沒有資料。</small>';return}
+ const r=rows[rows.length-1],p=rows[rows.length-2],n=r[1],h=r[2+W],l=r[6+W],net=h-l,dn=p?net-(p[2+W]-p[6+W]):null;
+ el.innerHTML='<span><b>'+r[0]+'</b> <small>（前 '+n+' 名）</small></span><span>創'+NMW[W]+'新高 <b class="u">'+h+'</b> 家</span><span>創'+NMW[W]+'新低 <b class="d">'+l+'</b> 家</span><span>淨值 <b class="'+(net>0?'u':net<0?'d':'')+'">'+(net>0?'+':'')+net+'</b>'+(dn==null?'':' <small>（較前一日 '+(dn>0?'+':'')+dn+'）</small>')+'</span>'+(r[10]!=null?'<span>站上 20 日線 <b>'+f1(r[10]/r[11]*100)+'%</b></span>':'')+(r[12]!=null&&r[13]?'<span>站上 60 日線 <b>'+f1(r[12]/r[13]*100)+'%</b></span>':'')}
+function axisX(svg,rows,L,pw,y){const n=rows.length;[0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{if(i<0)return;const t=mke('text',{x:L+(i+.5)*pw/n,y:y,'text-anchor':k==0?'start':k==2?'end':'middle',fill:'var(--mu)','font-size':11});t.textContent=md(rows[i][0]);svg.appendChild(t)})}
+const txt=(svg,a,s)=>{const t=mke('text',a);t.textContent=s;svg.appendChild(t)};
+function c1(rows){const svg=$('hb1');svg.innerHTML='';$('hbcap').textContent='創'+NMW[W]+'新高家數（紅，向上）、新低家數（綠，向下）與淨值（藍線）';if(!rows.length)return;
+ const sm=innerWidth<640,L=40,R=8,T=10,B=22,Wd=sm?400:720,Ht=230,pw=Wd-L-R,ph=Ht-T-B,n=rows.length,hs=rows.map(r=>r[2+W]),ls=rows.map(r=>r[6+W]),ns=hs.map((h,i)=>h-ls[i]);svg.setAttribute('viewBox','0 0 '+Wd+' '+Ht);
+ const raw=Math.max(5,...hs,...ls,...ns.map(Math.abs)),vals=[...hs,...ls].sort((a,b)=>a-b),p90=vals[Math.floor(vals.length*.9)]||5;let mx=raw;if(raw>p90*2.2){const t=Math.max(5,p90*1.6),st=t<30?5:t<100?10:20;mx=Math.ceil(t/st)*st}
+ const cl=v=>Math.max(-mx,Math.min(mx,v)),sc=ph/2/(mx*1.08),y0=T+ph/2,bw=Math.max(1,pw/n*.72);
+ [-1,0,1].forEach(k=>{const yy=y0-k*mx*sc;svg.appendChild(mke('line',{x1:L,x2:Wd-R,y1:yy,y2:yy,stroke:'var(--ln)','stroke-width':k?0.6:1}));txt(svg,{x:L-6,y:yy+4,'text-anchor':'end',fill:'var(--mu)','font-size':11},k?(k>0?mx:-mx):0)});
+ rows.forEach((r,i)=>{const x=L+i*pw/n+(pw/n-bw)/2;if(hs[i])svg.appendChild(mke('rect',{x:x,y:y0-cl(hs[i])*sc,width:bw,height:cl(hs[i])*sc,fill:'var(--up)',opacity:.35}));if(ls[i])svg.appendChild(mke('rect',{x:x,y:y0,width:bw,height:cl(ls[i])*sc,fill:'var(--dn)',opacity:.35}));
+  if(hs[i]>mx)txt(svg,{x:x+bw/2,y:y0-mx*sc-2,'text-anchor':'middle',fill:'var(--up)','font-size':10},'▲');if(ls[i]>mx)txt(svg,{x:x+bw/2,y:y0+mx*sc+10,'text-anchor':'middle',fill:'var(--dn)','font-size':10},'▼')});
+ const d=ns.map((v,i)=>(i?'L':'M')+(L+(i+.5)*pw/n).toFixed(1)+' '+(y0-cl(v)*sc).toFixed(1)).join('');svg.appendChild(mke('path',{d:d,fill:'none',stroke:'var(--pn)','stroke-width':5,'stroke-linejoin':'round',opacity:.85}));svg.appendChild(mke('path',{d:d,fill:'none',stroke:'var(--ac)','stroke-width':2.4,'stroke-linejoin':'round'}));
+ if(raw>mx)txt(svg,{x:Wd-R,y:T+8,'text-anchor':'end',fill:'var(--mu)','font-size':10},'▲▼ 超出範圍（移上去看實際數字）');
+ axisX(svg,rows,L,pw,Ht-6);hover(svg,rows,L,pw,T,ph,Wd,i=>'<b>'+rows[i][0]+'</b><br>新高 <span style="color:var(--up)">'+hs[i]+'</span> 家<br>新低 <span style="color:var(--dn)">'+ls[i]+'</span> 家<br>淨值 '+(ns[i]>0?'+':'')+ns[i])}
+function c2(rows){const svg=$('hb2');svg.innerHTML='';rows=rows.filter(r=>r[10]!=null);if(!rows.length)return;
+ const sm=innerWidth<640,L=34,R=8,T=10,B=22,Wd=sm?400:480,Ht=230,pw=Wd-L-R,ph=Ht-T-B,n=rows.length,yy=v=>T+ph*(1-v/100);svg.setAttribute('viewBox','0 0 '+Wd+' '+Ht);
+ [0,25,50,75,100].forEach(v=>{svg.appendChild(mke('line',{x1:L,x2:Wd-R,y1:yy(v),y2:yy(v),stroke:'var(--ln)','stroke-width':v==50?1:0.6,'stroke-dasharray':v==50?'4 3':''}));txt(svg,{x:L-5,y:yy(v)+4,'text-anchor':'end',fill:'var(--mu)','font-size':11},v+'%')});
+ const line=(k,col,sw)=>{const pts=rows.map((r,i)=>r[k]!=null&&r[k+1]?[i,r[k]/r[k+1]*100]:null).filter(Boolean);if(pts.length)svg.appendChild(mke('path',{d:pts.map((p,j)=>(j?'L':'M')+(L+(p[0]+.5)*pw/n).toFixed(1)+' '+yy(p[1]).toFixed(1)).join(''),fill:'none',stroke:col,'stroke-width':sw,'stroke-linejoin':'round'}))};
+ line(12,'#e8730c',1.8);line(10,'var(--ac)',2.2);axisX(svg,rows,L,pw,Ht-6);
+ hover(svg,rows,L,pw,T,ph,Wd,i=>{const r=rows[i];return '<b>'+r[0]+'</b><br>站上 20 日線 '+f1(r[10]/r[11]*100)+'%'+(r[12]!=null&&r[13]?'<br>站上 60 日線 '+f1(r[12]/r[13]*100)+'%':'')})}
+function hover(svg,rows,L,pw,T,ph,Wd,html){const n=rows.length,vl=mke('line',{y1:T,y2:T+ph,stroke:'var(--mu)','stroke-dasharray':'3 3',visibility:'hidden'});svg.appendChild(vl);const ov=mke('rect',{x:L,y:T,width:pw,height:ph,fill:'transparent'});svg.appendChild(ov);
+ const mv=e=>{const b=svg.getBoundingClientRect(),px=(e.clientX-b.left)/b.width*Wd,i=Math.max(0,Math.min(n-1,Math.floor((px-L)/pw*n))),x=L+(i+.5)*pw/n;vl.setAttribute('x1',x);vl.setAttribute('x2',x);vl.setAttribute('visibility','visible');tipShow(e,html(i))};
+ ov.addEventListener('pointermove',mv);ov.addEventListener('pointerdown',mv);ov.addEventListener('pointerleave',()=>{vl.setAttribute('visibility','hidden');tipHide()})}
+function draw(){const v=view();nums(v);c1(v);c2(v)}
+function setW(w){W=w;try{localStorage.setItem('hp-bw',W)}catch(e){}$('hbw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.w===W));ALLR=rowsW();
+ if(!ALLR.length){RG.a=RG.b=null;draw();$('hbz').innerHTML='';return}
+ const n=ALLR.length;RG.b=n-1;RG.a=Math.max(0,n-63);draw();if(n>=10)zbrush('hbz',ALLR.map(r=>r[0]),ALLR.map(r=>r[2+W]-r[6+W]),RG,draw);else $('hbz').innerHTML=''}
+$('hbw').querySelectorAll('button').forEach(b=>b.onclick=()=>setW(+b.dataset.w));
+setW(W);let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{draw();if(ALLR.length>=10)zbrush('hbz',ALLR.map(r=>r[0]),ALLR.map(r=>r[2+W]-r[6+W]),RG,draw)},200)})})();
 </script>
 </body></html>
