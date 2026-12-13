@@ -85,7 +85,7 @@ tb0.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorag
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 if(typeof SI==='undefined'){document.querySelector('main').insertAdjacentHTML('beforeend','<p class="card">尚無族群指數資料（sector-index.js）。</p>')}else{
 const D=SI.dates,N=D.length,G=SI.g;let names=Object.keys(G);
-const PAL=['#3b5bfd','#e8730c','#0a8f8a','#c026d3','#d92d45','#8a6d00','#6b7280','#0e9fc4','#7c3aed','#16a34a','#be185d','#0369a1','#ca8a04','#475569','#9333ea','#0f766e','#b45309','#65a30d'],MAXS=12,mx=()=>typ==='大類'?18:12;
+const PAL=['#3b5bfd','#92400e','#e8730c','#0a8f8a','#c026d3','#d92d45','#8a6d00','#6b7280','#0e9fc4','#7c3aed','#16a34a','#be185d','#0369a1','#ca8a04','#475569','#9333ea','#0f766e','#b45309','#65a30d'],MAXS=12,mx=()=>typ==='大類'?19:12;
 const LBL={'大類':'類股','產業':'細產業','主題':'概念股','自訂':'自訂'};let CH=new Set(),EX=new Set(),mode='rel',rng=63,typ='大類',sortK='r20',sortD=-1,sel=[];
 const ret=(a,n)=>n>=a.length?null:(a[a.length-1]/a[a.length-1-n]-1)*100;
 const met=k=>{const g=G[k],o={};[[ 'r1',1],['r5',5],['r20',20],['r60',60]].forEach(([f,n])=>{o[f]=ret(g.x,n);const t=ret(SI.tw,n);o['e'+f.slice(1)]=o[f]==null?null:o[f]-t});return o};
@@ -102,7 +102,7 @@ if(PX.dates.length!==N)return false;const rr=(c,n)=>{const a=C[c],l=a.length;ret
 async function applyCustom(){const o=loadC(),ks=Object.keys(o);names=names.filter(k=>G[k]&&G[k].t!=='自訂'||o[k]);if(ks.length){await getPX();ks.forEach(k=>build(k,o[k]))}
 sel=sel.filter(k=>G[k]);$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
 $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();delete c[b.dataset.k];saveC(c);delete G[b.dataset.k];delete M[b.dataset.k];names=names.filter(x=>x!==b.dataset.k);sel=sel.filter(x=>x!==b.dataset.k);applyCustom()});draw();rows()}
-sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,18);
+sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,19);
 const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
 const fmt=v=>v==null?'—':(v>0?'+':'')+v.toFixed(1);const cl=v=>v==null?'':v>0?'u':v<0?'d':'';
 function draw(){const svg=$('c');svg.textContent='';const cwW=$('cw').clientWidth||720,PH=cwW<560,W=PH?Math.round(cwW):720,H=PH?Math.round(cwW*.8):300,L=PH?36:44,Rr=PH?6:12,T=PH?16:10,B=PH?26:24,FS=PH?12.5:11,FB=PH?13.5:11.5;svg.setAttribute('viewBox','0 0 '+W+' '+H);let n=Math.min(rng,N-1);const s0=N-1-n;
