@@ -323,11 +323,13 @@ a.hxv:hover{border-color:var(--ac)}
 .t1p{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 25%,transparent),var(--alt),color-mix(in srgb,var(--up) 25%,transparent))}.t1p i{position:absolute;top:-2px;width:8px;height:12px;border-radius:3px}.t1y{text-align:right;font-size:12px;color:var(--mu);font-family:var(--mono)}
 .t1m{margin-top:10px;width:100%;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--alt);color:var(--ac);cursor:pointer;font-size:13px}
 @media(max-width:760px){.t1x{padding:14px 14px}.t1h,.t1r{grid-template-columns:30px minmax(0,1fr) 52px 44px 46px;gap:6px}.t1h span:nth-child(4),.t1h span:nth-child(7),.t1y,.t1r .t1v{display:none}.t1n{gap:4px;white-space:nowrap;overflow:hidden}.t1a{flex:0 1 auto;min-width:0;display:flex;align-items:center;overflow:hidden}.t1a b{overflow:hidden;text-overflow:ellipsis;min-width:0}.t1a em{flex:none;margin-left:4px!important;padding:0 4px!important}.t1g{width:auto!important;flex:none;flex-wrap:nowrap}.t1g i{white-space:nowrap!important;padding:0 4px!important}.t1x .lg{display:none}.t1x .sh{display:inline}.t1n small{display:none}}
+.nmw{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin:14px 0}.nmw h3{margin:0 0 2px;font-size:16px}.nmw h3 a{font-size:12.5px;font-weight:400;color:var(--ac);text-decoration:none;margin-left:8px}.nmw .ns{color:var(--mu);font-size:12.5px;margin-bottom:4px}.nmw .nr{display:grid;grid-template-columns:20px 1fr auto;gap:1px 8px;padding:7px 0;border-top:1px solid var(--ln);text-decoration:none;color:var(--tx)}.nmw .nst{color:#e8a400;font-size:17px;line-height:1.2}.nmw .nn{font-weight:700}.nmw .nn small{font-weight:400;color:var(--mu);margin-left:6px;font-size:12px}.nmw .nh{grid-column:2/-1;font-size:12.5px;color:var(--mu)}.nmw .nh b{color:var(--tx);font-weight:600}.nmw .ng{font-size:13px;white-space:nowrap}.nmw .brew{margin-top:6px;font-size:13px;color:var(--mu);line-height:1.9}.nmw .brew span{margin-right:10px;white-space:nowrap}.nmw .none{color:var(--mu);font-size:13.5px;padding:4px 0}
 </style></head><body><div class="w">
 <div class="top"><h1>戰情室</h1><a class="bk" href="index.html">← 回首頁</a><button id="th" type="button">深色</button></div>
 <div id="gn"></div>
 <p class="lvtip">下單前先看這裡：大盤氛圍、別搶反彈／別追高提醒。交易日 9:00～13:30 每 90 秒更新。</p>
 <div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
+<section class="nmw" id="nmw" hidden></section>
 <footer>觀訊閣・克拉拉 記</footer></div>
 <script>(function(){const R=document.documentElement,btn=document.getElementById('th'),dark=()=>R.dataset.theme==='dark';function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
 <script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
@@ -566,6 +568,15 @@ if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
 function loop(){clearTimeout(timer);if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt()?90e3:600e3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU)clearTimeout(timer)}else loop()});
 loop()})();
+</script>
+<script>
+/* ---- 新主流浮現（盤後資料，來自 home-digest.js 的 HD.nm；同族群指數頁） ---- */
+(function(){const H=window.HD,X=H&&H.nm,box=document.getElementById('nmw');if(!X||!box)return;const sk=k=>k.split('（')[0];
+let h='<h3>新主流浮現 <small style="font-weight:400;color:var(--mu);font-size:12.5px">盤後 '+X.d.slice(5).replace('-','/')+'</small><a href="sector.html">族群指數 →</a></h3><div class="ns">創一年新高家數＋近 20 日漲幅同時排前 3、前 60 天沒亮過的族群（近 20 日）。是提醒，不是買點。</div>';
+if(!X.big.length)h+='<div class="none">近 20 個交易日沒有新主流浮現。</div>';
+X.big.forEach(o=>{h+='<a class="nr" href="sector.html"><span class="nst">★</span><span class="nn">'+sk(o.k)+'<small>'+o.t+'・'+o.d.slice(5).replace('-','/')+(o.now?'・今天仍亮':'')+'</small></span><span class="ng">'+(o.g==null?'':'之後 <b style="color:var(--'+(o.g>=0?'up':'dn')+')">'+(o.g>0?'+':'')+o.g.toFixed(1)+'%</b>')+'</span><span class="nh">創一年新高：<b>'+(o.who.join('、')||'—')+(o.n>o.who.length?' 等 '+o.n+' 檔':'')+'</b></span></a>'});
+if(X.brew.length)h+='<div class="brew"><b style="color:var(--tx)">醞釀中</b>（只有創高）：'+X.brew.map(o=>'<span>○ '+sk(o.k)+'<small>（'+o.t+'）'+o.who.join('、')+'</small></span>').join('')+'</div>';
+box.innerHTML=h;box.hidden=false})();
 </script>
 <script src="gnav.js"></script>
 <script src="site-footer.js" defer></script>
