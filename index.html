@@ -632,7 +632,8 @@ async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  if(!PV&&qd&&qd!==tpe().d.replace(/-/g,'')){box.hidden=true;return}
  render({px,chg,val,hi,lo,tw,t:tm?tm.slice(0,5):''})}
-function render(D){const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
+function NWS(){try{return localStorage.getItem('lv-nhw')||'60'}catch(e){return '60'}}
+function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
  Object.entries(LM.g).forEach(([k,v])=>{const cs=v[1].map(i=>LC[i]),rs=cs.map(x=>D.chg[x]).filter(x=>x!=null).map(x=>Math.max(-11,Math.min(11,x)));if(!rs.length)return;const gv=cs.reduce((a,x)=>a+(D.val[x]||0),0),sh=TV?gv/TV*100:null;
   G[k]={t:v[0],cs:cs,r:rs.reduce((a,b)=>a+b,0)/rs.length,up:rs.filter(x=>x>0).length/rs.length,e20:v[2],sh:sh,b:v[3],dp:sh!=null&&v[3]!=null?sh-v[3]:null,v:gv}});
  const big=Object.keys(G).filter(k=>G[k].t==='大').sort((a,b)=>G[b].r-G[a].r),th=Object.keys(G).filter(k=>G[k].t==='主').sort((a,b)=>G[b].r-G[a].r);
@@ -668,24 +669,32 @@ function render(D){const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.
   +((fin.length||fout.length)?'<ol class="t3">'+fin.map(k=>li(k,1)).join('')+fout.map(k=>li(k,0)).join('')+'</ol>':'')
   +''+HPB+'<p class="lvm">成交佔比＝族群成交值占全市場的比例，和'+BN+'比較；比例拉高＝資金往這裡集中。高價股收強／收弱：盤中看現價在今天高低區間的上半段或下半段（收盤後的高價股頁改用收盤價對均價）。</p></div>';
 
- /* 一年新高家數：近 20 日 + 盤中，短期趨勢 */
- let NHB='';if(LM.nh&&LM.nh.length>=10){const H=LM.nh.map(z=>z[1]),Lw=LM.nh.map(z=>z[2]),av=a=>a.reduce((x,y)=>x+y,0)/a.length,a5=av(H.slice(-5)),a20=av(H),p5=av(H.slice(-10,-5));
-  let tr;if(nh>=Math.max(20,a20*2))tr='<b class="u">明顯擴張</b>：盤中創高家數是近 20 日平均的 '+(nh/Math.max(a20,1)).toFixed(1)+' 倍，買盤擴散到更多股票';
-  else if(nh>=a5*1.3&&nh>=10)tr='<b class="u">增加中</b>：比近 5 日平均多';
-  else if(nh<=a5*.6)tr='<b class="d">萎縮</b>：比近 5 日平均少，強勢股變少';
-  else tr='和近 5 日差不多';
-  const slope=a5>p5*1.2?'近 5 日平均（'+a5.toFixed(0)+'）高於前 5 日（'+p5.toFixed(0)+'），短期趨勢<b class="u">向上</b>':a5<p5*.8?'近 5 日平均（'+a5.toFixed(0)+'）低於前 5 日（'+p5.toFixed(0)+'），短期趨勢<b class="d">向下</b>':'近 5 日與前 5 日平均差不多（'+a5.toFixed(0)+' vs '+p5.toFixed(0)+'），短期趨勢持平';
-  const all=H.concat([nh]),mxh=Math.max(5,...all),Wb=230,Hb=46,bw=Wb/all.length;
-  const svg='<svg viewBox="0 0 '+Wb+' '+(Hb+12)+'" style="width:100%;height:auto;display:block">'+all.map((v,i)=>{const h=Math.max(1,v/mxh*Hb),lv=i===all.length-1;return '<rect x="'+(i*bw+1).toFixed(1)+'" y="'+(Hb-h).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(lv?'var(--ac2)':'color-mix(in srgb,var(--up) 45%,transparent)')+'"><title>'+(lv?'盤中':LM.nh[i][0].slice(5))+'：'+v+' 家</title></rect>'}).join('')+'<text x="0" y="'+(Hb+11)+'" font-size="9" fill="var(--mu)">'+LM.nh[0][0].slice(5).replace('-','/')+'</text><text x="'+Wb+'" y="'+(Hb+11)+'" font-size="9" fill="var(--ac2)" text-anchor="end" font-weight="700">盤中</text></svg>';
-  NHB='<div><h4>一年新高家數　<span style="color:var(--tx);font-size:15px">'+nh+'</span> 家<small style="color:var(--mu);font-weight:400">　新低 '+nl+' 家</small></h4>'+svg+'<p class="lvm" style="margin:6px 0 0">'+tr+'。'+slope+'。</p></div>'}
+ /* 新高／新低家數：可切 1 個月／3 個月／1 年（空頭時一年新高太少、多頭時要盯新低）；近 20 日 + 盤中 */
+ let NHB='';const WN={'20':'1 個月','60':'3 個月','250':'1 年'};let NW=NWS();if(!WN[NW])NW='60';
+ const TH=NW==='250'?{h:LM.y,l:LM.l||[],hs:LM.nh}:{h:LM['h'+NW]||[],l:LM['l'+NW]||[],hs:(LM.nhw||{})[NW]};
+ let wh=0,wl=0;LC.forEach((x,i)=>{if(XO.has(i))return;const v=D.px[x];if(!v)return;if(TH.h[i]!=null&&v>=TH.h[i])wh++;else if(TH.l[i]!=null&&v<=TH.l[i])wl++});
+ WHL={n:WN[NW],h:wh,l:wl};
+ if(TH.hs&&TH.hs.length>=10){const H=TH.hs.map(z=>z[1]||0),Lw=TH.hs.map(z=>z[2]||0),av=a=>a.reduce((x,y)=>x+y,0)/a.length,h5=av(H.slice(-5)),l5=av(Lw.slice(-5)),lp5=av(Lw.slice(-10,-5)),hp5=av(H.slice(-10,-5));
+  const chg=(v,a)=>v>=a*1.3&&v>=10?'增加':v<=a*.7?'減少':'持平';
+  let tr;if(wl>=Math.max(wh*2,30)&&wl>=l5*1.3)tr='<b class="d">新低擴散</b>：新低比近 5 日平均多，賣壓還在擴大';
+  else if(wl>=Math.max(wh*2,30))tr='<b class="d">新低多於新高</b>，但沒有比近 5 日更多，賣壓沒有再擴大';
+  else if(wh>=Math.max(wl*2,30)&&wh>=h5*1.3)tr='<b class="u">新高擴散</b>：新高比近 5 日平均多，買盤擴散到更多股票';
+  else if(wh>=Math.max(wl*2,30))tr='<b class="u">新高多於新低</b>，買盤占上風';
+  else tr='新高、新低差不多，多空拉鋸';
+  tr+='（新高'+chg(wh,h5)+'、新低'+chg(wl,l5)+'，跟近 5 日平均比）';
+  const slope=l5>lp5*1.2&&l5>=20?'近 5 日新低平均（'+l5.toFixed(0)+'）高於前 5 日（'+lp5.toFixed(0)+'），<b class="d">轉弱的股票變多</b>':l5<lp5*.8&&lp5>=20?'近 5 日新低平均（'+l5.toFixed(0)+'）低於前 5 日（'+lp5.toFixed(0)+'），<b class="u">賣壓在收斂</b>':h5>hp5*1.2&&h5>=20?'近 5 日新高平均（'+h5.toFixed(0)+'）高於前 5 日（'+hp5.toFixed(0)+'），<b class="u">強勢股變多</b>':'近 5 日和前 5 日差不多';
+  const AH=H.concat([wh]),AL=Lw.concat([wl]),mxv=Math.max(5,...AH,...AL),Wb=230,Hh=30,bw=Wb/AH.length;
+  const svg='<svg viewBox="0 0 '+Wb+' '+(Hh*2+14)+'" style="width:100%;height:auto;display:block"><line x1="0" x2="'+Wb+'" y1="'+Hh+'" y2="'+Hh+'" stroke="var(--ln)"/>'+AH.map((v,i)=>{const lv=i===AH.length-1,hh=Math.max(.5,v/mxv*Hh),hl=Math.max(.5,AL[i]/mxv*Hh),dd=lv?'盤中':TH.hs[i][0].slice(5);return '<g><title>'+dd+'：新高 '+v+'・新低 '+AL[i]+'</title><rect x="'+(i*bw+1).toFixed(1)+'" y="'+(Hh-hh).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+hh.toFixed(1)+'" rx="1" fill="'+(lv?'var(--up)':'color-mix(in srgb,var(--up) 40%,transparent)')+'"/><rect x="'+(i*bw+1).toFixed(1)+'" y="'+Hh+'" width="'+(bw-2).toFixed(1)+'" height="'+hl.toFixed(1)+'" rx="1" fill="'+(lv?'var(--dn)':'color-mix(in srgb,var(--dn) 40%,transparent)')+'"/>'+(lv?'<rect x="'+(i*bw).toFixed(1)+'" y="0" width="'+bw.toFixed(1)+'" height="'+(Hh*2)+'" fill="none" stroke="var(--ac2)" stroke-width="1" rx="2"/>':'')+'</g>'}).join('')+'<text x="0" y="'+(Hh*2+12)+'" font-size="9" fill="var(--mu)">'+TH.hs[0][0].slice(5).replace('-','/')+'</text><text x="'+Wb+'" y="'+(Hh*2+12)+'" font-size="9" fill="var(--ac2)" text-anchor="end" font-weight="700">盤中</text></svg>';
+  const chip=w=>'<button type="button" class="lvnw" data-w="'+w+'" style="font-size:11.5px;padding:1px 8px;border-radius:999px;border:1px solid '+(w===NW?'var(--ac2)':'var(--ln)')+';background:'+(w===NW?'var(--ac2)':'transparent')+';color:'+(w===NW?'#fff':'var(--mu)')+';cursor:pointer;margin-left:4px">'+WN[w]+'</button>';
+  NHB='<div><h4 style="display:flex;flex-wrap:wrap;align-items:center;gap:4px 0">新高／新低家數<span style="margin-left:auto">'+['20','60','250'].map(chip).join('')+'</span></h4><div style="font-size:13px;margin:-2px 0 4px">'+WN[NW]+'新高 <b class="u" style="font-size:16px">'+wh+'</b> 家　新低 <b class="d" style="font-size:16px">'+wl+'</b> 家</div>'+svg+'<p class="lvm" style="margin:6px 0 0">'+tr+'。'+slope+'。</p></div>'}
  const mx=Math.max(1,...big.map(k=>Math.abs(G[k].rel)),...th.slice(0,3).map(k=>Math.abs(G[k].rel)));
  const arw=p=>p==null?'':p>=.6?'<i class="ar u" title="守在今天高檔">↗</i>':p<=.4?'<i class="ar d" title="從高點被賣下來">↘</i>':'<i class="ar z" title="在今天高低區間中間">→</i>';
  const bar=(k)=>{const g=G[k],v=g.rel;return '<div class="hb hb2"><span title="'+sn(k)+' 盤中 '+f(g.r)+'%">'+sn(k)+'<small>'+f(g.r)+'%</small></span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+f(v)+'</b><em title="成分股中贏過加權的檔數">'+g.bt+'／'+g.bn+'</em>'+arw(g.ps)+'</div>'};
  let R='<div class="hr">'+NHB+'<div><h4>類股 最強／最弱<small style="color:var(--mu);font-weight:400">　贏大盤點數・贏大盤檔數・方向</small></h4><div class="heat">'+big.slice(0,3).map(bar).join('')+big.slice(-3).map(bar).join('')+'</div></div><div><h4>概念股 最強</h4><div class="heat">'+th.slice(0,3).map(bar).join('')+'</div></div></div>';
  let E='<div class="evx"><h4>盤中異動<small>贏加權 2 個百分點以上、六成以上成分股在漲・點了看族群指數</small></h4><div class="evc">'+(alr.length?alr.slice(0,10).map(k=>'<a class="evn" href="sector.html">'+sn(k)+'<i class="u">'+f(G[k].r)+'%</i>'+(AT[k]?'<i>'+AT[k].t+' 起</i>':'')+'</a>').join(''):'<span class="evh">目前沒有族群符合條件</span>')+'</div></div>';
- let F='<div class="lvf"><span>'+(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>｜':'')+'上漲 '+nu.toLocaleString()+'・下跌 '+nd.toLocaleString()+' 家｜一年新高 '+nh+'・新低 '+nl+' 家｜成交 '+Math.round(TV).toLocaleString()+' 億｜報價 '+Object.keys(D.px).length.toLocaleString()+'／'+LC.length.toLocaleString()+' 檔</span><span>'+(inMkt()?'每 90 秒更新':'今日收盤數字')+'</span><a href="sector.html">族群指數 →</a></div>';
+ let F='<div class="lvf"><span>'+(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>｜':'')+'上漲 '+nu.toLocaleString()+'・下跌 '+nd.toLocaleString()+' 家｜'+(WHL?WHL.n+'新高 '+WHL.h+'・新低 '+WHL.l:'一年新高 '+nh+'・新低 '+nl)+' 家｜成交 '+Math.round(TV).toLocaleString()+' 億｜報價 '+Object.keys(D.px).length.toLocaleString()+'／'+LC.length.toLocaleString()+' 檔</span><span>'+(inMkt()?'每 90 秒更新':'今日收盤數字')+'</span><a href="sector.html">族群指數 →</a></div>';
  const tx=h=>h.replace(/<[^>]+>/g,'').replace(/\+([\d.]+)%/g,'漲 $1%').replace(/-([\d.]+)%/g,'跌 $1%').replace(/→/g,'到').replace(/（/g,'，').replace(/）/g,'，').replace(/，([、。；])/g,'$1');
- const nhs=LM.nh&&LM.nh.length?'一年新高 '+nh+' 家，新低 '+nl+' 家。':'';
+ const nhs=WHL?WHL.n.replace(/ /g,'')+'新高 '+WHL.h+' 家，新低 '+WHL.l+' 家。':'';
  SPT=tx('盤中焦點，'+hh+'。'+(D.tw!=null?'加權指數 '+f(D.tw,2)+'%。':'')+sm+fin.map(k=>sn(k)+'成交佔比從 '+p2(G[k].b)+' 拉高到 '+p2(G[k].sh)+'。').join('')+nhs+HPS+(alr.length?'盤中異動族群：'+alr.slice(0,5).map(sn).join('、')+'。':''));
  const VP=document.getElementById('lvvp');box.innerHTML='<div class="hero">'+L+R+E+F+'</div>';box.hidden=false;if(VP){const h=box.querySelector('h2');if(h)h.after(VP)}
  /* 自動播報：盤中才念；新出現的盤中異動族群馬上念，其餘照設定的間隔念完整摘要 */
@@ -693,7 +702,7 @@ function render(D){const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.
  if(AU&&UNL&&inMkt()&&!SP){if(Date.now()-LAST>=AU*60e3){LAST=Date.now();say(SPT)}else if(nw.length&&FIRST)say('新的盤中異動：'+nw.map(sn).join('、')+'，贏加權兩個百分點以上。')}
  FIRST=true}
 /* 語音播放：用瀏覽器內建語音（免費、不連外），優先選台灣中文語音 */
-let SP=false,SPT='',UNL=false,LAST=0,FIRST=false;const SEEN=new Set();let AU=0;try{AU=+localStorage.getItem('lv-auto')||0}catch(e){}const SS=window.speechSynthesis;
+let WHL=null,LASTD=null,SP=false,SPT='',UNL=false,LAST=0,FIRST=false;const SEEN=new Set();let AU=0;try{AU=+localStorage.getItem('lv-auto')||0}catch(e){}const SS=window.speechSynthesis;
 /* 依音質排序：Edge 的自然語音（曉臻／曉雨，免費）> Google 國語 > iPhone／Mac 的增強版、高音質語音 > 其他 */
 function vrank(v){const n=v.name,tw=/zh[-_]TW/i.test(v.lang);let r=0;if(/Natural|Online/i.test(n))r+=100;if(/Google/i.test(n))r+=60;if(/Premium|Enhanced|增強|高音質|優化/i.test(n))r+=50;if(tw)r+=20;else if(/zh[-_]HK/i.test(v.lang))r-=30;if(/HsiaoChen|HsiaoYu|曉臻|曉雨|Meijia|美佳/i.test(n))r+=5;return r}
 function zv(){return SS?SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)).sort((a,b)=>vrank(b)-vrank(a)):[]}
@@ -706,6 +715,7 @@ box.addEventListener('click',e=>{const b=e.target.closest('.lvsp');if(!b)return;
  UNL=true;LAST=Date.now();say(SPT)});
 function say(T){if(!SS||!T)return;SS.cancel();const parts=T.split(/(?<=[。；])/).filter(x=>x.trim()),v=voice();SP=true;setBtn();
  parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'zh-TW';if(v)try{u.voice=v}catch(x){};u.vn=v&&v.name;u.rate=rate();if(i===parts.length-1)u.onend=u.onerror=()=>{SP=false;setBtn()};SS.speak(u)})}
+box.addEventListener('click',e=>{const b=e.target.closest('.lvnw');if(!b)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('lv-nhw',b.dataset.w)}catch(x){}if(LASTD)render(LASTD)});
 /* 換聲音面板：列出這台裝置有的中文語音，可試聽 */
 box.addEventListener('click',e=>{const b=e.target.closest('.lvvs');if(!b)return;e.preventDefault();e.stopPropagation();let pn=document.getElementById('lvvp');if(pn){pn.remove();return}
  const vs=zv(),cur=voice();pn=document.createElement('div');pn.id='lvvp';pn.style.cssText='margin:10px 0 4px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--alt);font-size:14px;line-height:1.6';
