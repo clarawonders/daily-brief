@@ -344,7 +344,7 @@ function pgUI(){const P=PGS();if(PI>=P.length)PI=0;const t=P[PI];$('pgt').innerH
  if(t==='主題'){const ps=[...new Set(names.filter(k=>G[k].t==='主題'&&G[k].p).map(k=>G[k].p))].sort((a,b)=>kidsP(b).length-kidsP(a).length);
   f.innerHTML='<option value="">全部概念股</option>'+ps.map(p=>OPT(p,p.split('（')[0]+' 底下（'+kidsP(p).length+'）',PF)).join('');
   b2.innerHTML=OPT('mix','挑選：綜合最強',RB)+OPT('e1','挑選：今日最強',RB)+OPT('e5','挑選：5 日最強',RB)+OPT('e20','挑選：20 日最強',RB)}
- else if(t==='大類'){f.innerHTML='<option value="">看某類股的成分股…</option>'+names.filter(k=>G[k].t==='大類').map(k=>OPT(k,sn(k),'')).join('');
+ else if(t==='大類'){f.innerHTML='<option value="">看某類股底下的概念股…</option>'+names.filter(k=>G[k].t==='大類'&&kidsP(k).length).sort((a,b)=>kidsP(b).length-kidsP(a).length).map(k=>OPT(k,sn(k)+'（'+kidsP(k).length+' 個概念股）','')).join('');
   b2.innerHTML=OPT('all','挑選：全部 19 個',RBB)+OPT('mix','挑選：綜合最強',RBB)+OPT('e1','挑選：今日最強',RBB)+OPT('e5','挑選：5 日最強',RBB)+OPT('e20','挑選：20 日最強',RBB)}
  else if(t==='成分'){const og=(ty,lb)=>'<optgroup label="'+lb+'">'+names.filter(k=>G[k].t===ty).map(k=>OPT(k,sn(k)+'（'+G[k].n+'）',CG)).join('')+'</optgroup>';
   f.innerHTML=og('大類','類股')+og('主題','概念股')+(names.some(k=>G[k].t==='自訂')?og('自訂','自訂'):'');
@@ -357,7 +357,7 @@ function goPage(i,dir){const P=PGS();if(i<0||i>=P.length)return;$('ro').hidden=t
  try{localStorage.setItem('sector-pg',t)}catch(e){}
  pgUI();draw();rows();if(t==='成分')enterStocks();
  if(dir){const c=$('c');c.classList.remove('sw','swr');void c.getBoundingClientRect();c.classList.add(dir>0?'sw':'swr')}}
-$('pgf').onchange=()=>{const t=PGS()[PI],v=$('pgf').value;if(t==='主題'){PF=v;sel=SELS['主題']=defSel('主題');draw();rows()}else if(t==='大類'){if(v)setCG(v)}else if(t==='成分'){CG=v;try{localStorage.setItem('sector-cg',v)}catch(e){}enterStocks()}};
+$('pgf').onchange=()=>{const t=PGS()[PI],v=$('pgf').value;if(t==='主題'){PF=v;sel=SELS['主題']=defSel('主題');draw();rows()}else if(t==='大類'){if(v){PF=v;SELS['主題']=null;goPage(PGS().indexOf('主題'),1)}}else if(t==='成分'){CG=v;try{localStorage.setItem('sector-cg',v)}catch(e){}enterStocks()}};
 $('pgb2').onchange=()=>{const t=PGS()[PI],v=$('pgb2').value;try{if(t==='主題'){RB=v;localStorage.setItem('sector-rb',v)}else if(t==='大類'){RBB=v;localStorage.setItem('sector-rbb',v)}else if(t==='成分'){RBS=v;localStorage.setItem('sector-rbs',v)}}catch(e){}
  if(t==='成分'){enterStocks();return}sel=SELS[t]=defSel(t);pgUI();draw();rows()};
 $('pgl').onclick=()=>goPage(PI-1,-1);$('pgr').onclick=()=>goPage(PI+1,1);
