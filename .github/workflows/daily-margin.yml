@@ -29,10 +29,20 @@ jobs:
         if: always()
         continue-on-error: true
         run: python scripts/stock_chips.py --margin
-      - name: 首頁盤後精華跟著更新（失敗不影響）
+      - name: 再核對一次個股外資投信（萬一 16:30 那次官方延遲公布，這裡補上；失敗不影響）
         if: always()
         continue-on-error: true
-        run: python scripts/digest.py
+        run: |
+          python scripts/chips.py
+          python scripts/stock_chips.py
+          python scripts/update_highprice.py
+          python scripts/screener.py
+      - name: 首頁盤後整理補上融資數字（21:30／22:30；失敗不影響）
+        if: always()
+        continue-on-error: true
+        run: |
+          python scripts/events.py
+          python scripts/digest.py
       - name: 有變動才提交
         if: always()
         run: |
@@ -40,5 +50,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add margin-data.js data/margin-history.json || true
           git add chips-data.js chips data/margin-stock.json || true
+          git add data/chip-history.json hp-data.js data/hp-chips-hist.json screener-data.js || true
+          git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新大盤融資" && git pull --rebase -X theirs && git push)

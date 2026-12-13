@@ -1,7 +1,7 @@
 name: 大盤籌碼自動更新
 on:
   schedule:
-    - cron: "30 10 * * 1-5"      # 台北時間 18:30（週一到週五）；休市日抓不到資料會自動略過
+    - cron: "30 8 * * 1-5"       # 台北時間 16:30（週一到週五）；大盤法人金額下午 3 點就公布。休市日抓不到資料會自動略過
     - cron: "30 12 * * 1-5"      # 台北時間 20:30：補抓，期交所有些資料公布較晚
   workflow_dispatch:
     inputs:
@@ -31,7 +31,7 @@ jobs:
         env:
           BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
         run: python scripts/update_oi_total.py
-      - name: 首頁盤後精華跟著更新（失敗不影響）
+      - name: 首頁盤後整理跟著補上大盤法人、期貨數字（失敗不影響）
         if: always()
         continue-on-error: true
         run: python scripts/digest.py

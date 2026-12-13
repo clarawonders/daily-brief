@@ -1,7 +1,7 @@
 name: 每日更新成交值與成交量
 on:
   schedule:
-    - cron: "40 8 * * 1-5"      # 台北時間 16:40（週一到週五），收盤資料公布後
+    - cron: "30 8 * * 1-5"      # 台北時間 16:30（週一到週五）：族群指數、高價股、個股籌碼、綜合選股等。GitHub 排程常延遲 1 小時以上
   workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
 permissions:
   contents: write
@@ -47,7 +47,7 @@ jobs:
       - name: 今日指標性事件（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/events.py
-      - name: 首頁盤後精華（失敗不影響其他更新）
+      - name: 首頁盤後整理（16:30 先出一版，21:30 融資出來後再補；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/digest.py
       - name: 有變動才提交
@@ -64,6 +64,6 @@ jobs:
           git add hp-data.js data/hp-chips-hist.json || true
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
-          git add home-digest.js digest || true
           git add data/events.json data/tv-history.json || true
+          git add home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)

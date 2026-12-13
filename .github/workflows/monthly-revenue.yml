@@ -1,7 +1,7 @@
 name: 每月營收自動更新
 on:
   schedule:
-    - cron: "0 12 * * 1-5"      # 台北時間 20:00（週一到週五）。每月 10 號前後公布期間，名單會一天比一天完整
+    - cron: "30 12 * * 1-5"     # 台北時間 20:30（週一到週五）。每月 10 號前後公布期間，名單會一天比一天完整
   workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
 permissions:
   contents: write
@@ -15,15 +15,13 @@ jobs:
           python-version: "3.12"
       - run: pip install requests pandas
       - run: python scripts/update_revenue.py
-      - name: 綜合選股＋首頁盤後精華跟著更新營收（失敗不影響）
+      - name: 綜合選股跟著更新營收（失敗不影響）
         continue-on-error: true
-        run: |
-          python scripts/screener.py
-          python scripts/digest.py
+        run: python scripts/screener.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/history.json data/first_seen.json revenue-data.js revenue-all.js
-          git add screener-data.js home-digest.js digest || true
+          git add screener-data.js || true
           git diff --cached --quiet || (git commit -m "更新月營收" && git pull --rebase -X theirs && git push)
