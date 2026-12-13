@@ -241,13 +241,31 @@ try:
     def _r(a, n):
         return (a[-1] / a[-1 - n] - 1) * 100 if len(a) > n and a[-1] and a[-1 - n] else None
     _tw20 = _r(res["tw"], 20)
-    LM = {"d": dates[-1], "c": ",".join(LVC), "y": res["lv"]["y"], "x": res["lv"]["x"], "g": {}}
+    _hd = sorted(H)[-20:]
+    LM = {"d": dates[-1], "c": ",".join(LVC), "y": res["lv"]["y"], "x": res["lv"]["x"], "g": {}, "sn": len(_hd)}
+    # 一年新低門檻（前 249 日最低收盤）與近 20 日「創一年新高／新低家數」歷史，給首頁看新高家數短期趨勢
+    def _lo(a):
+        w = [x for x in a[-249:] if x]
+        return min(w) if len(w) >= 199 else None
+    LM["l"] = [_lo(C[c]) for c in LVC]
+    def _is_lo(a, t):
+        v = a[t]
+        if not v: return False
+        w = [x for x in a[max(0, t - 249):t + 1] if x]
+        return len(w) >= 200 and v <= min(w)
+    _H = []
+    for t in range(NT - 20, NT):
+        _H.append([dates[t], sum(1 for c in UNIV if is_hi(C[c], t, 250, 200)), sum(1 for c in UNIV if _is_lo(C[c], t))])
+    LM["nh"] = _H
+    def _share(k):
+        v = [H[d][k] / H[d]["_t"] * 100 for d in _hd if H[d].get(k) is not None and H[d].get("_t")]
+        return round(sum(v) / len(v), 3) if v else None
     for k, g in res["g"].items():
         if g["t"] not in ("大類", "主題"):
             continue
         idx = [_ix[z[0]] for z in g["m"] if z[0] in _ix]
         e20 = _r(g["x"], 20)
-        LM["g"][k] = [g["t"][0], idx, None if e20 is None or _tw20 is None else round(e20 - _tw20, 1)]
+        LM["g"][k] = [g["t"][0], idx, None if e20 is None or _tw20 is None else round(e20 - _tw20, 1), _share(k)]
     open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
 except Exception as e:
     print("live-meta 失敗：", e)
