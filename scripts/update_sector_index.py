@@ -257,6 +257,25 @@ try:
     for t in range(NT - 20, NT):
         _H.append([dates[t], sum(1 for c in UNIV if is_hi(C[c], t, 250, 200)), sum(1 for c in UNIV if _is_lo(C[c], t))])
     LM["nh"] = _H
+    # 1 個月／3 個月新高新低門檻（跟大盤強弱頁同定義：收盤 ≥ 前 N 日最高、≤ 前 N 日最低，N=20／60）
+    def _hl(arr, n):
+        w = [x for x in arr[-n:] if x]
+        if len(w) < 0.7 * n or max(w) == min(w):
+            return None, None
+        return round(max(w), 2), round(min(w), 2)
+    for _n in (20, 60):
+        _p = [_hl(C[c], _n) for c in LVC]
+        LM[f"h{_n}"] = [x[0] for x in _p]
+        LM[f"l{_n}"] = [x[1] for x in _p]
+    # 近 20 日 1 個月／3 個月新高新低家數歷史（data/breadth.json）
+    try:
+        _B = json.load(open(f"{R}/data/breadth.json", encoding="utf8"))
+        _ci = {k: i for i, k in enumerate(_B["cols"])}
+        _rw = [r for r in _B["rows"] if r[_ci["新高3M"]] is not None][-20:]
+        LM["nhw"] = {"20": [[r[0], r[_ci["新高1M"]], r[_ci["新低1M"]]] for r in _rw],
+                     "60": [[r[0], r[_ci["新高3M"]], r[_ci["新低3M"]]] for r in _rw]}
+    except Exception as e:
+        print("live-meta 1M/3M 歷史略過：", e)
     def _share(k):
         v = [H[d][k] / H[d]["_t"] * 100 for d in _hd if H[d].get(k) is not None and H[d].get("_t")]
         return round(sum(v) / len(v), 3) if v else None
