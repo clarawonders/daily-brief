@@ -18,8 +18,8 @@ import json, os, sys, time, datetime as dt
 import requests
 
 HIST = os.environ.get("CHIP_HIST_FILE", "data/chip-history.json")
-KEEP = int(os.environ.get("CHIP_KEEP", "80"))
-BACKFILL = int(os.environ.get("CHIP_BACKFILL", "65"))
+KEEP = int(os.environ.get("CHIP_KEEP", "130"))      # 約半年（個股籌碼頁時間軸）
+BACKFILL = int(os.environ.get("CHIP_BACKFILL", "145"))  # 歷史不足時往回補幾個平日
 SLEEP = float(os.environ.get("CHIP_SLEEP", "1.2"))
 UA = {"User-Agent": "Mozilla/5.0"}
 
@@ -103,7 +103,7 @@ def weekdays_back(end, n):
 def main():
     hist = json.load(open(HIST, encoding="utf-8")) if os.path.exists(HIST) else {}
     today = dt.date.fromisoformat(os.environ["CHIP_DATE"]) if os.environ.get("CHIP_DATE") else dt.date.today()
-    want = weekdays_back(today, BACKFILL if len(hist) < 20 else 8)   # 有歷史就只補最近幾天
+    want = weekdays_back(today, BACKFILL if len(hist) < KEEP * 0.9 else 8)   # 歷史不足半年就往回補，夠了只補最近幾天
     offline = bool(os.environ.get("CHIP_TWSE_FILE"))
     added = 0
     for d in want:

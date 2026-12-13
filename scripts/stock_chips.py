@@ -105,9 +105,9 @@ def fetch_margin():
     H = load(MH, {})
     P = load(f"{R}/data/prices.json", {"dates": [], "off": []})
     off = set(P.get("off", []))
-    # 要抓的交易日：最近的價格日期（剛建檔時補最近 60 個交易日，之後只補最近 5 天缺的）
+    # 要抓的交易日：最近的價格日期（不足 KEEP_M 天時往回補，之後只補最近 5 天缺的）
     days = [x for x in P["dates"] if x not in off]
-    want = days[-60:] if len(H) < 40 else days[-5:]
+    want = days[-KEEP_M:] if len(H) < KEEP_M * 0.9 else days[-5:]   # 不足約半年就往回補
     today = dt.date.today().isoformat()
     if today not in days and dt.date.today().weekday() < 5 and today not in off:
         want.append(today)                     # 價格檔還沒更新到今天時，也試試今天
