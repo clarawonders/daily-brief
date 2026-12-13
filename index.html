@@ -305,6 +305,7 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .lvt{font:12px var(--mono);color:var(--mu);margin-left:auto}.lvx .lvf{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 24px 12px;font-size:12px;color:var(--mu);border-top:1px solid var(--ln)}.lvx .lvf a{color:var(--ac2);text-decoration:none;font-weight:700;margin-left:auto}
 .lvx .lvd{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ac2);margin-right:6px;animation:lvp 1.6s infinite}@keyframes lvp{50%{opacity:.25}}
 .lvx .evn{cursor:pointer}
+.lvx .lvm{font-size:12px;color:var(--mu);margin:8px 0 0;line-height:1.6}.lvx .lvf b.u{color:var(--up)}.lvx .lvf b.d{color:var(--dn)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -615,30 +616,47 @@ const LC=LM.c.split(','),XO=new Set(LM.x||[]),sn=k=>k.split('（')[0],f=(v,d=1)=
 let busy=false,timer=null;
 async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
  const q=[];LC.forEach(x=>{if(mk[x])q.push(mk[x]+'_'+x+'.tw');else{q.push('tse_'+x+'.tw');q.push('otc_'+x+'.tw')}});const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
- const px={},chg={};let tm='',okn=0,tw=null;
- const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100}if(m.t&&m.t>tm)tm=m.t})}catch(err){}};
+ const px={},chg={},val={};let tm='',okn=0,tw=null;
+ const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5}if(m.t&&m.t>tm)tm=m.t})}catch(err){}};
  for(let i=0;i<ch.length;i+=3){await Promise.all(ch.slice(i,i+3).map(one));await new Promise(r=>setTimeout(r,150))}
  try{const r=await fetch(w+'/?ex_ch=tse_t00.tw',{cache:'no-store'});const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y=parseFloat(m.y);if(z>0&&y>0)tw=(z/y-1)*100}}catch(e){}
  try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}busy=false;if(!okn){box.hidden=true;return}
- render({px,chg,tw,t:tm?tm.slice(0,5):''})}
-function render(D){const G={};Object.entries(LM.g).forEach(([k,v])=>{const rs=v[1].map(i=>D.chg[LC[i]]).filter(x=>x!=null).map(x=>Math.max(-11,Math.min(11,x)));if(rs.length)G[k]={t:v[0],r:rs.reduce((a,b)=>a+b,0)/rs.length,up:rs.filter(x=>x>0).length/rs.length,e20:v[2]}});
+ render({px,chg,val,tw,t:tm?tm.slice(0,5):''})}
+function render(D){let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
+ Object.entries(LM.g).forEach(([k,v])=>{const cs=v[1].map(i=>LC[i]),rs=cs.map(x=>D.chg[x]).filter(x=>x!=null).map(x=>Math.max(-11,Math.min(11,x)));if(!rs.length)return;const gv=cs.reduce((a,x)=>a+(D.val[x]||0),0),sh=TV?gv/TV*100:null;
+  G[k]={t:v[0],r:rs.reduce((a,b)=>a+b,0)/rs.length,up:rs.filter(x=>x>0).length/rs.length,e20:v[2],sh:sh,b:v[3],dp:sh!=null&&v[3]!=null?sh-v[3]:null,v:gv}});
  const big=Object.keys(G).filter(k=>G[k].t==='大').sort((a,b)=>G[b].r-G[a].r),th=Object.keys(G).filter(k=>G[k].t==='主').sort((a,b)=>G[b].r-G[a].r);
- let nh=0,nu=0,nd=0;LC.forEach((x,i)=>{if(XO.has(i))return;const v=D.px[x],ch=D.chg[x];if(ch!=null){if(ch>0)nu++;else if(ch<0)nd++}if(v&&LM.y[i]!=null&&v>=LM.y[i])nh++});
+ let nh=0,nl=0,nu=0,nd=0;LC.forEach((x,i)=>{if(XO.has(i))return;const v=D.px[x],ch=D.chg[x];if(ch!=null){if(ch>0)nu++;else if(ch<0)nd++}if(v&&LM.y[i]!=null&&v>=LM.y[i])nh++;else if(v&&LM.l&&LM.l[i]!=null&&v<=LM.l[i])nl++});
  const bm=D.tw!=null?D.tw:(big.length?big.reduce((a,k)=>a+G[k].r,0)/big.length:0);
  const alr=Object.keys(G).filter(k=>G[k].r-bm>=2&&G[k].up>=.6).sort((a,b)=>G[b].r-G[a].r);
  let AT={};try{const a=JSON.parse(localStorage.getItem('sector-alerts')||'{}');if(a.d===tpe().d)AT=a.k||{}}catch(e){}
+ /* 資金流向：族群成交佔比 vs 近 N 日平均佔比（百分點變化） */
+ const fl=Object.keys(G).filter(k=>G[k].dp!=null&&(G[k].sh>=.3||G[k].b>=.3));
+ const fin=fl.filter(k=>G[k].dp>0&&G[k].sh/G[k].b>=1.2).sort((a,b)=>G[b].dp-G[a].dp).slice(0,3),fout=fl.filter(k=>G[k].dp<0&&G[k].sh/G[k].b<=.85).sort((a,b)=>G[a].dp-G[b].dp).slice(0,2);
  const lu=big.filter(k=>G[k].r>0).length,bn=big.length,t=tpe(),WK='日一二三四五六',hh=D.t||(String(Math.floor(t.hm/60)).padStart(2,'0')+':'+String(t.hm%60).padStart(2,'0'));
- const bw=lu>=bn*.8?'普漲':bn-lu>=bn*.8?'普跌':'漲跌互見';
- let sm=(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>，':'')+'類股'+bw+'（'+lu+' 漲 '+(bn-lu)+' 跌）；<b>'+sn(big[0])+'</b> 最強、<b>'+sn(big[bn-1])+'</b> 最弱'+(th.length?'；概念股衝最快 <b>'+sn(th[0])+'</b>':'')+'。';
- let L='<div class="hl"><div class="dt"><span class="tag">盤中</span><b>'+hh+'</b><i>週'+WK[t.wd]+' · '+t.d.slice(5).replace('-','/')+'</i></div><h2><span class="lvd"></span>盤中焦點</h2><p class="sm">'+sm+'</p><ol class="t3">'
-  +(D.tw!=null?'<li><span class="n">加</span><span>加權即時 '+f(D.tw,2)+'%</span></li>':'')
-  +'<li><span class="n">家</span><span>上漲 '+nu.toLocaleString()+' 家、下跌 '+nd.toLocaleString()+' 家</span></li>'
-  +'<li><span class="n">高</span><span>站上一年新高 '+nh+' 家</span></li></ol></div>';
+ const ty=k=>G[k].t==='大'?'<small style="color:var(--mu);font-weight:400">〔類股〕</small>':'',p2=v=>v.toFixed(v<10?1:0)+'%',BN=LM.sn>1?'近 '+LM.sn+' 日平均':'前一日';
+ let sm=fin.length?'資金流入 <b>'+fin.map(sn).join('、')+'</b>'+(fout.length?'；流出 <b>'+fout.map(sn).join('、')+'</b>':'')+'。':(fout.length?'資金流出 <b>'+fout.map(sn).join('、')+'</b>，沒有明顯流入的族群。':'各族群成交佔比和平常差不多，沒有明顯的資金移動。');
+ sm+='類股 '+lu+' 漲 '+(bn-lu)+' 跌，<b>'+sn(big[0])+'</b> 最強（'+f(G[big[0]].r)+'%）、<b>'+sn(big[bn-1])+'</b> 最弱（'+f(G[big[bn-1]].r)+'%）。';
+ const li=(k,io)=>'<li'+(io?'':' style="border-left-color:var(--dn)!important;background:color-mix(in srgb,var(--dn) 6%,transparent)!important"')+'><span class="n"'+(io?'':' style="border-color:var(--dn);color:var(--dn)!important"')+'>'+(io?'入':'出')+'</span><span><b>'+sn(k)+'</b>'+ty(k)+'　成交佔比 '+p2(G[k].b)+' → <b>'+p2(G[k].sh)+'</b>（'+(G[k].dp>0?'+':'')+G[k].dp.toFixed(1)+' 點）・盤中 <b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b></span></li>';
+ let L='<div class="hl"><div class="dt"><span class="tag">盤中</span><b>'+hh+'</b><i>週'+WK[t.wd]+' · '+t.d.slice(5).replace('-','/')+'</i></div><h2><span class="lvd"></span>盤中焦點・資金流向</h2><p class="sm">'+sm+'</p>'
+  +((fin.length||fout.length)?'<ol class="t3">'+fin.map(k=>li(k,1)).join('')+fout.map(k=>li(k,0)).join('')+'</ol>':'')
+  +'<p class="lvm">成交佔比＝族群成交值占全市場的比例，和'+BN+'比較；比例拉高＝資金往這裡集中。</p></div>';
+
+ /* 一年新高家數：近 20 日 + 盤中，短期趨勢 */
+ let NHB='';if(LM.nh&&LM.nh.length>=10){const H=LM.nh.map(z=>z[1]),Lw=LM.nh.map(z=>z[2]),av=a=>a.reduce((x,y)=>x+y,0)/a.length,a5=av(H.slice(-5)),a20=av(H),p5=av(H.slice(-10,-5));
+  let tr;if(nh>=Math.max(20,a20*2))tr='<b class="u">明顯擴張</b>：盤中創高家數是近 20 日平均的 '+(nh/Math.max(a20,1)).toFixed(1)+' 倍，買盤擴散到更多股票';
+  else if(nh>=a5*1.3&&nh>=10)tr='<b class="u">增加中</b>：比近 5 日平均多';
+  else if(nh<=a5*.6)tr='<b class="d">萎縮</b>：比近 5 日平均少，強勢股變少';
+  else tr='和近 5 日差不多';
+  const slope=a5>p5*1.2?'近 5 日平均（'+a5.toFixed(0)+'）高於前 5 日（'+p5.toFixed(0)+'），短期趨勢<b class="u">向上</b>':a5<p5*.8?'近 5 日平均（'+a5.toFixed(0)+'）低於前 5 日（'+p5.toFixed(0)+'），短期趨勢<b class="d">向下</b>':'近 5 日與前 5 日平均差不多（'+a5.toFixed(0)+' vs '+p5.toFixed(0)+'），短期趨勢持平';
+  const all=H.concat([nh]),mxh=Math.max(5,...all),Wb=230,Hb=46,bw=Wb/all.length;
+  const svg='<svg viewBox="0 0 '+Wb+' '+(Hb+12)+'" style="width:100%;height:auto;display:block">'+all.map((v,i)=>{const h=Math.max(1,v/mxh*Hb),lv=i===all.length-1;return '<rect x="'+(i*bw+1).toFixed(1)+'" y="'+(Hb-h).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="'+(lv?'var(--ac2)':'color-mix(in srgb,var(--up) 45%,transparent)')+'"><title>'+(lv?'盤中':LM.nh[i][0].slice(5))+'：'+v+' 家</title></rect>'}).join('')+'<text x="0" y="'+(Hb+11)+'" font-size="9" fill="var(--mu)">'+LM.nh[0][0].slice(5).replace('-','/')+'</text><text x="'+Wb+'" y="'+(Hb+11)+'" font-size="9" fill="var(--ac2)" text-anchor="end" font-weight="700">盤中</text></svg>';
+  NHB='<div><h4>一年新高家數　<span style="color:var(--tx);font-size:15px">'+nh+'</span> 家<small style="color:var(--mu);font-weight:400">　新低 '+nl+' 家</small></h4>'+svg+'<p class="lvm" style="margin:6px 0 0">'+tr+'。'+slope+'。</p></div>'}
  const mx=Math.max(1,...big.map(k=>Math.abs(G[k].r)),...th.slice(0,3).map(k=>Math.abs(G[k].r)));
  const bar=(k)=>{const v=G[k].r;return '<div class="hb"><span>'+sn(k)+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+f(v)+'%</b></div>'};
- let R='<div class="hr"><div><h4>類股 最強／最弱</h4><div class="heat">'+big.slice(0,3).map(bar).join('')+big.slice(-3).map(bar).join('')+'</div></div><div><h4>概念股 衝最快</h4><div class="heat">'+th.slice(0,3).map(bar).join('')+'</div></div></div>';
+ let R='<div class="hr">'+NHB+'<div><h4>類股 盤中最強／最弱</h4><div class="heat">'+big.slice(0,3).map(bar).join('')+big.slice(-3).map(bar).join('')+'</div></div><div><h4>概念股 衝最快</h4><div class="heat">'+th.slice(0,3).map(bar).join('')+'</div></div></div>';
  let E='<div class="evx"><h4>盤中異動<small>贏加權 2 個百分點以上、六成以上成分股在漲・點了看族群指數</small></h4><div class="evc">'+(alr.length?alr.slice(0,10).map(k=>'<a class="evn" href="sector.html">'+sn(k)+'<i class="u">'+f(G[k].r)+'%</i>'+(AT[k]?'<i>'+AT[k].t+' 起</i>':'')+'</a>').join(''):'<span class="evh">目前沒有族群符合條件</span>')+'</div></div>';
- let F='<div class="lvf"><span>即時報價（證交所，延遲約數秒～20 秒）・'+(inMkt()?'每 90 秒自動更新':'今日收盤數字，盤後資料更新後收起')+'</span><a href="sector.html">族群指數 →</a></div>';
+ let F='<div class="lvf"><span>'+(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>｜':'')+'上漲 '+nu.toLocaleString()+'・下跌 '+nd.toLocaleString()+' 家｜一年新高 '+nh+'・新低 '+nl+' 家｜成交 '+Math.round(TV).toLocaleString()+' 億</span><span>'+(inMkt()?'每 90 秒更新':'今日收盤數字')+'</span><a href="sector.html">族群指數 →</a></div>';
  box.innerHTML='<div class="hero">'+L+R+E+F+'</div>';box.hidden=false}
 function loop(){clearTimeout(timer);if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt()?90e3:600e3)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else loop()});
