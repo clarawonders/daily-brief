@@ -107,6 +107,38 @@ def turn_part():
     return {"d": Rw[L]["d"], "n": len(lit), "lit": lit, "dh": round((tw[L] / hi(tw, L, 120) - 1) * 100, 1)}
 
 
+def mainstream_part():
+    """新主流浮現（同族群指數頁）：近 20 日第一次亮大★的族群＋醞釀中（只有創高）。資料：sector-marks.js。"""
+    SM = jsobj("sector-marks.js")
+    SI = jsobj("sector-index.js")
+    G = SI["g"]; SD = SM["dates"]; L = len(SD) - 1
+    lb = {"大類": "類股", "產業": "細產業", "主題": "概念股"}
+
+    def who(k, j, mx):
+        h = (SM.get("h", {}).get(k) or {}).get(str(j)) or ""
+        a = [SM["nm"].get(c, c) for c in h.split()]
+        return a[:mx], len(a)
+
+    big, brew = [], []
+    for k, s in SM["g"].items():
+        if k not in G:
+            continue
+        j = s.rfind("3")
+        if j >= L - 19:
+            d = SD[j]; x = G[k]["x"]; ds = SI["dates"]
+            g = round((x[-1] / x[ds.index(d)] - 1) * 100, 1) if d in ds else None
+            w, n = who(k, j, 5)
+            big.append({"k": k, "t": lb.get(G[k]["t"], ""), "d": d, "g": g, "now": s[L] in "23", "who": w, "n": n})
+        elif "2" not in s[-20:] and "3" not in s[-20:]:
+            jj = next((i for i in range(L, L - 3, -1) if s[i] == "1"), None)
+            if jj is not None:
+                w, n = who(k, jj, 3)
+                brew.append({"k": k, "t": lb.get(G[k]["t"], ""), "who": w, "n": n})
+    big.sort(key=lambda o: o["d"], reverse=True)
+    brew.sort(key=lambda o: -o["n"])
+    return {"d": SD[L], "big": big[:8], "brew": brew[:10]}
+
+
 def main():
     out = {"d": None}
     try:
@@ -125,6 +157,10 @@ def main():
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
     out["mkt"] = market_part()
+    try:
+        out["nm"] = mainstream_part()
+    except Exception as e:
+        print("[提醒] 新主流浮現失敗：", e)
     try:
         out["turn"] = turn_part()
     except Exception as e:
