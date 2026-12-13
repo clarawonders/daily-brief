@@ -570,17 +570,18 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU)cle
 loop()})();
 </script>
 <script>
-/* ---- 新主流浮現：盤後確認（HD.nm）＋盤中暫估（live-mainstream.js＋即時報價，每 90 秒） ---- */
-(function(){const H=window.HD,X=H&&H.nm,box=document.getElementById('nmw');if(!X||!box)return;const sk=k=>k.split('（')[0];
+/* ---- 新主流浮現（只在盤中顯示）：live-mainstream.js＋即時報價，每 90 秒；收盤後隱藏，盤後結果看族群指數頁 ---- */
+(function(){const box=document.getElementById('nmw');if(!box)return;const sk=k=>k.split('（')[0];
 function liveMarks(L,hy,gchg){const out={};['大類','產業','主題'].forEach(t=>{const ks=Object.keys(L.g).filter(k=>L.g[k].t===t);if(ks.length<4)return;const sh={},rs={};ks.forEach(k=>{const m=L.g[k].m;sh[k]=m.filter(c=>hy.has(c)).length/m.length*100;const g=gchg(k);rs[k]=g==null?null:L.g[k].r*(1+g/100)});const nh=ks.slice().sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));nh.forEach(k=>{out[k]=rr.has(k)?(L.g[k].q?'2':'3'):'1'})});return out}
 let LV=null;
-function render(){let h='<h3>新主流浮現 <small style="font-weight:400;color:var(--mu);font-size:12.5px">盤後 '+X.d.slice(5).replace('-','/')+'</small><a href="sector.html">族群指數 →</a></h3><div class="ns">創一年新高家數＋近 20 日漲幅同時排前 3、前 60 天沒亮過的族群（近 20 日）。是提醒，不是買點。</div>';
-if(LV){const nw=Object.keys(LV.mk).filter(k=>LV.mk[k]==='3'),on=Object.keys(LV.mk).filter(k=>LV.mk[k]==='2').length,lbt={'大類':'類股','產業':'細產業','主題':'概念股'};
- h+='<div class="lvb"><b>盤中暫估</b> <small>'+LV.t+'・每 90 秒更新・收盤後以盤後為準</small>'+(nw.length?nw.map(k=>{const g=window.SML.g[k],w=g.m.filter(c=>LV.hy.has(c)).map(c=>window.SML.nm[c]||c);return '<a class="nr" href="sector.html"><span class="nst" style="opacity:.75">☆</span><span class="nn">'+sk(k)+'<small>'+lbt[g.t]+'・今天盤中新亮</small></span><span class="ng"></span><span class="nh">盤中創一年新高：<b>'+(w.slice(0,5).join('、')||'—')+(w.length>5?' 等 '+w.length+' 檔':'')+'</b></span></a>'}).join(''):'<div class="none">盤中暫時沒有新的大 ★'+(on?'（延續中的小 ★ '+on+' 個）':'')+'</div>')+'</div>'}
-if(!X.big.length)h+='<div class="none">近 20 個交易日沒有新主流浮現。</div>';
-X.big.forEach(o=>{h+='<a class="nr" href="sector.html"><span class="nst">★</span><span class="nn">'+sk(o.k)+'<small>'+o.t+'・'+o.d.slice(5).replace('-','/')+(o.now?'・今天仍亮':'')+'</small></span><span class="ng">'+(o.g==null?'':'之後 <b style="color:var(--'+(o.g>=0?'up':'dn')+')">'+(o.g>0?'+':'')+o.g.toFixed(1)+'%</b>')+'</span><span class="nh">創一年新高：<b>'+(o.who.join('、')||'—')+(o.n>o.who.length?' 等 '+o.n+' 檔':'')+'</b></span></a>'});
-if(X.brew.length)h+='<div class="brew"><b style="color:var(--tx)">醞釀中</b>（只有創高）：'+X.brew.map(o=>'<span>○ '+sk(o.k)+'<small>（'+o.t+'）'+o.who.join('、')+'</small></span>').join('')+'</div>';
-box.innerHTML=h;box.hidden=false}
+function render(){if(!LV){box.hidden=true;return}const lbt={'大類':'類股','產業':'細產業','主題':'概念股'},G=window.SML.g;
+ const who=k=>G[k].m.filter(c=>LV.hy.has(c)).map(c=>window.SML.nm[c]||c),nm5=w=>(w.slice(0,5).join('、')||'—')+(w.length>5?' 等 '+w.length+' 檔':'');
+ const nw=Object.keys(LV.mk).filter(k=>LV.mk[k]==='3'),on=Object.keys(LV.mk).filter(k=>LV.mk[k]==='2'),br=Object.keys(LV.mk).filter(k=>LV.mk[k]==='1');
+ let h='<h3>新主流浮現 <small style="font-weight:400;color:var(--mu);font-size:12.5px">盤中 '+LV.t+'・每 90 秒更新</small><a href="sector.html">族群指數 →</a></h3><div class="ns">依盤中即時價暫估：創一年新高家數＋今天的 20 日漲幅，在同一種分類裡同時排前 3。收盤後以族群指數頁的盤後結果為準。</div>';
+ h+=nw.length?nw.map(k=>'<a class="nr" href="sector.html"><span class="nst">☆</span><span class="nn">'+sk(k)+'<small>'+lbt[G[k].t]+'・今天新亮</small></span><span class="ng"></span><span class="nh">盤中創一年新高：<b>'+nm5(who(k))+'</b></span></a>').join(''):'<div class="none">盤中暫時沒有新亮的主流。</div>';
+ if(on.length)h+='<div class="brew"><b style="color:var(--tx)">盤中仍亮 ★</b>（前 60 天亮過、今天延續）：'+on.map(k=>'<span>★ '+sk(k)+'<small>（'+lbt[G[k].t]+'）'+who(k).slice(0,3).join('、')+'</small></span>').join('')+'</div>';
+ if(br.length)h+='<div class="brew"><b style="color:var(--tx)">醞釀中</b>（只有創高）：'+br.map(k=>'<span>○ '+sk(k)+'<small>（'+lbt[G[k].t]+'）'+who(k).slice(0,3).join('、')+'</small></span>').join('')+'</div>';
+ box.innerHTML=h;box.hidden=false}
 render();
 /* 盤中：抓全市場即時價（同族群指數頁的 Cloudflare 轉接） */
 const DEFW='https://twse-live.rainwords29.workers.dev',KM='sector-live-mkt',W=()=>{try{return localStorage.getItem('sector-live-url')||DEFW}catch(e){return DEFW}};
@@ -597,7 +598,8 @@ async function pull(){const L=window.SML;if(busy||!L||!inMkt()||document.hidden)
  const hy=new Set();L.c.forEach((c,i)=>{if(px[c]&&px[c]>=L.y[i])hy.add(c)});
  const gchg=k=>{const a=L.g[k].m.map(c=>chg[c]).filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
  LV={t:tm?tm.slice(0,5):'',hy,mk:liveMarks(L,hy,gchg)};render()}finally{busy=false}}
-const sc=document.createElement('script');sc.src='live-mainstream.js?v='+X.d;sc.onload=()=>{pull();setInterval(pull,90000)};document.head.appendChild(sc);
+setInterval(()=>{if(!inMkt()&&LV){LV=null;render()}},60000);
+const sc=document.createElement('script');sc.src='live-mainstream.js?v='+new Date().toISOString().slice(0,10);sc.onload=()=>{pull();setInterval(pull,90000)};document.head.appendChild(sc);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})})();
 </script>
 <script src="gnav.js"></script>
