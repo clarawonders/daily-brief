@@ -236,7 +236,41 @@ def main():
     stocks = [[c, NM.get(c, c), F[c]["p"], stock_amt[c][0], stock_amt[c][1]] for c in top]
     chips = dict(rows=drows, stocks=stocks, w=len(last), n=len(top))
 
-    out = dict(series=series, snap=snap, chips=chips, updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"))
+    # ---- 高價股前 120 名的市場廣度：每天用「前一交易日收盤」排出前 120 名，算創 N 日新高／新低家數、站上均線比例 ----
+    BWIN = [20, 60, 120, 240]
+    br = []
+    for t in range(1, N):
+        prev = [(px(c, t - 1), c) for c in codes if px(c, t - 1) and px(c, t)]
+        if len(prev) < 500:
+            continue
+        prev.sort(reverse=True)
+        tops = [c for _, c in prev[:TOP]]
+        avail = [t >= int(Nw * 0.9) for Nw in BWIN]
+        hi, lo, ab, ms = [0] * 4, [0] * 4, [0, 0], [0, 0]
+        for c in tops:
+            L = C[c]
+            today = px(c, t)
+            for j, Nw in enumerate(BWIN):
+                if not avail[j]:
+                    continue
+                w = [x for x in L[max(0, t - Nw):t] if isinstance(x, (int, float)) and x > 0]
+                if len(w) < 0.7 * min(Nw, t) or max(w) == min(w):
+                    continue
+                if today >= max(w):
+                    hi[j] += 1
+                elif today <= min(w):
+                    lo[j] += 1
+            for k, M in enumerate((20, 60)):
+                if t + 1 < int(M * 0.9):
+                    continue
+                w = [x for x in L[max(0, t - M + 1):t + 1] if isinstance(x, (int, float)) and x > 0]
+                if len(w) < 0.7 * min(M, t + 1):
+                    continue
+                ms[k] += 1
+                ab[k] += today > sum(w) / len(w)
+        br.append([dates[t], len(tops)] + [hi[j] if avail[j] else None for j in range(4)] + [lo[j] if avail[j] else None for j in range(4)]
+                  + [ab[0] if ms[0] else None, ms[0], ab[1] if ms[1] else None, ms[1]])
+    out = dict(series=series, snap=snap, chips=chips, br=br, updated=dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M"))
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("var HP=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("寫入", OUT, "序列", len(series), "天；法人", len(drows), "天；名單", len(top), "檔；最新", dates[i])
