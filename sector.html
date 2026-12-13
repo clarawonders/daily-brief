@@ -118,7 +118,7 @@ const ret=(a,n)=>n>=a.length?null:(a[a.length-1]/a[a.length-1-n]-1)*100;
 const met=k=>{const g=G[k],o={};[[ 'r1',1],['r5',5],['r20',20],['r60',60]].forEach(([f,n])=>{o[f]=ret(g.x,n);const t=ret(SI.tw,n);o['e'+f.slice(1)]=o[f]==null?null:o[f]-t});return o};
 const M={};names.forEach(k=>M[k]=met(k));
 let LVX=null;/* 盤中即時：由下方「主流族群」的盤中抓價送進來（window.SLIVE） */
-function applyLive(){const S=window.SLIVE,UP={};LVX=null;names.forEach(k=>{if(M[k])delete M[k].lv});if(S&&S.chg){const g={};names.forEach(k=>{const rs=(G[k].m||[]).map(z=>S.chg[z[0]]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v)));if(rs.length){g[k]=+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(2);if(M[k])M[k].lv=g[k];UP[k]=rs.filter(v=>v>0).length/rs.length}});LVX={t:S.t,g:g,tw:S.tw,up:UP,hy:new Set(S.hy||[]),shift:!!S.shift};applyLiveStocks()}try{alerts()}catch(e){console.error(e)}try{draw();rows()}catch(e){console.error(e)}}
+function applyLive(){const S=window.SLIVE,UP={};LVX=null;names.forEach(k=>{if(M[k])delete M[k].lv});if(S&&S.chg){const g={};names.forEach(k=>{const rs=(G[k].m||[]).map(z=>S.chg[z[0]]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v)));if(rs.length){g[k]=+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(2);if(M[k])M[k].lv=g[k];UP[k]=rs.filter(v=>v>0).length/rs.length}});LVX={t:S.t,g:g,tw:S.tw,up:UP,hy:new Set(S.hy||[]),shift:!!S.shift};applyLiveStocks()}try{if(typeof PGS==='function'&&PGS()[PI]==='成分')pgUI()}catch(e){}try{alerts()}catch(e){console.error(e)}try{draw();rows()}catch(e){console.error(e)}}
 window.addEventListener('slive',applyLive);
 
 /* ---- 盤中異動警示 ---- */
@@ -351,7 +351,15 @@ function pgUI(){const P=PGS();if(PI>=P.length)PI=0;const t=P[PI];$('pgt').innerH
   b2.innerHTML=OPT('all','挑選：全部 19 個',RBB)+OPT('mix','挑選：綜合最強',RBB)+OPT('e1','挑選：今日最強',RBB)+OPT('e5','挑選：5 日最強',RBB)+OPT('e20','挑選：20 日最強',RBB)}
  else if(t==='成分'){const og=(ty,lb)=>'<optgroup label="'+lb+'">'+names.filter(k=>G[k].t===ty).map(k=>OPT(k,sn(k)+'（'+G[k].n+'）',CG)).join('')+'</optgroup>';
   const ps=[...new Set(names.filter(k=>G[k].t==='主題').map(k=>G[k].p||''))].sort((a,b)=>kidsP(b).length-kidsP(a).length);
-  f.innerHTML=ps.map(p=>'<optgroup label="概念股・'+(p?sn(p):'其他')+'">'+names.filter(k=>G[k].t==='主題'&&(G[k].p||'')===p).map(k=>OPT(k,sn(k)+'（'+G[k].n+'）',CG)).join('')+'</optgroup>').join('')+(names.some(k=>G[k].t==='自訂')?og('自訂','自訂族群'):'')+og('大類','整個類股（產業內成交值大的）');
+  const live=!!(LVX&&LVX.shift),td=k=>live&&LVX.g[k]!=null?LVX.g[k]:(M[k]?M[k].r1:null),pc1=v=>v==null?'':(v>0?'+':'')+v.toFixed(1)+'%';
+  const lab=k=>sn(k)+'（'+G[k].n+'）'+(td(k)!=null?'　今日 '+pc1(td(k)):'');
+  const pool=names.filter(k=>(G[k].t==='主題'||G[k].t==='大類')&&M[k]);let used=false;const OPT1=(k,t)=>{const o='<option value="'+k+'"'+(k===CG&&!used?' selected':'')+'>'+t+'</option>';if(k===CG)used=true;return o};
+  const tdTop=pool.filter(k=>td(k)!=null).sort((a,b)=>td(b)-td(a)).slice(0,5),e20Top=pool.filter(k=>M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);
+  f.innerHTML='<optgroup label="'+(tdTop.length&&td(tdTop[0])<0?'🛡️ 今日最抗跌':'🔥 今日最強')+(live?'（盤中 '+LVX.t+'）':'')+'">'+tdTop.map((k,i)=>OPT1(k,(i+1)+'. '+sn(k)+(G[k].t==='大類'?'〔類股〕':'')+'　今日 '+pc1(td(k)))).join('')+'</optgroup>'
+   +'<optgroup label="📈 近 20 日最強（相對加權）">'+e20Top.map((k,i)=>OPT1(k,(i+1)+'. '+sn(k)+(G[k].t==='大類'?'〔類股〕':'')+'　20 日 '+pc1(M[k].e20))).join('')+'</optgroup>'
+   +ps.map(p=>'<optgroup label="概念股・'+(p?sn(p):'其他')+'">'+names.filter(k=>G[k].t==='主題'&&(G[k].p||'')===p).map(k=>OPT1(k,lab(k))).join('')+'</optgroup>').join('')
+   +(names.some(k=>G[k].t==='自訂')?'<optgroup label="自訂族群">'+names.filter(k=>G[k].t==='自訂').map(k=>OPT1(k,lab(k))).join('')+'</optgroup>':'')
+   +'<optgroup label="整個類股（產業內成交值大的）">'+names.filter(k=>G[k].t==='大類').map(k=>OPT1(k,lab(k))).join('')+'</optgroup>';
   b2.innerHTML=OPT('tv','挑選：成交值前 8',RBS)+OPT('r20','挑選：20 日最強＋最弱',RBS)+OPT('all','挑選：全部（最多 11）',RBS)}
  else{f.style.visibility='hidden';b2.style.visibility='hidden'}
  $('selnote').textContent=t==='大類'?(RBB==='all'?'類股全部 19 個':'類股：'+{mix:'近 5 日最強 5＋近 20 日最強 5＋20 日最弱 3',e1:'今日最強 5＋最弱 5',e5:'近 5 日最強 5＋最弱 5',e20:'近 20 日最強 5＋最弱 5'}[RBB]):t==='主題'?({mix:'綜合＝近 5 日最強 5＋近 20 日最強 5（重複只算一次）＋20 日最弱 3',e1:'今日相對加權最強 5＋最弱 5',e5:'近 5 日相對加權最強 5＋最弱 5',e20:'近 20 日相對加權最強 5＋最弱 5'}[RB])+'；選了某類股底下時，12 個以內全畫':t==='成分'?'粗虛線＝'+sn(CG||'')+' 族群指數（基準）；其他線為成分股'+({tv:'（今日成交值前 8）',r20:'（近 20 日最強 5＋最弱 3）',all:''}[RBS])+'。點下方排行的族群可切換':'最多同時比 12 個'}
