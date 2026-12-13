@@ -376,7 +376,7 @@ function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（�
  const nm=x=>NMQ[x]||YN[x]||x,f2=v=>(v>0?'+':'')+v.toFixed(2);
  const row=x=>{const r=rk[x],pr=PPK&&PPK[x],d=pr?pr-r:null,c=D.chg[x],t=tag(x),p=ps(x),rel=bm!=null&&c!=null?c-bm:null;
   return '<div class="t1r"><span class="t1k">'+r+(d?'<i class="'+(d>0?'u':'d')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</i>':'')+'</span>'
-  +'<span class="t1n"><span class="t1a"><b>'+nm(x)+'</b><small>'+x+'</small>'+(t.hot?'<em class="hot">剛擠進</em>':'')+(t.nw?'<em class="nw">新進榜</em>':'')+'</span><span class="t1g">'+grp(x).map(g=>'<i class="tg">'+g+'</i>').join('')+stt(x).map(z=>'<i class="ts '+z[1]+'">'+z[0]+'</i>').join('')+'</span></span>'
+  +'<span class="t1n"><span class="t1a"><b>'+nm(x)+'</b><small>'+x+'</small>'+(t.hot?'<em class="hot">剛擠進</em>':'')+(t.nw?'<em class="nw">新進榜</em>':'')+'</span><span class="t1g">'+stt(x).map(z=>'<i class="ts '+z[1]+'">'+z[0]+'</i>').join('')+'</span></span>'
   +'<b class="'+(c>0?'u':c<0?'d':'z')+'">'+(c!=null?f(c):'—')+'</b>'
   +'<span class="t1v">'+D.val[x].toFixed(D.val[x]<10?1:0)+'</span>'
   +'<span class="t1p" title="現價在今天高低區間的位置">'+(p!=null?'<i style="left:calc('+(p*100).toFixed(0)+'% - 4px);background:var(--'+(p>.6?'up':p<.4?'dn':'mu')+')"></i>':'')+'</span>'
@@ -385,11 +385,11 @@ function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（�
  const dl=Object.keys(DROP);
  return '<div class="t1x"><h3>成交值前 100（盤中即時）<small>每次更新依累計成交值重排・9:30 前名單跳動較大</small></h3><p class="sm">'+sm+'</p>'
   +'<div class="t1f">'+Object.keys(FN).map(k=>'<button type="button" data-f="'+k+'" class="'+(k===FL?'on':'')+'">'+FN[k]+(k==='all'?'':' '+top.filter(x=>tag(x)[k]).length)+'</button>').join('')+'</div>'
-  +'<div class="t1h"><span>名次</span><span>股票・族群・狀態</span><span>漲跌%</span><span>成交(億)</span><span>今日位置</span><span>vs 大盤・昨名次</span></div>'
+  +'<div class="t1h"><span>名次</span><span>股票</span><span>漲跌%</span><span>成交(億)</span><span>今日位置</span><span>vs 大盤・昨名次</span></div>'
   +(shown.length?shown.map(row).join(''):'<p class="lvm">目前沒有符合的股票。</p>')
   +(list.length>lim?'<button type="button" class="t1m">顯示全部 '+list.length+' 檔</button>':FL==='all'&&EX?'<button type="button" class="t1m">收合成前 30</button>':'')
   +(dl.length?'<p class="lvm">剛掉出前 100：'+dl.map(x=>nm(x)).join('、')+'</p>':'')
-  +'<p class="lvm">成交值＝盤中累計成交量 × 現價（估算，和盤後公布值略有差異）。▲▼＝跟上一次更新比的名次變化；「剛擠進」保留 10 分鐘；「新進榜」＝昨天盤後不在前 100。今日位置：點越靠右＝現價越接近今天最高。族群標籤取自族群指數的分類。</p></div>'}
+  +'<p class="lvm">成交值＝盤中累計成交量 × 現價（估算，和盤後公布值略有差異）。▲▼＝跟上一次更新比的名次變化；「剛擠進」保留 10 分鐘；「新進榜」＝昨天盤後不在前 100。今日位置：點越靠右＝現價越接近今天最高。</p></div>'}
 function COVG(D){return LC.filter(x=>D.px[x]).length/LC.length}
 function NWS(){try{return localStorage.getItem('lv-nhw')||'60'}catch(e){return '60'}}
 function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
