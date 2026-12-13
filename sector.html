@@ -84,6 +84,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .eb{display:inline-block;width:46px;height:7px;background:var(--alt);border-radius:4px;margin-right:6px;vertical-align:1px;position:relative;overflow:hidden}.eb i{position:absolute;top:0;bottom:0;left:0;border-radius:4px}.eb i.p{background:color-mix(in srgb,var(--up) 70%,transparent)}.eb i.n{background:color-mix(in srgb,var(--dn) 70%,transparent)}@media(max-width:560px){.eb{width:30px}}
 .ro[hidden],.hl[hidden]{display:none!important}
 @media(max-width:560px){.pgb{flex-wrap:wrap;row-gap:6px}.pgt{width:100%}.pgt button{flex:1}#pgf,#pgb2{flex:1 1 0;min-width:0;max-width:none}}
+#lg span.dk{cursor:pointer}#lg span.dk:hover{text-decoration:underline}#lg .lx{font-weight:400;color:var(--mu);margin-left:4px;padding:0 3px;font-size:11px;cursor:pointer}#lg .lx:hover{color:var(--up)}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -205,16 +206,17 @@ const tip=$('tip'),cw=$('cw');
 const show=ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));
 cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
 const mob=ev.pointerType!=='mouse'||innerWidth<640,srt=lines.slice().sort((a,b)=>b.v[i]-a.v[i]);
-if(mob){tip.hidden=true;const ro=$('ro');ro.hidden=false;ro.innerHTML='<div class="h">'+ds[i]+'</div>'+srt.map(l=>'<div><span class="n"><i style="background:'+l.c+'"></i>'+l.k+'</span><b>'+l.v[i].toFixed(1)+'</b></div>').join('');return}
+if(mob){tip.hidden=true;const ro=$('ro');ro.hidden=false;ro.innerHTML='<div class="h">'+ds[i]+'<small style="font-weight:400;color:var(--mu);margin-left:6px">點名稱看個股</small></div>'+srt.map(l=>'<div data-k="'+l.k+'" style="cursor:pointer"><span class="n"><i style="background:'+l.c+'"></i>'+l.k+'</span><b>'+l.v[i].toFixed(1)+'</b></div>').join('');ro.querySelectorAll('div[data-k]').forEach(d=>d.onclick=()=>drillTo(d.dataset.k));return}
 $('ro').hidden=true;
 tip.innerHTML='<b>'+ds[i]+'</b>'+lines.slice().sort((a,b)=>b.v[i]-a.v[i]).map(l=>'<div><i style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+l.c+';margin-right:5px"></i>'+l.k+' '+l.v[i].toFixed(1)+'</div>').join('');tip.hidden=false;
 const cr=cw.getBoundingClientRect();let x=ev.clientX-cr.left+14;const tw_=tip.offsetWidth;if(x+tw_>cr.width)x=ev.clientX-cr.left-tw_-14;if(x<0)x=0;tip.style.left=x+'px';tip.style.top=Math.max(0,ev.clientY-cr.top-20)+'px'};
+svg.onclick=ev=>{if(ev.pointerType&&ev.pointerType!=='mouse')return;if(innerWidth<640)return;const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,py=(ev.clientY-r.top)/r.height*H;let i=Math.round((px-L)/(W-L-Rr)*n);i=Math.max(0,Math.min(n,i));let best=null,bd=14;lines.forEach(l=>{if(l.dash)return;const d=Math.abs(Y(l.v[i])-py);if(d<bd){bd=d;best=l}});if(best)drillTo(best.k)};
 let hideT;svg.onpointermove=ev=>{clearTimeout(hideT);show(ev)};svg.onpointerdown=ev=>{clearTimeout(hideT);show(ev)};
 const hide=()=>{tip.hidden=true;cur.setAttribute('visibility','hidden')};
 svg.onpointerleave=ev=>{if(ev.pointerType==='mouse'&&innerWidth>=640)hide()};
-$('lg').innerHTML=lines.map(l=>'<span data-k="'+l.k+'"><i style="background:'+l.c+(l.dash?';opacity:.6':'')+'"></i>'+(REFK&&l.k===REFK?'【基準】'+sn(l.k):l.k)+'</span>').join('')||'<span>點下方排行的列，加入要比較的族群</span>';
-$('lg').querySelectorAll('span[data-k]').forEach(s=>s.onclick=()=>{if(G[s.dataset.k]){sel=sel.filter(x=>x!==s.dataset.k);draw();rows()}});
-$('cn').textContent=(mode==='rel'?'強弱線＝族群指數 ÷ 加權指數（區間起點 = 100）。線往上＝跑贏大盤，往下＝落後；虛線 100 為與大盤持平。':'指數走勢：區間起點 = 100，灰色虛線為加權指數。')+(LP?'　最右邊的虛線段與空心點＝盤中 '+LVX.t+' 即時估算，收盤後以盤後資料為準。':LVX&&LVX.tw==null?'　（盤中走勢需要加權指數即時值，請更新 Cloudflare 轉接程式。）':'')}
+$('lg').innerHTML=lines.map(l=>'<span data-k="'+l.k+'" class="'+(G[l.k]?'dk':'')+'" title="'+(G[l.k]?(G[l.k].t==='股'?'點一下看這檔的籌碼':'點一下看這個族群的個股走勢'):'')+'"><i style="background:'+l.c+(l.dash?';opacity:.6':'')+'"></i>'+(REFK&&l.k===REFK?'【基準】'+sn(l.k):l.k)+(G[l.k]&&!(REFK&&l.k===REFK)?'<b class="lx" data-x="'+l.k+'" title="從圖上移除">✕</b>':'')+'</span>').join('')||'<span>點下方排行的列，加入要比較的族群</span>';
+$('lg').querySelectorAll('span[data-k]').forEach(s=>s.onclick=ev=>{const x=ev.target.closest('.lx');if(x){ev.stopPropagation();sel=sel.filter(q=>q!==x.dataset.x);draw();rows();return}drillTo(s.dataset.k)});
+$('cn').textContent='👆 點圖例名稱（電腦也可直接點線）就能看該族群的個股走勢；個股則跳到籌碼頁。✕ 是從圖上移除。　'+(mode==='rel'?'強弱線＝族群指數 ÷ 加權指數（區間起點 = 100）。線往上＝跑贏大盤，往下＝落後；虛線 100 為與大盤持平。':'指數走勢：區間起點 = 100，灰色虛線為加權指數。')+(LP?'　最右邊的虛線段與空心點＝盤中 '+LVX.t+' 即時估算，收盤後以盤後資料為準。':LVX&&LVX.tw==null?'　（盤中走勢需要加權指數即時值，請更新 Cloudflare 轉接程式。）':'')}
 const FL={};let DJ={},DJN={};
 const tw20=()=>(SI.tw[SI.tw.length-1]/SI.tw[SI.tw.length-21]-1)*100;
 function brd(k){const m=(G[k].m||[]).filter(z=>z[2]!=null),n=m.length;if(!n)return null;const t=tw20(),up=m.filter(z=>z[2]>0).length,bt=m.filter(z=>z[2]>t).length,v=m.map(z=>z[2]).sort((a,b)=>a-b),med=n%2?v[(n-1)/2]:(v[n/2-1]+v[n/2])/2;
@@ -332,6 +334,7 @@ function stockSel(){if(!CG||!G[CG])CG=names.filter(k=>G[k].t==='主題'&&M[k]&&M
  return [CG].concat(ch.slice(0,11).map(stockLine).filter(Boolean))}
 async function enterStocks(){if(!PX){$('selnote').textContent='下載收盤價中（約 0.8MB，只有第一次）…';try{await getPX()}catch(e){$('selnote').textContent='收盤價下載失敗，請重新整理再試';return}}
  if(PGS()[PI]!=='成分')return;sel=SELS['成分']=stockSel();applyLiveStocks();pgUI();draw()}
+function drillTo(k){if(!k||!G[k])return;if(G[k].t==='股'){location.href='chips.html#'+G[k].c;return}if(PGS()[PI]==='成分'&&k===REFK)return;setCG(k)}
 function setCG(k){CG=k;try{localStorage.setItem('sector-cg',k)}catch(e){}const i=PGS().indexOf('成分');if(PGS()[PI]!=='成分')goPage(i,1);else enterStocks();$('cw').scrollIntoView({behavior:'smooth',block:'center'})}
 function applyLiveStocks(){if(!LVX||!window.SLIVE||!window.SLIVE.chg)return;Object.keys(G).forEach(k=>{if(G[k].t==='股'){const v=window.SLIVE.chg[G[k].c];if(v!=null)LVX.g[k]=+Math.max(-11,Math.min(11,v)).toFixed(2)}})}
 const OPT=(v,t,cur)=>'<option value="'+v+'"'+(v===cur?' selected':'')+'>'+t+'</option>';
