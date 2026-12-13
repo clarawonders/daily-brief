@@ -247,6 +247,19 @@ try:
     LM["tw"] = res["tw"][-250:]
     # 近 5 個交易日全市場成交值（億），戰情室「預估全日量」比較用
     LM["tv"] = [[d, H[d]["_t"]] for d in sorted(H)[-5:] if H[d].get("_t")]
+    # 各股近 5 日平均成交值（億，對齊 LVC），戰情室算「量比」用（data/tv-history.json 由 events.py 每天累積，再補上今天）
+    try:
+        _VH = json.load(open(f"{R}/data/tv-history.json", encoding="utf8"))
+    except Exception:
+        _VH = {}
+    if TVD and TV:
+        _VH[TVD] = TV
+    _vd = sorted(_VH)[-5:]
+    def _v5(c):
+        w = [_VH[d][c] for d in _vd if _VH[d].get(c) is not None]
+        return round(sum(w) / len(w), 3) if w else None
+    LM["v5"] = [_v5(c) for c in LVC]
+    LM["v5n"] = len(_vd)
     # 一年新低門檻（前 249 日最低收盤）與近 20 日「創一年新高／新低家數」歷史，給首頁看新高家數短期趨勢
     def _lo(a):
         w = [x for x in a[-249:] if x]
