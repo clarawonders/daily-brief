@@ -1,4 +1,4 @@
-name: 補長期市場訊號資料（手動跑一次，約 2～3 小時）
+name: 補長期市場訊號資料＋族群指數長期歷史（手動跑一次，約 2～3 小時）
 on:
   workflow_dispatch:
 permissions:
@@ -36,4 +36,5 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/signals-long.json || true
+          git add sector-long.js || true
           git diff --cached --quiet || (git commit -m "補長期市場訊號資料" && git pull --rebase && git push)
