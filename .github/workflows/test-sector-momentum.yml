@@ -1,0 +1,29 @@
+name: 族群強弱回測（手動跑，約 2～5 分鐘）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # 只讀「補長期市場訊號資料」存下的收盤價快取，不會重抓
+      - name: 取回長期收盤價
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/long
+          key: long-prices-${{ github.run_id }}
+          restore-keys: long-prices-
+      - name: 回測
+        run: python -u scripts/test_sector_momentum.py
+      - name: 提交結果頁
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add sector-test.html
+          git diff --cached --quiet || (git commit -m "族群強弱回測結果" && git pull --rebase -X theirs && git push)
