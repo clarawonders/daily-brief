@@ -154,6 +154,23 @@ def main():
             print("[提醒] 成交值日期", TJ.get("d"), "與收盤價最新日", dates[i], "不同，四象限先不更新")
     except Exception as e:
         print("[提醒] 四象限資料略過：", e)
+    # ---- 首頁「盤中焦點」用：把高價股前 120 名名單與昨日強弱比例寫進 live-meta.js（族群指數步驟先產生該檔）----
+    try:
+        _lp = "live-meta.js"
+        if os.path.exists(_lp):
+            _t = open(_lp, encoding="utf8").read()
+            _LM = json.loads(_t[_t.index("{"):_t.rindex("}") + 1])
+            _hp = dict(d=dates[i], c=top)
+            _qr = [x for x in quad if x.get("rel") is not None]
+            if _qr:
+                _hp["n"] = len(_qr)
+                _hp["w"] = sum(1 for x in _qr if x["rel"] < 0)
+                _qk = lambda x: "fl" if abs(x["cv"]) <= 0.15 else ("ur" if x["rel"] > 0 else "ul") if x["cv"] > 0 else ("lr" if x["rel"] > 0 else "ll")
+                _hp["q"] = {k: sum(1 for x in _qr if _qk(x) == k) for k in ("ur", "ul", "lr", "ll", "fl")}
+            _LM["hp"] = _hp
+            open(_lp, "w", encoding="utf8").write("window.LM=" + json.dumps(_LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    except Exception as e:
+        print("[提醒] live-meta 高價股名單略過：", e)
     snap = dict(top=summ(top), mkt=summ(allc), idx=dict(r1=ir(1), r5=ir(5), r20=ir(20), r60=ir(60)),
                 date=dates[i], cut=cur[TOP - 1][0], tiers=[], q=quad)
     for name, fn in [("1,000 元以上", lambda p: p >= 1000), ("500–1,000 元", lambda p: 500 <= p < 1000),
