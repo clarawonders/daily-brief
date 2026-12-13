@@ -29,7 +29,7 @@ jobs:
       - name: 抓資料並計算族群指數
         env:
           LONG_START: ${{ inputs.start }}
-        run: python scripts/backfill_sector_long.py
+        run: python -u scripts/backfill_sector_long.py
       - name: 存下抓到的資料（失敗也存，下次接續）
         if: always()
         uses: actions/cache/save@v4

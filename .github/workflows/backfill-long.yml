@@ -23,7 +23,7 @@ jobs:
           key: long-prices-${{ github.run_id }}
           restore-keys: long-prices-
       - name: 抓資料並計算每日彙總
-        run: python scripts/backfill_long.py
+        run: python -u scripts/backfill_long.py
       - name: 存下抓到的資料（失敗也存，下次接續）
         if: always()
         uses: actions/cache/save@v4
