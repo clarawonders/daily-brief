@@ -1,0 +1,39 @@
+name: 補長期市場訊號資料（手動跑一次，約 2～3 小時）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: backfill-long
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      # 個股收盤價只放在 GitHub 快取，不進倉庫；中途中斷的話，重跑會接著抓
+      - name: 取回上次抓到一半的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/long
+          key: long-prices-${{ github.run_id }}
+          restore-keys: long-prices-
+      - name: 抓資料並計算每日彙總
+        run: python scripts/backfill_long.py
+      - name: 存下抓到的資料（失敗也存，下次接續）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/long
+          key: long-prices-${{ github.run_id }}
+      - name: 提交每日彙總
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/signals-long.json || true
+          git diff --cached --quiet || (git commit -m "補長期市場訊號資料" && git pull --rebase && git push)
