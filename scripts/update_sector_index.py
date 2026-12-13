@@ -288,5 +288,27 @@ try:
     open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
 except Exception as e:
     print("live-meta 失敗：", e)
+# ── 長期族群指數 sector-long.js（由 backfill_sector_long.py 補一次）：每天接上新的交易日 ──
+try:
+    _lp = f"{R}/sector-long.js"
+    if os.path.exists(_lp):
+        _s = open(_lp, encoding="utf8").read()
+        L = json.loads(_s[_s.index("{"):_s.rindex("}") + 1])
+        _last = L["dates"][-1]
+        if _last in dates:
+            _j = dates.index(_last)
+            for _i in range(_j + 1, len(dates)):
+                L["dates"].append(dates[_i])
+                L["tw"].append(round(L["tw"][-1] * res["tw"][_i] / res["tw"][_i - 1], 2))
+                for _k, _v in L["g"].items():
+                    _x = res["g"].get(_k, {}).get("x")
+                    _v.append(round(_v[-1] * _x[_i] / _x[_i - 1], 2) if _x and _x[_i - 1] else _v[-1])
+            if len(dates) > _j + 1:
+                open(_lp, "w", encoding="utf8").write("window.SIL=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";\n")
+                print("sector-long 接上到", dates[-1])
+        else:
+            print("sector-long 最後日期", _last, "已不在近 250 日內，接不上，請重跑補長期歷史")
+except Exception as e:
+    print("sector-long 失敗：", e)
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("族群", len(res["g"]), "天數", len(dates), "最新", dates[-1])
