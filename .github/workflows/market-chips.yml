@@ -31,6 +31,9 @@ jobs:
         env:
           BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
         run: python scripts/update_oi_total.py
+      - name: 抓台指 VIX（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/update_vix.py
       - name: 首頁盤後整理跟著補上大盤法人、期貨數字（失敗不影響）
         if: always()
         continue-on-error: true
@@ -41,6 +44,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/market-chips.json market-chips.js
           git add data/oi-total.json oi-total.js || true
+          git add data/vix.json vix.js || true
           git add home-digest.js digest || true
           git diff --cached --quiet && echo "沒有變動" && exit 0
           git commit -m "更新大盤籌碼"
