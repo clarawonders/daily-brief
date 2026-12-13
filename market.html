@@ -103,6 +103,11 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 <div class="brh" style="margin-top:10px"><div class="seg" id="mcr"></div></div>
 <div class="kp" id="mcn"></div>
 <div class="cbox"><div class="chd"><div class="cap" id="mcc"></div><div class="lgd" id="mcl"></div></div><div class="ch"><svg id="mcv" viewBox="0 0 720 260"></svg><div class="tip" id="mct2" hidden></div></div></div>
+<div id="vixb" hidden>
+<div class="brh" style="margin-top:22px"><div><b style="font-size:15px">台指 VIX（恐慌指標）</b><div class="mcsub">臺指選擇權波動率指數，數字越高代表市場越恐慌；飆高後回落常是恐慌退潮</div></div></div>
+<div class="kp" id="vixn"></div>
+<div class="cbox"><div class="chd"><div class="cap" id="vixc"></div><div class="lgd" id="vixl"></div></div><div class="ch"><svg id="vixv" viewBox="0 0 720 260"></svg><div class="tip" id="vixt" hidden></div></div><p class="mcsub" id="vixs" style="margin:6px 2px 0"></p></div>
+</div>
 <div id="mcfut" hidden>
 <div class="brh" style="margin-top:22px"><div><b style="font-size:15px">法人未平倉（所有月份）</b><div class="mcsub">外資、投信、自營商在臺股期貨的淨部位，可切換小台、微台</div></div><span class="sp"></span><div class="seg" id="mcd"></div></div>
 <div class="brh" style="margin:0 0 8px"><div class="seg" id="mcr3"></div></div>
@@ -114,7 +119,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 </div>
 <p class="brf" id="mcf"></p>
 </section>
-<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜觀察用，不構成投資建議</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
+<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜觀察用，不構成投資建議</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script src="vix.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
 tb.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
@@ -274,7 +279,7 @@ function drawIdx(g,ds,L,pw,T,ph,ax){if(!IXON)return null;const v=ds.map(d=>IXM[d
   ticks(lo,hi,4).forEach(t=>g.appendChild(mk('text',{x:ax,y:Y(t)+4,'text-anchor':'start',fill:IXC,'font-size':11},Math.round(t).toLocaleString('en-US'))));return v}
 function lines(svg,tip,ds,S){svg.innerHTML='';const vis=S.filter(s=>!HIDE[s.k]),all=[];vis.forEach(s=>s.v.forEach(x=>{if(x!=null)all.push(x)}));
   if(!ds.length||!S.some(s=>s.v.some(x=>x!=null))){empty(svg,'資料累積中，尚無資料');return}
-  const [lo,hi]=all.length?nice(Math.min(...all,0),Math.max(...all,0)):[-1,1];const L=52,R=IXON?62:12,T=12,B=24,pw=720-L-R,ph=260-T-B,n=ds.length,X=i=>L+(i+.5)*pw/n;
+  const nz=S.some(s=>s.nz),[lo,hi]=all.length?(nz?nice(Math.min(...all),Math.max(...all)):nice(Math.min(...all,0),Math.max(...all,0))):[-1,1];const L=52,R=IXON?62:12,T=12,B=24,pw=720-L-R,ph=260-T-B,n=ds.length,X=i=>L+(i+.5)*pw/n;
   const g=mk('g',{});svg.appendChild(g);const Y=gridY(g,L,pw,T,ph,lo,hi,cmp);const iv=drawIdx(g,ds,L,pw,T,ph,L+pw+8);
   vis.forEach(s=>{const pts=[];s.v.forEach((x,i)=>{if(x!=null)pts.push(X(i).toFixed(1)+','+Y(x).toFixed(1))});if(pts.length>1)g.appendChild(mk('polyline',{points:pts.join(' '),fill:'none',stroke:s.c,'stroke-width':s.w||2,'stroke-linejoin':'round','stroke-linecap':'round'}));else if(pts.length===1){const p=pts[0].split(',');g.appendChild(mk('circle',{cx:p[0],cy:p[1],r:3.5,fill:s.c}))}});
   axisX(g,ds,L,pw,252);
@@ -332,10 +337,22 @@ function drawFut(){
   const rows=td.map((d,ri)=>{const px=IXM[d],pv=IXM[td[ri+1]],ch=px&&pv?(px-pv)/pv*100:null;return '<tr><td>'+d.slice(5).replace('-','/')+'</td>'+cols.map((f,i)=>heat(f(d),mx[i])).join('')+'<td>'+(px?Math.round(px).toLocaleString('en-US'):'–')+(ch==null?'':'<small class="'+cl(ch)+'">'+(ch>0?'+':'−')+Math.abs(ch).toFixed(2)+'%</small>')+'</td></tr>'}).join('');
   $('mctb').innerHTML='<thead><tr><th>日期</th><th>前五大</th><th>前十大</th><th>前五特法</th><th>前十特法</th><th>外資</th><th>投信</th><th>自營商</th><th>加權收盤</th></tr></thead><tbody>'+(rows||'<tr><td colspan="9" style="text-align:center;color:var(--mu)">資料累積中</td></tr>')+'</tbody>';
 }
+/* 台指 VIX：走勢＋加權對照；找出「飆到近 60 日高點後回落 15% 以上」的恐慌退潮日 */
+function drawVix(){const box=$('vixb');if(!box)return;const V=window.VIX;box.hidden=!V;if(!V)return;
+  const all=Object.keys(V).sort(),ds=slice(all),v=ds.map(d=>V[d]);
+  $('vixc').innerHTML='<b>台指 VIX</b>　每日收盤';legend($('vixl'),[],true);
+  if(!ds.length){empty($('vixv'),'資料累積中');return}
+  lines($('vixv'),$('vixt'),ds,[{k:'vix',n:'台指 VIX',c:'#a03fc0',w:2.4,v:v,nz:1}]);
+  const av=all.map(d=>V[d]),L=av[av.length-1],P=av.length>1?av[av.length-2]:null,w=av.slice(-60),hi=Math.max(...w),lo=Math.min(...w),a20=av.slice(-20).reduce((x,y)=>x+y,0)/Math.min(20,av.length);
+  const lv=L>=30?'高度恐慌':L>=22?'偏緊張':L<=15?'偏樂觀、市場放心':'正常';
+  $('vixn').innerHTML=kcard({n:'台指 VIX',c:'#a03fc0',v:0,vt:L.toFixed(2),sub:(P==null?'':'較前日 <span class="'+cl(L-P)+'">'+(L-P>0?'+':'−')+Math.abs(L-P).toFixed(2)+'</span>　')+lv,sp:av.slice(-60)})+kcard({n:'近 60 日區間',c:'#94a3b8',v:0,vt:lo.toFixed(1)+'～'+hi.toFixed(1),sub:'20 日平均 '+a20.toFixed(1),sp:null});
+  const ev=[];for(let i=1;i<all.length;i++){const s=Math.max(0,i-60);let pk=-1,pi=-1;for(let j=Math.max(s,i-5);j<i;j++){if(av[j]>pk){pk=av[j];pi=j}}if(pi<0)continue;const pw=av.slice(Math.max(0,pi-60),pi+1);if(pk>=Math.max(...pw)&&av[i]<=pk*.85&&(!ev.length||i-ev[ev.length-1].i>10))ev.push({i,d:all[i],pk,v:av[i]})}
+  const e=ev[ev.length-1];
+  $('vixs').innerHTML=(e?'最近一次恐慌退潮：<b>'+e.d.slice(5).replace('-','/')+'</b>（VIX 從 '+e.pk.toFixed(1)+' 回落到 '+e.v.toFixed(1)+'）。':'')+'資料從 '+all[0]+' 起（期交所免費只提供近 3 個月，之後每天累積）。VIX 是恐慌程度，不是買賣訊號。'}
 function render(){
   seg($('mct'),[['spot','現貨買賣超'],['fut','期貨未平倉']],TAB,k=>{TAB=k;render()});
   seg($('mcr'),RNG,String(N),k=>{N=+k;render()});['mcr2','mcr3'].forEach(i=>{const e=$(i);if(e)seg(e,RNG,String(N),k=>{N=+k;render()})});
-  $('mcfut').hidden=TAB!=='fut';
+  $('mcfut').hidden=TAB!=='fut';try{drawVix()}catch(e){}
   $('mcsub').textContent=TAB==='spot'?'上市三大法人每日買賣超金額，可對照加權指數':'臺股期貨：大額交易人（前五大、前十大、前五特法、前十特法）與法人淨部位';
   if(TAB==='spot'){drawSpot();
     $('mcf').innerHTML='資料來源：證交所「三大法人買賣金額統計表」（上市）。單位：億元；買賣超＝買進金額－賣出金額。<b>外資</b>含外資自營商；<b>自營商</b>含自行買賣與避險。累計是這段期間內每日買賣超相加。點上方卡片可切換法人，點圖例的「加權收盤」可開關對照線。資料從開始累積的日期起算（目前共 '+spotD.length+' 個交易日）。以上為資料整理，不構成投資建議。'}
