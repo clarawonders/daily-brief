@@ -235,5 +235,21 @@ for d in sorted(RHD)[:-15]:
     del RHD[d]
 json.dump(RHD, open(RH, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 res["radar"] = {"d": dates[-1], "nc": NCAND, "g": RADAR[:8]}
+# ── 首頁「盤中焦點」用的精簡資料（約 40KB）：成分股索引、一年新高門檻、各族群近 20 日相對加權 ──
+try:
+    _ix = {c: i for i, c in enumerate(LVC)}
+    def _r(a, n):
+        return (a[-1] / a[-1 - n] - 1) * 100 if len(a) > n and a[-1] and a[-1 - n] else None
+    _tw20 = _r(res["tw"], 20)
+    LM = {"d": dates[-1], "c": ",".join(LVC), "y": res["lv"]["y"], "x": res["lv"]["x"], "g": {}}
+    for k, g in res["g"].items():
+        if g["t"] not in ("大類", "主題"):
+            continue
+        idx = [_ix[z[0]] for z in g["m"] if z[0] in _ix]
+        e20 = _r(g["x"], 20)
+        LM["g"][k] = [g["t"][0], idx, None if e20 is None or _tw20 is None else round(e20 - _tw20, 1)]
+    open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
+except Exception as e:
+    print("live-meta 失敗：", e)
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("族群", len(res["g"]), "天數", len(dates), "最新", dates[-1])
