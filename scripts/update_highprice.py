@@ -133,8 +133,29 @@ def main():
         a, b = IDX.get(dates[i]), IDX.get(dates[i - n]) if i - n >= 0 else None
         return round((a / b - 1) * 100, 2) if a and b else None
 
+    # ---- 四象限：當日漲跌（相對加權）× 收盤相對當日均價（均價＝成交值÷成交量，來自 revenue-trade.js）----
+    quad = []
+    try:
+        ts = open(TRADE, encoding="utf-8").read()
+        TJ = json.loads(ts[ts.index("{"):ts.rindex("}") + 1])
+        if TJ.get("d") == dates[i]:
+            tse = ir(1)
+            for c in top:
+                x = TJ["v"].get(c)
+                if not x or not x[0] or not x[1] or not x[2] or x[5] is None:
+                    continue
+                val, vol, close, flag, name, chg, ind = x[:7]
+                vw = val * 1e8 / (vol * 1000)
+                hi = [v for v in (px(c, j) for j in range(max(0, i - 239), i + 1)) if v]
+                quad.append(dict(c=c, n=name, i=ind, val=round(val, 2), cv=round((close / vw - 1) * 100, 2), z=close, chg=chg,
+                                 rel=None if tse is None else round(chg - tse, 2),
+                                 dd=round((close / max(hi) - 1) * 100, 1) if hi else None, r20=None if F[c]["r20"] is None else round(F[c]["r20"], 1)))
+        else:
+            print("[提醒] 成交值日期", TJ.get("d"), "與收盤價最新日", dates[i], "不同，四象限先不更新")
+    except Exception as e:
+        print("[提醒] 四象限資料略過：", e)
     snap = dict(top=summ(top), mkt=summ(allc), idx=dict(r1=ir(1), r5=ir(5), r20=ir(20), r60=ir(60)),
-                date=dates[i], cut=cur[TOP - 1][0], tiers=[])
+                date=dates[i], cut=cur[TOP - 1][0], tiers=[], q=quad)
     for name, fn in [("1,000 元以上", lambda p: p >= 1000), ("500–1,000 元", lambda p: 500 <= p < 1000),
                      ("300–500 元", lambda p: 300 <= p < 500), ("300 元以下", lambda p: p < 300)]:
         cs = [c for c in top if fn(F[c]["p"])]
