@@ -318,11 +318,11 @@ a.hxv:hover{border-color:var(--ac)}
 .top .bk{font-size:14px;color:var(--ac);text-decoration:none;white-space:nowrap}.lvtip{font-size:12.5px;color:var(--mu);margin:6px 0 12px}
 .t1x{margin-top:16px;padding:18px 22px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--glow)}.t1x h3{margin:0 0 4px;font-size:17px}.t1x h3 small{display:block;font-size:12px;color:var(--mu);font-weight:400;margin-top:2px}.t1x .sm{margin:0 0 10px;color:var(--mu);font-size:13.5px;line-height:1.75}.t1x b.u,.t1x .u{color:var(--up)}.t1x b.d,.t1x .d{color:var(--dn)}.t1x b.z{color:var(--mu)}
 .t1f{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.t1f button{font-size:12.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--ln);background:var(--alt);color:var(--tx);cursor:pointer}.t1f button.on{background:var(--ac);border-color:var(--ac);color:#fff}
-.t1h,.t1r{display:grid;grid-template-columns:46px minmax(0,1.6fr) 62px 62px 70px 92px;gap:8px;align-items:center}.t1h{font-size:11.5px;color:var(--mu);padding:0 0 4px;border-bottom:1px solid var(--ln)}.t1h span:nth-child(n+3){text-align:right}.t1h span:nth-child(5){text-align:center}
+.t1h,.t1r{display:grid;grid-template-columns:40px minmax(0,2.4fr) 150px 62px 62px 70px 92px;gap:8px;align-items:center}.t1n{display:flex;align-items:center;gap:8px;min-width:0}.t1a{flex:none}.t1g{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.t1g i{display:inline-block;flex:none;width:auto;font-style:normal;font-size:11px;padding:0 6px;border-radius:5px;line-height:18px;white-space:nowrap}.t1g i.tg{background:color-mix(in srgb,var(--ac) 10%,transparent);color:var(--ac);border:1px solid color-mix(in srgb,var(--ac) 25%,transparent)}.t1g i.ts{font-weight:700}.t1g i.ts.lu{background:var(--up);color:#fff}.t1g i.ts.ld{background:var(--dn);color:#fff}.t1g i.ts.hi{color:var(--up);border:1px solid var(--up)}.t1g i.ts.lo{color:var(--dn);border:1px solid var(--dn)}.t1g i.ts.ld2{color:var(--dn);background:color-mix(in srgb,var(--dn) 10%,transparent)}.t1g i.ts.lu2{color:var(--up);background:color-mix(in srgb,var(--up) 10%,transparent)}.t1l{font-size:12px;color:var(--mu);font-family:var(--mono);display:flex;gap:8px;white-space:nowrap}.t1l .u{color:var(--up)}.t1l .d{color:var(--dn)}.t1l.m{display:none}.t1h{font-size:11.5px;color:var(--mu);padding:0 0 4px;border-bottom:1px solid var(--ln)}.t1h span:nth-child(n+3){text-align:right}.t1h span:nth-child(5){text-align:center}
 .t1r{font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--ln)}.t1r>b,.t1r .t1v{text-align:right;font-family:var(--mono)}.t1k{font:600 13px var(--mono);color:var(--mu)}.t1k i{font-style:normal;font-size:10.5px;margin-left:3px}.t1n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t1n small{font:11px var(--mono);color:var(--mu);margin-left:5px}.t1n em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:5px;color:#fff;vertical-align:1px}.t1n em.hot{background:#e8730c}.t1n em.nw{background:var(--ac)}
 .t1p{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 25%,transparent),var(--alt),color-mix(in srgb,var(--up) 25%,transparent))}.t1p i{position:absolute;top:-2px;width:8px;height:12px;border-radius:3px}.t1y{text-align:right;font-size:12px;color:var(--mu);font-family:var(--mono)}
 .t1m{margin-top:10px;width:100%;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--alt);color:var(--ac);cursor:pointer;font-size:13px}
-@media(max-width:560px){.t1x{padding:14px 14px}.t1h,.t1r{grid-template-columns:36px minmax(0,1fr) 54px 46px 52px;gap:6px}.t1h span:nth-child(6),.t1y{display:none}.t1n small{display:none}}
+@media(max-width:760px){.t1x{padding:14px 14px}.t1h,.t1r{grid-template-columns:30px minmax(0,1fr) 52px 44px 46px;gap:6px}.t1h span:nth-child(3),.t1h span:nth-child(7),.t1y,.t1l.d{display:none}.t1n{flex-direction:column;align-items:flex-start;gap:2px;white-space:normal}.t1n small{display:none}.t1l.m{display:flex;width:100%}.t1g{gap:3px;width:100%}.t1g i{white-space:normal;max-width:100%}}
 </style></head><body><div class="w">
 <div class="top"><h1>戰情室</h1><a class="bk" href="index.html">← 回首頁</a><button id="th" type="button">深色</button></div>
 <div id="gn"></div>
@@ -344,17 +344,25 @@ const LC=LM.c.split(','),XO=new Set(LM.x||[]),sn=k=>k.split('（')[0],f=(v,d=1)=
 let busy=false,timer=null;const NMQ={};let PRK=null,PPK=null,PRD='',RE=false;const NEWIN={},DROP={};
 async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
  const HC=(LM.hp&&LM.hp.c)||[],LS=new Set(LC),q=[];LC.concat(HC.filter(x=>!LS.has(x))).forEach(x=>{if(mk[x])q.push(mk[x]+'_'+x+'.tw');else{q.push('tse_'+x+'.tw');q.push('otc_'+x+'.tw')}});const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
- const px={},chg={},val={},hi={},lo={};let tm='',qd='',okn=0,tw=null;
- const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return false;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}}if(m.n)NMQ[m.c]=m.n;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});return true}catch(err){}};
+ const px={},chg={},val={},hi={},lo={},op={};let tm='',qd='',okn=0,tw=null;
+ const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return false;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}const o=parseFloat(m.o);if(o>0)op[m.c]=o;}if(m.n)NMQ[m.c]=m.n;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});return true}catch(err){}};
  const one2=async e=>{for(let k=0;k<5;k++){if(await one(e))return;await new Promise(r=>setTimeout(r,700*(k+1)))}};for(let i=0;i<ch.length;i+=2){await Promise.all(ch.slice(i,i+2).map(one2));await new Promise(r=>setTimeout(r,250))}
  for(let k=0;k<4&&tw==null;k++){try{const r=await fetch(w+'/?ex_ch=tse_t00.tw',{cache:'no-store'});const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y=parseFloat(m.y);if(z>0&&y>0)tw=(z/y-1)*100}}catch(e){}if(tw==null)await new Promise(r=>setTimeout(r,700))}
  try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}busy=false;if(!okn){box.hidden=false;box.innerHTML='<p class="sub">報價暫時抓不到，稍後自動重試。</p>';return}
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  {const t=tpe();PV=!(t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35&&(!qd||qd===t.d.replace(/-/g,'')))}
- render({px,chg,val,hi,lo,tw,t:tm?tm.slice(0,5):'',qd})}
+ render({px,chg,val,hi,lo,op,tw,t:tm?tm.slice(0,5):'',qd})}
 /* ---- 成交值前 100 名（盤中即時）：每次更新依累計成交值重排；跟上一次比名次、標新進／掉出，跟昨天盤後名單比 ---- */
 function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（盤中即時）</h3><p class="lvm">這次報價不完整，90 秒後重抓再排。</p></div>';
- const Y=(window.T100&&T100.rows)||[],YR={},YN={};Y.forEach((r,i)=>{YR[r.c]=i+1;YN[r.c]=r.n});
+ const Y=(window.T100&&T100.rows)||[],YR={},YN={},YRow={};Y.forEach((r,i)=>{YR[r.c]=i+1;YN[r.c]=r.n;YRow[r.c]=r});
+ if(!TOP.ix){TOP.ix={};LC.forEach((x,i)=>TOP.ix[x]=i);TOP.gp={};Object.entries(LM.g).forEach(([k,v])=>v[1].forEach(i=>{const c=LC[i];(TOP.gp[c]=TOP.gp[c]||[]).push([v[0],k.split('（')[0]])}))}
+ const grp=x=>{const g=TOP.gp[x]||[],th=g.filter(z=>z[0]==='主').map(z=>z[1]);return (th.length?th.slice(0,2):g.filter(z=>z[0]==='大').map(z=>z[1]).slice(0,1))};
+ const stt=x=>{const i=TOP.ix[x],v=D.px[x],c=D.chg[x],o=D.op[x],yv=c!=null&&v?v/(1+c/100):null,T=[];if(c!=null){if(c>=9.5)T.push(['漲停','lu']);else if(c<=-9.5)T.push(['跌停','ld'])}
+  if(i!=null&&v){if(LM.y[i]!=null&&v>=LM.y[i])T.push(['一年新高','hi']);else if(LM.l&&LM.l[i]!=null&&v<=LM.l[i])T.push(['一年新低','lo']);else if(LM.h60&&LM.h60[i]!=null&&v>=LM.h60[i])T.push(['季新高','hi']);else if(LM.l60&&LM.l60[i]!=null&&v<=LM.l60[i])T.push(['季新低','lo'])}
+  if(o&&yv&&v){if(o>=yv*1.01&&v<=o*.98)T.push(['開高走低','ld2']);else if(o<=yv*.99&&v>=o*1.02)T.push(['開低走高','lu2'])}return T};
+ const lvl=x=>{const r=YRow[x],v=D.px[x],c=D.chg[x],i=TOP.ix[x];let m=null,dd=null;if(r&&r.r20!=null&&c!=null)m=((1+r.r20/100)*(1+c/100)-1)*100;
+  let hy=null;if(r&&r.dd!=null&&r.z)hy=r.z/(1+r.dd/100);if(i!=null&&LM.y[i]!=null)hy=Math.max(hy||0,LM.y[i]);if(hy&&v)dd=(v/Math.max(hy,v)-1)*100;
+  if(m==null&&dd==null)return '';return (m!=null?'<span class="'+(m>0?'u':'d')+'">近月 '+f(m,0)+'%</span>':'')+(dd!=null?'<span>'+(dd>-.5?'在一年高點':'離高 '+dd.toFixed(0)+'%')+'</span>':'')};
  const all=LC.filter((x,i)=>!XO.has(i)&&D.val[x]>0).sort((a,b)=>D.val[b]-D.val[a]);let TV=0;all.forEach(x=>TV+=D.val[x]);
  const top=all.slice(0,100),now=Date.now(),day=tpe().d,rk={};top.forEach((x,i)=>rk[x]=i+1);
  if(PRD!==day){PRK=null;PPK=null;PRD=day;for(const k in NEWIN)delete NEWIN[k];for(const k in DROP)delete DROP[k]}
@@ -370,7 +378,7 @@ function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（�
  const nm=x=>NMQ[x]||YN[x]||x,f2=v=>(v>0?'+':'')+v.toFixed(2);
  const row=x=>{const r=rk[x],pr=PPK&&PPK[x],d=pr?pr-r:null,c=D.chg[x],t=tag(x),p=ps(x),rel=bm!=null&&c!=null?c-bm:null;
   return '<div class="t1r"><span class="t1k">'+r+(d?'<i class="'+(d>0?'u':'d')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</i>':'')+'</span>'
-  +'<span class="t1n"><b>'+nm(x)+'</b><small>'+x+'</small>'+(t.hot?'<em class="hot">剛擠進</em>':'')+(t.nw?'<em class="nw">新進榜</em>':'')+'</span>'
+  +'<span class="t1n"><span class="t1a"><b>'+nm(x)+'</b><small>'+x+'</small>'+(t.hot?'<em class="hot">剛擠進</em>':'')+(t.nw?'<em class="nw">新進榜</em>':'')+'</span><span class="t1g">'+grp(x).map(g=>'<i class="tg">'+g+'</i>').join('')+stt(x).map(z=>'<i class="ts '+z[1]+'">'+z[0]+'</i>').join('')+'<span class="t1l m">'+lvl(x)+'</span></span></span>'+'<span class="t1l d">'+lvl(x)+'</span>'
   +'<b class="'+(c>0?'u':c<0?'d':'z')+'">'+(c!=null?f(c):'—')+'</b>'
   +'<span class="t1v">'+D.val[x].toFixed(D.val[x]<10?1:0)+'</span>'
   +'<span class="t1p" title="現價在今天高低區間的位置">'+(p!=null?'<i style="left:calc('+(p*100).toFixed(0)+'% - 4px);background:var(--'+(p>.6?'up':p<.4?'dn':'mu')+')"></i>':'')+'</span>'
@@ -379,11 +387,11 @@ function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（�
  const dl=Object.keys(DROP);
  return '<div class="t1x"><h3>成交值前 100（盤中即時）<small>每次更新依累計成交值重排・9:30 前名單跳動較大</small></h3><p class="sm">'+sm+'</p>'
   +'<div class="t1f">'+Object.keys(FN).map(k=>'<button type="button" data-f="'+k+'" class="'+(k===FL?'on':'')+'">'+FN[k]+(k==='all'?'':' '+top.filter(x=>tag(x)[k]).length)+'</button>').join('')+'</div>'
-  +'<div class="t1h"><span>名次</span><span>股票</span><span>漲跌%</span><span>成交(億)</span><span>今日位置</span><span>vs 大盤・昨名次</span></div>'
+  +'<div class="t1h"><span>名次</span><span>股票・族群・狀態</span><span>位階</span><span>漲跌%</span><span>成交(億)</span><span>今日位置</span><span>vs 大盤・昨名次</span></div>'
   +(shown.length?shown.map(row).join(''):'<p class="lvm">目前沒有符合的股票。</p>')
   +(list.length>lim?'<button type="button" class="t1m">顯示全部 '+list.length+' 檔</button>':FL==='all'&&EX?'<button type="button" class="t1m">收合成前 30</button>':'')
   +(dl.length?'<p class="lvm">剛掉出前 100：'+dl.map(x=>nm(x)).join('、')+'</p>':'')
-  +'<p class="lvm">成交值＝盤中累計成交量 × 現價（估算，和盤後公布值略有差異）。▲▼＝跟上一次更新比的名次變化；「剛擠進」保留 10 分鐘；「新進榜」＝昨天盤後不在前 100。今日位置：點越靠右＝現價越接近今天最高。</p></div>'}
+  +'<p class="lvm">成交值＝盤中累計成交量 × 現價（估算，和盤後公布值略有差異）。▲▼＝跟上一次更新比的名次變化；「剛擠進」保留 10 分鐘；「新進榜」＝昨天盤後不在前 100。今日位置：點越靠右＝現價越接近今天最高。位階：近月＝近 20 個交易日漲跌（含今天），離高＝離一年最高收盤多遠。族群標籤取自族群指數的分類。</p></div>'}
 function COVG(D){return LC.filter(x=>D.px[x]).length/LC.length}
 function NWS(){try{return localStorage.getItem('lv-nhw')||'60'}catch(e){return '60'}}
 function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
