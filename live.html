@@ -316,6 +316,13 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .ltg{font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:5px;color:#fff;vertical-align:1px}.lvx .ltg.in{background:var(--ac2)}.lvx .ltg.out{background:var(--dn)}
 @media(max-width:560px){.lvx .lrr{grid-template-columns:minmax(0,1.4fr) 46px 58px 50px;}.lvx .lrb{display:none}}
 .top .bk{font-size:14px;color:var(--ac);text-decoration:none;white-space:nowrap}.lvtip{font-size:12.5px;color:var(--mu);margin:6px 0 12px}
+.t1x{margin-top:16px;padding:18px 22px;border-radius:16px;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--glow)}.t1x h3{margin:0 0 4px;font-size:17px}.t1x h3 small{display:block;font-size:12px;color:var(--mu);font-weight:400;margin-top:2px}.t1x .sm{margin:0 0 10px;color:var(--mu);font-size:13.5px;line-height:1.75}.t1x b.u,.t1x .u{color:var(--up)}.t1x b.d,.t1x .d{color:var(--dn)}.t1x b.z{color:var(--mu)}
+.t1f{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.t1f button{font-size:12.5px;padding:3px 11px;border-radius:999px;border:1px solid var(--ln);background:var(--alt);color:var(--tx);cursor:pointer}.t1f button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.t1h,.t1r{display:grid;grid-template-columns:46px minmax(0,1.6fr) 62px 62px 70px 92px;gap:8px;align-items:center}.t1h{font-size:11.5px;color:var(--mu);padding:0 0 4px;border-bottom:1px solid var(--ln)}.t1h span:nth-child(n+3){text-align:right}.t1h span:nth-child(5){text-align:center}
+.t1r{font-size:13.5px;padding:5px 0;border-bottom:1px dashed var(--ln)}.t1r>b,.t1r .t1v{text-align:right;font-family:var(--mono)}.t1k{font:600 13px var(--mono);color:var(--mu)}.t1k i{font-style:normal;font-size:10.5px;margin-left:3px}.t1n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.t1n small{font:11px var(--mono);color:var(--mu);margin-left:5px}.t1n em{font-style:normal;font-size:10.5px;font-weight:700;border-radius:5px;padding:0 5px;margin-left:5px;color:#fff;vertical-align:1px}.t1n em.hot{background:#e8730c}.t1n em.nw{background:var(--ac)}
+.t1p{position:relative;height:8px;border-radius:4px;background:linear-gradient(90deg,color-mix(in srgb,var(--dn) 25%,transparent),var(--alt),color-mix(in srgb,var(--up) 25%,transparent))}.t1p i{position:absolute;top:-2px;width:8px;height:12px;border-radius:3px}.t1y{text-align:right;font-size:12px;color:var(--mu);font-family:var(--mono)}
+.t1m{margin-top:10px;width:100%;padding:7px;border-radius:10px;border:1px solid var(--ln);background:var(--alt);color:var(--ac);cursor:pointer;font-size:13px}
+@media(max-width:560px){.t1x{padding:14px 14px}.t1h,.t1r{grid-template-columns:36px minmax(0,1fr) 54px 46px 52px;gap:6px}.t1h span:nth-child(6),.t1y{display:none}.t1n small{display:none}}
 </style></head><body><div class="w">
 <div class="top"><h1>戰情室</h1><a class="bk" href="index.html">← 回首頁</a><button id="th" type="button">深色</button></div>
 <div id="gn"></div>
@@ -323,7 +330,7 @@ a.hxv:hover{border-color:var(--ac)}
 <div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
 <footer>觀訊閣・克拉拉 記</footer></div>
 <script>(function(){const R=document.documentElement,btn=document.getElementById('th'),dark=()=>R.dataset.theme==='dark';function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
-<script src="live-meta.js"></script><script src="home-digest.js"></script>
+<script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
 <script>
 /* ---- 盤中焦點：交易日 9:00 到盤後資料更新前顯示（即時報價經 Cloudflare 轉接） ---- */
 (function(){if(typeof LM==='undefined')return;const box=document.getElementById('lv');box.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('zdt'))try{localStorage.setItem('lv-mood-open',e.target.open?'1':'0')}catch(x){}},true);
@@ -334,17 +341,50 @@ const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().sl
 let PV=false;const ok=()=>true;
 const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35};
 const LC=LM.c.split(','),XO=new Set(LM.x||[]),sn=k=>k.split('（')[0],f=(v,d=1)=>(v>0?'+':'')+v.toFixed(d),c=v=>v>0?'u':v<0?'d':'z';
-let busy=false,timer=null;
+let busy=false,timer=null;const NMQ={};let PRK=null,PPK=null,PRD='',RE=false;const NEWIN={},DROP={};
 async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
  const HC=(LM.hp&&LM.hp.c)||[],LS=new Set(LC),q=[];LC.concat(HC.filter(x=>!LS.has(x))).forEach(x=>{if(mk[x])q.push(mk[x]+'_'+x+'.tw');else{q.push('tse_'+x+'.tw');q.push('otc_'+x+'.tw')}});const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
  const px={},chg={},val={},hi={},lo={};let tm='',qd='',okn=0,tw=null;
- const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return false;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}}if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});return true}catch(err){}};
+ const one=async e=>{try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray)return false;okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}}if(m.n)NMQ[m.c]=m.n;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});return true}catch(err){}};
  const one2=async e=>{for(let k=0;k<5;k++){if(await one(e))return;await new Promise(r=>setTimeout(r,700*(k+1)))}};for(let i=0;i<ch.length;i+=2){await Promise.all(ch.slice(i,i+2).map(one2));await new Promise(r=>setTimeout(r,250))}
  for(let k=0;k<4&&tw==null;k++){try{const r=await fetch(w+'/?ex_ch=tse_t00.tw',{cache:'no-store'});const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y=parseFloat(m.y);if(z>0&&y>0)tw=(z/y-1)*100}}catch(e){}if(tw==null)await new Promise(r=>setTimeout(r,700))}
  try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}busy=false;if(!okn){box.hidden=false;box.innerHTML='<p class="sub">報價暫時抓不到，稍後自動重試。</p>';return}
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  {const t=tpe();PV=!(t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35&&(!qd||qd===t.d.replace(/-/g,'')))}
  render({px,chg,val,hi,lo,tw,t:tm?tm.slice(0,5):'',qd})}
+/* ---- 成交值前 100 名（盤中即時）：每次更新依累計成交值重排；跟上一次比名次、標新進／掉出，跟昨天盤後名單比 ---- */
+function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（盤中即時）</h3><p class="lvm">這次報價不完整，90 秒後重抓再排。</p></div>';
+ const Y=(window.T100&&T100.rows)||[],YR={},YN={};Y.forEach((r,i)=>{YR[r.c]=i+1;YN[r.c]=r.n});
+ const all=LC.filter((x,i)=>!XO.has(i)&&D.val[x]>0).sort((a,b)=>D.val[b]-D.val[a]);let TV=0;all.forEach(x=>TV+=D.val[x]);
+ const top=all.slice(0,100),now=Date.now(),day=tpe().d,rk={};top.forEach((x,i)=>rk[x]=i+1);
+ if(PRD!==day){PRK=null;PPK=null;PRD=day;for(const k in NEWIN)delete NEWIN[k];for(const k in DROP)delete DROP[k]}
+ if(!RE){if(PRK){top.forEach(x=>{if(!PRK[x])NEWIN[x]=now});Object.keys(PRK).forEach(x=>{if(!rk[x])DROP[x]=now})}PPK=PRK;PRK=rk}
+ for(const k in NEWIN)if(now-NEWIN[k]>10*60e3||!rk[k])delete NEWIN[k];for(const k in DROP)if(now-DROP[k]>10*60e3||rk[k])delete DROP[k];
+ const bm=D.tw,ps=x=>{const v=D.px[x],h=D.hi[x],l=D.lo[x];return v&&h>l?(v-l)/(h-l):null};
+ let up=0,dn=0,st=0,wk=0,sg=0,wkd=0,nw=0;const T10=top.slice(0,10).reduce((a,x)=>a+D.val[x],0);
+ top.forEach(x=>{const c=D.chg[x];if(c>0)up++;else if(c<0)dn++;if(bm!=null&&c!=null){if(c>bm)st++;else wk++}const p=ps(x);if(p!=null){if(p>.6)sg++;else if(p<.4)wkd++}if(Y.length&&!YR[x])nw++});
+ let FL='all';try{FL=localStorage.getItem('lv-t1f')||'all'}catch(e){}let EX=false;try{EX=localStorage.getItem('lv-t1x')==='1'}catch(e){}
+ const tag=x=>{const c=D.chg[x],p=ps(x);return{nw:Y.length&&!YR[x],sg:bm!=null&&c!=null&&c>bm&&p!=null&&p>.6,wk:bm!=null&&c!=null&&c<bm&&p!=null&&p<.4,hot:!!NEWIN[x]}};
+ const FN={all:'全部',nw:'今天新進榜',sg:'強於大盤・收強',wk:'弱於大盤・收弱'};
+ let list=top.filter(x=>FL==='all'||tag(x)[FL]);const lim=FL==='all'&&!EX?30:100,shown=list.slice(0,lim);
+ const nm=x=>NMQ[x]||YN[x]||x,f2=v=>(v>0?'+':'')+v.toFixed(2);
+ const row=x=>{const r=rk[x],pr=PPK&&PPK[x],d=pr?pr-r:null,c=D.chg[x],t=tag(x),p=ps(x),rel=bm!=null&&c!=null?c-bm:null;
+  return '<div class="t1r"><span class="t1k">'+r+(d?'<i class="'+(d>0?'u':'d')+'">'+(d>0?'▲':'▼')+Math.abs(d)+'</i>':'')+'</span>'
+  +'<span class="t1n"><b>'+nm(x)+'</b><small>'+x+'</small>'+(t.hot?'<em class="hot">剛擠進</em>':'')+(t.nw?'<em class="nw">新進榜</em>':'')+'</span>'
+  +'<b class="'+(c>0?'u':c<0?'d':'z')+'">'+(c!=null?f(c):'—')+'</b>'
+  +'<span class="t1v">'+D.val[x].toFixed(D.val[x]<10?1:0)+'</span>'
+  +'<span class="t1p" title="現價在今天高低區間的位置">'+(p!=null?'<i style="left:calc('+(p*100).toFixed(0)+'% - 4px);background:var(--'+(p>.6?'up':p<.4?'dn':'mu')+')"></i>':'')+'</span>'
+  +'<small class="t1y">'+(rel!=null?'<span class="'+(rel>0?'u':'d')+'">'+(rel>0?'強':'弱')+'</span> ':'')+(YR[x]?'昨 '+YR[x]:'昨 —')+'</small></div>'};
+ const sm='前 100 名上漲 <b class="u">'+up+'</b>・下跌 <b class="d">'+dn+'</b>'+(bm!=null?'；強於大盤 <b class="u">'+st+'</b>、弱於大盤 <b class="d">'+wk+'</b>':'')+'；守在高檔 <b class="u">'+sg+'</b>、被賣到低檔 <b class="d">'+wkd+'</b>；前 10 名占全市場成交 <b>'+(TV?(T10/TV*100).toFixed(0):'—')+'%</b>'+(Y.length?'；今天新進榜 <b>'+nw+'</b> 檔（昨天不在前 100）':'')+'。';
+ const dl=Object.keys(DROP);
+ return '<div class="t1x"><h3>成交值前 100（盤中即時）<small>每次更新依累計成交值重排・9:30 前名單跳動較大</small></h3><p class="sm">'+sm+'</p>'
+  +'<div class="t1f">'+Object.keys(FN).map(k=>'<button type="button" data-f="'+k+'" class="'+(k===FL?'on':'')+'">'+FN[k]+(k==='all'?'':' '+top.filter(x=>tag(x)[k]).length)+'</button>').join('')+'</div>'
+  +'<div class="t1h"><span>名次</span><span>股票</span><span>漲跌%</span><span>成交(億)</span><span>今日位置</span><span>vs 大盤・昨名次</span></div>'
+  +(shown.length?shown.map(row).join(''):'<p class="lvm">目前沒有符合的股票。</p>')
+  +(list.length>lim?'<button type="button" class="t1m">顯示全部 '+list.length+' 檔</button>':FL==='all'&&EX?'<button type="button" class="t1m">收合成前 30</button>':'')
+  +(dl.length?'<p class="lvm">剛掉出前 100：'+dl.map(x=>nm(x)).join('、')+'</p>':'')
+  +'<p class="lvm">成交值＝盤中累計成交量 × 現價（估算，和盤後公布值略有差異）。▲▼＝跟上一次更新比的名次變化；「剛擠進」保留 10 分鐘；「新進榜」＝昨天盤後不在前 100。今日位置：點越靠右＝現價越接近今天最高。</p></div>'}
+function COVG(D){return LC.filter(x=>D.px[x]).length/LC.length}
 function NWS(){try{return localStorage.getItem('lv-nhw')||'60'}catch(e){return '60'}}
 function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let TV=0;LC.forEach((x,i)=>{if(!XO.has(i)&&D.val[x])TV+=D.val[x]});const G={};
  Object.entries(LM.g).forEach(([k,v])=>{const cs=v[1].map(i=>LC[i]),rs=cs.map(x=>D.chg[x]).filter(x=>x!=null).map(x=>Math.max(-11,Math.min(11,x)));if(!rs.length)return;const gv=cs.reduce((a,x)=>a+(D.val[x]||0),0),sh=TV?gv/TV*100:null;
@@ -445,7 +485,7 @@ function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let 
  const tx=h=>h.replace(/<[^>]+>/g,'').replace(/\+([\d.]+)%/g,'漲 $1%').replace(/-([\d.]+)%/g,'跌 $1%').replace(/→/g,'到').replace(/（/g,'，').replace(/）/g,'，').replace(/，([、。；])/g,'$1');
  const nhs=WHL?WHL.n.replace(/ /g,'')+'新高 '+WHL.h+' 家，新低 '+WHL.l+' 家。':'';
  SPT=tx('盤中焦點，'+hh+'。'+MS+(D.tw!=null?'加權指數 '+f(D.tw,2)+'%。':'')+sm+fin.map(k=>sn(k)+'成交佔比從 '+p2(G[k].b)+' 拉高到 '+p2(G[k].sh)+'。').join('')+nhs+HPS+(alr.length?'盤中異動族群：'+alr.slice(0,5).map(sn).join('、')+'。':''));
- const VP=document.getElementById('lvvp');box.innerHTML='<div class="hero">'+L+R+E+F+'</div>';box.hidden=false;if(VP){const h=box.querySelector('h2');if(h)h.after(VP)}
+ const VP=document.getElementById('lvvp');box.innerHTML='<div class="hero">'+L+R+E+F+'</div>'+TOP(D);box.hidden=false;if(VP){const h=box.querySelector('h2');if(h)h.after(VP)}
  /* 自動播報：盤中才念；新出現的盤中異動族群馬上念，其餘照設定的間隔念完整摘要 */
  const nw=alr.filter(k=>!SEEN.has(k));alr.forEach(k=>SEEN.add(k));
  if(AU&&UNL&&inMkt()&&!SP){if(Date.now()-LAST>=AU*60e3){LAST=Date.now();say(SPT)}else if(nw.length&&FIRST)say('新的盤中異動：'+nw.map(sn).join('、')+'，贏加權兩個百分點以上。')}
@@ -464,7 +504,8 @@ box.addEventListener('click',e=>{const b=e.target.closest('.lvsp');if(!b)return;
  UNL=true;LAST=Date.now();say(SPT)});
 function say(T){if(!SS||!T)return;SS.cancel();const parts=T.split(/(?<=[。；])/).filter(x=>x.trim()),v=voice();SP=true;setBtn();
  parts.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);u.lang=v?v.lang:'zh-TW';if(v)try{u.voice=v}catch(x){};u.vn=v&&v.name;u.rate=rate();if(i===parts.length-1)u.onend=u.onerror=()=>{SP=false;setBtn()};SS.speak(u)})}
-box.addEventListener('click',e=>{const b=e.target.closest('.lvnw');if(!b)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('lv-nhw',b.dataset.w)}catch(x){}if(LASTD)render(LASTD)});
+box.addEventListener('click',e=>{const b=e.target.closest('.t1f button,.t1m');if(!b)return;e.preventDefault();if(b.dataset.f){try{localStorage.setItem('lv-t1f',b.dataset.f)}catch(x){}}else{let ex=false;try{ex=localStorage.getItem('lv-t1x')==='1'}catch(x){}try{localStorage.setItem('lv-t1x',ex?'0':'1')}catch(x){}}if(LASTD){RE=true;try{render(LASTD)}finally{RE=false}}});
+box.addEventListener('click',e=>{const b=e.target.closest('.lvnw');if(!b)return;e.preventDefault();e.stopPropagation();try{localStorage.setItem('lv-nhw',b.dataset.w)}catch(x){}if(LASTD){RE=true;try{render(LASTD)}finally{RE=false}}});
 /* 換聲音面板：列出這台裝置有的中文語音，可試聽 */
 box.addEventListener('click',e=>{const b=e.target.closest('.lvvs');if(!b)return;e.preventDefault();e.stopPropagation();let pn=document.getElementById('lvvp');if(pn){pn.remove();return}
  const vs=zv(),cur=voice();pn=document.createElement('div');pn.id='lvvp';pn.style.cssText='margin:10px 0 4px;padding:12px 14px;border:1px solid var(--ln);border-radius:14px;background:var(--alt);font-size:14px;line-height:1.6';
