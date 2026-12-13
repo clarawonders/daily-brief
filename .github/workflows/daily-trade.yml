@@ -27,6 +27,9 @@ jobs:
       - name: 族群指數（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_sector_index.py
+      - name: 大盤轉折檢核卡資料（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/update_signals_long.py
       - name: 高價股前 120 名（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_highprice.py
@@ -62,6 +65,7 @@ jobs:
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git add sector-index.js live-meta.js data/sector-tv-history.json data/radar-history.json || true
           git add sector-long.js || true
+          git add data/signals-long.json || true
           git add hp-data.js data/hp-chips-hist.json || true
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
