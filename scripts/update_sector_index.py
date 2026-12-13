@@ -135,5 +135,105 @@ for d in sorted(H)[:-120]:
 json.dump(H, open(HP, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
 hd = sorted(H)
 res["tvh"] = {"d": hd, "t": [H[d].get("_t") for d in hd], "g": {k: [H[d].get(k) for d in hd] for k in res["g"]}}
+# ── 新題材雷達：找出「近期一起大漲、但還沒被任何概念股收進來」的股票群 ──
+#   1. 候選：近 5 日 ≥ +8% 或近 10 日 ≥ +15%，且近 20 日 ≥ +10%；今日成交值 ≥ 0.3 億；有 25 天以上收盤價
+#   2. 近 30 日「每日漲跌減加權漲跌」的相關係數 ≥ 0.55 才算同一群（至少 3 檔）
+#   3. 若某個既有概念股已涵蓋這群 ≥ 60% 成員 → 標成「已有：X」；否則是新題材候選
+#   4. 和前幾天的群比對（成員重疊 ≥ 50%）→ 算出連續出現天數（存 data/radar-history.json）
+def radar(themes_override=None):
+    TH = themes_override if themes_override is not None else G["themes"]
+    ind_of = {x["c"]: x["i"].split("（")[0] for x in D["all"]}
+    in_th = {}
+    for tk, cs in TH.items():
+        for c in cs:
+            in_th.setdefault(c, []).append(tk)
+    def rr(c, n):
+        a = C.get(c) or []
+        return (a[-1] / a[-1 - n] - 1) * 100 if len(a) > n and a[-1] and a[-1 - n] else None
+    cand = []
+    for x in D["all"]:
+        c = x["c"]
+        a = C.get(c)
+        if not a or sum(1 for v in a[-26:] if v) < 25 or (TV.get(c) or 0) < 0.3:
+            continue
+        r5, r10, r20 = rr(c, 5), rr(c, 10), rr(c, 20)
+        if r20 is None or r20 < 10:
+            continue
+        if (r5 is not None and r5 >= 8) or (r10 is not None and r10 >= 15):
+            cand.append(c)
+    # 扣掉大盤：用「個股日報酬 − 加權日報酬」算相關，避免大盤齊漲齊跌時全部黏在一起
+    tws = res["tw"][-31:]
+    mk = [(tws[i] / tws[i - 1] - 1) if tws[i - 1] else 0.0 for i in range(1, len(tws))]
+    def rets(c):
+        a = C[c][-31:]
+        return [((a[i] / a[i - 1] - 1) if a[i] and a[i - 1] else 0.0) - mk[i - 1] for i in range(1, len(a))]
+    R2 = {c: rets(c) for c in cand}
+    def corr(x, y):
+        n = len(x); mx, my = sum(x) / n, sum(y) / n
+        sx = sum((v - mx) ** 2 for v in x) ** .5; sy = sum((v - my) ** 2 for v in y) ** .5
+        return sum((x[i] - mx) * (y[i] - my) for i in range(n)) / (sx * sy) if sx and sy else 0
+    CR = {(a, b): corr(R2[a], R2[b]) for a in cand for b in cand if a < b}
+    cr = lambda a, b: 1.0 if a == b else CR[(a, b) if a < b else (b, a)]
+    TH_C = 0.55
+    # 貪婪分群：從漲最多的當種子，成員必須和群內一半以上的股票相關 ≥ 0.55（近 30 日、扣掉大盤）
+    order = sorted(cand, key=lambda c: -(rr(c, 5) or 0))
+    used, groups_ = set(), []
+    for seed in order:
+        if seed in used:
+            continue
+        ms = [seed]
+        for c in sorted((c for c in order if c not in used and c != seed), key=lambda c: -cr(seed, c)):
+            if cr(seed, c) < TH_C:
+                break
+            if sum(1 for m in ms if cr(m, c) >= TH_C) >= len(ms) / 2:
+                ms.append(c)
+        if len(ms) >= 3:
+            used.update(ms)
+            groups_.append(ms)
+    grp = {i: ms for i, ms in enumerate(groups_)}
+    out = []
+    for ms in grp.values():
+        if len(ms) < 3:
+            continue
+        # 太大的群（大盤齊漲）用相關性再切：只留和群內平均最相關的前 12 檔
+        if len(ms) > 12:
+            avg = [sum(R2[c][t] for c in ms) / len(ms) for t in range(20)]
+            ms = sorted(ms, key=lambda c: -corr(R2[c], avg))[:12]
+        cov = {}
+        for c in ms:
+            for tk in in_th.get(c, []):
+                cov[tk] = cov.get(tk, 0) + 1
+        best = max(cov.items(), key=lambda z: z[1]) if cov else (None, 0)
+        known = best[0] if best[1] >= 0.6 * len(ms) else None
+        inds = {}
+        for c in ms:
+            inds[ind_of.get(c, "其他")] = inds.get(ind_of.get(c, "其他"), 0) + 1
+        mem = sorted([[c, name.get(c, c), ind_of.get(c, ""), round(rr(c, 5) or 0, 1), round(rr(c, 20) or 0, 1), in_th.get(c, [])] for c in ms], key=lambda z: -z[3])
+        out.append({"m": mem, "n": len(ms), "r5": round(sum(z[3] for z in mem) / len(mem), 1), "r20": round(sum(z[4] for z in mem) / len(mem), 1),
+                    "ind": [k for k, _ in sorted(inds.items(), key=lambda z: -z[1])][:3], "known": known,
+                    "unth": sum(1 for z in mem if not z[5])})
+    out.sort(key=lambda g: (g["known"] is not None, -g["r5"]))
+    return out, len(cand)
+
+RADAR, NCAND = radar()
+RH = f"{R}/data/radar-history.json"
+try:
+    RHD = json.load(open(RH, encoding="utf8"))
+except Exception:
+    RHD = {}
+prev_days = sorted(d for d in RHD if d < dates[-1])
+for g in RADAR:
+    st = set(z[0] for z in g["m"]); days = 1
+    for d in reversed(prev_days[-10:]):
+        if any(len(st & set(o)) >= 0.5 * min(len(st), len(o)) for o in RHD[d]):
+            days += 1
+        else:
+            break
+    g["days"] = days
+RHD[dates[-1]] = [[z[0] for z in g["m"]] for g in RADAR]
+for d in sorted(RHD)[:-15]:
+    del RHD[d]
+json.dump(RHD, open(RH, "w", encoding="utf8"), ensure_ascii=False, separators=(",", ":"))
+res["radar"] = {"d": dates[-1], "nc": NCAND, "g": RADAR[:8]}
 open(f"{R}/sector-index.js", "w", encoding="utf8").write("window.SI=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")
 print("族群", len(res["g"]), "天數", len(dates), "最新", dates[-1])
