@@ -51,6 +51,7 @@ svg{display:block;margin-left:auto}
 @media(max-width:640px){body{font-size:14px}h1{font-size:22px}.kpi{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px}.k{flex:0 0 118px}.k b{font-size:22px}.adv label,.adv select{width:100%}.adv label{flex:1 1 140px}td,th{padding:7px 5px}td:first-child,th:first-child{min-width:104px;padding-left:10px;white-space:normal}.cd{display:block;margin:0}.y{min-width:0;font-size:11.5px}select{max-width:48%}.in i:not(.sp):not(.hg):not(.pk){display:none}td:first-child,th:first-child{min-width:86px}.y3{font-size:12px}td.y,th{padding-left:3px;padding-right:3px}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
+<nav id="gn"></nav><script src="gnav.js"></script>
 <h1>月營收轉折整理</h1><div class="sub" id="sub"></div>
 <div class="kpi" id="kpi"></div>
 <details class="note"><summary>欄位怎麼算、資料還不完整</summary><p><b>性質</b>（程式依數字判斷，不是查證）：<b>突起</b>＝最新月營收 ≥ 過去 12 個月中位數的 2 倍，且前一個月仍在 1.3 倍以內，疑似一次性；<b>墊高</b>＝最近 3 個月營收都 ≥ 更早月份中位數的 1.2 倍。<br><b>創 13 月新高</b>＝最新月營收 ≥ 前 12 個月中任何一個月（只有 13 個月資料，不是歷史新高；旺季或一次性大單也會創高，建議搭配「突起」標籤看）。<br><b>收盤價、股價創新高</b>：收盤價來自證交所、櫃買中心最近一個交易日；創新高＝最新收盤價 ≥ 前 20／60／120／240 個交易日（約 1 個月／3 個月／半年／1 年）的最高收盤價，<b>未還原除權息</b>，除權息日前後可能有誤差；歷史天數不足的期間會顯示「累積中」。<br><b>近3月年增</b>＝最近 3 個月營收合計 ÷ 去年同期合計 −1；<b>動能</b>＝它減去前 3 個月同樣算法的值，差 ≥ +10 個百分點（pp）為加速，≤ −10 為放緩。「放緩」不一定是營收下滑，去年基期墊高時年增會自然變小。<br><b>最新月份未公布</b>的公司，趨勢與標籤都算到前一個月；歷史不足 13 個月的新上市櫃公司不列入。</p><p id="w"></p></details>

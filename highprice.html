@@ -67,7 +67,7 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 @media(max-width:760px){.hbc{grid-template-columns:1fr}}
 </style></head><body><div class="w">
 <div class="top"><a href="./">← 回首頁</a><button id="th" style="border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:10px;padding:3px 12px;cursor:pointer;font:inherit">深色</button></div>
-<nav class="sn"><span>股價與籌碼</span><a href="stock.html">股價創高</a><a href="top100.html">前 100 名狀態</a><a href="highprice.html" class="on" aria-current="page">高價股</a><a href="pattern.html">型態篩選</a></nav>
+<nav id="gn"></nav><script src="gnav.js"></script>
 <h1>高價股相對強弱</h1>
 <p class="sub" id="sub"></p>
 <section class="card hq-or" id="hq" hidden><div class="hd"><h2>整天的強弱，一張圖看完（高價股前 120 名）</h2><div class="seg" id="hqx"><button data-xm="rel">橫軸：相對加權</button><button data-xm="chg">橫軸：當日漲跌幅</button></div></div><div class="qbox"><div id="hqw"></div><div class="qtip" id="hqt"></div></div><div id="hql"></div><p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。圓圈大小＝成交值。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值和距一年高點。</p></section>
