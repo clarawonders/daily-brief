@@ -86,7 +86,7 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 <div class="g3" id="cg" style="display:none"></div><div hidden><h2 id="bt"></h2><div id="lg2"></div><svg id="bc" viewBox="0 0 800 200"></svg><div id="zb2"></div></div>
 <div class="c2" id="c2"></div><p class="notes" style="margin:10px 0 0" id="cn"></p></section>
 <section class="card"><div class="hd"><h2>算法與限制</h2></div><ul class="notes" id="nt"></ul></section>
-<div class="foot">觀訊閣・克拉拉 記｜觀察用，不構成投資建議</div>
+<div class="foot">觀訊閣・克拉拉 記</div>
 </div>
 <script src="hp-data.js"></script>
 <script>
@@ -275,4 +275,5 @@ function setW(w){W=w;try{localStorage.setItem('hp-bw',W)}catch(e){}$('hbw').quer
 $('hbw').querySelectorAll('button').forEach(b=>b.onclick=()=>setW(+b.dataset.w));
 setW(W);let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>{draw();if(ALLR.length>=10)zbrush('hbz',ALLR.map(r=>r[0]),ALLR.map(r=>r[2+W]-r[6+W]),RG,draw)},200)})})();
 </script>
+<script src="site-footer.js" defer></script>
 </body></html>

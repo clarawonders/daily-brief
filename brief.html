@@ -34,7 +34,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:20px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><span class="sp"></span><select id="ds" aria-label="選擇日期"></select><button id="th" type="button">深色</button></div>
 <div id="app"><div class="empty">載入中…</div></div>
-<footer>觀訊閣・克拉拉 記｜資訊整理，不構成投資建議</footer>
+<footer>觀訊閣・克拉拉 記</footer>
 </main>
 <script>
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
@@ -61,4 +61,5 @@ B.x.map(x=>{const t=x.b+x.n+x.r,w=v=>(v/mx*100).toFixed(1)+'%';return '<details 
 (B.xv&&B.xv.length?'<div class="xv"><h2 style="font-size:15px;margin:12px 0 0">代表性觀點</h2>'+B.xv.map(([a,q])=>'<div><b>'+esc(a)+'</b>'+esc(q)+'</div>').join('')+'</div>':'')+'</section>'}
 $('app').innerHTML=h}
 load();
-</script></body></html>
+</script><script src="site-footer.js" data-extra="news" defer></script>
+</body></html>

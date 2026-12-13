@@ -54,7 +54,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <div class="cnt" id="cnt"></div>
 <div class="tw"><table id="tb"></table></div><button class="more" id="more" hidden>顯示更多</button>
 <p class="note">營收＝最新公布月份的年增率；「營收新高」＝營收創 13 個月新高；一年新高／新低＝收盤價創近 250 個交易日新高／新低；連買／連賣＝連續買超／賣超的交易日數；轉正＝年增率由負轉正；加速＝近 3 個月年增比前 3 個月高 10 個百分點以上。法人＝近 5 個交易日買賣超金額（億，估算）。強勢族群＝所屬類股或概念股，近 20 日相對加權排在同類前 25%。點任一列看個股籌碼。</p></section>
-<footer>觀訊閣・克拉拉 記｜資料整理，不構成投資建議</footer>
+<footer>觀訊閣・克拉拉 記</footer>
 </main>
 <script src="screener-data.js"></script>
 <script>
@@ -134,4 +134,5 @@ $('tb').querySelectorAll('tr.r').forEach(t=>t.onclick=()=>location.href='chips.h
 $('more').hidden=rows.length<=LIM;$('more').onclick=()=>{LIM+=50;render()}}
 $('clr').onclick=()=>{on.clear();PI=-1;LIM=50;render()};
 render();
-</script></body></html>
+</script><script src="site-footer.js" defer></script>
+</body></html>

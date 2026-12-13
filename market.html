@@ -119,7 +119,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 </div>
 <p class="brf" id="mcf"></p>
 </section>
-<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜觀察用，不構成投資建議</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script src="vix.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
+<p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script src="vix.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
 tb.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
@@ -377,4 +377,5 @@ document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.target
 (function(){function fit(){document.querySelectorAll('.tip').forEach(t=>{if(t.hidden)return;const r=t.getBoundingClientRect(),M=(document.querySelector('main')||document.body).getBoundingClientRect(),lo=Math.max(4,M.left+2),hi=Math.min(M.right-2,document.documentElement.clientWidth-2);let dx=0;if(r.right>hi)dx=hi-r.right;if(r.left+dx<lo)dx=lo-r.left;if(dx)t.style.left=((parseFloat(t.style.left)||0)+dx)+'px'})}
 ['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{setTimeout(fit,0)},true))})();
 </script>
+<script src="site-footer.js" defer></script>
 </body></html>

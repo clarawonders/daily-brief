@@ -74,7 +74,7 @@ footer{font-size:12.5px;color:var(--mu);line-height:1.6}
 </div>
 <section class="card" id="p" aria-live="polite"></section></div>
 <div id="sh" hidden></div>
-<footer data-i="foot">資料：Grok 撈取的 X 貼文，不定時更新，每次更新加一筆，保留最近 7 天，先選日期再選時間。帳號數以「提到該詞的帳號」計，同一帳號只算一次；多空以每個帳號在該詞的主要看法計。X 說法未經查證，觀點歸原作者。本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer><p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記｜觀察用，不構成投資建議</p>
+<footer data-i="foot">資料：Grok 撈取的 X 貼文，不定時更新，每次更新加一筆，保留最近 7 天，先選日期再選時間。帳號數以「提到該詞的帳號」計，同一帳號只算一次；多空以每個帳號在該詞的主要看法計。X 說法未經查證，觀點歸原作者。本頁為資訊整理，非投資建議。由 Claude 協助整理。</footer><p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣・克拉拉 記</p>
 </div>
 <script>
 (async()=>{const DAYS={};const FN=k=>'xhot/'+k.replace(' ','-').replace(':','')+'.json';try{const ix=await(await fetch('xhot/index.json',{cache:'no-cache'})).json();const top=ix.slice().sort().reverse()[0];const want=ix.filter(k=>(Date.parse(top.slice(0,10))-Date.parse(k.slice(0,10)))/864e5<7);await Promise.all(want.map(async k=>{const r=await fetch(FN(k),{cache:'no-cache'});if(r.ok)DAYS[k]=await r.json()}));if(!Object.keys(DAYS).length)throw 0}catch(e){document.getElementById('c').textContent='熱詞資料載入失敗，請重新整理。';return}
@@ -125,4 +125,5 @@ function i18n(){R.lang=EN()?'en':'zh-Hant';document.title=tt('title');document.q
 const lb=document.getElementById('lg');lb.onclick=()=>{LANG=EN()?'zh':'en';try{localStorage.setItem('brief-lang',LANG)}catch(e){}const k=sel;i18n();pick(cur);if(k!=null)show(k)};
 i18n();if(EN())pick(cur);
 
-})();</script></body></html>
+})();</script><script src="site-footer.js" data-extra="x" defer></script>
+</body></html>
