@@ -60,6 +60,13 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .lvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--mu)}.lvb button{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:3px 12px;font-size:12.5px}.lvb button.on{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700}
 .lvb .er{color:var(--up)}.lvs{width:100%;display:flex;gap:6px;flex-wrap:wrap}.lvs input{flex:1;min-width:200px;padding:5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;font-size:13px}
 .lvt{background:#f59e0b;color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-right:4px}
+
+.pgb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}.pgt{display:flex;gap:4px;background:var(--alt);border:1px solid var(--ln);border-radius:999px;padding:3px}.pgt button{border:0;background:none;border-radius:999px;padding:4px 14px;font-size:13.5px;color:var(--mu)}.pgt button.on{background:var(--tx);color:var(--pn);font-weight:700}
+#pgf{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;max-width:100%}
+.chart{position:relative}.pga{position:absolute;top:42%;z-index:3;width:30px;height:44px;border:1px solid var(--ln);background:color-mix(in srgb,var(--pn) 85%,transparent);border-radius:10px;font-size:22px;line-height:1;color:var(--mu);opacity:0;transition:opacity .2s}.chart:hover .pga{opacity:.9}.pga.l{left:-6px}.pga.r{right:-6px}.pga:disabled{display:none}
+.pgd{display:flex;justify-content:center;gap:7px;margin:6px 0 2px}.pgd i{width:7px;height:7px;border-radius:50%;background:var(--ln);cursor:pointer}.pgd i.on{background:var(--ac);width:18px;border-radius:4px}
+#c.sw{animation:swl .25s ease}#c.swr{animation:swr .25s ease}@keyframes swl{from{opacity:.2;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.2;transform:translateX(-30px)}to{opacity:1;transform:none}}
+@media(hover:none){.pga{opacity:.55}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -67,7 +74,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <section class="card sm" id="sum" hidden></section>
 <section class="card" id="nhc" hidden></section>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
-<div class="hl" id="hl" hidden></div><div class="chart" id="cw"><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note">類股可全選 18 個，其餘最多同時比 12 個</span></div>
+<div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" hidden></select></div><div class="hl" id="hl" hidden></div><div class="chart" id="cw"><button class="pga l" id="pgl" type="button" aria-label="上一頁">‹</button><button class="pga r" id="pgr" type="button" aria-label="下一頁">›</button><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="pgd" id="pgd"></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note" id="selnote">類股可全選 19 個，其餘最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
 <section class="card" id="bc"><div class="bar"><b>誰最強、誰最弱</b><span class="sp"></span><div class="seg" id="bm"><button data-m="e" class="on">相對加權</button><button data-m="r">絕對報酬</button></div><div class="seg" id="bp"><button data-p="5">5 日</button><button data-p="20" class="on">20 日</button><button data-p="60">60 日</button></div></div><div id="bars"></div><p class="note" id="bn"></p></section>
 <section class="card"><div class="bar"><b>族群強弱排行</b><span class="sp"></span><div class="seg" id="typ"><button data-t="大類" class="on">類股</button><button data-t="主題">概念股</button><button data-t="自訂">自訂</button><button data-t="">全部（含細產業）</button></div></div>
@@ -100,7 +107,7 @@ function build(k,codes){const C=PX.c,ok=codes.filter(c=>C[c]);if(ok.length<1)ret
 for(let i=1;i<PX.dates.length;i++){let s=0,n=0;ok.forEach(c=>{const a=C[c][i-1],b=C[c][i];if(a&&b&&a>0){s+=Math.max(-.11,Math.min(.11,b/a-1));n++}});lv*=1+(n?s/n:0);out.push(+lv.toFixed(2))}
 if(PX.dates.length!==N)return false;const rr=(c,n)=>{const a=C[c],l=a.length;return a[l-1]&&a[l-1-n]?+((a[l-1]/a[l-1-n]-1)*100).toFixed(1):null};G[k]={t:'自訂',n:ok.length,x:out,m:ok.map(c=>[c,c,rr(c,20),rr(c,60)]).sort((a,b)=>(b[2]??-999)-(a[2]??-999))};M[k]=met(k);if(!names.includes(k))names.push(k);G[k].bad=codes.filter(c=>!C[c]);return true}
 async function applyCustom(){const o=loadC(),ks=Object.keys(o);names=names.filter(k=>G[k]&&G[k].t!=='自訂'||o[k]);if(ks.length){await getPX();ks.forEach(k=>build(k,o[k]))}
-sel=sel.filter(k=>G[k]);$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
+sel=sel.filter(k=>G[k]);if(typeof pgUI==='function')pgUI();$('cls').innerHTML=ks.map(k=>'<span>'+k+'（'+(G[k]?G[k].n:0)+'）<button data-k="'+k+'" title="刪除">✕</button></span>').join('');
 $('cls').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=loadC();delete c[b.dataset.k];saveC(c);delete G[b.dataset.k];delete M[b.dataset.k];names=names.filter(x=>x!==b.dataset.k);sel=sel.filter(x=>x!==b.dataset.k);applyCustom()});draw();rows()}
 sel=names.filter(k=>G[k].t==='大類'&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,19);
 const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
@@ -229,7 +236,29 @@ rows()});
 t.querySelectorAll('tr.row').forEach(r=>r.onclick=()=>{const k=r.dataset.k,i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows()});bars()}
 function selTop(){sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,typ==='自訂'||typ==='大類'?mx():5);draw()}
 const seg=(id,fn)=>$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));fn(b)});
-seg('mode',b=>{mode=b.dataset.m;draw()});seg('bm',b=>{BM=b.dataset.m;bars()});seg('bp',b=>{BP=+b.dataset.p;bars()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{typ=b.dataset.t;CH.clear();selTop();rows()});
+seg('mode',b=>{mode=b.dataset.m;draw()});seg('bm',b=>{BM=b.dataset.m;bars()});seg('bp',b=>{BP=+b.dataset.p;bars()});seg('rng',b=>{rng=+b.dataset.n;draw()});seg('typ',b=>{const t=b.dataset.t,pi=PGS().indexOf(t);if(pi>=0){goPage(pi,0);return}typ=t;CH.clear();selTop();rows()});
+/* ---- 走勢圖分頁：類股／概念股／自訂（手機左右滑、電腦點分頁或箭頭） ---- */
+const PGL={'大類':'類股','主題':'概念股','自訂':'自訂'};const SELS={};let PI=0,PF='';
+const PGS=()=>['大類','主題'].concat(names.some(k=>G[k].t==='自訂')?['自訂']:[]);
+const kidsP=p=>names.filter(k=>G[k].t==='主題'&&(!p||G[k].p===p));
+function defSel(t){if(t==='主題'){const c=kidsP(PF).filter(k=>M[k]&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20);if(PF&&c.length<=12)return c;const h=PF?6:5;return c.length<=h*2?c:c.slice(0,h).concat(c.slice(-h))}
+ return names.filter(k=>G[k].t===t&&M[k]&&M[k].e20!=null).sort((a,b)=>M[b].e20-M[a].e20).slice(0,t==='大類'?19:12)}
+function pgUI(){const P=PGS();if(PI>=P.length)PI=0;$('pgt').innerHTML=P.map((t,i)=>'<button type="button" data-i="'+i+'" class="'+(i===PI?'on':'')+'">'+PGL[t]+'</button>').join('');
+ $('pgt').querySelectorAll('button').forEach(b=>b.onclick=()=>goPage(+b.dataset.i,+b.dataset.i>PI?1:-1));
+ $('pgd').innerHTML=P.map((t,i)=>'<i data-i="'+i+'" class="'+(i===PI?'on':'')+'" title="'+PGL[t]+'"></i>').join('');$('pgd').querySelectorAll('i').forEach(d=>d.onclick=()=>goPage(+d.dataset.i,+d.dataset.i>PI?1:-1));
+ $('pgl').disabled=PI===0;$('pgr').disabled=PI===P.length-1;
+ const f=$('pgf');if(P[PI]==='主題'){const ps=[...new Set(names.filter(k=>G[k].t==='主題'&&G[k].p).map(k=>G[k].p))].sort((a,b)=>kidsP(b).length-kidsP(a).length);
+  f.innerHTML='<option value="">全部概念股（最強 5＋最弱 5）</option>'+ps.map(p=>'<option value="'+p+'"'+(p===PF?' selected':'')+'>'+p.split('（')[0]+' 底下（'+kidsP(p).length+'）</option>').join('');f.hidden=false}else f.hidden=true;
+ $('selnote').textContent=P[PI]==='大類'?'類股可全選 19 個':P[PI]==='主題'?'概念股頁預設＝20 日相對加權最強 5＋最弱 5；最多同時比 12 個':'最多同時比 12 個'}
+function goPage(i,dir){const P=PGS();if(i<0||i>=P.length)return;SELS[P[PI]]=sel;PI=i;const t=P[i];typ=t;CH.clear();sel=SELS[t]||(SELS[t]=defSel(t));
+ try{localStorage.setItem('sector-pg',t)}catch(e){}
+ $('typ').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));pgUI();draw();rows();
+ if(dir){const c=$('c');c.classList.remove('sw','swr');void c.getBoundingClientRect();c.classList.add(dir>0?'sw':'swr')}}
+$('pgf').onchange=()=>{PF=$('pgf').value;sel=SELS['主題']=defSel('主題');draw();rows()};
+$('pgl').onclick=()=>goPage(PI-1,-1);$('pgr').onclick=()=>goPage(PI+1,1);
+{let x0=null,y0=null;const cw=$('cw');cw.addEventListener('touchstart',e=>{const t=e.touches[0];x0=t.clientX;y0=t.clientY},{passive:true});
+ cw.addEventListener('touchend',e=>{if(x0==null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){goPage(PI+(dx<0?1:-1),dx<0?1:-1)}},{passive:true})}
+SELS['大類']=sel;pgUI();
 $('cadd').onclick=()=>{$('cf').hidden=false;$('cadd').hidden=true};$('ccl').onclick=()=>{$('cf').hidden=true;$('cadd').hidden=false;$('cmsg').textContent=''};
 $('csv').onclick=async()=>{const nm=$('cnm').value.trim(),cs=[...new Set($('ccd').value.split(/[\s,，、;；]+/).filter(Boolean))];if(!nm||!cs.length){$('cmsg').textContent='請填名稱和至少一個代號';return}
 if(G[nm]&&G[nm].t!=='自訂'){$('cmsg').textContent='名稱和既有族群重複，請換一個';return}
@@ -251,7 +280,7 @@ if(!r.length&&p!=='clr'){$('pre').querySelector('[data-p="'+p+'"]').title='目�
 sel=r;draw();rows()}
 $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
 $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);draw();rows()};
-applyCustom();window.addEventListener('resize',()=>{});
+applyCustom().then(()=>{try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0)}catch(e){}});window.addEventListener('resize',()=>{});
 }
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
 </script>
