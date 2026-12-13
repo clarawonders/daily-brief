@@ -74,6 +74,13 @@ tbody td{padding-top:4px;padding-bottom:4px}
 #hl{margin:10px 0 0}
 @media(max-width:560px){#pgf,#pgb2{font-size:12.5px;padding:4px 8px}.pgt button{padding:4px 11px}.pgb{gap:5px}}
 #pgb2{flex:none}#pgf{flex:1 1 auto}
+
+#rdr h2{font-size:16px;margin:0 0 4px}#rdr .rs{font-size:12.5px;color:var(--mu);margin:0 0 10px;line-height:1.6}
+.rg{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--alt)}.rg.nw{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 6%,var(--pn))}
+.rg .rt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.rg .rt b{font-size:14.5px}.rg .rt small{color:var(--mu);font-size:12px}
+.rtg{font-size:11.5px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.rtg.n{background:#f59e0b;color:#fff}.rtg.k{border:1px solid var(--ln);color:var(--mu)}.rtg.d{border:1px solid var(--up);color:var(--up)}
+.rm{display:flex;flex-wrap:wrap;gap:5px;margin:7px 0 4px}.rm span{font-size:12.5px;border:1px solid var(--ln);border-radius:8px;padding:1px 7px;background:var(--pn)}.rm span i{font-style:normal;color:var(--up);margin-left:3px}.rm span.th{opacity:.6}
+.rg .ra{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--mu)}.rg .ra button{border:1px dashed var(--ac);color:var(--ac);background:var(--pn);border-radius:999px;padding:2px 10px;font-size:12.5px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -81,6 +88,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <section class="card sm" id="alr" hidden></section>
 <section class="card sm" id="sum" hidden></section>
 <section class="card" id="nhc" hidden></section>
+<section class="card" id="rdr" hidden></section>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
 <div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" style="visibility:hidden"></select><select id="pgb2" style="visibility:hidden" aria-label="排名依據"><option value="mix">排名：綜合</option><option value="e1">排名：今日</option><option value="e5">排名：5 日</option><option value="e20">排名：20 日</option></select></div><div class="chart" id="cw"><button class="pga l" id="pgl" type="button" aria-label="上一頁">‹</button><button class="pga r" id="pgr" type="button" aria-label="下一頁">›</button><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="pgd" id="pgd"></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="hl" id="hl" hidden></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note" id="selnote">類股可全選 19 個，其餘最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
@@ -133,7 +141,22 @@ function alerts(){const box=$('alr');if(!LVX){box.hidden=true;return}
  box.querySelectorAll('.al span').forEach(sp=>sp.onclick=()=>{if(sp.id==='alx'){ALX=!ALX;alerts();return}const k=sp.dataset.k,t=G[k].t,pi=PGS().indexOf(t);if(pi>=0&&pi!==PI)goPage(pi,0);if(!sel.includes(k)){if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows();$('cw').scrollIntoView({behavior:'smooth',block:'center'})});
  const nbb=$('alnb');if(nbb)nbb.onclick=async()=>{if(NOTI){NOTI=false}else{try{const p=await Notification.requestPermission();NOTI=p==='granted'}catch(e){NOTI=false}}try{localStorage.setItem('sector-noti',NOTI?'1':'0')}catch(e){}alerts()};
  if(NOTI&&fresh.length){try{new Notification('⚡ 盤中異動 '+LVX.t,{body:fresh.map(k=>sn(k)+'：'+now[k][0]).join('\n'),tag:'sector-alert'})}catch(e){}}}
-const PGL2={'大類':'類股','主題':'概念股','自訂':'自訂'};let ALX=false;
+const PGL2={'大類':'類股','主題':'概念股','自訂':'自訂'};
+/* ---- 新題材雷達 ---- */
+function radarUI(){const box=$('rdr'),RD=SI.radar;if(!RD){box.hidden=true;return}const gs=RD.g||[],sn2=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+ const nw=gs.filter(g=>!g.known),kn=gs.filter(g=>g.known);
+ let h='<h2>🛰️ 新題材雷達</h2><p class="rs">'+RD.d.slice(5).replace('-','/')+' 盤後：找出近期一起大漲、走勢高度同步，但還沒有對應概念股的股票群（今天符合條件的強勢股 '+RD.nc+' 檔）。</p>';
+ if(!gs.length)h+='<p class="rs">今天沒有找到一起大漲的股票群。</p>';
+ const card=g=>{const custom=loadC(),nm='雷達：'+g.m[0][1]+'等';const missing=g.known?g.m.filter(z=>!(z[5]||[]).includes(g.known)):[];
+  return '<div class="rg'+(g.known?'':' nw')+'"><div class="rt">'+(g.known?'<span class="rtg k">已有概念股</span>':'<span class="rtg n">新題材候選</span>')+'<b>'+(g.known?sn2(g.known):g.ind.join('＋'))+'</b><small>'+g.n+' 檔・平均 5 日 '+pc(g.r5)+'・20 日 '+pc(g.r20)+'</small>'+(g.days>=2?'<span class="rtg d">連續 '+g.days+' 天</span>':'')+'</div>'+
+  '<div class="rm">'+g.m.map(z=>'<span class="'+((z[5]||[]).length?'th':'')+'" title="'+z[0]+'・'+z[2]+((z[5]||[]).length?'・已在：'+z[5].join('、'):'')+'">'+z[1]+'<i>'+pc(z[3])+'</i></span>').join('')+'</div>'+
+  '<div class="ra">'+(g.known?(missing.length?'可能漏掉的成員：<b>'+missing.map(z=>z[1]).join('、')+'</b>':'成員都已在概念股裡'):'產業：'+g.ind.join('、')+'・<span>淡色＝已在其他概念股</span>')+
+  (custom[nm]?'<span>已建成自訂族群</span>':'<button type="button" data-cs="'+g.m.map(z=>z[0]).join(',')+'" data-nm="'+nm+'">＋ 建成自訂族群</button>')+'</div></div>'};
+ h+=nw.map(card).join('')+kn.map(card).join('');
+ h+='<p class="rs" style="margin:6px 0 0">算法：候選＝近 5 日漲 8% 以上或近 10 日漲 15% 以上、且近 20 日漲 10% 以上、今日成交值 0.3 億以上；把「每日漲跌減加權漲跌」的近 30 日走勢相關係數 ≥ 0.55 的股票分成一群（至少 3 檔）。某個概念股已涵蓋六成以上成員，就標「已有概念股」並列出可能漏掉的股票。雷達只是線索：一起漲也可能是巧合或同一批資金，請自己確認是不是同一個題材；確認後告訴 Claude 名稱，就能加進正式概念股。按「建成自訂族群」可以先放進自訂頁追蹤（只存在這台裝置）。</p>';
+ box.innerHTML=h;box.hidden=false;
+ box.querySelectorAll('button[data-cs]').forEach(b=>b.onclick=async()=>{const o=loadC();o[b.dataset.nm]=b.dataset.cs.split(',');saveC(o);await applyCustom();const i=PGS().indexOf('自訂');if(i>=0)goPage(i,1);const k=b.dataset.nm;if(G[k]&&!sel.includes(k)){if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows();radarUI();$('cw').scrollIntoView({behavior:'smooth',block:'center'})})}
+let ALX=false;
 let PX=null,PXP=null;const LSK='sector-custom-v1';
 const loadC=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return{}}},saveC=o=>{try{localStorage.setItem(LSK,JSON.stringify(o))}catch(e){$('cmsg').textContent='瀏覽器無法儲存（無痕模式？）'}};
 const getPX=()=>PXP||(PXP=fetch('data/prices.json').then(r=>r.json()).then(j=>PX=j));
@@ -328,7 +351,7 @@ if(!r.length&&p!=='clr'){$('pre').querySelector('[data-p="'+p+'"]').title='目�
 sel=r;draw();rows()}
 $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
 $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);draw();rows()};
-applyCustom().then(()=>{try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0)}catch(e){}});window.addEventListener('resize',()=>{});
+applyCustom().then(()=>{try{radarUI()}catch(e){console.error(e)}try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0)}catch(e){}});window.addEventListener('resize',()=>{});
 }
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
 </script>
