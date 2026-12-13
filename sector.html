@@ -56,6 +56,10 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .mb{display:inline-flex;gap:2px;align-items:flex-end;height:18px;vertical-align:middle}.mb i{width:7px;background:color-mix(in srgb,var(--up) 55%,transparent);border-radius:2px 2px 0 0;min-height:1px}.mb i:last-child{background:var(--up)}
 .nt2{font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;white-space:nowrap}.nt2.n{background:var(--up);color:#fff}.nt2.s{border:1px solid var(--up);color:var(--up)}
 .nm2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding:6px 0 4px 32px}.nm2 span{font-size:12.5px;border:1px solid var(--ln);border-radius:8px;padding:1px 8px;background:var(--pn)}.nm2 i{font-style:normal;font-size:12px;margin-left:4px}
+
+.lvb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--mu)}.lvb button{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:3px 12px;font-size:12.5px}.lvb button.on{background:#f59e0b;border-color:#f59e0b;color:#fff;font-weight:700}
+.lvb .er{color:var(--up)}.lvs{width:100%;display:flex;gap:6px;flex-wrap:wrap}.lvs input{flex:1;min-width:200px;padding:5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;font-size:13px}
+.lvt{background:#f59e0b;color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-right:4px}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
@@ -247,40 +251,82 @@ applyCustom();window.addEventListener('resize',()=>{});
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
 </script>
 <script>
-/* ---- 主流族群｜創新高家數 ---- */
-(function(){if(typeof SI==='undefined'||!SI.nh)return;const box=document.getElementById('nhc'),G=SI.g,NH=SI.nh,ND=NH.d.length;
-let MD='y',TY='大類',SO='n',OPEN=new Set(),ALL=false;
-try{const v=JSON.parse(localStorage.getItem('sector-nh')||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s}catch(e){}
-const save=()=>{try{localStorage.setItem('sector-nh',JSON.stringify({m:MD,t:TY,s:SO}))}catch(e){}};
+/* ---- 主流族群｜創新高家數（盤後＋盤中即時） ---- */
+(function(){if(typeof SI==='undefined'||!SI.nh)return;const box=document.getElementById('nhc'),G=SI.g,NH=SI.nh,ND=NH.d.length,LV=SI.lv;
+let MD='y',TY='大類',SO='n',OPEN=new Set(),ALL=false,LIVE=null,LON=false,BUSY=false,ERR='',SET=false,timer=null;
+const K='sector-nh',KW='sector-live-url',KM='sector-live-mkt';
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s;LON=!!v.l}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({m:MD,t:TY,s:SO,l:LON}))}catch(e){}};
+const getW=()=>{try{return localStorage.getItem(KW)||''}catch(e){return''}};
 const LB={y:'一年新高',m:'60 日新高'},TL={'大類':'類股','產業':'細產業','主題':'概念股'};
 const sn=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
 const seg=(id,opts,cur)=>'<div class="seg" data-g="'+id+'">'+opts.map(([v,t])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+t+'</button>').join('')+'</div>';
-function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);
-const cnt=(k,j)=>G[k].nh[MD][j],rat=(k,j)=>cnt(k,j)/(G[k].n||1);
+const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
+const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35};
+/* ---- 盤中抓價 ---- */
+const LC=LV?LV.c.split(','):[],XO=new Set(LV?LV.x:[]);
+async function fetchLive(){const W=getW();if(!W||!LV||BUSY)return;BUSY=true;ERR='';render();
+let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
+const q=[];LC.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
+const ch=[];for(let i=0;i<q.length;i+=90)ch.push(q.slice(i,i+90).join('|'));
+const px={};let ok=0,bad=0,tm='';
+const one=async e=>{try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray){bad++;return}ok++;
+j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0)px[m.c]=v;if(m.t&&m.t>tm)tm=m.t})}catch(err){bad++}};
+for(let i=0;i<ch.length;i+=4)await Promise.all(ch.slice(i,i+4).map(one));
+try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}
+BUSY=false;
+if(!ok){ERR='抓不到即時報價（'+bad+' 次失敗）。可能是轉接網址打錯，或證交所擋住了 Cloudflare。';LIVE=null;render();return}
+const hy=new Set(),hm=new Set();let ty=0,tm2=0;LC.forEach((c,i)=>{const v=px[c];if(!v)return;if(LV.y[i]!=null&&v>=LV.y[i]){hy.add(c);if(!XO.has(i))ty++}if(LV.m[i]!=null&&v>=LV.m[i]){hm.add(c);if(!XO.has(i))tm2++}});
+const now=tpe();LIVE={y:hy,m:hm,ty,tm:tm2,n:Object.keys(px).length,t:tm?tm.slice(0,5):String(Math.floor(now.hm/60)).padStart(2,'0')+':'+String(now.hm%60).padStart(2,'0'),shift:LV.d<now.d,bad};render()}
+function loop(){clearTimeout(timer);if(!LON||!getW())return;if(inMkt()||!LIVE)fetchLive();timer=setTimeout(loop,90e3)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else if(LON)loop()});
+/* ---- 畫面 ---- */
+function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);const L=LON&&LIVE;
+const mem=k=>(G[k].m||[]).map(z=>z[0]);
+const liveC=k=>mem(k).filter(c=>LIVE[MD].has(c));
+const days=k=>{const h=G[k].nh[MD];if(!L)return h;const v=liveC(k).length;return LIVE.shift?h.slice(1).concat(v):h.slice(0,-1).concat(v)};
+const today=k=>L?liveC(k):G[k].nh[MD+'c'];
+const DY={};ks.forEach(k=>DY[k]=days(k));
+const cnt=(k,j)=>DY[k][j],rat=(k,j)=>cnt(k,j)/(G[k].n||1);
 const rankDay=j=>ks.filter(k=>cnt(k,j)>0).sort((a,b)=>cnt(b,j)-cnt(a,j)||rat(b,j)-rat(a,j)).slice(0,5);
 const T5=[...Array(ND)].map((_,j)=>new Set(rankDay(j)));
 const streak=k=>{let n=0;for(let j=ND-1;j>=0&&T5[j].has(k);j--)n++;return n};
 let list=ks.filter(k=>cnt(k,ND-1)>0);
 if(SO==='p')list=list.filter(k=>cnt(k,ND-1)>=3).sort((a,b)=>rat(b,ND-1)-rat(a,ND-1)||cnt(b,ND-1)-cnt(a,ND-1));
 else list.sort((a,b)=>cnt(b,ND-1)-cnt(a,ND-1)||rat(b,ND-1)-rat(a,ND-1)||G[b].nh[MD+'u']-G[a].nh[MD+'u']);
-const tot=NH['t'+MD],tt=tot[ND-1],low=MD==='y'?tt<30:tt<60,mxb=Math.max(1,...list.map(k=>Math.max(...G[k].nh[MD])));
+const h0=NH['t'+MD],lt=L?(MD==='y'?LIVE.ty:LIVE.tm):null,tot=L?(LIVE.shift?h0.slice(1).concat(lt):h0.slice(0,-1).concat(lt)):h0,tt=tot[ND-1],low=MD==='y'?tt<30:tt<60,mxb=Math.max(1,...list.map(k=>Math.max(...DY[k])));
 let h='<div class="nhh"><b>主流族群｜創新高家數</b>'+seg('m',[['y','一年新高'],['m','60 日新高']],MD)+seg('t',[['大類','類股'],['產業','細產業'],['主題','概念股']],TY)+seg('s',[['n','依家數'],['p','依比例']],SO)+'</div>';
-const top=list[0];
-h+='<div class="nhs">'+NH.d[ND-1].slice(5).replace('-','/')+' 全市場 <b>'+tt+'</b> 家創 '+LB[MD]+'（近 5 日 '+tot.join('→')+'）';
-if(top)h+='；'+TL[TY]+'創高最多：<b>'+sn(top)+'</b> '+cnt(top,ND-1)+' 家（占 '+(rat(top,ND-1)*100).toFixed(1)+'%）'+(streak(top)>=3?'，已連 '+streak(top)+' 天在前五':'');
-h+='。'+(low?'<div class="wn">今天創高家數偏少，族群排名僅供參考；家數多時「主流」訊號才比較明確。</div>':'')+'</div>';
-if(!list.length)h+='<p class="note">'+(SO==='p'?'今天沒有'+TL[TY]+'族群有 3 家以上創 '+LB[MD]+'（依比例只列 3 家以上）。':'今天沒有'+TL[TY]+'族群的成員創 '+LB[MD]+'。')+'</p>';
+/* 盤中列 */
+const W=getW();h+='<div class="lvb">';
+if(LV&&W){h+='<button id="lvo" class="'+(LON?'on':'')+'">⚡ 盤中即時'+(LON?'：開':'')+'</button>';
+if(LON)h+=BUSY?'<span>抓取中…</span>':L?'<span>'+LIVE.t+' 更新・'+LIVE.n.toLocaleString()+' 檔有報價'+(inMkt()?'・盤中每 90 秒自動更新':'')+'</span><button id="lvr">重新整理</button>':'';
+h+='<button id="lvs2" style="margin-left:auto">設定</button>'}
+else if(LV)h+='<button id="lvs2">⚡ 開啟盤中即時（需先設定一次）</button>';
+if(ERR)h+='<span class="er">'+ERR+'</span>';
+if(SET||(LV&&!W&&SET))h+='<div class="lvs"><input id="lvu" placeholder="貼上 Cloudflare 轉接網址，例如 https://xxx.workers.dev" value="'+W.replace(/"/g,'')+'"><button id="lvk">儲存並測試</button>'+(W?'<button id="lvd">清除</button>':'')+'</div>';
+h+='</div>';
+const top=list[0],lab=L?'<span class="lvt">盤中 '+LIVE.t+'</span>':NH.d[ND-1].slice(5).replace('-','/')+' ';
+h+='<div class="nhs">'+lab+'全市場 <b>'+tt+'</b> 家'+(L?'站上':'創 ')+LB[MD]+'（近 5 日 '+tot.join('→')+'）';
+if(top)h+='；'+TL[TY]+(L?'目前':'')+'創高最多：<b>'+sn(top)+'</b> '+cnt(top,ND-1)+' 家（占 '+(rat(top,ND-1)*100).toFixed(1)+'%）'+(streak(top)>=3?'，已連 '+streak(top)+' 天在前五':'');
+h+='。'+(L?'<div class="wn">盤中數字會變動：早盤站上、收盤跌回的也會算進去；以盤後數字為準。</div>':'')+(low?'<div class="wn">'+(L?'目前':'今天')+'創高家數偏少，族群排名僅供參考；家數多時「主流」訊號才比較明確。</div>':'')+'</div>';
+if(!list.length)h+='<p class="note">'+(SO==='p'?(L?'目前':'今天')+'沒有'+TL[TY]+'族群有 3 家以上創 '+LB[MD]+'（依比例只列 3 家以上）。':(L?'目前':'今天')+'沒有'+TL[TY]+'族群的成員創 '+LB[MD]+'。')+'</p>';
 const shown=ALL?list:list.slice(0,10);
-shown.forEach((k,i)=>{const g=G[k],c=cnt(k,ND-1),st=streak(k),nw=T5[ND-1].has(k)&&ND>1&&!T5[ND-2].has(k),days=g.nh[MD];
+shown.forEach((k,i)=>{const g=G[k],c=cnt(k,ND-1),st=streak(k),nw=T5[ND-1].has(k)&&ND>1&&!T5[ND-2].has(k),dd=DY[k];
 h+='<div class="nr'+(i<3?' top':'')+'" data-k="'+k+'"><span class="rk">'+(i+1)+'</span><span class="nm">'+sn(k)+'<small>'+g.n+' 檔</small></span><span class="ct"><b>'+c+'</b><span>家・'+(c/g.n*100).toFixed(1)+'%</span></span>';
-h+='<span class="sb"><span title="近 5 日每日創高家數：'+days.join('、')+'">近 5 日 <span class="mb">'+days.map(v=>'<i style="height:'+Math.max(1,v/mxb*18)+'px"></i>').join('')+'</span></span><span>5 日內共 '+g.nh[MD+'u']+' 檔創高過</span>'+(nw?'<span class="nt2 n">新進前五</span>':'')+(st>=3?'<span class="nt2 s">連 '+st+' 天前五</span>':'')+'</span>';
-if(OPEN.has(k)){const nm={};(g.m||[]).forEach(z=>nm[z[0]]=z);h+='<div class="nm2">'+g.nh[MD+'c'].map(cd=>{const z=nm[cd];return '<span>'+(z?z[1]:cd)+' '+cd+(z&&z[2]!=null?'<i class="'+(z[2]>0?'u':z[2]<0?'d':'')+'">20日 '+pc(z[2])+'</i>':'')+'</span>'}).join('')+'</div>'}
+h+='<span class="sb"><span title="近 5 日每日創高家數：'+dd.join('、')+'">近 5 日 <span class="mb">'+dd.map(v=>'<i style="height:'+Math.max(1,v/mxb*18)+'px"></i>').join('')+'</span></span>'+(L?'':'<span>5 日內共 '+g.nh[MD+'u']+' 檔創高過</span>')+(nw?'<span class="nt2 n">新進前五</span>':'')+(st>=3?'<span class="nt2 s">連 '+st+' 天前五</span>':'')+'</span>';
+if(OPEN.has(k)){const nm={};(g.m||[]).forEach(z=>nm[z[0]]=z);h+='<div class="nm2">'+today(k).map(cd=>{const z=nm[cd];return '<span>'+(z?z[1]:cd)+' '+cd+(z&&z[2]!=null?'<i class="'+(z[2]>0?'u':z[2]<0?'d':'')+'">20日 '+pc(z[2])+'</i>':'')+'</span>'}).join('')+'</div>'}
 h+='</div>'});
 if(list.length>10)h+='<button class="bx" id="nhx">'+(ALL?'收合，只看前 10':'展開全部 '+list.length+' 個')+'</button>';
-h+='<p class="note">創新高＝當天收盤價 ≥ 過去 250 日（一年）或 60 日內的最高收盤價（剛上市、資料不足的股票不算）。家數多代表族群裡很多股票同時走強；只有 1～2 家時容易被個股消息左右。點一列看是哪幾檔。</p>';
+h+='<p class="note">創新高＝收盤價 ≥ 過去 250 日（一年）或 60 日內的最高收盤價（剛上市、資料不足的股票不算）。'+(L?'盤中＝用即時成交價跟前一交易日為止的最高收盤比，最右邊那根長條是盤中數字。':'')+'家數多代表族群裡很多股票同時走強；只有 1～2 家時容易被個股消息左右。點一列看是哪幾檔。</p>';
 box.innerHTML=h;box.hidden=false;
 box.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=b.dataset.v,g2=sg.dataset.g;if(g2==='m')MD=v;else if(g2==='t')TY=v;else SO=v;OPEN.clear();ALL=false;save();render()}));
 box.querySelectorAll('.nr').forEach(r=>r.onclick=()=>{const k=r.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()});
-const x=document.getElementById('nhx');if(x)x.onclick=()=>{ALL=!ALL;render()}}
-render()})();
+const $$=id=>document.getElementById(id);
+if($$('nhx'))$$('nhx').onclick=()=>{ALL=!ALL;render()};
+if($$('lvo'))$$('lvo').onclick=()=>{LON=!LON;save();ERR='';if(LON)loop();else clearTimeout(timer);render()};
+if($$('lvr'))$$('lvr').onclick=()=>fetchLive();
+if($$('lvs2'))$$('lvs2').onclick=()=>{SET=!SET;render()};
+if($$('lvk'))$$('lvk').onclick=()=>{const u=$$('lvu').value.trim();if(!/^https?:\/\/\S+$/.test(u)){ERR='網址要以 https:// 開頭';render();return}try{localStorage.setItem(KW,u);localStorage.removeItem(KM)}catch(e){}SET=false;LON=true;save();LIVE=null;loop()};
+if($$('lvd'))$$('lvd').onclick=()=>{try{localStorage.removeItem(KW)}catch(e){}LON=false;LIVE=null;SET=false;save();render()}}
+render();if(LON)loop()})();
 </script></body></html>
