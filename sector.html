@@ -425,11 +425,11 @@ let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
 const q=[];LC.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
 const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
 const px={},chg={};let ok=0,bad=0,tm='',twr=null;
-const one=async e=>{try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray){bad++;return}ok++;
-j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y0=parseFloat(m.y);if(y0>0)chg[m.c]=(v/y0-1)*100}if(m.t&&m.t>tm)tm=m.t})}catch(err){bad++}};
-for(let i=0;i<ch.length;i+=3){await Promise.all(ch.slice(i,i+3).map(one));await new Promise(r=>setTimeout(r,150))}
+const one=async e=>{try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray){bad++;return false}ok++;
+j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y0=parseFloat(m.y);if(y0>0)chg[m.c]=(v/y0-1)*100}if(m.t&&m.t>tm)tm=m.t});return true}catch(err){bad++}};
+const one2=async e=>{for(let k=0;k<5;k++){if(await one(e))return;await new Promise(r=>setTimeout(r,700*(k+1)))}};for(let i=0;i<ch.length;i+=2){await Promise.all(ch.slice(i,i+2).map(one2));await new Promise(r=>setTimeout(r,250))}
 try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}
-try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch=tse_t00.tw',{cache:'no-store'});if(r.ok){const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y0=parseFloat(m.y);if(z>0&&y0>0)twr=(z/y0-1)*100}}}catch(e){}
+for(let k=0;k<4&&twr==null;k++){try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch=tse_t00.tw',{cache:'no-store'});if(r.ok){const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y0=parseFloat(m.y);if(z>0&&y0>0)twr=(z/y0-1)*100}}}catch(e){}if(twr==null)await new Promise(r=>setTimeout(r,700))}
 BUSY=false;
 if(!ok){ERR='抓不到即時報價（'+bad+' 次失敗）。可能是轉接網址打錯，或證交所擋住了 Cloudflare。';LIVE=null;render();pub(null);return}
 const hy=new Set(),hm=new Set();let ty=0,tm2=0;LC.forEach((c,i)=>{const v=px[c];if(!v)return;if(LV.y[i]!=null&&v>=LV.y[i]){hy.add(c);if(!XO.has(i))ty++}if(LV.m[i]!=null&&v>=LV.m[i]){hm.add(c);if(!XO.has(i))tm2++}});
