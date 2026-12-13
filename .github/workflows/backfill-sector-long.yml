@@ -1,0 +1,44 @@
+name: 補族群指數長期歷史（手動跑一次，約 1.5 小時）
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "從哪個月開始補（YYYY-MM）"
+        default: "2023-01"
+permissions:
+  contents: write
+concurrency:
+  group: backfill-sector-long
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      # 收盤價只放在 GitHub 快取（跟「補長期市場訊號資料」共用），不進倉庫；中途中斷，重跑會接著抓
+      - name: 取回上次抓到一半的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/long
+          key: long-prices-${{ github.run_id }}
+          restore-keys: long-prices-
+      - name: 抓資料並計算族群指數
+        env:
+          LONG_START: ${{ inputs.start }}
+        run: python scripts/backfill_sector_long.py
+      - name: 存下抓到的資料（失敗也存，下次接續）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/long
+          key: long-prices-${{ github.run_id }}
+      - name: 提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add sector-long.js
+          git diff --cached --quiet || (git commit -m "補族群指數長期歷史" && git pull --rebase -X theirs && git push)
