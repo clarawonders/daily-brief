@@ -36,6 +36,15 @@ def months(start):
             y, m = y + 1, 1
 
 
+def bar(n, tot, t0, note=""):
+    """在 Actions 紀錄裡印一行進度條：████░░░░ 42%  500/1200  剩約 1 小時 10 分"""
+    p = n / tot if tot else 1
+    el = time.time() - t0
+    left = el / n * (tot - n) if n else 0
+    h, m = divmod(int(left / 60), 60)
+    eta = (f"{h} 小時 {m} 分" if h else f"{m} 分") if n < tot else "完成"
+    print(f"[{'█' * int(p * 20)}{'░' * (20 - int(p * 20))}] {p * 100:5.1f}%  {n}/{tot}  剩約 {eta}  {note}", flush=True)
+
 def retry(fn, *a, tries=4):
     for k in range(tries):
         try:
@@ -98,6 +107,7 @@ for d in DAYS:
     todo.append(d)
 print(f"要抓 {len(todo)} 天收盤價（約 {len(todo) * (SLEEP * 2 + 1) / 60:.0f} 分鐘）")
 fail = 0
+T0 = time.time()
 for n, d in enumerate(todo, 1):
     dd = dt.date.fromisoformat(d)
     a = twse_day(dd); time.sleep(SLEEP)
@@ -109,7 +119,8 @@ for n, d in enumerate(todo, 1):
     cget(d)[d] = {**(b or {}), **a}
     if n % 20 == 0 or n == len(todo):
         flush()
-        print(f"進度 {n}/{len(todo)}（失敗 {fail}）")
+    if n % 10 == 0 or n == len(todo):
+        bar(n, len(todo), T0, f"{d}・失敗 {fail}")
 flush()
 
 # ── 3. 族群指數 ──
