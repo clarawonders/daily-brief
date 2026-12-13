@@ -347,7 +347,8 @@ function pgUI(){const P=PGS();if(PI>=P.length)PI=0;const t=P[PI];$('pgt').innerH
  else if(t==='大類'){f.innerHTML='<option value="">看某類股底下的概念股…</option>'+names.filter(k=>G[k].t==='大類'&&kidsP(k).length).sort((a,b)=>kidsP(b).length-kidsP(a).length).map(k=>OPT(k,sn(k)+'（'+kidsP(k).length+' 個概念股）','')).join('');
   b2.innerHTML=OPT('all','挑選：全部 19 個',RBB)+OPT('mix','挑選：綜合最強',RBB)+OPT('e1','挑選：今日最強',RBB)+OPT('e5','挑選：5 日最強',RBB)+OPT('e20','挑選：20 日最強',RBB)}
  else if(t==='成分'){const og=(ty,lb)=>'<optgroup label="'+lb+'">'+names.filter(k=>G[k].t===ty).map(k=>OPT(k,sn(k)+'（'+G[k].n+'）',CG)).join('')+'</optgroup>';
-  f.innerHTML=og('大類','類股')+og('主題','概念股')+(names.some(k=>G[k].t==='自訂')?og('自訂','自訂'):'');
+  const ps=[...new Set(names.filter(k=>G[k].t==='主題').map(k=>G[k].p||''))].sort((a,b)=>kidsP(b).length-kidsP(a).length);
+  f.innerHTML=ps.map(p=>'<optgroup label="概念股・'+(p?sn(p):'其他')+'">'+names.filter(k=>G[k].t==='主題'&&(G[k].p||'')===p).map(k=>OPT(k,sn(k)+'（'+G[k].n+'）',CG)).join('')+'</optgroup>').join('')+(names.some(k=>G[k].t==='自訂')?og('自訂','自訂族群'):'')+og('大類','整個類股（產業內成交值大的）');
   b2.innerHTML=OPT('tv','挑選：成交值前 8',RBS)+OPT('r20','挑選：20 日最強＋最弱',RBS)+OPT('all','挑選：全部（最多 11）',RBS)}
  else{f.style.visibility='hidden';b2.style.visibility='hidden'}
  $('selnote').textContent=t==='大類'?(RBB==='all'?'類股全部 19 個':'類股：'+{mix:'近 5 日最強 5＋近 20 日最強 5＋20 日最弱 3',e1:'今日最強 5＋最弱 5',e5:'近 5 日最強 5＋最弱 5',e20:'近 20 日最強 5＋最弱 5'}[RBB]):t==='主題'?({mix:'綜合＝近 5 日最強 5＋近 20 日最強 5（重複只算一次）＋20 日最弱 3',e1:'今日相對加權最強 5＋最弱 5',e5:'近 5 日相對加權最強 5＋最弱 5',e20:'近 20 日相對加權最強 5＋最弱 5'}[RB])+'；選了某類股底下時，12 個以內全畫':t==='成分'?'粗虛線＝'+sn(CG||'')+' 族群指數（基準）；其他線為成分股'+({tv:'（今日成交值前 8）',r20:'（近 20 日最強 5＋最弱 3）',all:''}[RBS])+'。點下方排行的族群可切換':'最多同時比 12 個'}
