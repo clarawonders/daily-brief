@@ -61,8 +61,8 @@ tbody td{padding-top:4px;padding-bottom:4px}
 .lvb .er{color:var(--up)}.lvs{width:100%;display:flex;gap:6px;flex-wrap:wrap}.lvs input{flex:1;min-width:200px;padding:5px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--pn);color:var(--tx);font:inherit;font-size:13px}
 .lvt{background:#f59e0b;color:#fff;border-radius:6px;padding:0 6px;font-size:11.5px;font-weight:700;margin-right:4px}
 
-.pgb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 4px}.pgt{display:flex;gap:4px;background:var(--alt);border:1px solid var(--ln);border-radius:999px;padding:3px}.pgt button{border:0;background:none;border-radius:999px;padding:4px 14px;font-size:13.5px;color:var(--mu)}.pgt button.on{background:var(--tx);color:var(--pn);font-weight:700}
-#pgf{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;max-width:100%}
+.pgb{display:flex;gap:8px;align-items:center;flex-wrap:nowrap;margin:10px 0 4px;min-height:36px}.pgt{flex:none}.pgt{display:flex;gap:4px;background:var(--alt);border:1px solid var(--ln);border-radius:999px;padding:3px}.pgt button{border:0;background:none;border-radius:999px;padding:4px 14px;font-size:13.5px;color:var(--mu)}.pgt button.on{background:var(--tx);color:var(--pn);font-weight:700}
+#pgf{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;min-width:0;max-width:100%;flex:0 1 auto;text-overflow:ellipsis}
 .chart{position:relative}.pga{position:absolute;top:42%;z-index:3;width:30px;height:44px;border:1px solid var(--ln);background:color-mix(in srgb,var(--pn) 85%,transparent);border-radius:10px;font-size:22px;line-height:1;color:var(--mu);opacity:0;transition:opacity .2s}.chart:hover .pga{opacity:.9}.pga.l{left:-6px}.pga.r{right:-6px}.pga:disabled{display:none}
 .pgd{display:flex;justify-content:center;gap:7px;margin:6px 0 2px}.pgd i{width:7px;height:7px;border-radius:50%;background:var(--ln);cursor:pointer}.pgd i.on{background:var(--ac);width:18px;border-radius:4px}
 #c.sw{animation:swl .25s ease}#c.swr{animation:swr .25s ease}@keyframes swl{from{opacity:.2;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.2;transform:translateX(-30px)}to{opacity:1;transform:none}}
@@ -71,6 +71,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 #alr{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 7%,var(--pn))}#alr h2{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#alr h2 small{font-weight:400;color:var(--mu);font-size:12.5px}#alr h2 button{margin-left:auto;border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:2px 10px;font-size:12px}
 .al{display:flex;flex-wrap:wrap;gap:6px}.al span{border:1px solid #f59e0b;background:var(--pn);border-radius:10px;padding:3px 9px;font-size:13px;cursor:pointer;line-height:1.5}.al span b{color:var(--up)}.al span small{color:var(--mu);font-size:11.5px;margin-left:4px}.al span.off{border-color:var(--ln);opacity:.6}.al span.nw{animation:aln 1.2s ease 2}@keyframes aln{50%{background:color-mix(in srgb,#f59e0b 30%,var(--pn))}}
 #alr .an{font-size:12px;color:var(--mu);margin:6px 0 0;line-height:1.6}
+#hl{margin:10px 0 0}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -79,7 +80,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <section class="card sm" id="sum" hidden></section>
 <section class="card" id="nhc" hidden></section>
 <section class="card"><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
-<div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" hidden></select></div><div class="hl" id="hl" hidden></div><div class="chart" id="cw"><button class="pga l" id="pgl" type="button" aria-label="上一頁">‹</button><button class="pga r" id="pgr" type="button" aria-label="下一頁">›</button><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="pgd" id="pgd"></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note" id="selnote">類股可全選 19 個，其餘最多同時比 12 個</span></div>
+<div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" style="visibility:hidden"></select></div><div class="chart" id="cw"><button class="pga l" id="pgl" type="button" aria-label="上一頁">‹</button><button class="pga r" id="pgr" type="button" aria-label="下一頁">›</button><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="pgd" id="pgd"></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="hl" id="hl" hidden></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button">改選 20 日相對最強 5 個</button><span class="note" id="selnote">類股可全選 19 個，其餘最多同時比 12 個</span></div>
 <p class="note" id="cn"></p></section>
 <section class="card" id="bc"><div class="bar"><b>誰最強、誰最弱</b><span class="sp"></span><div class="seg" id="bm"><button data-m="e" class="on">相對加權</button><button data-m="r">絕對報酬</button></div><div class="seg" id="bp"><button data-p="5">5 日</button><button data-p="20" class="on">20 日</button><button data-p="60">60 日</button></div></div><div id="bars"></div><p class="note" id="bn"></p></section>
 <section class="card"><div class="bar"><b>族群強弱排行</b><span class="sp"></span><div class="seg" id="typ"><button data-t="大類" class="on">類股</button><button data-t="主題">概念股</button><button data-t="自訂">自訂</button><button data-t="">全部（含細產業）</button></div></div>
@@ -289,9 +290,9 @@ function pgUI(){const P=PGS();if(PI>=P.length)PI=0;$('pgt').innerHTML=P.map((t,i
  $('pgd').innerHTML=P.map((t,i)=>'<i data-i="'+i+'" class="'+(i===PI?'on':'')+'" title="'+PGL[t]+'"></i>').join('');$('pgd').querySelectorAll('i').forEach(d=>d.onclick=()=>goPage(+d.dataset.i,+d.dataset.i>PI?1:-1));
  $('pgl').disabled=PI===0;$('pgr').disabled=PI===P.length-1;
  const f=$('pgf');if(P[PI]==='主題'){const ps=[...new Set(names.filter(k=>G[k].t==='主題'&&G[k].p).map(k=>G[k].p))].sort((a,b)=>kidsP(b).length-kidsP(a).length);
-  f.innerHTML='<option value="">全部概念股（最強 5＋最弱 5）</option>'+ps.map(p=>'<option value="'+p+'"'+(p===PF?' selected':'')+'>'+p.split('（')[0]+' 底下（'+kidsP(p).length+'）</option>').join('');f.hidden=false}else f.hidden=true;
+  f.innerHTML='<option value="">全部概念股（最強 5＋最弱 5）</option>'+ps.map(p=>'<option value="'+p+'"'+(p===PF?' selected':'')+'>'+p.split('（')[0]+' 底下（'+kidsP(p).length+'）</option>').join('');f.style.visibility='visible'}else f.style.visibility='hidden';
  $('selnote').textContent=P[PI]==='大類'?'類股可全選 19 個':P[PI]==='主題'?'概念股頁預設＝20 日相對加權最強 5＋最弱 5；最多同時比 12 個':'最多同時比 12 個'}
-function goPage(i,dir){const P=PGS();if(i<0||i>=P.length)return;SELS[P[PI]]=sel;PI=i;const t=P[i];typ=t;CH.clear();sel=SELS[t]||(SELS[t]=defSel(t));
+function goPage(i,dir){const P=PGS();if(i<0||i>=P.length)return;$('ro').hidden=true;$('tip').hidden=true;SELS[P[PI]]=sel;PI=i;const t=P[i];typ=t;CH.clear();sel=SELS[t]||(SELS[t]=defSel(t));
  try{localStorage.setItem('sector-pg',t)}catch(e){}
  $('typ').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.t===t));pgUI();draw();rows();
  if(dir){const c=$('c');c.classList.remove('sw','swr');void c.getBoundingClientRect();c.classList.add(dir>0?'sw':'swr')}}
