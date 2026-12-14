@@ -22,8 +22,13 @@ jobs:
           NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的個股（逗號分隔），存在 GitHub Secrets
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 和型態篩選同一組密碼
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # 翻譯英文、韓文標題
+      - name: 盤前速覽（Gemini 自動整理；失敗不影響新聞清單）
+        continue-on-error: true
+        run: python -u scripts/brief_auto.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A news
-          git diff --cached --quiet || (git commit -m "盤前新聞清單" && git pull --rebase -X theirs && git push)
+          git add -A news brief
+          git diff --cached --quiet || (git commit -m "盤前新聞清單＋自動速覽" && git pull --rebase -X theirs && git push)
