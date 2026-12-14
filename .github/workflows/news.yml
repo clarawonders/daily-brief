@@ -16,8 +16,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests cryptography
       - run: python -u scripts/news_collect.py
+        env:
+          NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的個股（逗號分隔），存在 GitHub Secrets
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 和型態篩選同一組密碼
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
