@@ -21,6 +21,7 @@ jobs:
         env:
           NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的個股（逗號分隔），存在 GitHub Secrets
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 和型態篩選同一組密碼
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # 翻譯英文、韓文標題
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
