@@ -449,7 +449,12 @@ if(!r.length&&p!=='clr'){$('pre').querySelector('[data-p="'+p+'"]').title='目�
 sel=r;draw();rows()}
 $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
 $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);draw();rows()};
-applyCustom().then(()=>{try{radarUI()}catch(e){console.error(e)}try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0)}catch(e){}});window.addEventListener('resize',()=>{});
+applyCustom().then(()=>{try{radarUI()}catch(e){console.error(e)}try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0)}catch(e){}hashCG()});
+/* 從戰情室點族群過來：sector.html#cg=族群名 → 直接打開這個族群的成分股，並顯示「回戰情室」 */
+function hashCG(){const m=location.hash.match(/^#cg=(.+)$/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){return}if(!G[k])return;setCG(k);
+ if(!$('bk2')){const b=document.createElement('a');b.id='bk2';b.href='live.html';b.textContent='← 回戰情室';b.style.cssText='display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);font-weight:700;font-size:14px;text-decoration:none';
+  b.onclick=e=>{if(/live\.html/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};$('cw').parentNode.insertBefore(b,$('cw'))}}
+addEventListener('hashchange',hashCG);window.addEventListener('resize',()=>{});
 }
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
 </script>
