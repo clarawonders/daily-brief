@@ -334,10 +334,11 @@ a.hxv:hover{border-color:var(--ac)}
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
 <footer id="t5">觀訊閣・克拉拉 記｜由 Claude 協助整理</footer></div>
+<script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html$)/.test(u)}
+function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html(\?[\w=&-]*)?$)/.test(u)}
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 const LANG='zh';
@@ -516,7 +517,8 @@ const DAYS=[
  focus:['台積電 2330','高力 8996','世芯-KY 3661','弘塑 3131','聯發科 2454'],
  events:[{id:'E01',t:'SpaceX 燃料電池',k:'spacex',c:'修正',s:'台達電 2308、SpaceX、Bloom Energy'},{id:'E02',t:'亞馬遜 Trainium 外銷',k:'trainium',c:'修正',s:'台積電 2330、亞馬遜'},{id:'E03',t:'Anthropic 收漲',k:'anthropic',c:'查證',s:'Anthropic'},{id:'E04',t:'NVIDIA 出口管制合規',k:'nvidia-compliance',c:'修正',s:'鴻海 2317、廣達 2382、緯穎 6669、輝達、NVIDIA、Intel'},{id:'E05',t:'美光 DRAM 供需',k:'memory',c:'修正',s:'華邦電 2344、南亞科 2408、威剛 3260、群聯 8299、美光'},{id:'E06',t:'三星調產／台積電德州',k:'tsmc-texas',c:'查證',s:'台積電 2330'},{id:'E07',t:'三星電機 MLCC 議價',k:'mlcc',c:'查證',s:'國巨 2327、華新科 2492、蘋果'},{id:'E08',t:'ABF 載板瓶頸',k:'abf',c:'查證',s:'欣興 3037、景碩 3189、南電 8046'},{id:'E09',t:'聯發科聯貸',k:'mediatek',c:'查證',s:'聯發科 2454、Google'},{id:'E10',t:'弘塑／精測法說',k:'test-interface',c:'修正',s:'精測 6510、致茂 2360、日月光投控 3711'}]}
 ];
-const rows=DAYS.slice().sort((x,y)=>x.d<y.d?1:-1);
+/* 沒有手動速覽的日子，自動補上 AI 版（brief/days.js 由 Actions 產生）；同一天有手動版就只顯示手動版 */
+const rows=DAYS.concat((window.AIDAYS||[]).filter(a=>a&&a.d&&!DAYS.some(x=>x.d===a.d))).sort((x,y)=>x.d<y.d?1:-1);
 const R=document.documentElement,btn=document.getElementById('th'),lgb=document.getElementById('lg');
 function dark(){return R.dataset.theme?R.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches}
 function lab(){btn.textContent=dark()?tr('light'):tr('dark')}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}
