@@ -67,11 +67,17 @@ PROMPT = """你是台股盤前研究助理。以下是今天清晨整理的財�
  "gr": [{"n": "可能受影響的台股族群", "d": "偏多、偏空、震盪 或 分化震盪", "w": "一句原因",
          "s": "相關台股公司名稱，用頓號分隔，最多 6 個"}],
  "st": [{"n": "公司名稱（台股為主）", "t": "一句重點", "b": "2～3 句說明"}],
- "rk": [{"t": "風險名稱", "b": "一句說明"}]}
+ "rk": [{"t": "風險名稱", "b": "一句說明"}],
+ "mf": [{"n": "昨日主流族群或個股名稱", "y": "昨天上榜原因（照抄材料，15 字內）", "t": "今天相關新聞的重點一句；沒有相關新聞就寫「無新消息」"}]}
+mf：從「昨日盤後主流」挑 6～10 個，有新消息的排前面；只能用該項目後面列出的相關標題，標題跟它無關就寫「無新消息」。
+昨日主流裡有新消息的族群與個股，也優先放進 ev、gr、st。
 gr 給 4～5 個，每個至少列 3 家台股；st 給 5～8 個（材料不夠就少給，不要湊數）；rk 給 3 個。
 
 美股隔夜：
 {US}
+
+昨日盤後主流（台股盤後整理挑出的主流族群與重點個股，後面附今天搜到的相關新聞標題）：
+{MF}
 
 新聞標題（時間｜分類｜標題）：
 {NEWS}
@@ -130,6 +136,31 @@ def write_days():
     open("brief/days.js", "w", encoding="utf-8").write("window.AIDAYS=" + json.dumps(out, ensure_ascii=False) + ";\n")
     print(f"首頁 AI 速覽清單：{len(out)} 天", flush=True)
 
+def decrypt_secret(box, password):
+    """解開新聞清單裡加密的重點追蹤（和 news_collect.encrypt_secret 同一套）"""
+    import base64
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    b = lambda x: base64.b64decode(x)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b(box["s"]), iterations=box["n"]).derive(password.encode("utf-8"))
+    return json.loads(AESGCM(key).decrypt(b(box["i"]), b(box["c"]), None))
+
+def focus_mf():
+    """重點追蹤的股票如果昨天也在盤後主流名單裡，加回昨日主流追蹤（只用在速覽，不出現在搜尋紀錄）"""
+    focus = [w.strip() for w in os.environ.get("NEWS_FOCUS", "").split(",") if w.strip()]
+    if not focus:
+        return []
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import news_collect
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            full = news_collect.digest_kw([])
+        return [x for x in (full or {}).get("s", []) if any(w.lower() in (x["n"] + x.get("c", "")).lower() for w in focus)]
+    except Exception:
+        return []
+
 def main():
     if not KEY:
         sys.exit("[錯誤] 沒有設定 GEMINI_API_KEY")
@@ -142,11 +173,33 @@ def main():
         except Exception:
             pass
     news = json.load(open(f"news/{day}.json", encoding="utf-8"))
-    items = sorted(news["items"], key=lambda x: (-x.get("sc", 0), -x["ts"]))[:160]   # 只用公開的新聞，重點追蹤不送出
+    fx = []                                     # 重點追蹤的新聞：解密後也交給速覽（py 同意速覽可以寫）
+    if news.get("fx") and os.environ.get("PAGE_PASSWORD"):
+        try:
+            fx = decrypt_secret(news["fx"], os.environ["PAGE_PASSWORD"])
+            print(f"重點追蹤新聞：{len(fx)} 則一起整理", flush=True)
+        except Exception:
+            print("重點追蹤新聞解不開（略過）", flush=True)
+    allx = sorted(news["items"] + fx, key=lambda x: (-x.get("sc", 0), -x["ts"]))
+    items = allx[:160]
+    mf = dict(news.get("mf") or {})
+    if mf:
+        mf["s"] = mf.get("s", []) + focus_mf()
+    mk_items = [x for x in allx if "昨日主流" in x.get("g", []) or x.get("f")][:150]
+    mlines = []
+    if mf:
+        mlines.append(f"（盤後整理 {mf.get('d')}）")
+        isg = {id(g) for g in mf.get("g", [])}
+        for x in mf.get("g", []) + mf.get("s", []):
+            hits = [y["t"] for y in mk_items if x["n"] in y.get("k", []) or (id(x) not in isg and x["n"] in y["t"])]
+            if id(x) not in isg:                 # 個股：標題要真的提到公司名稱才算（搜尋結果常混進無關新聞）
+                hits = [t for t in hits if x["n"] in t or (x.get("c") and x["c"] in t)]
+            hits = hits[:6]
+            mlines.append(f"■ {x['n']}｜{x['y']}｜今天相關標題：" + ("；".join(hits) if hits else "無"))
     lines = []
     for x in items:
         t = dt.datetime.fromtimestamp(x["ts"], TPE).strftime("%m/%d %H:%M")
-        tag = "、".join((x.get("p") or []) + x.get("g", [])[:2])
+        tag = "、".join((x.get("p") or []) + [("台股個股" if g == "重點追蹤" else g) for g in x.get("g", [])[:2]])
         lines.append(f"{t}｜{tag}｜{x['t']}")
     print(f"送給 Gemini：{len(lines)} 則標題", flush=True)
     print("[1/3] 抓美股隔夜漲跌", flush=True)
@@ -155,11 +208,12 @@ def main():
     mk = tw_close()
     print("[3/3] 請 Gemini 整理", flush=True)
     res = ask(PROMPT.replace("{US}", "\n".join(f"{n} {v:+.2f}%" for n, v in us) or "（沒抓到）")
+                    .replace("{MF}", "\n".join(mlines) or "（沒有資料）")
                     .replace("{NEWS}", "\n".join(lines)))
     ev = [e for e in res.get("ev", []) if e.get("t")][:10]
     body = {"d": day, "src": "auto", "at": dt.datetime.now(TPE).strftime("%H:%M"),
             "one": str(res.get("one", ""))[:90], "tiles": res.get("tiles") or {}, "mk": mk, "us": us, "ev": ev,
-            "gr": (res.get("gr") or [])[:6], "st": (res.get("st") or [])[:8], "rk": (res.get("rk") or [])[:4]}
+            "gr": (res.get("gr") or [])[:6], "mf": (res.get("mf") or [])[:12], "mfd": mf.get("d", ""), "st": (res.get("st") or [])[:8], "rk": (res.get("rk") or [])[:4]}
     os.makedirs("brief", exist_ok=True)
     json.dump(body, open(path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     idx = []

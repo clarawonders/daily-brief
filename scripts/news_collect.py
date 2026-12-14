@@ -152,12 +152,48 @@ def ts(t):
 def clean(s):
     return re.sub(r"<[^>]+>", "", s or "").strip()
 
+def digest_kw(focus):
+    """從最近一次盤後整理（digest/日期.json）挑出主流族群和重點股票，當成今天額外搜尋的關鍵字"""
+    try:
+        days = sorted(f[:-5] for f in os.listdir("digest") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
+        D = json.load(open(f"digest/{days[-1]}.json", encoding="utf-8"))
+    except Exception as e:
+        print(f"盤後整理讀取失敗（略過昨日主流）：{e}", flush=True)
+        return None
+    hide = lambda *v: any(w.lower() in str(x).lower() for w in focus for x in v if x)   # 重點追蹤的股票不放進公開搜尋
+    G, S = [], []
+    nm = D.get("nm") or {}
+    for g in nm.get("big", []):                       # 只追新主流／主流族群和領頭股
+        if g.get("n", 0) < 2:
+            continue                                  # 只有 1 檔撐著的族群太薄，不追
+        G.append({"n": g["k"], "y": ("新主流" if g.get("now") else "主流") + f"（{g.get('t', '')}）"})
+        for w in (g.get("who") or [])[:3]:
+            S.append({"n": w, "y": f"{g['k']}領頭股"})
+    for e in D.get("ev", []):                         # 爆量新進成交值前 100、法人大買超
+        if e.get("c") and (e["k"] == "爆量" or (e["k"] == "法人" and (e.get("v") or 0) > 0)):
+            S.append({"n": e["n"], "c": e["c"], "y": f"{e['k']}：{e['t']}"})
+    ch = D.get("chip") or {}
+    for key, lab in (("fb", "外資買超"), ("tb", "投信買超")):
+        for c, n, v in (ch.get(key) or [])[:3]:
+            S.append({"n": n, "c": c, "y": f"{lab} {abs(v):.1f} 億"})
+    out, names = [], set()
+    for x in S:
+        if x["n"] in names or hide(x["n"], x.get("c")):
+            continue
+        names.add(x["n"]); out.append(x)
+    G = [g for g in G if not hide(g["n"])]
+    out = out[:15]
+    print(f"昨日主流（盤後整理 {D.get('d')}）：族群 {len(G)} 個、個股 {len(out)} 檔", flush=True)
+    return {"d": D.get("d"), "g": G, "s": out}
+
 def main():
     K = json.load(open("data/news-keywords.json", encoding="utf-8"))
     # 重點追蹤的個股放在 GitHub Secrets（NEWS_FOCUS，逗號分隔），不寫進公開的倉庫和紀錄
     focus = [w.strip() for w in os.environ.get("NEWS_FOCUS", "").split(",") if w.strip()]
     voices = K.get("voices", {})        # 特別注意的人物：{"川普": ["川普","特朗普","Trump"], ...}
-    groups = [("重點追蹤", focus), ("川普・馬斯克・黃仁勳", [w for ws in voices.values() for w in ws])] + list(K["search"].items())
+    mf = digest_kw(focus)
+    mkw = [x["n"] for x in (mf["g"] + mf["s"])] if mf else []
+    groups = [("重點追蹤", focus), ("昨日主流", mkw), ("川普・馬斯克・黃仁勳", [w for ws in voices.values() for w in ws])] + list(K["search"].items())
     tags = sorted(set(K.get("tag_only", [])), key=len, reverse=True)
     jobs = [(g, kw) for g, kws in groups for kw in kws]
     now = time.time(); cut = now - HOURS * 3600
@@ -233,7 +269,7 @@ def main():
         x["s"] = [w for w in tags if w in x["t"]]                     # 標題裡出現的訊號詞
         x["f"] = bool(focus) and any(w.lower() in x["t"].lower() for w in focus)   # 標題真的提到重點個股才算
         x["p"] = [name for name, ws in voices.items() if any(w.lower() in x["t"].lower() for w in ws)]   # 標題提到的特別人物
-        x["sc"] = (5 if x["f"] else 0) + (4 if x["p"] else 0) + 2 * len(x["s"]) + len(x["k"])  # 排序分數
+        x["sc"] = (5 if x["f"] else 0) + (4 if x["p"] else 0) + (3 if "昨日主流" in x["g"] else 0) + 2 * len(x["s"]) + len(x["k"])  # 排序分數
     day = dt.datetime.now(TPE).strftime("%Y-%m-%d")
     if len(jobs) and fail > len(jobs) * 0.6:
         sys.exit(f"[錯誤] {fail}/{len(jobs)} 個關鍵字都抓不到，今天先不覆蓋")
@@ -250,6 +286,8 @@ def main():
             continue                      # 只被重點詞搜到、標題又沒提到的，不公開
         pub.append(x)
     body = {"d": day, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub}
+    if mf:
+        body["mf"] = mf                     # 昨日主流族群與個股（盤前速覽用）
     pwd = os.environ.get("PAGE_PASSWORD", "")
     if fx and pwd:
         body["fx"] = encrypt_secret(fx, pwd)
