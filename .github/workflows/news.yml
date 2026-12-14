@@ -27,6 +27,8 @@ jobs:
         run: python -u scripts/brief_auto.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的新聞也交給速覽整理（不印在紀錄上）
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 用來解開加密的重點追蹤新聞
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
