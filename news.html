@@ -19,7 +19,7 @@ input{border-radius:10px;width:100%}
 .it{padding:9px 0;border-top:1px solid var(--ln)}.it:first-of-type{border-top:0}
 .it a{color:var(--tx);text-decoration:none;font-weight:600;font-size:15.5px;line-height:1.55}.it a:hover{color:var(--ac)}
 .it mark{background:var(--hb);color:var(--hi);border-radius:4px;padding:0 2px}
-.meta{font-size:12.5px;color:var(--mu);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px}
+.og{font-size:12px;color:var(--mu);line-height:1.4;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.meta{font-size:12.5px;color:var(--mu);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 8px}
 .meta .k{background:var(--alt);border-radius:6px;padding:0 6px}.meta .s{color:var(--hi);font-weight:700}
 .fo .it a{color:var(--hi)}.vo{border-color:var(--ac)}.vo .it a{color:var(--ac)}.meta .p{color:var(--ac);font-weight:700}
 .more{font:inherit;font-size:13px;color:var(--ac);background:none;border:0;cursor:pointer;padding:6px 0}
@@ -44,11 +44,11 @@ function lockSec(F){if(!D||!D.fx)return '';if(FX)return sec('⭐ 重點追蹤','
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=document.getElementById('pw').value,m=document.getElementById('lm');if(!v)return;m.textContent='解鎖中…';if(await unlock(v))draw();else m.textContent='密碼不對，請再試一次。'});
 const hm=t=>{const d=new Date((t+8*3600)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function mk(t,s){let h=esc(t);(s||[]).slice().sort((a,b)=>b.length-a.length).forEach(w=>{h=h.split(esc(w)).join('<mark>'+esc(w)+'</mark>')});return h}
-function row(x){return '<div class="it"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+mk(x.t,x.s)+'</a><div class="meta"><span>'+hm(x.ts)+'</span>'+(x.src?'<span>'+esc(x.src)+'</span>':'<span>富途</span>')+((x.p||[]).length?'<span class="p">🗣 '+x.p.map(esc).join('・')+'</span>':'')+(x.s.length?'<span class="s">'+x.s.map(esc).join('・')+'</span>':'')+x.k.slice(0,4).map(k=>'<span class="k">'+esc(k)+'</span>').join('')+'</div></div>'}
+function row(x){return '<div class="it"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+mk(x.t,x.s)+'</a>'+(x.o?'<div class="og">'+esc(x.o)+'</div>':'')+'<div class="meta"><span>'+hm(x.ts)+'</span>'+(x.src?'<span>'+esc(x.src)+'</span>':'<span>富途</span>')+((x.p||[]).length?'<span class="p">🗣 '+x.p.map(esc).join('・')+'</span>':'')+(x.s.length?'<span class="s">'+x.s.map(esc).join('・')+'</span>':'')+x.k.slice(0,4).map(k=>'<span class="k">'+esc(k)+'</span>').join('')+'</div></div>'}
 function sec(title,sub,arr,cls,lim){if(!arr.length)return '';const id='s'+Math.random().toString(36).slice(2,7);
  return '<div class="sec '+(cls||'')+'"><h2>'+title+'<small>'+sub+'</small></h2>'+arr.slice(0,lim).map(row).join('')+(arr.length>lim?'<div id="'+id+'" hidden>'+arr.slice(lim).map(row).join('')+'</div><button class="more" onclick="this.previousElementSibling.hidden=false;this.remove()">再看 '+(arr.length-lim)+' 則 ▾</button>':'')+'</div>'}
 function draw(){if(!D)return;const q=$('q').value.trim().toLowerCase();
- let A=D.items.filter(x=>!q||x.t.toLowerCase().includes(q)||x.k.some(k=>k.toLowerCase().includes(q)));
+ let A=D.items.filter(x=>!q||x.t.toLowerCase().includes(q)||(x.o||'').toLowerCase().includes(q)||x.k.some(k=>k.toLowerCase().includes(q)));
  if(G!=='全部')A=A.filter(x=>x.g.includes(G));
  const P=A.filter(x=>!x.f&&(x.p||[]).length),F=(FX||[]).filter(x=>!q||x.t.toLowerCase().includes(q)),S=A.filter(x=>!x.f&&!(x.p||[]).length&&x.s.length).sort((a,b)=>b.sc-a.sc||b.ts-a.ts),O=A.filter(x=>!x.f&&!(x.p||[]).length&&!x.s.length);
  $('out').innerHTML=(A.length?'':'<div class="sec">沒有符合的新聞</div>')+lockSec(F)+sec('🗣 川普・馬斯克・黃仁勳','發言與動態，共 '+P.length+' 則',P,'vo',15)+sec('🔥 訊號詞','標題出現 漲價、缺貨、急單、擴產… 等，共 '+S.length+' 則',S,'',15)+sec('📋 其他','依時間，共 '+O.length+' 則',O,'',15)}
