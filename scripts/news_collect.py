@@ -106,17 +106,21 @@ def translate(titles):
     if not key or not titles:
         return {}
     out = {}
-    for i in range(0, len(titles), 80):
-        batch = titles[i:i + 80]
+    t0 = time.time()
+    B = 25                                           # 一批 25 則：回得快，也不容易逾時
+    for i in range(0, len(titles), B):
+        if time.time() - t0 > 360:                   # 翻譯最多花 6 分鐘，剩下的保留原文
+            print("   翻譯超過 6 分鐘，剩下的先保留原文", flush=True); break
+        batch = titles[i:i + B]
         prompt = ("把下面每一行財經科技新聞標題翻成繁體中文（台灣用語：輝達、台積電、三星、海力士、美光、川普、馬斯克），"
                   "公司名、產品型號（HBM4、GB300、CoWoS…）保留。只輸出 JSON 陣列，順序和行數與原文相同。\n\n" +
                   "\n".join(f"{n+1}. {t}" for n, t in enumerate(batch)))
         done = False
-        for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:
-            for k in range(3):                       # 503／429＝Gemini 一時太忙：等一下再試
+        for model in ["gemini-flash-lite-latest", "gemini-flash-latest"]:   # 翻標題用輕量版就夠，快很多
+            for k in range(2):                       # 503／429＝Gemini 一時太忙：等一下再試
                 try:
                     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                      params={"key": key}, timeout=(15, 120),
+                                      params={"key": key}, timeout=(15, 60),
                                       json={"contents": [{"parts": [{"text": prompt}]}],
                                             "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}})
                     if r.status_code in (429, 500, 503):
@@ -130,12 +134,12 @@ def translate(titles):
                         done = True; break
                     print(f"   翻譯行數不符（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}），重試", flush=True)
                 except Exception as e:
-                    print(f"   翻譯失敗：{str(e)[:100]}", flush=True)
-                    time.sleep(10)
+                    print(f"   翻譯 {model} 失敗：{'逾時（超過 60 秒沒回應）' if 'timed out' in str(e) else str(e)[:100]}", flush=True)
+                    time.sleep(5)
             if done:
                 print(f"   翻譯成功（{model}）", flush=True)
                 break
-        print(f"   翻譯進度 {min(i + 80, len(titles))}/{len(titles)}，目前成功 {len(out)} 則", flush=True)
+        print(f"   翻譯進度 {min(i + B, len(titles))}/{len(titles)}，目前成功 {len(out)} 則", flush=True)
     return out
 
 def ts(t):
