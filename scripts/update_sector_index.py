@@ -57,7 +57,7 @@ for k, v in ind.items():
     if len(v) >= MIN_N and k != "其他":
         groups[k] = {"t": "產業", "codes": v}
 # 航運和航空分開：證交所把航空公司放在航運業，這裡移出（航空另有自訂主題「航空」）
-AIR = {"2610", "2618", "2646"}
+AIR = {"2610", "2618", "2646", "6757"}  # 華航、長榮航、星宇、台灣虎航
 for k in list(groups):
     if k.split("（")[0] in ("航運", "航運業"):
         groups[k]["codes"] = [c for c in groups[k]["codes"] if c not in AIR]
