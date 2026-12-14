@@ -27,7 +27,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mu)}
 </style></head><body><div class="w">
 <div class="top"><a href="index.html">← 首頁</a><h1>📰 盤前新聞清單</h1><button id="th" type="button">深色</button></div>
 <p class="st" id="st">載入中…</p>
-<div class="bar"><select id="dd" aria-label="日期"></select><input id="q" type="search" placeholder="搜尋標題，例如 世芯、CPO、漲價"></div>
+<div class="bar"><select id="dd" aria-label="日期"></select><input id="q" type="search" placeholder="搜尋標題，例如 CPO、漲價、輝達"></div>
 <div class="chips" id="ch"></div>
 <div id="out"></div>
 <footer>標題來自富途公開新聞搜尋，依關鍵字自動整理，未經查證；點標題開原文。觀訊閣・克拉拉 記｜不構成投資建議</footer>
@@ -36,7 +36,12 @@ footer{margin-top:24px;font-size:12px;color:var(--mu)}
 <script>
 (function(){
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let D=null,G='全部';
+let D=null,G='全部',FX=null;
+const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(E,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(E.s),iterations:E.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(E.i)},key,b2u(E.c))))}
+async function unlock(pw){if(!D||!D.fx)return false;try{FX=await dec(D.fx,pw);try{localStorage.setItem('pat-pw',pw)}catch(e){}return true}catch(e){return false}}
+function lockSec(F){if(!D||!D.fx)return '';if(FX)return sec('⭐ 重點追蹤','共 '+F.length+' 則',F,'fo',20);return '<div class="sec fo"><h2>🔒 重點追蹤<small>'+(D.fn||'')+' 則，輸入密碼查看</small></h2><form id="lf" style="display:flex;gap:8px;margin:6px 0"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"><button type="submit" style="font:inherit;font-size:14px;padding:5px 14px;border-radius:10px;border:0;background:var(--ac);color:#fff">解鎖</button></form><div id="lm" class="st"></div></div>'}
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=document.getElementById('pw').value,m=document.getElementById('lm');if(!v)return;m.textContent='解鎖中…';if(await unlock(v))draw();else m.textContent='密碼不對，請再試一次。'});
 const hm=t=>{const d=new Date((t+8*3600)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function mk(t,s){let h=esc(t);(s||[]).slice().sort((a,b)=>b.length-a.length).forEach(w=>{h=h.split(esc(w)).join('<mark>'+esc(w)+'</mark>')});return h}
 function row(x){return '<div class="it"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+mk(x.t,x.s)+'</a><div class="meta"><span>'+hm(x.ts)+'</span>'+((x.p||[]).length?'<span class="p">🗣 '+x.p.map(esc).join('・')+'</span>':'')+(x.s.length?'<span class="s">'+x.s.map(esc).join('・')+'</span>':'')+x.k.slice(0,4).map(k=>'<span class="k">'+esc(k)+'</span>').join('')+'</div></div>'}
@@ -45,13 +50,14 @@ function sec(title,sub,arr,cls,lim){if(!arr.length)return '';const id='s'+Math.r
 function draw(){if(!D)return;const q=$('q').value.trim().toLowerCase();
  let A=D.items.filter(x=>!q||x.t.toLowerCase().includes(q)||x.k.some(k=>k.toLowerCase().includes(q)));
  if(G!=='全部')A=A.filter(x=>x.g.includes(G));
- const P=A.filter(x=>!x.f&&(x.p||[]).length),F=A.filter(x=>x.f),S=A.filter(x=>!x.f&&!(x.p||[]).length&&x.s.length).sort((a,b)=>b.sc-a.sc||b.ts-a.ts),O=A.filter(x=>!x.f&&!(x.p||[]).length&&!x.s.length);
- $('out').innerHTML=(A.length?'':'<div class="sec">沒有符合的新聞</div>')+sec('⭐ 重點追蹤：世芯','共 '+F.length+' 則',F,'fo',20)+sec('🗣 川普・馬斯克・黃仁勳','發言與動態，共 '+P.length+' 則',P,'vo',15)+sec('🔥 訊號詞','標題出現 漲價、缺貨、急單、擴產… 等，共 '+S.length+' 則',S,'',15)+sec('📋 其他','依時間，共 '+O.length+' 則',O,'',15)}
+ const P=A.filter(x=>!x.f&&(x.p||[]).length),F=(FX||[]).filter(x=>!q||x.t.toLowerCase().includes(q)),S=A.filter(x=>!x.f&&!(x.p||[]).length&&x.s.length).sort((a,b)=>b.sc-a.sc||b.ts-a.ts),O=A.filter(x=>!x.f&&!(x.p||[]).length&&!x.s.length);
+ $('out').innerHTML=(A.length?'':'<div class="sec">沒有符合的新聞</div>')+lockSec(F)+sec('🗣 川普・馬斯克・黃仁勳','發言與動態，共 '+P.length+' 則',P,'vo',15)+sec('🔥 訊號詞','標題出現 漲價、缺貨、急單、擴產… 等，共 '+S.length+' 則',S,'',15)+sec('📋 其他','依時間，共 '+O.length+' 則',O,'',15)}
 function chips(){const gs=['全部'];D.items.forEach(x=>x.g.forEach(g=>{if(!gs.includes(g))gs.push(g)}));
  $('ch').innerHTML=gs.map(g=>'<button type="button" class="'+(g===G?'on':'')+'">'+esc(g)+'</button>').join('');
  [...$('ch').children].forEach(b=>b.onclick=()=>{G=b.textContent;chips();draw()})}
 async function load(d){$('st').textContent='載入中…';try{D=await (await fetch('news/'+d+'.json',{cache:'no-store'})).json();
- $('st').textContent=D.d+' '+D.at+' 整理・最近 '+D.h+' 小時・共 '+D.n+' 則（重點 '+D.items.filter(x=>x.f).length+'、人物 '+D.items.filter(x=>(x.p||[]).length).length+'、訊號詞 '+D.items.filter(x=>x.s.length).length+'）';G='全部';chips();draw()}
+ FX=null;{let sv=null;try{sv=localStorage.getItem('pat-pw')}catch(e){}if(sv&&D.fx&&window.crypto&&crypto.subtle)await unlock(sv)}
+ $('st').textContent=D.d+' '+D.at+' 整理・最近 '+D.h+' 小時・共 '+D.n+' 則（人物 '+D.items.filter(x=>(x.p||[]).length).length+'、訊號詞 '+D.items.filter(x=>x.s.length).length+'）';G='全部';chips();draw()}
  catch(e){$('st').textContent='這天沒有資料';$('out').innerHTML=''}}
 $('q').oninput=draw;$('dd').onchange=()=>load($('dd').value);
 fetch('news/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{$('dd').innerHTML=j.days.map(d=>'<option>'+d+'</option>').join('');if(j.days.length)load(j.days[0]);else $('st').textContent='還沒有資料'}).catch(()=>{$('st').textContent='還沒有資料：第一次要先到 Actions 跑一次「盤前新聞清單」'});
