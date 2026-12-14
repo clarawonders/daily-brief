@@ -456,7 +456,7 @@ function hashCG(){const m=location.hash.match(/^#cg=(.+)$/);if(!m)return;let k='
   b.onclick=e=>{if(/live\.html/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};$('cw').parentNode.insertBefore(b,$('cw'))}
  /* 上方區塊（盤中異動、收盤價下載等）晚一點才載入會把圖往下推：前 6 秒內重新對準幾次，使用者自己捲動就停止 */
  let stop=false;const halt=()=>{stop=true};['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,halt,{once:true,passive:true}));
- const pin=()=>{if(stop)return;const el=$('pgt')||$('bk2');const y=el.getBoundingClientRect().top+scrollY-8;if(Math.abs(scrollY-y)>4)scrollTo({top:y,behavior:'auto'})};
+ const pin=()=>{if(stop)return;const el=$('mode')||$('pgt');const y=el.getBoundingClientRect().top+scrollY-8;if(Math.abs(scrollY-y)>4)scrollTo({top:y,behavior:'auto'})};
  [0,300,800,1500,2500,4000,6000].forEach(t=>setTimeout(pin,t))}
 addEventListener('hashchange',hashCG);window.addEventListener('resize',()=>{});
 }
