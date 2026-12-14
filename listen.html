@@ -28,6 +28,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mu)}
 <div class="row"><label>每隔 <select id="iv"><option value="1">1 分鐘</option><option value="3" selected>3 分鐘</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option></select> 念一次</label>
 <label>語速 <select id="rt"><option value="0.9">慢</option><option value="1" selected>正常</option><option value="1.15">稍快</option><option value="1.3">快</option></select></label>
 <button class="sm" id="vt" type="button">試聽聲音</button></div>
+<div class="row" style="align-items:center"><label for="vol">音量</label><input id="vol" type="range" min="10" max="100" step="10" value="100" style="flex:1;accent-color:var(--ac)"><span id="vov" style="font-size:14px;color:var(--mu);min-width:44px;text-align:right">100%</span></div>
 <div class="card" id="ls"><div class="st" style="margin:0">載入中…</div></div>
 <div class="last" id="lt"></div>
 <footer>觀訊閣・克拉拉 記｜盤中即時價暫估，僅供參考，不構成投資建議</footer>
@@ -44,6 +45,7 @@ const sn=k=>k.split('（')[0],pct=v=>(v>0?'漲 ':v<0?'跌 ':'平盤 ')+(v?Math.a
 if(typeof LM==='undefined'){$('ls').innerHTML='<div class="st">讀不到族群資料（live-meta.js）。</div>';return}
 const LC=LM.c.split(','),GR={};Object.entries(LM.g).forEach(([k,v])=>{if(v[0]==='主'&&v[1].length>=3)GR[k]=v[1].map(i=>LC[i])});
 const CODES=[...new Set(Object.values(GR).flat())];
+{const v=LS('ls-vol');if(v)$('vol').value=v;const sv=()=>$('vov').textContent=$('vol').value+'%';sv();$('vol').oninput=sv;$('vol').onchange=()=>{LS('ls-vol',$('vol').value);say('音量 '+$('vol').value)}}
 ['iv','rt'].forEach(id=>{const v=LS('ls-'+id);if(v)$(id).value=v;$(id).onchange=()=>LS('ls-'+id,$(id).value)});
 
 /* ---- 抓報價：概念股成員每分鐘（約 5 批）；19 個類股每 5 分鐘抓一次全市場 ---- */
@@ -79,7 +81,7 @@ async function pull(){if(busy)return null;busy=true;try{
 /* ---- 語音 ---- */
 const SS=window.speechSynthesis;
 function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
-function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+$('rt').value||1;SS.speak(u)})}
+function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+$('rt').value||1;u.volume=(+$('vol').value||100)/100;SS.speak(u)})}
 $('vt').onclick=()=>say('這是聽主流的播報聲音。');
 const tt=t=>{const [h,m]=t.split(':');return (+h)+'點'+(+m?(+m)+'分':'整')};
 const ldn=x=>x.ld.map(o=>(NM[o.c]||o.c)+' '+pct(o.p)).join('，');
@@ -102,7 +104,11 @@ async function tick(){clearTimeout(timer);const D=await pull();
    if(T){say(T);$('lt').textContent='上次播報：'+T}}
   PREV=top;if(D.bigNew&&BIGD)BPREV=BIGD.rows.slice(0,3).map(x=>x.k)}
  else if(!DATA)$('ls').innerHTML='<div class="st">'+(tpe().hm<9*60&&tpe().wd>0&&tpe().wd<6?'開盤前證交所還沒有報價，9:00 後自動開始。':'這輪報價抓不到，1 分鐘後重試。')+'</div>';
- timer=setTimeout(tick,(DATA&&!BIGD)?3e3:inMkt()?60e3:(DATA?600e3:60e3))}
+ const t=tpe(),pre=t.wd>0&&t.wd<6&&t.hm>=8*60+25&&t.hm<9*60;
+ /* 開盤前 8:25 起每分鐘檢查，並準時在 9:00:20 抓第一輪，開盤第一分鐘就念 */
+ let dl=(DATA&&!BIGD)?3e3:inMkt()?60e3:pre?60e3:(DATA?600e3:60e3);
+ if(pre){const ms=((9*60-t.hm)*60-new Date().getSeconds())*1e3+20e3;if(ms>0&&ms<dl)dl=ms}
+ timer=setTimeout(tick,dl)}
 async function wake(){try{if(ON&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
 $('go').onclick=()=>{ON=!ON;$('go').textContent=ON?'⏹ 停止收聽':'▶ 開始收聽';$('go').classList.toggle('on',ON);
  if(ON){LAST=0;wake();if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline());LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k))}else if(!inMkt())say('現在不是盤中，開盤後會自動播報。');else say('開始收聽，報價抓好就念。')}
