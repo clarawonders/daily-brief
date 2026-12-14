@@ -622,10 +622,10 @@ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=false});
 addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
 b.hidden=false;
-b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.then(r=>{if(r&&r.outcome==='accepted')b.hidden=true}).finally(()=>{dp=null});return}
+b.onclick=()=>{if(dp){const d=dp;dp=null;Promise.resolve().then(()=>d.prompt()).then(()=>d.userChoice).then(r=>{if(r&&r.outcome==='accepted'){b.hidden=true;h.hidden=true}else b.click()}).catch(()=>b.click());return}
 const U=navigator.userAgent,mob=/android|mobile/i.test(U),brave=!!navigator.brave,edge=/Edg\//.test(U);
  h.textContent=ios?'iPhone／iPad：點瀏覽器的「分享」按鈕，選「加入主畫面」，再按「新增」。'
- :mob?'Android：點瀏覽器右上角「⋮」選單，選「加到主畫面」或「安裝應用程式」。'
+ :mob?'Android：點瀏覽器的「⋮」選單（右上或右下），選「加到主畫面」或「安裝應用程式」。若畫面上方有 ✕（從 LINE、X 等 App 點進來的小視窗），選單裡沒有這個選項，要先選「在 Brave／Chrome 中開啟」再操作。'
  :brave?'電腦版 Brave：點右上角「≡」選單 →「儲存與分享」（或「更多工具」）→「建立捷徑…」，勾「以視窗開啟」再按「建立」，桌面和開始選單就會出現觀訊閣。若已經安裝過，選單裡會變成「開啟觀訊閣」，就不會再跳出安裝。'
  :edge?'電腦版 Edge：點右上角「⋯」選單 →「應用程式」→「將此網站安裝為應用程式」。若已經安裝過，就不會再跳出安裝，可到 edge://apps 查看。'
  :'電腦版 Chrome：點網址列右側的「安裝」小圖示，或右上角「⋮」選單 →「投放、儲存及分享」→「安裝頁面為應用程式」（或「建立捷徑」）。若已經安裝過，就不會再跳出安裝，可到 chrome://apps 查看。';
