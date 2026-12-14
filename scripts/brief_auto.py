@@ -78,6 +78,30 @@ def ask(prompt):
                 time.sleep(10 * (k + 1))
     sys.exit(f"[錯誤] Gemini 沒有回應：{last}")
 
+def write_days():
+    """把 AI 速覽整理成首頁用的 brief/days.js：首頁同一天沒有手動版時，就顯示這份"""
+    try:
+        idx = json.load(open("brief/index.json", encoding="utf-8"))
+    except Exception:
+        return
+    W = "一二三四五六日"
+    out = []
+    for x in idx[:60]:
+        try:
+            b = json.load(open(f"brief/{x['d']}.json", encoding="utf-8"))
+        except Exception:
+            continue
+        if b.get("src") != "auto":
+            continue
+        ev = [{"id": f"E{i + 1:02d}", "t": e.get("t", ""), "k": e.get("t", ""), "c": "",
+               "s": "、".join(e.get("s") or []) if isinstance(e.get("s"), list) else str(e.get("s") or "")}
+              for i, e in enumerate(b.get("ev", []))]
+        out.append({"d": b["d"], "w": "週" + W[dt.date.fromisoformat(b["d"]).weekday()],
+                    "title": "盤前速覽（AI 自動整理）", "url": f"brief.html?d={b['d']}",
+                    "summary": b.get("one", ""), "top": [e["id"] for e in ev[:3]], "events": ev})
+    open("brief/days.js", "w", encoding="utf-8").write("window.AIDAYS=" + json.dumps(out, ensure_ascii=False) + ";\n")
+    print(f"首頁 AI 速覽清單：{len(out)} 天", flush=True)
+
 def main():
     if not KEY:
         sys.exit("[錯誤] 沒有設定 GEMINI_API_KEY")
@@ -86,7 +110,7 @@ def main():
     if os.path.exists(path):
         try:
             if json.load(open(path, encoding="utf-8")).get("src") != "auto":
-                print(f"{path} 是手動版，不覆蓋"); return
+                print(f"{path} 是手動版，不覆蓋"); write_days(); return
         except Exception:
             pass
     news = json.load(open(f"news/{day}.json", encoding="utf-8"))
@@ -116,6 +140,7 @@ def main():
     idx.insert(0, {"d": day, "one": body["one"]})
     idx.sort(key=lambda x: x["d"], reverse=True)
     json.dump(idx, open("brief/index.json", "w", encoding="utf-8"), ensure_ascii=False)
+    write_days()
     print(f"完成：{path}，{len(ev)} 件事件；一句話：{body['one']}")
 
 if __name__ == "__main__":
