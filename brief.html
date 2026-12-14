@@ -50,7 +50,7 @@ if(!d){$('app').innerHTML='<div class="empty">還沒有速覽資料</div>';retur
 let B;try{B=await (await fetch('brief/'+d+'.json',{cache:'no-store'})).json()}catch(e){$('app').innerHTML='<div class="empty">找不到 '+esc(d)+' 的速覽</div>';return}
 render(B)}
 function render(B){document.title='盤前速覽 '+fd(B.d)+'｜觀訊閣';let h='<h1>盤前速覽<small>'+fd(B.d)+'</small></h1>';
-if(B.one)h+='<div class="one">'+esc(B.one)+'</div>';
+if(B.src==='auto')h+='<div style="font-size:13px;color:var(--mu);margin:-4px 0 10px">🤖 AI 依今早新聞標題自動整理（'+esc(B.at||'')+'），未經查證・<a href="news.html" style="color:var(--ac)">看原始新聞清單</a></div>';if(B.one)h+='<div class="one">'+esc(B.one)+'</div>';
 const T=B.tiles||{},tile=(k,l,c)=>T[k]?'<div style="--c:var('+c+')"><span class="l">'+l+'</span><b>'+esc(T[k][0])+'</b><span>'+esc(T[k][1]||'')+'</span></div>':'';
 if(B.tiles)h+='<div class="tl">'+tile('hot','最高熱度','--up')+tile('div','最大分歧','--or')+tile('due','待公布事件','--ac')+'</div>';
 if(B.ev&&B.ev.length)h+='<section class="card"><h2>催化事件<small>點標題看事實與觀點</small></h2>'+B.ev.map((e,i)=>'<details class="ev"><summary><span class="no">'+(i+1)+'</span><span class="et">'+esc(e.t)+'</span><span class="ek">'+esc(e.k)+'</span></summary><div class="ex">'+(e.f?'<p><b>事實</b>'+esc(e.f)+'</p>':'')+(e.o?'<p><b class="o">觀點</b>'+esc(e.o)+'</p>':'')+(e.s&&e.s.length?'<div class="sk">'+e.s.map(x=>'<span>'+esc(x)+'</span>').join('')+'</div>':'')+'</div></details>').join('')+'</section>';
