@@ -14,6 +14,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests cryptography
+      - name: 盤中軌跡紀錄（要在族群指數更新前跑；當天已有就跳過；失敗不影響其他更新）
+        continue-on-error: true
+        run: python -u scripts/intraday_record.py
       - run: python scripts/update_trade.py
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
         continue-on-error: true
@@ -73,6 +76,7 @@ jobs:
           git add hp-data.js data/hp-chips-hist.json || true
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
+          git add data/intraday || true
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)
