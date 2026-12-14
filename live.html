@@ -315,6 +315,8 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .evk b{font:800 24px/1.15 var(--mono)}.lvx .evk b.u{color:var(--up)}.lvx .evk b.d{color:var(--dn)}
 .lvx .evk .cnt{font-size:13px;color:var(--tx);justify-self:end;text-align:right;line-height:1.35}.lvx .evk .cnt i{white-space:nowrap;font-style:normal;font-weight:800;font-size:15px}.lvx .evk .cnt i.lu{color:#fff;background:var(--up);border-radius:4px;padding:0 6px;font-size:13px}
 .lvx .evk a.off{border-color:var(--ln);border-left-color:var(--mu);background:var(--alt);opacity:.72}.lvx .evk a.off .nm,.lvx .evk a.off .cnt{color:var(--mu)}.lvx .evk a.off b.u,.lvx .evk a.off b.d{color:var(--mu)}
+.lvx .evm{display:block;margin:8px auto 0;padding:5px 16px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);font-weight:700;font-size:13.5px;cursor:pointer}
+.lvx .evo{margin-top:8px;font-size:13px;color:var(--mu);line-height:1.7}.lvx .evo a{color:var(--mu);text-decoration:none;font-weight:600}.lvx .evo a small{font-weight:400;font-size:11px;margin-left:3px}
 .lvx .evf{font-size:12.5px;font-weight:600;color:var(--mu);margin-left:6px}
 .lvx .evk .ld{grid-column:1/-1;font-size:12.5px;color:var(--mu);line-height:1.45;border-top:1px dashed color-mix(in srgb,var(--up) 25%,var(--ln));padding-top:4px;margin-top:2px}.lvx .evk .ld i{font-style:normal;font-family:var(--mono)}.lvx .evk .ld i.u{color:var(--up)}.lvx .evk .ld i.d{color:var(--dn)}
 @media(max-width:560px){.lvx .evk{grid-template-columns:1fr}}
@@ -358,7 +360,7 @@ const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().sl
 let PV=false;const ok=()=>true;
 const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35};
 const LC=LM.c.split(','),XO=new Set(LM.x||[]),sn=k=>k.split('（')[0],f=(v,d=1)=>(v>0?'+':'')+v.toFixed(d),c=v=>v>0?'u':v<0?'d':'z';
-let busy=false,timer=null;const NMQ={};let PRK=null,PPK=null,PRD='',RE=false;const NEWIN={},DROP={};
+let busy=false,timer=null;const NMQ={};let EVX=false;const EVN=()=>innerWidth<560?4:6;let PRK=null,PPK=null,PRD='',RE=false;const NEWIN={},DROP={};
 async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
  const HC=(LM.hp&&LM.hp.c)||[],LS=new Set(LC),q=[];LC.concat(HC.filter(x=>!LS.has(x))).forEach(x=>{if(mk[x])q.push(mk[x]+'_'+x+'.tw');else{q.push('tse_'+x+'.tw');q.push('otc_'+x+'.tw')}});const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
  const px={},chg={},val={},hi={},lo={},op={};let tm='',qd='',okn=0,tw=null,otc=null;
@@ -561,12 +563,13 @@ function render(D){LASTD=D;const COV=LC.filter(x=>D.px[x]).length/LC.length;let 
  const card=(k,off)=>{const g=G[k],ok=g.cs.filter(x=>D.chg[x]!=null),nu=ok.filter(x=>D.chg[x]>0).length,lu=ok.filter(x=>D.chg[x]>=9.5).length;
   const big=ok.filter(x=>(D.val[x]||0)>=.5),ld=(big.length>=3?big:ok).slice().sort((a,b)=>D.chg[b]-D.chg[a]).slice(0,3),tt=t1(k);
   return '<a'+(off?' class="off"':'')+' href="sector.html#cg='+encodeURIComponent(k)+'"><span class="nm">'+sn(k)+'</span><em class="tm">'+(tt?tt+' 起':'')+(off?'・已回落':'')+'</em><b class="'+c(g.r)+'">'+f(g.r)+'%</b><span class="cnt">上漲 <i>'+nu+'／'+ok.length+'</i>'+(lu?'<br>漲停 <i class="lu">'+lu+'</i>':'')+'</span><span class="ld">'+ld.map(x=>(NMQ[x]||x)+' <i class="'+c(D.chg[x])+'">'+f(D.chg[x])+'</i>').join('、')+'</span></a>'};
- let E='<div class="evx"><h4>⚡ 盤中異動 <b class="evq">'+alr.length+'</b>'+(fade.length?'<span class="evf">＋已回落 '+fade.length+'</span>':'')+'<small>贏加權 2 個百分點以上、六成以上成分股在漲・下方為成交值 0.5 億以上的領頭股・點了看該族群成分股・灰色＝今天觸發過、目前已不符合</small></h4>'+((alr.length||fade.length)?'<div class="evk">'+alS.slice(0,20).map(k=>card(k,0)).join('')+fade.slice(0,8).map(k=>card(k,1)).join('')+'</div>':'<div class="evc"><span class="evh">目前沒有族群符合條件</span></div>')+'</div>';
+ let E='<div class="evx"><h4>⚡ 盤中異動 <b class="evq">'+alr.length+'</b>'+(fade.length?'<span class="evf">＋已回落 '+fade.length+'</span>':'')+'<small>贏加權 2 點＋六成在漲・點卡片看成分股</small></h4>'+(alr.length?'<div class="evk">'+alS.slice(0,EVX?30:EVN()).map(k=>card(k,0)).join('')+'</div>'+(alS.length>EVN()?'<button type="button" class="evm">'+(EVX?'收合，只看前 '+EVN()+' 個':'展開全部 '+alS.length+' 個')+'</button>':''):'<div class="evc"><span class="evh">目前沒有族群符合條件</span></div>')
+  +(fade.length?'<div class="evo">已回落：'+fade.slice(0,12).map(k=>'<a href="sector.html#cg='+encodeURIComponent(k)+'">'+sn(k)+(t1(k)?'<small>'+t1(k)+'</small>':'')+'</a>').join('、')+'</div>':'')+'</div>';
  let F='<div class="lvf"><span>'+(D.tw!=null?'加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b>｜':'')+'上漲 '+nu.toLocaleString()+'・下跌 '+nd.toLocaleString()+' 家｜'+(WHL?WHL.n+'新高 '+WHL.h+'・新低 '+WHL.l:'一年新高 '+nh+'・新低 '+nl)+' 家｜成交 '+Math.round(TV).toLocaleString()+' 億｜報價 '+Object.keys(D.px).length.toLocaleString()+'／'+LC.length.toLocaleString()+' 檔</span><span>'+(inMkt()?'每 1 分鐘更新':'今日收盤數字')+'</span><a href="sector.html">族群指數 →</a></div>';
  const tx=h=>h.replace(/<[^>]+>/g,'').replace(/\+([\d.]+)%/g,'漲 $1%').replace(/-([\d.]+)%/g,'跌 $1%').replace(/→/g,'到').replace(/（/g,'，').replace(/）/g,'，').replace(/，([、。；])/g,'$1');
  const nhs=WHL?WHL.n.replace(/ /g,'')+'新高 '+WHL.h+' 家，新低 '+WHL.l+' 家。':'';
  SPT=tx('盤中焦點，'+hh+'。'+MS+(D.tw!=null?'加權指數 '+f(D.tw,2)+'%。':'')+(alr.length?'盤中異動族群：'+alr.slice(0,5).map(sn).join('、')+'。':'')+sm+nhs+HPS);
- const VP=document.getElementById('lvvp');L=L.replace('%%EVX%%',E.replace('class="evx"','class="evx evin"'));box.innerHTML='<div class="hero">'+L+R+F+'</div>'+TOP(D);box.hidden=false;if(VP){const h=box.querySelector('h2');if(h)h.after(VP)}
+ const VP=document.getElementById('lvvp');L=L.replace('%%EVX%%',E.replace('class="evx"','class="evx evin"'));box.innerHTML='<div class="hero">'+L+R+F+'</div>'+TOP(D);box.hidden=false;{const eb=box.querySelector('.evm');if(eb)eb.onclick=()=>{EVX=!EVX;render(LASTD)}}if(VP){const h=box.querySelector('h2');if(h)h.after(VP)}
  /* 自動播報：盤中才念；新出現的盤中異動族群馬上念，其餘照設定的間隔念完整摘要 */
  const nw=alr.filter(k=>!SEEN.has(k));alr.forEach(k=>SEEN.add(k));
  if(AU&&UNL&&inMkt()&&!SP){if(Date.now()-LAST>=AU*60e3){LAST=Date.now();say(SPT)}else if(nw.length&&FIRST)say('新的盤中異動：'+nw.map(sn).join('、')+'，贏加權兩個百分點以上。')}
