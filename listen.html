@@ -101,7 +101,8 @@ const nmLine=k=>{const x=NMK[k];return sn(k)+'（'+LBT[x.t]+'），今天 '+x.wh
 /* ---- 語音 ---- */
 const SS=window.speechSynthesis;
 function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
-function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+$('rt').value||1;u.volume=(+$('vol').value||100)/100;SS.speak(u)})}
+const EMBED=new URLSearchParams(location.search).get('embed')==='1';
+function say(T){if(EMBED&&T){try{parent.postMessage({lvsay:T},'*')}catch(e){}return}if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+$('rt').value||1;u.volume=(+$('vol').value||100)/100;SS.speak(u)})}
 $('vt').onclick=()=>say('這是聽主流的播報聲音。');
 const tt=t=>{const [h,m]=t.split(':');return (+h)+'點'+(+m?(+m)+'分':'整')};
 const ldn=x=>x.ld.map(o=>(NM[o.c]||o.c)+' '+pct(o.p)).join('，');
@@ -132,9 +133,19 @@ async function tick(){clearTimeout(timer);const D=await pull();
  if(pre){const ms=((9*60-t.hm)*60-new Date().getSeconds())*1e3+20e3;if(ms>0&&ms<dl)dl=ms}
  timer=setTimeout(tick,dl)}
 async function wake(){try{if(ON&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
-$('go').onclick=()=>{ON=!ON;$('go').textContent=ON?'⏹ 停止收聽':'▶ 開始收聽';$('go').classList.toggle('on',ON);
+function toggle(){ON=!ON;$('go').textContent=ON?'⏹ 停止收聽':'▶ 開始收聽';$('go').classList.toggle('on',ON);
  if(ON){LAST=0;wake();if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline()+(NMP&&NMP.length?'新主流浮現：'+NMP.map(k=>sn(k)).join('、')+'。':''));LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k));if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k));(NMP||[]).forEach(k=>NMANN.add(k))}else if(!inMkt())say('現在不是盤中，開盤後會自動播報。');else say('開始收聽，報價抓好就念。')}
- else{if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}}draw()};
+ else{if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}}draw()}
+$('go').onclick=toggle;
+/* 嵌在戰情室裡（?embed=1）：不顯示、直接收聽，聲音交給戰情室念 */
+if(EMBED){ON=true;LAST=0}
+/* 從戰情室按「🎧 聽主流」進來（?go=1）就直接開始；瀏覽器不准自動出聲時，點畫面任一處就開始念 */
+if(new URLSearchParams(location.search).get('go')==='1'){toggle();let ok=false;const t0=Date.now();
+ const tip=document.createElement('div');tip.id='tap';tip.style.cssText='margin:10px 0;padding:10px 14px;border-radius:12px;background:#e8730c;color:#fff;font-weight:700;text-align:center';tip.textContent='👆 點畫面任一處開始念（瀏覽器規定要先點一下才能出聲）';
+ setTimeout(()=>{if(SS&&!SS.speaking&&!SS.pending&&ON&&!ok)$('go').after(tip)},1200);
+ document.addEventListener('pointerdown',function un(e){if(e.target&&e.target.id==='go')return;ok=true;tip.remove();if(ON){wake();if(SS&&!SS.speaking){LAST=0;if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline());LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k))}else say(inMkt()?'開始收聽，報價抓好就念。':'現在不是盤中，開盤後會自動播報。')}}document.removeEventListener('pointerdown',un)});
+ history.replaceState(null,'',location.pathname)}
+
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();tick()}});
 if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
 tick();

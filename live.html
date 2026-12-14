@@ -328,7 +328,7 @@ a.hxv:hover{border-color:var(--ac)}
 <div class="top"><h1>戰情室</h1><a class="bk" href="index.html">← 回首頁</a><button id="th" type="button">深色</button></div>
 <div id="gn"></div>
 <p class="lvtip">下單前先看這裡：大盤氛圍、別搶反彈／別追高提醒。交易日 9:00～13:30 每 1 分鐘更新。</p>
-<div style="text-align:right;margin:0 0 8px"><a href="listen.html" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
+<div style="text-align:right;margin:0 0 8px"><button type="button" id="lsin" style="font:inherit;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;margin-right:6px">🔊 在這裡聽主流</button><a href="listen.html?go=1" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
 
 <footer>觀訊閣・克拉拉 記</footer></div>
 <script>(function(){const R=document.documentElement,btn=document.getElementById('th'),dark=()=>R.dataset.theme==='dark';function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
@@ -580,6 +580,19 @@ try{const C=JSON.parse(localStorage.getItem('lv-last')||'null');if(C&&C.px){cons
 loop()})();
 </script>
 
+<script>
+/* ---- 在戰情室直接聽主流：背景載入聽主流頁（看不見），它算好的播報稿交給這頁念 ---- */
+(function(){const b=document.getElementById('lsin');if(!b)return;const SS=window.speechSynthesis;let F=null,WL=null;
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
+function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+LS('ls-rt')||1;u.volume=(+LS('ls-vol')||100)/100;SS.speak(u)})}
+async function wake(){try{if(F&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
+addEventListener('message',e=>{if(F&&e.source===F.contentWindow&&e.data&&e.data.lvsay)say(e.data.lvsay)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}b.textContent='🔊 在這裡聽主流';return}
+ say('開始收聽主流，報價抓好就念。');F=document.createElement('iframe');F.src='listen.html?embed=1';F.title='聽主流';F.style.cssText='display:none';document.body.appendChild(F);wake();b.textContent='⏹ 停止聽主流'};
+})();
+</script>
 <script src="gnav.js"></script>
 <script src="site-footer.js" defer></script>
 </body></html>
