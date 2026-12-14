@@ -6,6 +6,9 @@ import requests
 
 API = "https://ai-news-search.futunn.com/news_search"
 HDR = {"User-Agent": "futunn-news-search/0.0.2 (Skill)"}
+# 用和測試時一樣的瀏覽器標頭（太簡短的會被部分網站當成機器人擋下）
+UA_RSS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 daily-brief-rss",
+          "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8"}
 HOURS = 30          # 只留最近幾小時的新聞
 KEEP_DAYS = 30      # news/ 資料夾只保留最近 30 天，省 repo 空間
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -39,30 +42,61 @@ def encrypt_secret(payload, password, iters=200000):
 # RSS 來源（台灣財經、台灣科技、海外科技、韓國科技）在 data/news-feeds.json，可自行增減
 # Yahoo股市 RSS 依其規定：個人非商業使用，保留每則出處
 
+def _items_regex(text):
+    """XML 解析失敗時的備援：用規則直接挑出每則的標題、連結、時間（容忍 &nbsp; 之類 HTML 符號、格式小錯）"""
+    import html
+    out = []
+    for blk in re.findall(r"<(?:item|entry)\b.*?</(?:item|entry)>", text, re.S):
+        def tag(name):
+            m = re.search(rf"<{name}\b[^>]*>(.*?)</{name}>", blk, re.S)
+            if not m:
+                return ""
+            v = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S)
+            return html.unescape(re.sub(r"<[^>]+>", "", v)).strip()
+        link = tag("link") or (re.search(r'<link[^>]+href="([^"]+)"', blk) or [None, ""])[1]
+        out.append((tag("title"), link, tag("pubDate") or tag("dc:date") or tag("published") or tag("updated"), tag("source")))
+    return out
+
 def rss(url, kst=False):
     import xml.etree.ElementTree as ET
     from email.utils import parsedate_to_datetime
+    def when(d):
+        try:
+            return parsedate_to_datetime(d).timestamp()
+        except Exception:
+            try:
+                return dt.datetime.fromisoformat(d.replace("Z", "+00:00")).timestamp()
+            except Exception:
+                return None
     for k in range(3):
         try:
-            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=(10, 30))
-            root = ET.fromstring(r.content)
-            out = []
-            for it in root.iter("item"):
-                g = lambda tag: (it.findtext(tag) or "").strip()
-                d = g("pubDate") or g("{http://purl.org/dc/elements/1.1/}date")
-                try:
-                    t = parsedate_to_datetime(d).timestamp()
-                except Exception:
-                    try:
-                        t = dt.datetime.fromisoformat(d.replace("Z", "+00:00")).timestamp()
-                    except Exception:
+            r = requests.get(url, headers=UA_RSS, timeout=(10, 30))
+            text = r.content.decode(r.encoding or "utf-8", errors="replace") if r.encoding else r.content.decode("utf-8", errors="replace")
+            if r.status_code != 200 or not re.search(r"<(rss|feed|rdf:RDF)\b", text[:3000]):
+                raise ValueError(f"回應不是 RSS（HTTP {r.status_code}，可能被網站擋下）")
+            raw = []
+            try:
+                root = ET.fromstring(r.content)
+                for it in root.iter():
+                    if it.tag.split("}")[-1] not in ("item", "entry"):
                         continue
+                    kids = {c.tag.split("}")[-1]: c for c in it}
+                    txt = lambda n: (kids[n].text or "").strip() if n in kids and kids[n] is not None else ""
+                    link = txt("link") or (kids["link"].get("href", "") if "link" in kids else "")
+                    raw.append((txt("title"), link, txt("pubDate") or txt("date") or txt("published") or txt("updated"), txt("source")))
+            except ET.ParseError:
+                raw = _items_regex(text)       # 格式有小錯（例如 &nbsp;）：改用備援方式讀
+            out = []
+            for title, link, d, src in raw:
+                t = when(d) if d else None
+                if t is None:
+                    continue
                 if kst and t > time.time() + 600:      # 韓國網站把韓國時間標成國際時間：往回調 9 小時
                     t -= 9 * 3600
-                out.append({"title": g("title"), "url": g("link"), "ts": t, "src": g("source")})
+                out.append({"title": title, "url": link, "ts": t, "src": src})
             return out
         except Exception as e:
-            print(f"   RSS 第 {k+1} 次失敗：{e}", flush=True)
+            print(f"   RSS 第 {k+1} 次失敗：{str(e)[:120]}", flush=True)
             time.sleep(5 * (k + 1))
     return None
 
@@ -77,22 +111,31 @@ def translate(titles):
         prompt = ("把下面每一行財經科技新聞標題翻成繁體中文（台灣用語：輝達、台積電、三星、海力士、美光、川普、馬斯克），"
                   "公司名、產品型號（HBM4、GB300、CoWoS…）保留。只輸出 JSON 陣列，順序和行數與原文相同。\n\n" +
                   "\n".join(f"{n+1}. {t}" for n, t in enumerate(batch)))
+        done = False
         for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:
-            try:
-                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
-                                  params={"key": key}, timeout=(15, 120),
-                                  json={"contents": [{"parts": [{"text": prompt}]}],
-                                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}})
-                if r.status_code != 200:
-                    print(f"   翻譯 {model} HTTP {r.status_code}", flush=True); continue
-                arr = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
-                if isinstance(arr, list) and len(arr) == len(batch):
-                    out.update({o: str(t).strip() for o, t in zip(batch, arr) if str(t).strip()})
-                    break
-                print(f"   翻譯行數不符（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}）", flush=True)
-            except Exception as e:
-                print(f"   翻譯失敗：{e}", flush=True)
-        print(f"   翻譯 {min(i + 80, len(titles))}/{len(titles)}", flush=True)
+            for k in range(3):                       # 503／429＝Gemini 一時太忙：等一下再試
+                try:
+                    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                      params={"key": key}, timeout=(15, 120),
+                                      json={"contents": [{"parts": [{"text": prompt}]}],
+                                            "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}})
+                    if r.status_code in (429, 500, 503):
+                        print(f"   翻譯 {model} HTTP {r.status_code}（忙碌，{20 * (k + 1)} 秒後重試）", flush=True)
+                        time.sleep(20 * (k + 1)); continue
+                    if r.status_code != 200:
+                        print(f"   翻譯 {model} HTTP {r.status_code}", flush=True); break
+                    arr = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                    if isinstance(arr, list) and len(arr) == len(batch):
+                        out.update({o: str(t).strip() for o, t in zip(batch, arr) if str(t).strip()})
+                        done = True; break
+                    print(f"   翻譯行數不符（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}），重試", flush=True)
+                except Exception as e:
+                    print(f"   翻譯失敗：{str(e)[:100]}", flush=True)
+                    time.sleep(10)
+            if done:
+                print(f"   翻譯成功（{model}）", flush=True)
+                break
+        print(f"   翻譯進度 {min(i + 80, len(titles))}/{len(titles)}，目前成功 {len(out)} 則", flush=True)
     return out
 
 def ts(t):
