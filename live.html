@@ -353,7 +353,8 @@ async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let
  try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}busy=false;if(!okn){box.hidden=false;box.innerHTML='<p class="sub">報價暫時抓不到，稍後自動重試。</p>';return}
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  {const t=tpe();PV=!(t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35&&(!qd||qd===t.d.replace(/-/g,'')))}
- render({px,chg,val,hi,lo,op,tw,otc,t:tm?tm.slice(0,5):'',qd})}
+ render({px,chg,val,hi,lo,op,tw,otc,t:tm?tm.slice(0,5):'',qd});
+ try{window.dispatchEvent(new CustomEvent('lvq',{detail:{px,chg,tm,qd}}))}catch(e){}}
 /* ---- 成交值前 100 名（盤中即時）：每次更新依累計成交值重排；跟上一次比名次、標新進／掉出，跟昨天盤後名單比 ---- */
 function TOP(D){if(COVG(D)<.9)return '<div class="t1x"><h3>成交值前 100（盤中即時）</h3><p class="lvm">這次報價不完整，90 秒後重抓再排。</p></div>';
  const Y=(window.T100&&T100.rows)||[],YR={},YN={},YRow={};Y.forEach((r,i)=>{YR[r.c]=i+1;YN[r.c]=r.n;YRow[r.c]=r});
@@ -583,24 +584,20 @@ function render(){if(!LV){box.hidden=true;return}const lbt={'大類':'類股','�
  if(br.length)h+='<div class="brew"><b style="color:var(--tx)">醞釀中</b>（只有創高）：'+br.map(k=>'<span>○ '+sk(k)+'<small>（'+lbt[G[k].t]+'）'+who(k).slice(0,3).join('、')+'</small></span>').join('')+'</div>';
  box.innerHTML=h;box.hidden=false}
 render();
-/* 盤中：抓全市場即時價（同族群指數頁的 Cloudflare 轉接） */
-const DEFW='https://twse-live.rainwords29.workers.dev',KM='sector-live-mkt',W=()=>{try{return localStorage.getItem('sector-live-url')||DEFW}catch(e){return DEFW}};
+/* 盤中：不另外抓報價，直接用上方戰情室同一次抓到的即時價（避免整個市場抓兩次） */
 const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
-const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60&&t.hm<=13*60+35};let busy=false;
-async function pull(){const L=window.SML;if(busy||!L||!inMkt()||document.hidden)return;if(L.d>=tpe().d)return;busy=true;try{
- let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
- const q=[];L.c.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
- const px={},chg={};let tm='',qd='',okn=0;const w=W().replace(/\/$/,'');
- const one=async e=>{for(let k=0;k<3;k++){try{const r=await fetch(w+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(j.msgArray){okn++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=Math.max(-11,Math.min(11,(v/y-1)*100))}if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});return}}catch(err){}await new Promise(r=>setTimeout(r,600*(k+1)))}};
- for(let i=0;i<ch.length;i+=2){await Promise.all(ch.slice(i,i+2).map(one));await new Promise(r=>setTimeout(r,250))}
- try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}
- if(!okn||(qd&&qd!==tpe().d.replace(/-/g,'')))return;
+const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60&&t.hm<=13*60+35};
+let LQ=null,ld=false;
+function calc(){const L=window.SML;if(!L||!LQ||!inMkt()||L.d>=tpe().d)return;const {px,chg,tm,qd}=LQ;
+ if(qd&&qd!==tpe().d.replace(/-/g,''))return;
  const hy=new Set();L.c.forEach((c,i)=>{if(px[c]&&px[c]>=L.y[i])hy.add(c)});
- const gchg=k=>{const a=L.g[k].m.map(c=>chg[c]).filter(v=>v!=null);return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
- LV={t:tm?tm.slice(0,5):'',hy,mk:liveMarks(L,hy,gchg)};render()}finally{busy=false}}
+ const gchg=k=>{const a=L.g[k].m.map(c=>chg[c]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v)));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
+ LV={t:tm?tm.slice(0,5):'',hy,mk:liveMarks(L,hy,gchg)};render()}
+window.addEventListener('lvq',e=>{LQ=e.detail;if(!inMkt())return;
+ if(window.SML){calc();return}if(ld)return;ld=true;
+ const sc=document.createElement('script');sc.src='live-mainstream.js?v='+new Date().toISOString().slice(0,10);sc.onload=calc;document.head.appendChild(sc)});
 setInterval(()=>{if(!inMkt()&&LV){LV=null;render()}},60000);
-const sc=document.createElement('script');sc.src='live-mainstream.js?v='+new Date().toISOString().slice(0,10);sc.onload=()=>{pull();setInterval(pull,90000)};document.head.appendChild(sc);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()})})();
+})();
 </script>
 <script src="gnav.js"></script>
 <script src="site-footer.js" defer></script>
