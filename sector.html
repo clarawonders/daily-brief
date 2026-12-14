@@ -132,6 +132,11 @@ window.addEventListener('slive',applyLive);
 /* ---- 盤中異動警示 ---- */
 const sn=k=>k.split('（')[0],AK='sector-alerts',tpeD=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 let ALR={d:'',k:{}};try{const a=JSON.parse(localStorage.getItem(AK)||'{}');if(a.d===tpeD())ALR=a}catch(e){}
+/* 通知：Android（Chrome／Brave）不支援 new Notification，改走 service worker；PC 兩種都可 */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function notify(title,body){const o={body,tag:'sector-alert',renotify:true,icon:'icon-192.png',badge:'icon-192.png',data:{url:location.href}};
+ try{if('serviceWorker' in navigator){const r=await Promise.race([navigator.serviceWorker.ready,new Promise(z=>setTimeout(z,3000))]);if(r&&r.showNotification){await r.showNotification(title,o);return}}}catch(e){}
+ try{new Notification(title,o)}catch(e){}}
 let NOTI=false;try{NOTI=localStorage.getItem('sector-noti')==='1'&&'Notification' in window&&Notification.permission==='granted'}catch(e){}
 function alerts(){const box=$('alr');if(!LVX){box.hidden=true;return}
  const td=tpeD();if(ALR.d!==td)ALR={d:td,k:{}};
@@ -151,8 +156,8 @@ function alerts(){const box=$('alr');if(!LVX){box.hidden=true;return}
   '<p class="an">條件（任一）：① 族群盤中漲幅比加權多 2 個百分點以上，且六成以上成分股在漲；② 族群盤中站上一年新高的家數比昨天多 3 家以上（大族群按成分股 3% 計）；③ 20 日排名在後半段，盤中衝進前 3 名。點一個族群可加到上方走勢圖。灰色＝今天觸發過、目前已不符合。</p>';
  box.hidden=false;
  box.querySelectorAll('.al span').forEach(sp=>sp.onclick=()=>{if(sp.id==='alx'){ALX=!ALX;alerts();return}const k=sp.dataset.k,t=G[k].t,pi=PGS().indexOf(t);if(pi>=0&&pi!==PI)goPage(pi,0);if(!sel.includes(k)){if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows();$('cw').scrollIntoView({behavior:'smooth',block:'center'})});
- const nbb=$('alnb');if(nbb)nbb.onclick=async()=>{if(NOTI){NOTI=false}else{try{const p=await Notification.requestPermission();NOTI=p==='granted'}catch(e){NOTI=false}}try{localStorage.setItem('sector-noti',NOTI?'1':'0')}catch(e){}alerts()};
- if(NOTI&&fresh.length){try{new Notification('⚡ 盤中異動 '+LVX.t,{body:fresh.map(k=>sn(k)+'：'+now[k][0]).join('\n'),tag:'sector-alert'})}catch(e){}}}
+ const nbb=$('alnb');if(nbb)nbb.onclick=async()=>{if(NOTI){NOTI=false}else{try{const p=await Notification.requestPermission();NOTI=p==='granted'}catch(e){NOTI=false}if(NOTI)notify('🔔 族群指數通知已開啟','有新族群觸發盤中異動時會通知你（這一頁要開著）');else alert('通知沒有開成：請在瀏覽器的網站設定允許通知')}try{localStorage.setItem('sector-noti',NOTI?'1':'0')}catch(e){}alerts()};
+ if(NOTI&&fresh.length)notify('⚡ 盤中異動 '+LVX.t,fresh.map(k=>sn(k)+'：'+now[k][0]).join('\n'))}
 const PGL2={'大類':'類股','主題':'概念股','自訂':'自訂'};
 /* ---- 新題材雷達 ---- */
 function radarUI(){const box=$('rdr'),RD=SI.radar;if(!RD){box.hidden=true;return}const gs=RD.g||[],sn2=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
