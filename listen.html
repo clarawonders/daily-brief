@@ -79,13 +79,19 @@ async function snapQ(){try{const ac=new AbortController(),to=setTimeout(()=>ac.a
  const chg={},val={},pxm={};let tm='',qd='';j.msgArray.forEach(m=>{if(!m.c)return;if(m.n)NM[m.c]=m.n;let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);
   const y=parseFloat(m.y);if(v>0)pxm[m.c]=v;if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));const vol=parseFloat(m.v);if(v>0&&vol>0)val[m.c]=vol*v/1e5;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});
  return{chg,val,px:pxm,tm,qd,ok:1}}catch(e){return null}}
+/* 爆量殺低：族群成交佔比比平常明顯拉高（+成交佔比 ≥1.2 倍）但盤中平均下跌＝有人在出貨（同戰情室規則） */
+const XOI=new Set(LM.x||[]);
+function kills(chg,val){let TV=0;LC.forEach((c,i)=>{if(!XOI.has(i)&&val[c])TV+=val[c]});if(!TV)return[];const out=[];
+ Object.entries(LM.g).forEach(([k,v])=>{if(SKIPG.has(k))return;const b=v[3];if(b==null)return;const cs=v[1].map(i=>LC[i]),rs=cs.map(c=>chg[c]).filter(x=>x!=null);if(!rs.length)return;
+  const sh=cs.reduce((a,c)=>a+(val[c]||0),0)/TV*100,r=rs.reduce((a,x)=>a+x,0)/rs.length;
+  if((sh>=.3||b>=.3)&&sh-b>0&&sh/b>=1.2&&r<0)out.push({k,dp:sh-b,r})});return out.sort((a,b)=>b.dp-a.dp).slice(0,3)}
 async function pull(){if(busy)return null;busy=true;try{
- const S=await snapQ();if(S){BIGD={rows:rank(BG,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):''};LASTFULL=Date.now();return{rows:rank(GR,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):'',qd:S.qd,bigNew:true,px:S.px,chg:S.chg}}
+ const S=await snapQ();if(S){BIGD={rows:rank(BG,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):''};LASTFULL=Date.now();return{rows:rank(GR,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):'',qd:S.qd,bigNew:true,px:S.px,chg:S.chg,kl:kills(S.chg,S.val)}}
  const full=!!DATA&&(!BIGD||(inMkt()&&Date.now()-LASTFULL>=5*60e3));/* 先抓概念股秒出畫面，下一輪才抓全市場 */
  const Q=await fetchQ(full?LC:CODES,full);
  if(!Q.ok||CODES.filter(c=>Q.chg[c]!=null).length<CODES.length*.4)return null;
  let bigNew=false;if(full){const all=Object.keys(Q.chg).length;if(all>=LC.length*.6){BIGD={rows:rank(BG,Q.chg,3,Q.val),t:Q.tm?Q.tm.slice(0,5):''};LASTFULL=Date.now();bigNew=true}}
- return{rows:rank(GR,Q.chg,3,Q.val),t:Q.tm?Q.tm.slice(0,5):'',qd:Q.qd,bigNew,px:Q.px,chg:Q.chg}}finally{busy=false}}
+ return{rows:rank(GR,Q.chg,3,Q.val),t:Q.tm?Q.tm.slice(0,5):'',qd:Q.qd,bigNew,px:Q.px,chg:Q.chg,kl:(full&&bigNew)?kills(Q.chg,Q.val):null}}finally{busy=false}}
 
 /* ---- 新主流浮現：同族群指數頁規則（創一年新高家數＋20 日漲幅，在同一種分類裡同時排前 3），資料 live-mainstream.js ---- */
 let SMLD=false;function loadSML(){if(window.SML||SMLD)return;SMLD=true;const sc=document.createElement('script');sc.src='live-mainstream.js?v='+tpe().d;document.head.appendChild(sc)}
@@ -95,7 +101,7 @@ function marks(px,chg){const L=window.SML;if(!L||!px||L.d>=tpe().d)return null;c
   ks.forEach(k=>{const m=L.g[k].m;sh[k]=m.filter(c=>hy.has(c)).length/m.length*100;const a=m.map(c=>chg[c]).filter(v=>v!=null);rs[k]=a.length?L.g[k].r*(1+a.reduce((x,y)=>x+y,0)/a.length/100):null});
   const nh=ks.slice().sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));
   nh.forEach(k=>{if(rr.has(k)&&!L.g[k].q)out[k]={t,who:L.g[k].m.filter(c=>hy.has(c)).map(c=>NM[c]||L.nm[c]||c)}})});return out}
-let NMK=null,NMP=null;const NMANN=new Set();
+let NMK=null,NMP=null,KL=[];const kline=()=>KL.length?'爆量殺低，留意出貨：'+KL.map(x=>sn(x.k)+'跌 '+Math.abs(x.r).toFixed(1)+'%').join('、')+'。':'';const NMANN=new Set();
 const nmLine=k=>{const x=NMK[k];return sn(k)+'（'+LBT[x.t]+'），今天 '+x.who.length+' 檔創一年新高：'+x.who.slice(0,3).join('、')};
 
 /* ---- 語音 ---- */
@@ -113,13 +119,13 @@ const line=(x,i)=>'第'+'一二三'[i]+'，'+sn(x.k)+'，平均'+pct(x.r)+'，'+
 /* ---- 畫面＋播報 ---- */
 let ON=false,LAST=0,PREV=null,ANN=new Set(),BPREV=null,BANN=new Set(),DATA=null,WL=null,timer=null;
 function draw(){if(!DATA){return}const top=DATA.rows.slice(0,3).map(x=>x.k);
- $('ls').innerHTML='<div class="st" style="margin:0 0 4px">'+(inMkt()?'盤中 ':'最近報價 ')+DATA.t+'・概念股依平均漲幅排序</div>'+DATA.rows.slice(0,8).map((x,i)=>'<div class="rk'+(i<3?' t':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+sn(x.k)+(i<3&&PREV&&!PREV.includes(x.k)?'<span class="new">新進</span>':'')+'<small>'+x.up+'／'+x.n+' 檔上漲・領頭 '+ldv(x)+'</small></span><span class="pc '+(x.r>0?'u':x.r<0?'d':'')+'">'+f(x.r)+'</span></div>').join('')+(NMK&&Object.keys(NMK).length?'<div class="st" style="margin:14px 0 4px;border-top:1px solid var(--ln);padding-top:10px">★ 新主流浮現（創一年新高＋20 日強勢）</div>'+Object.keys(NMK).map(k=>'<div class="rk"><span class="no">★</span><span class="nm" style="font-size:16px">'+sn(k)+'<small>'+LBT[NMK[k].t]+'・'+NMK[k].who.length+' 檔創一年新高：'+NMK[k].who.slice(0,5).join('、')+'</small></span><span></span></div>').join(''):'')+'<div class="st" style="margin:14px 0 4px;border-top:1px solid var(--ln);padding-top:10px">類股'+(BIGD?BIGD.t:'')+' <span id="bgp"></span></div>'+(BIGD?BIGD.rows.slice(0,5).map((x,i)=>'<div class="rk"><span class="no">'+(i+1)+'</span><span class="nm" style="font-size:16px">'+sn(x.k)+'<small>'+x.up+'／'+x.n+' 檔上漲</small></span><span class="pc '+(x.r>0?'u':x.r<0?'d':'')+'">'+f(x.r)+'</span></div>').join(''):'<div class="st">還沒抓到</div>');
- $('st').textContent=ON?'收聽中：每 '+$('iv').value+' 分鐘念一次主流前 3＋類股前 3；有新族群擠進前 3、或出現新主流浮現，會馬上插播。':'概念股、類股每分鐘更新。按下面按鈕開始收聽。'}
+ $('ls').innerHTML='<div class="st" style="margin:0 0 4px">'+(inMkt()?'盤中 ':'最近報價 ')+DATA.t+'・概念股依平均漲幅排序</div>'+DATA.rows.slice(0,8).map((x,i)=>'<div class="rk'+(i<3?' t':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+sn(x.k)+(i<3&&PREV&&!PREV.includes(x.k)?'<span class="new">新進</span>':'')+'<small>'+x.up+'／'+x.n+' 檔上漲・領頭 '+ldv(x)+'</small></span><span class="pc '+(x.r>0?'u':x.r<0?'d':'')+'">'+f(x.r)+'</span></div>').join('')+(KL.length?'<div class="st" style="margin:14px 0 4px;border-top:1px solid var(--ln);padding-top:10px">⚠ 爆量殺低（量放大但下跌，留意出貨）</div>'+KL.map(x=>'<div class="rk"><span class="no">殺</span><span class="nm" style="font-size:16px">'+sn(x.k)+'<small>成交佔比比平常多 '+x.dp.toFixed(1)+' 點</small></span><span class="pc d">'+f(x.r)+'</span></div>').join(''):'')+(NMK&&Object.keys(NMK).length?'<div class="st" style="margin:14px 0 4px;border-top:1px solid var(--ln);padding-top:10px">★ 新主流浮現（創一年新高＋20 日強勢）</div>'+Object.keys(NMK).map(k=>'<div class="rk"><span class="no">★</span><span class="nm" style="font-size:16px">'+sn(k)+'<small>'+LBT[NMK[k].t]+'・'+NMK[k].who.length+' 檔創一年新高：'+NMK[k].who.slice(0,5).join('、')+'</small></span><span></span></div>').join(''):'')+'<div class="st" style="margin:14px 0 4px;border-top:1px solid var(--ln);padding-top:10px">類股'+(BIGD?BIGD.t:'')+' <span id="bgp"></span></div>'+(BIGD?BIGD.rows.slice(0,5).map((x,i)=>'<div class="rk"><span class="no">'+(i+1)+'</span><span class="nm" style="font-size:16px">'+sn(x.k)+'<small>'+x.up+'／'+x.n+' 檔上漲</small></span><span class="pc '+(x.r>0?'u':x.r<0?'d':'')+'">'+f(x.r)+'</span></div>').join(''):'<div class="st">還沒抓到</div>');
+ $('st').textContent=ON?'收聽中：每 '+$('iv').value+' 分鐘念一次主流前 3＋類股前 3＋爆量殺低；有新族群擠進前 3、或出現新主流浮現，會馬上插播。':'概念股、類股每分鐘更新。按下面按鈕開始收聽。'}
 async function tick(){clearTimeout(timer);const D=await pull();
- if(D){loadSML();NMK=marks(D.px,D.chg);const nmNow=NMK?Object.keys(NMK):[],nmNew=NMP?nmNow.filter(k=>NMP.includes(k)&&!NMANN.has(k)):[];NMP=nmNow;
+ if(D){if(D.kl)KL=D.kl;loadSML();NMK=marks(D.px,D.chg);const nmNow=NMK?Object.keys(NMK):[],nmNew=NMP?nmNow.filter(k=>NMP.includes(k)&&!NMANN.has(k)):[];NMP=nmNow;
   const top=D.rows.slice(0,3).map(x=>x.k),nw=PREV?top.filter(k=>PREV.includes(k)&&!ANN.has(k)):[];/* 連續兩輪都在前 3 才算新主流，避免小族群跳進跳出 */DATA=D;draw();
   if(ON&&inMkt()){let T='';
-   if(Date.now()-LAST>=(+$('iv').value)*60e3-5e3){T=tt(D.t)+'，主流前三。'+D.rows.slice(0,3).map(line).join('')+bline()+(nmNow.length?'新主流浮現：'+nmNow.map(k=>sn(k)).join('、')+'。':'');nmNow.forEach(k=>NMANN.add(k));LAST=Date.now();ANN=new Set(top);if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k))}
+   if(Date.now()-LAST>=(+$('iv').value)*60e3-5e3){T=tt(D.t)+'，主流前三。'+D.rows.slice(0,3).map(line).join('')+bline()+kline()+(nmNow.length?'新主流浮現：'+nmNow.map(k=>sn(k)).join('、')+'。':'');nmNow.forEach(k=>NMANN.add(k));LAST=Date.now();ANN=new Set(top);if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k))}
    else if(nw.length){nw.forEach(k=>ANN.add(k));T='新主流：'+nw.map(k=>{const x=D.rows.find(r=>r.k===k);return sn(k)+'，平均'+pct(x.r)+'，領頭 '+ldn(x)}).join('；')+'。'}
    if(D.bigNew&&BIGD){const bt=BIGD.rows.slice(0,3).map(x=>x.k),bn=BPREV?bt.filter(k=>BPREV.includes(k)&&!BANN.has(k)):[];
     if(bn.length&&!T.includes('類股前三')){bn.forEach(k=>BANN.add(k));T+='類股新進前三：'+bn.map(k=>{const x=BIGD.rows.find(r=>r.k===k);return sn(k)+pct(x.r)}).join('、')+'。'}}
@@ -134,7 +140,7 @@ async function tick(){clearTimeout(timer);const D=await pull();
  timer=setTimeout(tick,dl)}
 async function wake(){try{if(ON&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
 function toggle(){ON=!ON;$('go').textContent=ON?'⏹ 停止收聽':'▶ 開始收聽';$('go').classList.toggle('on',ON);
- if(ON){LAST=0;wake();if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline()+(NMP&&NMP.length?'新主流浮現：'+NMP.map(k=>sn(k)).join('、')+'。':''));LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k));if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k));(NMP||[]).forEach(k=>NMANN.add(k))}else if(!inMkt())say('現在不是盤中，開盤後會自動播報。');else say('開始收聽，報價抓好就念。')}
+ if(ON){LAST=0;wake();if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline()+kline()+(NMP&&NMP.length?'新主流浮現：'+NMP.map(k=>sn(k)).join('、')+'。':''));LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k));if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k));(NMP||[]).forEach(k=>NMANN.add(k))}else if(!inMkt())say('現在不是盤中，開盤後會自動播報。');else say('開始收聽，報價抓好就念。')}
  else{if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}}draw()}
 $('go').onclick=toggle;
 /* 嵌在戰情室裡（?embed=1）：不顯示、直接收聽，聲音交給戰情室念 */
@@ -143,7 +149,7 @@ if(EMBED){ON=true;LAST=0}
 if(new URLSearchParams(location.search).get('go')==='1'){toggle();let ok=false;const t0=Date.now();
  const tip=document.createElement('div');tip.id='tap';tip.style.cssText='margin:10px 0;padding:10px 14px;border-radius:12px;background:#e8730c;color:#fff;font-weight:700;text-align:center';tip.textContent='👆 點畫面任一處開始念（瀏覽器規定要先點一下才能出聲）';
  setTimeout(()=>{if(SS&&!SS.speaking&&!SS.pending&&ON&&!ok)$('go').after(tip)},1200);
- document.addEventListener('pointerdown',function un(e){if(e.target&&e.target.id==='go')return;ok=true;tip.remove();if(ON){wake();if(SS&&!SS.speaking){LAST=0;if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline());LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k))}else say(inMkt()?'開始收聽，報價抓好就念。':'現在不是盤中，開盤後會自動播報。')}}document.removeEventListener('pointerdown',un)});
+ document.addEventListener('pointerdown',function un(e){if(e.target&&e.target.id==='go')return;ok=true;tip.remove();if(ON){wake();if(SS&&!SS.speaking){LAST=0;if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join('')+bline()+kline());LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k))}else say(inMkt()?'開始收聽，報價抓好就念。':'現在不是盤中，開盤後會自動播報。')}}document.removeEventListener('pointerdown',un)});
  history.replaceState(null,'',location.pathname)}
 
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();tick()}});
