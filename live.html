@@ -329,7 +329,7 @@ a.hxv:hover{border-color:var(--ac)}
 <div id="gn"></div>
 <p class="lvtip">下單前先看這裡：大盤氛圍、別搶反彈／別追高提醒。交易日 9:00～13:30 每 2 分鐘更新。</p>
 <a href="listen.html" style="display:block;text-align:center;font-weight:800;font-size:17px;padding:12px;margin:0 0 12px;border-radius:14px;background:var(--ac);color:#fff;text-decoration:none">🎧 聽主流（主流族群前 3＋類股前 3）</a><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
-<section class="nmw" id="nmw" hidden></section>
+
 <footer>觀訊閣・克拉拉 記</footer></div>
 <script>(function(){const R=document.documentElement,btn=document.getElementById('th'),dark=()=>R.dataset.theme==='dark';function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
 <script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
@@ -575,35 +575,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU)cle
 try{const C=JSON.parse(localStorage.getItem('lv-last')||'null');if(C&&C.px){const pv0=PV;PV=true;C.cache=true;RE=true;try{render(C)}finally{RE=false;PV=pv0}}}catch(e){}
 loop()})();
 </script>
-<script>
-/* ---- 新主流浮現（只在盤中顯示）：live-mainstream.js＋即時報價，每 2 分鐘；收盤後隱藏，盤後結果看族群指數頁 ---- */
-(function(){const box=document.getElementById('nmw');if(!box)return;const sk=k=>k.split('（')[0];
-function liveMarks(L,hy,gchg){const out={};['大類','產業','主題'].forEach(t=>{const ks=Object.keys(L.g).filter(k=>L.g[k].t===t);if(ks.length<4)return;const sh={},rs={};ks.forEach(k=>{const m=L.g[k].m;sh[k]=m.filter(c=>hy.has(c)).length/m.length*100;const g=gchg(k);rs[k]=g==null?null:L.g[k].r*(1+g/100)});const nh=ks.slice().sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));nh.forEach(k=>{out[k]=rr.has(k)?(L.g[k].q?'2':'3'):'1'})});return out}
-let LV=null;
-function render(){if(!LV){box.hidden=true;return}const lbt={'大類':'類股','產業':'細產業','主題':'概念股'},G=window.SML.g;
- const who=k=>G[k].m.filter(c=>LV.hy.has(c)).map(c=>window.SML.nm[c]||c),nm5=w=>(w.slice(0,5).join('、')||'—')+(w.length>5?' 等 '+w.length+' 檔':'');
- const nw=Object.keys(LV.mk).filter(k=>LV.mk[k]==='3'),on=Object.keys(LV.mk).filter(k=>LV.mk[k]==='2'),br=Object.keys(LV.mk).filter(k=>LV.mk[k]==='1');
- let h='<h3>新主流浮現 <small style="font-weight:400;color:var(--mu);font-size:12.5px">盤中 '+LV.t+'・每 2 分鐘更新</small><a href="sector.html">族群指數 →</a></h3><div class="ns">依盤中即時價暫估：創一年新高家數＋今天的 20 日漲幅，在同一種分類裡同時排前 3。收盤後以族群指數頁的盤後結果為準。</div>';
- h+=nw.length?nw.map(k=>'<a class="nr" href="sector.html"><span class="nst">☆</span><span class="nn">'+sk(k)+'<small>'+lbt[G[k].t]+'・今天新亮</small></span><span class="ng"></span><span class="nh">盤中創一年新高：<b>'+nm5(who(k))+'</b></span></a>').join(''):'<div class="none">盤中暫時沒有新亮的主流。</div>';
- if(on.length)h+='<div class="brew"><b style="color:var(--tx)">盤中仍亮 ★</b>（前 60 天亮過、今天延續）：'+on.map(k=>'<span>★ '+sk(k)+'<small>（'+lbt[G[k].t]+'）'+who(k).slice(0,3).join('、')+'</small></span>').join('')+'</div>';
- if(br.length)h+='<div class="brew"><b style="color:var(--tx)">醞釀中</b>（只有創高）：'+br.map(k=>'<span>○ '+sk(k)+'<small>（'+lbt[G[k].t]+'）'+who(k).slice(0,3).join('、')+'</small></span>').join('')+'</div>';
- box.innerHTML=h;box.hidden=false}
-render();
-/* 盤中：不另外抓報價，直接用上方戰情室同一次抓到的即時價（避免整個市場抓兩次） */
-const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
-const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60&&t.hm<=13*60+35};
-let LQ=null,ld=false;
-function calc(){const L=window.SML;if(!L||!LQ||!inMkt()||L.d>=tpe().d)return;const {px,chg,tm,qd}=LQ;
- if(qd&&qd!==tpe().d.replace(/-/g,''))return;
- const hy=new Set();L.c.forEach((c,i)=>{if(px[c]&&px[c]>=L.y[i])hy.add(c)});
- const gchg=k=>{const a=L.g[k].m.map(c=>chg[c]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v)));return a.length?a.reduce((x,y)=>x+y,0)/a.length:null};
- LV={t:tm?tm.slice(0,5):'',hy,mk:liveMarks(L,hy,gchg)};render()}
-window.addEventListener('lvq',e=>{LQ=e.detail;if(!inMkt())return;
- if(window.SML){calc();return}if(ld)return;ld=true;
- const sc=document.createElement('script');sc.src='live-mainstream.js?v='+new Date().toISOString().slice(0,10);sc.onload=calc;document.head.appendChild(sc)});
-setInterval(()=>{if(!inMkt()&&LV){LV=null;render()}},60000);
-})();
-</script>
+
 <script src="gnav.js"></script>
 <script src="site-footer.js" defer></script>
 </body></html>
