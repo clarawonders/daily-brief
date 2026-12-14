@@ -24,6 +24,18 @@ def get(kw):
         time.sleep(3 * (k + 1))
     return None
 
+def encrypt_secret(payload, password, iters=200000):
+    """和型態篩選同一套：AES-256-GCM，金鑰由密碼經 PBKDF2-SHA256 產生，瀏覽器用 WebCrypto 解開"""
+    import base64
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive(password.encode("utf-8"))
+    ct = AESGCM(key).encrypt(iv, json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), None)
+    b = lambda x: base64.b64encode(x).decode()
+    return {"v": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
+
 def ts(t):
     try:
         t = float(t)
@@ -36,7 +48,8 @@ def clean(s):
 
 def main():
     K = json.load(open("data/news-keywords.json", encoding="utf-8"))
-    focus = K.get("focus", [])
+    # 重點追蹤的個股放在 GitHub Secrets（NEWS_FOCUS，逗號分隔），不寫進公開的倉庫和紀錄
+    focus = [w.strip() for w in os.environ.get("NEWS_FOCUS", "").split(",") if w.strip()]
     voices = K.get("voices", {})        # 特別注意的人物：{"川普": ["川普","特朗普","Trump"], ...}
     groups = [("重點追蹤", focus), ("川普・馬斯克・黃仁勳", [w for ws in voices.values() for w in ws])] + list(K["search"].items())
     tags = sorted(set(K.get("tag_only", [])), key=len, reverse=True)
@@ -60,7 +73,8 @@ def main():
             if kw not in x["k"]: x["k"].append(kw)
         el = time.time() - t0
         eta = el / n * (len(jobs) - n)
-        print(f"[{n}/{len(jobs)}] {n*100//len(jobs)}%  {g}｜{kw}：{len(data or [])} 則（累計 {len(items)} 則）ETA {eta:.0f}s", flush=True)
+        shown = "（隱藏）" if g == "重點追蹤" else kw   # Actions 紀錄是公開的，重點追蹤的詞不印出來
+        print(f"[{n}/{len(jobs)}] {n*100//len(jobs)}%  {g}｜{shown}：{len(data or [])} 則（累計 {len(items)} 則）ETA {eta:.0f}s", flush=True)
         time.sleep(1)
     # 標題幾乎一樣的（同一則新聞不同來源／簡繁）只留一則
     seen = {}; out = []
@@ -74,21 +88,36 @@ def main():
         seen[norm] = x; out.append(x)
     for x in out:
         x["s"] = [w for w in tags if w in x["t"]]                     # 標題裡出現的訊號詞
-        x["f"] = any(w.lower() in x["t"].lower() for w in focus + ["3661"])   # 標題真的提到世芯才算重點
+        x["f"] = bool(focus) and any(w.lower() in x["t"].lower() for w in focus)   # 標題真的提到重點個股才算
         x["p"] = [name for name, ws in voices.items() if any(w.lower() in x["t"].lower() for w in ws)]   # 標題提到的特別人物
         x["sc"] = (5 if x["f"] else 0) + (4 if x["p"] else 0) + 2 * len(x["s"]) + len(x["k"])  # 排序分數
     day = dt.datetime.now(TPE).strftime("%Y-%m-%d")
     if len(jobs) and fail > len(jobs) * 0.6:
         sys.exit(f"[錯誤] {fail}/{len(jobs)} 個關鍵字都抓不到，今天先不覆蓋")
     os.makedirs("news", exist_ok=True)
-    body = {"d": day, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(out), "items": out}
+    # 重點追蹤：從公開資料拿掉，加密後另外放（密碼＝PAGE_PASSWORD，和型態篩選同一組）
+    fx = [x for x in out if x["f"]]
+    pub = []
+    for x in out:
+        if x["f"]:
+            continue
+        x["k"] = [k for k in x["k"] if k not in focus]
+        x["g"] = [g for g in x["g"] if g != "重點追蹤"]
+        if not x["k"] and not x["g"]:
+            continue                      # 只被重點詞搜到、標題又沒提到的，不公開
+        pub.append(x)
+    body = {"d": day, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub}
+    pwd = os.environ.get("PAGE_PASSWORD", "")
+    if fx and pwd:
+        body["fx"] = encrypt_secret(fx, pwd)
+        body["fn"] = len(fx)
     json.dump(body, open(f"news/{day}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     days = sorted(f[:-5] for f in os.listdir("news") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
     for d in days[:-KEEP_DAYS]:
         os.remove(f"news/{d}.json")
     days = days[-KEEP_DAYS:]
     json.dump({"days": days[::-1]}, open("news/index.json", "w", encoding="utf-8"), ensure_ascii=False)
-    print(f"完成：{day} 共 {len(out)} 則（最近 {HOURS} 小時），重點追蹤 {sum(x['f'] for x in out)} 則，川普・馬斯克・黃仁勳 {sum(bool(x['p']) for x in out)} 則，有訊號詞 {sum(bool(x['s']) for x in out)} 則，失敗關鍵字 {fail} 個")
+    print(f"完成：{day} 公開 {len(pub)} 則（最近 {HOURS} 小時），重點追蹤 {len(fx)} 則（{'已加密' if pwd else '沒設密碼，不發佈'}），川普・馬斯克・黃仁勳 {sum(bool(x['p']) for x in out)} 則，有訊號詞 {sum(bool(x['s']) for x in out)} 則，失敗關鍵字 {fail} 個")
 
 if __name__ == "__main__":
     main()
