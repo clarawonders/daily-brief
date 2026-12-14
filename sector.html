@@ -91,6 +91,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
 <h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div>
+<div style="text-align:right;margin:4px 0 8px"><button type="button" id="lsin" style="font:inherit;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;margin-right:6px">🔊 在這裡聽主流</button><a href="listen.html?go=1" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div>
 <section class="card sm" id="alr" hidden></section>
 <section class="card sm" id="sum" hidden></section>
 <section class="card" id="nhc" hidden></section>
@@ -539,5 +540,18 @@ if($$('lvs2'))$$('lvs2').onclick=()=>{SET=!SET;render()};
 if($$('lvk'))$$('lvk').onclick=()=>{const u=$$('lvu').value.trim();if(!/^https?:\/\/\S+$/.test(u)){ERR='網址要以 https:// 開頭';render();return}try{localStorage.setItem(KW,u);localStorage.removeItem(KM)}catch(e){}SET=false;LON=true;save();LIVE=null;loop()};
 if($$('lvd'))$$('lvd').onclick=()=>{try{localStorage.removeItem(KW)}catch(e){}LON=false;LIVE=null;SET=false;save();pub(null);render()}}
 render();if(LON)loop()})();
-</script><script src="site-footer.js" defer></script>
+</script><script>
+/* ---- 在這頁直接聽主流：背景載入聽主流頁（看不見），它算好的播報稿交給這頁念 ---- */
+(function(){const b=document.getElementById('lsin');if(!b)return;const SS=window.speechSynthesis;let F=null,WL=null;
+const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
+function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+LS('ls-rt')||1;u.volume=(+LS('ls-vol')||100)/100;SS.speak(u)})}
+async function wake(){try{if(F&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
+addEventListener('message',e=>{if(F&&e.source===F.contentWindow&&e.data&&e.data.lvsay)say(e.data.lvsay)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
+b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}b.textContent='🔊 在這裡聽主流';return}
+ say('開始收聽主流，報價抓好就念。');F=document.createElement('iframe');F.src='listen.html?embed=1';F.title='聽主流';F.style.cssText='display:none';document.body.appendChild(F);wake();b.textContent='⏹ 停止聽主流'};
+})();
+</script>
+<script src="site-footer.js" defer></script>
 </body></html>
