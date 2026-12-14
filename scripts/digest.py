@@ -139,6 +139,27 @@ def mainstream_part():
     return {"d": SD[L], "big": big[:8], "brew": brew[:10]}
 
 
+def intraday_part(d):
+    """盤中軌跡（intraday_record.py 產生）：異動族群撐住／回落、上漲家數與加權的盤中高低、尾盤方向"""
+    I = json.load(open(f"{R}/data/intraday/{d}.json", encoding="utf-8"))
+    P = [p for p in I["path"] if p.get("up") is not None]
+    if not P:
+        return None
+    hi, lo, cl = max(P, key=lambda p: p["up"]), min(P, key=lambda p: p["up"]), P[-1]
+    ref = next((p for p in reversed(P) if p["t"] <= "13:00"), P[0])   # 13:00 → 收盤 算尾盤
+    tail = None
+    if cl.get("tw") is not None and ref.get("tw") is not None:
+        dtw = cl["tw"] - ref["tw"]
+        tail = "拉" if dtw >= .3 else "殺" if dtw <= -.3 else "平"
+    tws = [p["tw"] for p in P if p.get("tw") is not None]
+    al = I.get("alerts") or []
+    return {"n": len(al), "held": [[a["k"], a["t"], a.get("cg")] for a in al if a.get("held")][:8],
+            "fade": [[a["k"], a["t"], a.get("cg")] for a in al if not a.get("held")][:8],
+            "up": {"hi": hi["up"], "ht": hi["t"], "lo": lo["up"], "lt": lo["t"], "cl": cl["up"]},
+            "tw": {"hi": max(tws), "lo": min(tws), "cl": tws[-1]} if tws else None,
+            "dup": round(cl["up"] - ref["up"], 1), "tail": tail, "frames": I.get("n")}
+
+
 def main():
     out = {"d": None}
     try:
@@ -165,6 +186,11 @@ def main():
         out["turn"] = turn_part()
     except Exception as e:
         print("[提醒] 轉折檢核失敗：", e)
+    try:
+        if out.get("d") and os.path.exists(f"{R}/data/intraday/{out['d']}.json"):
+            out["pan"] = intraday_part(out["d"])
+    except Exception as e:
+        print("[提醒] 盤中軌跡失敗：", e)
     try:
         E = json.load(open(f"{R}/data/events.json", encoding="utf-8"))
         if E.get("d") == out.get("d"):
