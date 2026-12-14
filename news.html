@@ -30,7 +30,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mu)}
 <div class="bar"><select id="dd" aria-label="日期"></select><input id="q" type="search" placeholder="搜尋標題，例如 CPO、漲價、輝達"></div>
 <div class="chips" id="ch"></div>
 <div id="out"></div>
-<footer>標題來自富途公開新聞搜尋，依關鍵字自動整理，未經查證；點標題開原文。觀訊閣・克拉拉 記｜不構成投資建議</footer>
+<footer>標題來自富途公開新聞搜尋與 Yahoo股市 RSS（經濟日報、工商時報、鉅亨等），依關鍵字自動整理，未經查證；點標題開原文。觀訊閣・克拉拉 記｜不構成投資建議</footer>
 </div>
 <script>(function(){const R=document.documentElement,b=document.getElementById('th'),dk=()=>R.dataset.theme==='dark',lab=()=>b.textContent=dk()?'淺色':'深色';try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();b.onclick=()=>{R.dataset.theme=dk()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
 <script>
@@ -44,7 +44,7 @@ function lockSec(F){if(!D||!D.fx)return '';if(FX)return sec('⭐ 重點追蹤','
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=document.getElementById('pw').value,m=document.getElementById('lm');if(!v)return;m.textContent='解鎖中…';if(await unlock(v))draw();else m.textContent='密碼不對，請再試一次。'});
 const hm=t=>{const d=new Date((t+8*3600)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function mk(t,s){let h=esc(t);(s||[]).slice().sort((a,b)=>b.length-a.length).forEach(w=>{h=h.split(esc(w)).join('<mark>'+esc(w)+'</mark>')});return h}
-function row(x){return '<div class="it"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+mk(x.t,x.s)+'</a><div class="meta"><span>'+hm(x.ts)+'</span>'+((x.p||[]).length?'<span class="p">🗣 '+x.p.map(esc).join('・')+'</span>':'')+(x.s.length?'<span class="s">'+x.s.map(esc).join('・')+'</span>':'')+x.k.slice(0,4).map(k=>'<span class="k">'+esc(k)+'</span>').join('')+'</div></div>'}
+function row(x){return '<div class="it"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+mk(x.t,x.s)+'</a><div class="meta"><span>'+hm(x.ts)+'</span>'+(x.src?'<span>'+esc(x.src)+'</span>':'<span>富途</span>')+((x.p||[]).length?'<span class="p">🗣 '+x.p.map(esc).join('・')+'</span>':'')+(x.s.length?'<span class="s">'+x.s.map(esc).join('・')+'</span>':'')+x.k.slice(0,4).map(k=>'<span class="k">'+esc(k)+'</span>').join('')+'</div></div>'}
 function sec(title,sub,arr,cls,lim){if(!arr.length)return '';const id='s'+Math.random().toString(36).slice(2,7);
  return '<div class="sec '+(cls||'')+'"><h2>'+title+'<small>'+sub+'</small></h2>'+arr.slice(0,lim).map(row).join('')+(arr.length>lim?'<div id="'+id+'" hidden>'+arr.slice(lim).map(row).join('')+'</div><button class="more" onclick="this.previousElementSibling.hidden=false;this.remove()">再看 '+(arr.length-lim)+' 則 ▾</button>':'')+'</div>'}
 function draw(){if(!D)return;const q=$('q').value.trim().toLowerCase();
