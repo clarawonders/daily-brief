@@ -36,6 +36,34 @@ def encrypt_secret(payload, password, iters=200000):
     b = lambda x: base64.b64encode(x).decode()
     return {"v": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
 
+# 台灣財經新聞：Yahoo股市官方 RSS（內容含經濟日報、工商時報、鉅亨等台灣媒體）
+# 依 Yahoo 規定：個人非商業使用，保留每則出處
+RSS = [("台股動態", "https://tw.stock.yahoo.com/rss?category=tw-market"),
+       ("最新新聞", "https://tw.stock.yahoo.com/rss?category=news"),
+       ("國際財經", "https://tw.stock.yahoo.com/rss?category=intl-markets"),
+       ("研究報導", "https://tw.stock.yahoo.com/rss?category=research")]
+
+def rss(url):
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+    for k in range(3):
+        try:
+            r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=(10, 30))
+            root = ET.fromstring(r.content)
+            out = []
+            for it in root.iter("item"):
+                g = lambda tag: (it.findtext(tag) or "").strip()
+                try:
+                    t = parsedate_to_datetime(g("pubDate")).timestamp()
+                except Exception:
+                    continue
+                out.append({"title": g("title"), "url": g("link"), "ts": t, "src": g("source")})
+            return out
+        except Exception as e:
+            print(f"   RSS 第 {k+1} 次失敗：{e}", flush=True)
+            time.sleep(5 * (k + 1))
+    return None
+
 def ts(t):
     try:
         t = float(t)
@@ -76,6 +104,27 @@ def main():
         shown = "（隱藏）" if g == "重點追蹤" else kw   # Actions 紀錄是公開的，重點追蹤的詞不印出來
         print(f"[{n}/{len(jobs)}] {n*100//len(jobs)}%  {g}｜{shown}：{len(data or [])} 則（累計 {len(items)} 則）ETA {eta:.0f}s", flush=True)
         time.sleep(1)
+    # Yahoo股市 RSS：依標題比對關鍵字分組（沒比到的放「台灣財經」），一律保留
+    kwmap = [(g, kw) for g, kws in groups for kw in kws]
+    for n, (name, url) in enumerate(RSS, 1):
+        data = rss(url)
+        cnt = 0
+        for it in data or []:
+            if it["ts"] < cut or not it["title"]:
+                continue
+            title = clean(it["title"])
+            hit = [(g, kw) for g, kw in kwmap if kw.replace(" ", "").lower() in title.replace(" ", "").lower()]
+            key = it["url"] or title
+            x = items.setdefault(key, {"t": title, "u": it["url"], "ts": int(it["ts"]), "g": [], "k": [], "src": it["src"] or "Yahoo股市"})
+            for g, kw in hit or [("台灣財經", name)]:
+                if g not in x["g"]: x["g"].append(g)
+                if kw not in x["k"]: x["k"].append(kw)
+            cnt += 1
+        print(f"[RSS {n}/{len(RSS)}] Yahoo股市・{name}：{cnt} 則（累計 {len(items)} 則）", flush=True)
+        if data is None:
+            fail += 1
+        time.sleep(1)
+
     # 標題幾乎一樣的（同一則新聞不同來源／簡繁）只留一則
     seen = {}; out = []
     for x in sorted(items.values(), key=lambda x: -x["ts"]):
