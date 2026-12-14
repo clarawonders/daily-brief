@@ -51,7 +51,7 @@ const CODES=[...new Set(Object.values(GR).flat())];
 /* ---- 抓報價：概念股成員每分鐘（約 5 批）；19 個類股每 5 分鐘抓一次全市場 ---- */
 const BG={};Object.entries(LM.g).forEach(([k,v])=>{if(v[0]==='大')BG[k]=v[1].map(i=>LC[i])});
 /* 航運和航空分開（只在聽主流頁調整）：概念股「散裝／航空」拆成兩組；類股「航運」移出航空公司，另立「航空」 */
-const AIR=['2610','2618','2646'],has=c=>LC.includes(c);
+const AIR=['2610','2618','2646','6757'],has=c=>LC.includes(c);
 if(GR['散裝／航空']){const m=GR['散裝／航空'];delete GR['散裝／航空'];GR['散裝航運']=[...new Set(m.filter(c=>!AIR.includes(c)).concat(['2612','2617'].filter(has)))];GR['航空']=AIR.filter(has)}
 Object.keys(BG).forEach(k=>{if(sn(k)==='航運'){BG[k]=BG[k].filter(c=>!AIR.includes(c));BG['航空']=AIR.filter(has)}});
 let busy=false,LASTFULL=0,BIGD=null;const NM={};
