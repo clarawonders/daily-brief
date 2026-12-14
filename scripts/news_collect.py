@@ -36,14 +36,10 @@ def encrypt_secret(payload, password, iters=200000):
     b = lambda x: base64.b64encode(x).decode()
     return {"v": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
 
-# 台灣財經新聞：Yahoo股市官方 RSS（內容含經濟日報、工商時報、鉅亨等台灣媒體）
-# 依 Yahoo 規定：個人非商業使用，保留每則出處
-RSS = [("台股動態", "https://tw.stock.yahoo.com/rss?category=tw-market"),
-       ("最新新聞", "https://tw.stock.yahoo.com/rss?category=news"),
-       ("國際財經", "https://tw.stock.yahoo.com/rss?category=intl-markets"),
-       ("研究報導", "https://tw.stock.yahoo.com/rss?category=research")]
+# RSS 來源（台灣財經、台灣科技、海外科技、韓國科技）在 data/news-feeds.json，可自行增減
+# Yahoo股市 RSS 依其規定：個人非商業使用，保留每則出處
 
-def rss(url):
+def rss(url, kst=False):
     import xml.etree.ElementTree as ET
     from email.utils import parsedate_to_datetime
     for k in range(3):
@@ -53,10 +49,16 @@ def rss(url):
             out = []
             for it in root.iter("item"):
                 g = lambda tag: (it.findtext(tag) or "").strip()
+                d = g("pubDate") or g("{http://purl.org/dc/elements/1.1/}date")
                 try:
-                    t = parsedate_to_datetime(g("pubDate")).timestamp()
+                    t = parsedate_to_datetime(d).timestamp()
                 except Exception:
-                    continue
+                    try:
+                        t = dt.datetime.fromisoformat(d.replace("Z", "+00:00")).timestamp()
+                    except Exception:
+                        continue
+                if kst and t > time.time() + 600:      # 韓國網站把韓國時間標成國際時間：往回調 9 小時
+                    t -= 9 * 3600
                 out.append({"title": g("title"), "url": g("link"), "ts": t, "src": g("source")})
             return out
         except Exception as e:
@@ -104,23 +106,31 @@ def main():
         shown = "（隱藏）" if g == "重點追蹤" else kw   # Actions 紀錄是公開的，重點追蹤的詞不印出來
         print(f"[{n}/{len(jobs)}] {n*100//len(jobs)}%  {g}｜{shown}：{len(data or [])} 則（累計 {len(items)} 則）ETA {eta:.0f}s", flush=True)
         time.sleep(1)
-    # Yahoo股市 RSS：依標題比對關鍵字分組（沒比到的放「台灣財經」），一律保留
+    # RSS：中文標題比對關鍵字分組；英文、韓文網站只收標題有 kw_en／kw_kr 的（太雜）
+    FD = json.load(open("data/news-feeds.json", encoding="utf-8"))
     kwmap = [(g, kw) for g, kws in groups for kw in kws]
-    for n, (name, url) in enumerate(RSS, 1):
-        data = rss(url)
+    ken = FD.get("kw_en", []); kkr = FD.get("kw_kr", [])
+    for n, f in enumerate(FD["feeds"], 1):
+        data = rss(f["url"], f.get("kst", False))
         cnt = 0
         for it in data or []:
             if it["ts"] < cut or not it["title"]:
                 continue
             title = clean(it["title"])
-            hit = [(g, kw) for g, kw in kwmap if kw.replace(" ", "").lower() in title.replace(" ", "").lower()]
+            low = title.replace(" ", "").lower()
+            hit = [(g, kw) for g, kw in kwmap if kw.replace(" ", "").lower() in low]
+            fk = [w for w in ken if w.replace(" ", "").lower() in low] + [w for w in kkr if w.replace(" ", "") in title.replace(" ", "")]
+            if f.get("filter") == "kw" and not hit and not fk:
+                continue
             key = it["url"] or title
-            x = items.setdefault(key, {"t": title, "u": it["url"], "ts": int(it["ts"]), "g": [], "k": [], "src": it["src"] or "Yahoo股市"})
-            for g, kw in hit or [("台灣財經", name)]:
+            x = items.setdefault(key, {"t": title, "u": it["url"], "ts": int(it["ts"]), "g": [], "k": [], "src": f["name"]})
+            for g, kw in hit + [(f.get("group", "台灣財經"), w) for w in fk[:2]] or [(f.get("group", "台灣財經"), f["name"])]:
                 if g not in x["g"]: x["g"].append(g)
                 if kw not in x["k"]: x["k"].append(kw)
+            if not x["g"]:
+                x["g"].append(f.get("group", "台灣財經"))
             cnt += 1
-        print(f"[RSS {n}/{len(RSS)}] Yahoo股市・{name}：{cnt} 則（累計 {len(items)} 則）", flush=True)
+        print(f"[RSS {n}/{len(FD['feeds'])}] {f['name']}：{cnt} 則（累計 {len(items)} 則）", flush=True)
         if data is None:
             fail += 1
         time.sleep(1)
