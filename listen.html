@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>聽主流｜觀訊閣</title><meta name="description" content="盤中用聽的：概念股主流前 3 名與領頭股。">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f2a44">
+<style>
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f}
+[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--up:#ff6678;--dn:#3ddc9f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.7 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.w{max-width:640px;margin:0 auto;padding:16px 16px 40px}
+.top{display:flex;align-items:center;gap:10px}.top a{color:var(--mu);text-decoration:none;font-size:14px}.top h1{font-size:24px;margin:0;flex:1}
+#th{font:inherit;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--tx)}
+.st{color:var(--mu);font-size:14px;margin:6px 0 14px}
+.go{display:block;width:100%;font:inherit;font-size:20px;font-weight:800;padding:16px;border:0;border-radius:16px;background:var(--ac);color:#fff;cursor:pointer}
+.go.on{background:var(--pn);color:var(--tx);border:1px solid var(--ln)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.row label{font-size:14px;color:var(--mu)}
+select,.sm{font:inherit;font-size:14px;padding:5px 10px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--tx)}
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px 16px;margin-top:12px}
+.rk{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.rk:first-child{border-top:0}
+.no{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--alt)}
+.rk.t .no{background:var(--ac);color:#fff}.nm{font-weight:800;font-size:18px}.nm small{display:block;font-weight:400;font-size:13px;color:var(--mu)}
+.pc{font-weight:800;font-size:18px}.u{color:var(--up)}.d{color:var(--dn)}
+.new{font-size:12px;color:#fff;background:#e8730c;border-radius:6px;padding:0 6px;margin-left:6px;vertical-align:middle}
+.last{font-size:14px;color:var(--mu);margin-top:12px;white-space:pre-wrap}
+footer{margin-top:24px;font-size:12px;color:var(--mu)}
+</style></head><body><div class="w">
+<div class="top"><a href="live.html">← 戰情室</a><h1>🎧 聽主流</h1><button id="th" type="button">深色</button></div>
+<p class="st" id="st">只看概念股（約 220 檔），盤中每分鐘更新。按下面按鈕開始收聽。</p>
+<button class="go" id="go" type="button">▶ 開始收聽</button>
+<div class="row"><label>每隔 <select id="iv"><option value="1">1 分鐘</option><option value="3" selected>3 分鐘</option><option value="5">5 分鐘</option><option value="10">10 分鐘</option></select> 念一次</label>
+<label>語速 <select id="rt"><option value="0.9">慢</option><option value="1" selected>正常</option><option value="1.15">稍快</option><option value="1.3">快</option></select></label>
+<button class="sm" id="vt" type="button">試聽聲音</button></div>
+<div class="card" id="ls"><div class="st" style="margin:0">載入中…</div></div>
+<div class="last" id="lt"></div>
+<footer>觀訊閣・克拉拉 記｜盤中即時價暫估，僅供參考，不構成投資建議</footer>
+</div>
+<script>(function(){const R=document.documentElement,b=document.getElementById('th'),dk=()=>R.dataset.theme==='dark',lab=()=>b.textContent=dk()?'淺色':'深色';try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();b.onclick=()=>{R.dataset.theme=dk()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
+<script src="live-meta.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+const DEFW='https://twse-live.rainwords29.workers.dev',KM='sector-live-mkt',W=()=>(LS('sector-live-url')||DEFW).replace(/\/$/,'');
+const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().slice(0,10),hm:d.getUTCHours()*60+d.getUTCMinutes(),wd:d.getUTCDay()}};
+const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60&&t.hm<=13*60+32};
+const sn=k=>k.split('（')[0],pct=v=>(v>0?'漲 ':v<0?'跌 ':'平盤 ')+(v?Math.abs(v).toFixed(1)+'%':''),f=v=>(v>0?'+':'')+v.toFixed(1)+'%';
+if(typeof LM==='undefined'){$('ls').innerHTML='<div class="st">讀不到族群資料（live-meta.js）。</div>';return}
+const LC=LM.c.split(','),GR={};Object.entries(LM.g).forEach(([k,v])=>{if(v[0]==='主'&&v[1].length>=3)GR[k]=v[1].map(i=>LC[i])});
+const CODES=[...new Set(Object.values(GR).flat())];
+['iv','rt'].forEach(id=>{const v=LS('ls-'+id);if(v)$(id).value=v;$(id).onchange=()=>LS('ls-'+id,$(id).value)});
+
+/* ---- 抓報價：只抓概念股成員，約 5 批 ---- */
+let busy=false;const NM={};
+async function pull(){if(busy)return null;busy=true;try{
+ let mk={};try{mk=JSON.parse(LS(KM)||'{}')}catch(e){}
+ const q=[];CODES.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
+ const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
+ const chg={};let tm='',qd='',ok=0;
+ for(const e of ch){for(let k=0;k<2;k++){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),6000);
+   const r=await fetch(W()+'/?ex_ch='+e,{cache:'no-store',signal:ac.signal});clearTimeout(to);const j=await r.json();
+   if(j.msgArray){ok++;j.msgArray.forEach(m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';if(m.n)NM[m.c]=m.n;
+     let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);
+     const y=parseFloat(m.y);if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});break}}catch(err){}
+   await new Promise(r=>setTimeout(r,500))}
+  await new Promise(r=>setTimeout(r,300))}
+ LS(KM,JSON.stringify(mk));if(!ok||Object.keys(chg).length<CODES.length*.4)return null;
+ const rows=Object.entries(GR).map(([k,cs])=>{const a=cs.filter(c=>chg[c]!=null);if(a.length<3)return null;
+   const r=a.reduce((s,c)=>s+chg[c],0)/a.length,up=a.filter(c=>chg[c]>0).length,ld=a.slice().sort((x,y)=>chg[y]-chg[x]).slice(0,2);
+   return{k,r,up,n:a.length,ld}}).filter(Boolean).sort((a,b)=>b.r-a.r);
+ return{rows,t:tm?tm.slice(0,5):'',qd}}finally{busy=false}}
+
+/* ---- 語音 ---- */
+const SS=window.speechSynthesis;
+function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
+function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+$('rt').value||1;SS.speak(u)})}
+$('vt').onclick=()=>say('這是聽主流的播報聲音。');
+const tt=t=>{const [h,m]=t.split(':');return (+h)+'點'+(+m?(+m)+'分':'整')};
+const ldn=x=>x.ld.map(c=>NM[c]||c).join('、');
+const line=(x,i)=>'第'+'一二三'[i]+'，'+sn(x.k)+'，平均'+pct(x.r)+'，'+(x.up===x.n?x.n+' 檔全漲':x.n+' 檔有 '+x.up+' 檔上漲')+'，領頭 '+ldn(x)+'。';
+
+/* ---- 畫面＋播報 ---- */
+let ON=false,LAST=0,PREV=null,ANN=new Set(),DATA=null,WL=null,timer=null;
+function draw(){if(!DATA){return}const top=DATA.rows.slice(0,3).map(x=>x.k);
+ $('ls').innerHTML='<div class="st" style="margin:0 0 4px">'+(inMkt()?'盤中 ':'最近報價 ')+DATA.t+'・概念股依平均漲幅排序</div>'+DATA.rows.slice(0,8).map((x,i)=>'<div class="rk'+(i<3?' t':'')+'"><span class="no">'+(i+1)+'</span><span class="nm">'+sn(x.k)+(i<3&&PREV&&!PREV.includes(x.k)?'<span class="new">新進</span>':'')+'<small>'+x.up+'／'+x.n+' 檔上漲・領頭 '+ldn(x)+'</small></span><span class="pc '+(x.r>0?'u':x.r<0?'d':'')+'">'+f(x.r)+'</span></div>').join('');
+ $('st').textContent=ON?'收聽中：每 '+$('iv').value+' 分鐘念一次前 3 名；有新族群擠進前 3 會馬上插播。':'只看概念股（約 220 檔），盤中每分鐘更新。按下面按鈕開始收聽。'}
+async function tick(){clearTimeout(timer);const D=await pull();
+ if(D){const top=D.rows.slice(0,3).map(x=>x.k),nw=PREV?top.filter(k=>PREV.includes(k)&&!ANN.has(k)):[];/* 連續兩輪都在前 3 才算新主流，避免小族群跳進跳出 */DATA=D;draw();
+  if(ON&&inMkt()){let T='';
+   if(Date.now()-LAST>=(+$('iv').value)*60e3-5e3){T=tt(D.t)+'，主流前三。'+D.rows.slice(0,3).map(line).join('');LAST=Date.now();ANN=new Set(top)}
+   else if(nw.length){nw.forEach(k=>ANN.add(k));T='新主流：'+nw.map(k=>{const x=D.rows.find(r=>r.k===k);return sn(k)+'，平均'+pct(x.r)+'，領頭 '+ldn(x)}).join('；')+'。'}
+   if(T){say(T);$('lt').textContent='上次播報：'+T}}
+  PREV=top}
+ else if(!DATA)$('ls').innerHTML='<div class="st">'+(tpe().hm<9*60&&tpe().wd>0&&tpe().wd<6?'開盤前證交所還沒有報價，9:00 後自動開始。':'這輪報價抓不到，1 分鐘後重試。')+'</div>';
+ timer=setTimeout(tick,inMkt()?60e3:(DATA?600e3:60e3))}
+async function wake(){try{if(ON&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
+$('go').onclick=()=>{ON=!ON;$('go').textContent=ON?'⏹ 停止收聽':'▶ 開始收聽';$('go').classList.toggle('on',ON);
+ if(ON){LAST=0;wake();if(DATA&&inMkt()){say(tt(DATA.t)+'，主流前三。'+DATA.rows.slice(0,3).map(line).join(''));LAST=Date.now();ANN=new Set(DATA.rows.slice(0,3).map(x=>x.k))}else if(!inMkt())say('現在不是盤中，開盤後會自動播報。');else say('開始收聽，報價抓好就念。')}
+ else{if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}}draw()};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake();tick()}});
+if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
+tick();
+})();
+</script>
+<script src="site-footer.js" defer></script>
+</body></html>
