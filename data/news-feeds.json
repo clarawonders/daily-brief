@@ -198,13 +198,6 @@
    "group": "韓國科技",
    "filter": "kw",
    "kst": true
-  },
-  {
-   "name": "韓國經濟 IT",
-   "url": "https://www.hankyung.com/feed/it",
-   "group": "韓國科技",
-   "filter": "kw",
-   "kst": true
   }
  ]
 }
