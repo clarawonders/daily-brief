@@ -1,0 +1,221 @@
+#!/usr/bin/env python3
+"""首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
+不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
+import json, os, re, statistics as st, datetime as dt
+
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def jsobj(path, start="="):
+    t = open(f"{R}/{path}", encoding="utf-8").read()
+    i = t.index(start) + len(start)
+    return json.JSONDecoder().raw_decode(t[i:].lstrip())[0]
+
+
+def short(k):
+    return k.split("（")[0]
+
+
+def sector_line():
+    SI = jsobj("sector-index.js")
+    tw = SI["tw"]
+    ks = [k for k, g in SI["g"].items() if g.get("t") == "大類" and len(g.get("x") or []) >= 70]
+    if len(ks) < 4:
+        return None, {}
+    X = {k: SI["g"][k]["x"] for k in ks}
+    d = {k: (x[-1] / x[-2] - 1) * 100 for k, x in X.items()}
+    t0 = (tw[-1] / tw[-2] - 1) * 100
+    up, dn, n = sum(v > 0 for v in d.values()), sum(v < 0 for v in d.values()), len(ks)
+    rel = lambda x, e: (x[e - 1] / x[e - 21] - 1) * 100 - (tw[e - 1] / tw[e - 21] - 1) * 100
+    e20 = {k: rel(x, len(x)) for k, x in X.items()}
+    p20 = {k: rel(x, len(x) - 5) for k, x in X.items()}
+    mu, sd = st.mean(e20.values()), st.pstdev(e20.values()) or 1
+    lead = sorted((k for k in ks if (e20[k] - mu) / sd >= 1.5), key=lambda k: -e20[k])
+    r0 = {k: i for i, k in enumerate(sorted(ks, key=lambda k: -e20[k]))}
+    r1 = {k: i for i, k in enumerate(sorted(ks, key=lambda k: -p20[k]))}
+    th = max(4, round(n * .35))
+    turn = sorted((k for k in ks if r1[k] - r0[k] >= th), key=lambda k: r0[k])
+    srt = sorted(ks, key=lambda k: -d[k])
+    if dn >= n * .8:
+        s = f"大盤普跌（加權 {t0:+.1f}%），{short(srt[-1])}跌最重"
+    elif up >= n * .8:
+        s = f"大盤普漲（加權 {t0:+.1f}%），{short(srt[0])}漲最多"
+    else:
+        s = f"大盤漲跌互見（加權 {t0:+.1f}%），{short(srt[0])}最強、{short(srt[-1])}最弱"
+    if lead:
+        s += "；中期" + ("只有" if len(lead) == 1 else "由") + "、".join(short(k) for k in lead[:2]) + "領先"
+    if turn:
+        s += "，近 5 日轉強的是" + "、".join(short(k) for k in turn[:3]) + ("等" if len(turn) > 3 else "")
+    return s + "。", {"t0": round(t0, 2), "up": up, "dn": dn, "n": n}
+
+
+def market_part():
+    """大盤籌碼頁＋股價創高頁的重點：三大法人現貨、外資台指期、融資、創高／新低、站上均線"""
+    o = {}
+    try:
+        MC = jsobj("market-chips.js")
+        sd = sorted(MC["spot"])
+        a = MC["spot"][sd[-1]]
+        o["spot"] = {"d": sd[-1], "f": round(a["foreign"] / 1e8), "t": round(a["trust"] / 1e8),
+                     "dl": round((a.get("dealer_self", 0) + a.get("dealer_hedge", 0)) / 1e8)}
+        fd = sorted(MC["fut"])
+        fn = lambda d: MC["fut"][d]["TX"]["foreign"]["n"]
+        o["fut"] = {"n": fn(fd[-1]), "chg": fn(fd[-1]) - fn(fd[-2]) if len(fd) > 1 else None}
+    except Exception as e:
+        print("[提醒] 大盤籌碼讀取失敗：", e)
+    try:
+        MG = jsobj("margin-data.js")["days"]
+        x, y = MG[-1], MG[-2]
+        o["mg"] = {"d": x["d"], "loan": x["loan"], "chg": round(x["loan"] - y["loan"], 1), "r": x["r"], "rc": round(x["r"] - y["r"], 1)}
+    except Exception as e:
+        print("[提醒] 融資讀取失敗：", e)
+    try:
+        BR = jsobj("revenue-breadth.js")
+        c = BR["cols"]; rows = [r for r in BR["rows"] if r[c.index("可算20日")]]
+        r, q = rows[-1], rows[-2]
+        g = lambda row, k: row[c.index(k)]
+        pct = lambda row, a, b: round(g(row, a) / g(row, b) * 100) if g(row, b) else None
+        o["br"] = {"d": r[0], "h1": g(r, "新高1Y"), "l1": g(r, "新低1Y"), "h1p": g(q, "新高1Y"), "l1p": g(q, "新低1Y"),
+                   "m20": pct(r, "站上20日均線", "可算20日"), "m60": pct(r, "站上60日均線", "可算60日"), "m20p": pct(q, "站上20日均線", "可算20日")}
+    except Exception as e:
+        print("[提醒] 創高資料讀取失敗：", e)
+    return o
+
+
+def turn_part():
+    """大盤轉折檢核（同大盤籌碼頁的檢核卡）：近 20 日亮過幾種頭部警訊。"""
+    S = json.load(open(f"{R}/data/signals-long.json", encoding="utf-8"))
+    C = S["cols"]; Rw = [dict(zip(C, r)) for r in S["rows"]]; N = len(Rw)
+    tw, ot = [], []
+    for i, r in enumerate(Rw):
+        tw.append(r["tw"] if r["tw"] is not None else tw[i - 1]); ot.append(r["otc"] if r["otc"] is not None else ot[i - 1])
+    hi = lambda a, i, w: max(a[max(0, i - w + 1):i + 1])
+    pct = lambda r, k: (r[k] or 0) / r["n"] * 100
+    near = lambda i: tw[i] >= hi(tw, i, 120) * .97
+
+    def mg(i):
+        a, b = Rw[i]["ml"], (Rw[i - 60]["ml"] if i >= 60 else None)
+        return a / b - 1 if a and b else None
+    T = [("3 個月新低偏多", lambda i: i >= 60 and near(i) and pct(Rw[i], "nl3") >= 8),
+         ("類股離高點", lambda i: Rw[i]["Bfar"] is not None and near(i) and Rw[i]["Bfar"] >= 8),
+         ("概念股離高點", lambda i: Rw[i]["Tfar"] is not None and near(i) and Rw[i]["Tfar"] >= 12),
+         ("櫃買沒跟上", lambda i: i >= 60 and tw[i] >= hi(tw, i, 60) and ot[i] <= hi(ot, i, 60) * .95),
+         ("站上月線少", lambda i: i >= 60 and near(i) and (Rw[i]["a20"] if Rw[i]["a20"] is not None else 100) < 40),
+         ("融資大增", lambda i: (mg(i) or 0) >= .25)]
+    L = N - 1
+    lit = [n for n, f in T if any(f(i) for i in range(max(0, L - 19), L + 1))]
+    return {"d": Rw[L]["d"], "n": len(lit), "lit": lit, "dh": round((tw[L] / hi(tw, L, 120) - 1) * 100, 1)}
+
+
+def mainstream_part():
+    """新主流浮現（同族群指數頁）：近 20 日第一次亮大★的族群＋醞釀中（只有創高）。資料：sector-marks.js。"""
+    SM = jsobj("sector-marks.js")
+    SI = jsobj("sector-index.js")
+    G = SI["g"]; SD = SM["dates"]; L = len(SD) - 1
+    lb = {"大類": "類股", "產業": "細產業", "主題": "概念股"}
+
+    def who(k, j, mx):
+        h = (SM.get("h", {}).get(k) or {}).get(str(j)) or ""
+        a = [SM["nm"].get(c, c) for c in h.split()]
+        return a[:mx], len(a)
+
+    big, brew = [], []
+    for k, s in SM["g"].items():
+        if k not in G:
+            continue
+        j = s.rfind("3")
+        if j >= L - 19:
+            d = SD[j]; x = G[k]["x"]; ds = SI["dates"]
+            g = round((x[-1] / x[ds.index(d)] - 1) * 100, 1) if d in ds else None
+            w, n = who(k, j, 5)
+            big.append({"k": k, "t": lb.get(G[k]["t"], ""), "d": d, "g": g, "now": s[L] in "23", "who": w, "n": n})
+        elif "2" not in s[-20:] and "3" not in s[-20:]:
+            jj = next((i for i in range(L, L - 3, -1) if s[i] == "1"), None)
+            if jj is not None:
+                w, n = who(k, jj, 3)
+                brew.append({"k": k, "t": lb.get(G[k]["t"], ""), "who": w, "n": n})
+    big.sort(key=lambda o: o["d"], reverse=True)
+    brew.sort(key=lambda o: -o["n"])
+    return {"d": SD[L], "big": big[:8], "brew": brew[:10]}
+
+
+def intraday_part(d):
+    """盤中軌跡（intraday_record.py 產生）：異動族群撐住／回落、上漲家數與加權的盤中高低、尾盤方向"""
+    I = json.load(open(f"{R}/data/intraday/{d}.json", encoding="utf-8"))
+    P = [p for p in I["path"] if p.get("up") is not None]
+    if not P:
+        return None
+    hi, lo, cl = max(P, key=lambda p: p["up"]), min(P, key=lambda p: p["up"]), P[-1]
+    ref = next((p for p in reversed(P) if p["t"] <= "13:00"), P[0])   # 13:00 → 收盤 算尾盤
+    tail = None
+    if cl.get("tw") is not None and ref.get("tw") is not None:
+        dtw = cl["tw"] - ref["tw"]
+        tail = "拉" if dtw >= .3 else "殺" if dtw <= -.3 else "平"
+    tws = [p["tw"] for p in P if p.get("tw") is not None]
+    al = I.get("alerts") or []
+    return {"n": len(al), "held": [[a["k"], a["t"], a.get("cg")] for a in al if a.get("held")][:8],
+            "fade": [[a["k"], a["t"], a.get("cg")] for a in al if not a.get("held")][:8],
+            "up": {"hi": hi["up"], "ht": hi["t"], "lo": lo["up"], "lt": lo["t"], "cl": cl["up"]},
+            "tw": {"hi": max(tws), "lo": min(tws), "cl": tws[-1]} if tws else None,
+            "dup": round(cl["up"] - ref["up"], 1), "tail": tail, "frames": I.get("n")}
+
+
+def main():
+    out = {"d": None}
+    try:
+        out["sec"], out["mk"] = sector_line()
+    except Exception as e:
+        print("[提醒] 族群重點失敗：", e)
+    try:
+        CK = jsobj("chips-data.js")
+        S = {c: s for c, s in CK["S"].items() if not c.startswith("0")}
+        out["d"] = CK.get("d")
+        F = sum(s[3] or 0 for s in CK["S"].values())
+        T = sum(s[6] or 0 for s in CK["S"].values())
+        top = lambda i, sg: [[c, S[c][0], S[c][i]] for c in sorted((c for c in S if S[c][i] is not None and sg * S[c][i] > 0), key=lambda c: -sg * S[c][i])[:3]]
+        out["chip"] = {"F": round(F), "T": round(T), "fb": top(3, 1), "fs": top(3, -1), "tb": top(6, 1), "ts": top(6, -1),
+                       "both": sum(1 for s in S.values() if (s[3] or 0) > 0 and (s[6] or 0) > 0)}
+    except Exception as e:
+        print("[提醒] 法人重點失敗：", e)
+    out["mkt"] = market_part()
+    try:
+        out["nm"] = mainstream_part()
+    except Exception as e:
+        print("[提醒] 新主流浮現失敗：", e)
+    try:
+        out["turn"] = turn_part()
+    except Exception as e:
+        print("[提醒] 轉折檢核失敗：", e)
+    try:
+        if out.get("d") and os.path.exists(f"{R}/data/intraday/{out['d']}.json"):
+            out["pan"] = intraday_part(out["d"])
+    except Exception as e:
+        print("[提醒] 盤中軌跡失敗：", e)
+    try:
+        E = json.load(open(f"{R}/data/events.json", encoding="utf-8"))
+        if E.get("d") == out.get("d"):
+            out["ev"] = E.get("ev", [])
+    except Exception as e:
+        print("[提醒] 今日事件讀取失敗：", e)
+    try:
+        META = jsobj("revenue-data.js", "const META=")
+        D = jsobj("revenue-data.js", "const D=")
+        upd = META.get("upd")
+        day = dt.date.fromisoformat(upd).day if upd else 99
+        if day <= 12:                                   # 只在月營收公布期間顯示
+            new = [r for r in D["all"] if r.get("nw") == upd]
+            out["rev"] = {"lbl": META.get("lbl"), "rep": META.get("rep"), "tot": META.get("tot"), "new": len(new),
+                          "hi": sum(1 for r in D["all"] if r.get("hi")), "nhi": [[r["c"], r["n"]] for r in new if r.get("hi")][:5], "upd": upd}
+    except Exception as e:
+        print("[提醒] 月營收重點失敗：", e)
+    open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
+        os.makedirs(f"{R}/digest", exist_ok=True)
+        json.dump(out, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        ds = sorted((f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f)), reverse=True)
+        json.dump(ds, open(f"{R}/digest/index.json", "w", encoding="utf-8"))
+    print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
+
+
+if __name__ == "__main__":
+    main()
