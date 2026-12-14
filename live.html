@@ -353,7 +353,9 @@ async function pull(){if(busy)return;busy=true;const w=W().replace(/\/$/,'');let
  try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}busy=false;if(!okn){box.hidden=false;box.innerHTML='<p class="sub">報價暫時抓不到，稍後自動重試。</p>';return}
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  {const t=tpe();PV=!(t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35&&(!qd||qd===t.d.replace(/-/g,'')))}
- render({px,chg,val,hi,lo,op,tw,otc,t:tm?tm.slice(0,5):'',qd});
+ /* 開盤前（約 8:30 前）證交所報價清空：沒有成交價就不要畫，避免整頁當掉 */
+ if(Object.keys(px).length<LC.length*.3){if(!LASTD){box.hidden=false;box.innerHTML='<p class="sub">開盤前證交所還沒有報價（8:30 開始試撮、9:00 開盤），到時會自動更新。上個交易日的收盤整理請看 <a href="index.html">首頁盤後整理</a> 或 <a href="market.html">大盤籌碼</a>。</p>'}return}
+ try{render({px,chg,val,hi,lo,op,tw,otc,t:tm?tm.slice(0,5):'',qd})}catch(err){if(!LASTD){box.hidden=false;box.innerHTML='<p class="sub">報價格式異常，90 秒後自動重試。</p>'}return}
  try{localStorage.setItem('lv-last',JSON.stringify({px,chg,val,hi,lo,op,tw,otc,t:tm?tm.slice(0,5):'',qd,pv:PV}))}catch(e){}
  try{window.dispatchEvent(new CustomEvent('lvq',{detail:{px,chg,tm,qd}}))}catch(e){}}
 /* ---- 成交值前 100 名（盤中即時）：每次更新依累計成交值重排；跟上一次比名次、標新進／掉出，跟昨天盤後名單比 ---- */
@@ -567,7 +569,7 @@ box.addEventListener('change',e=>{const s=e.target.closest('.lvau');if(!s)return
 /* 瀏覽器規定要先點一下才能發聲：重新開頁後，點畫面任一處就開始 */
 document.addEventListener('pointerdown',function un(){if(!AU||UNL||!SS)return;UNL=true;LAST=Date.now();SS.speak(new SpeechSynthesisUtterance(''));box.querySelectorAll('.lvau+small').forEach(x=>x.remove());document.removeEventListener('pointerdown',un)});
 if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
-function loop(){clearTimeout(timer);if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt()?90e3:600e3)}
+function loop(){clearTimeout(timer);if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt()?90e3:(LASTD&&!LASTD.cache?600e3:60e3))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU)clearTimeout(timer)}else loop()});
 /* 先秀上次存的報價（秒開），背景再抓最新的 */
 try{const C=JSON.parse(localStorage.getItem('lv-last')||'null');if(C&&C.px){const pv0=PV;PV=true;C.cache=true;RE=true;try{render(C)}finally{RE=false;PV=pv0}}}catch(e){}
