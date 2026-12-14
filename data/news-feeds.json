@@ -1,0 +1,210 @@
+{
+ "_說明": "每天抓的 RSS 來源。filter=all：全部收；filter=kw：標題要有 kw_en／kw_kr 或中文關鍵字才收（英文、韓文網站很雜）。kst=true：這個網站把韓國時間標成國際時間，自動修正。",
+ "kw_en": [
+  "Nvidia",
+  "NVIDIA",
+  "TSMC",
+  "HBM",
+  "DRAM",
+  "NAND",
+  "memory",
+  "CoWoS",
+  "ASIC",
+  "Broadcom",
+  "Micron",
+  "Samsung",
+  "SK hynix",
+  "Hynix",
+  "Rubin",
+  "Blackwell",
+  "GB300",
+  "GB200",
+  "AI server",
+  "data center",
+  "export",
+  "tariff",
+  "Trump",
+  "Musk",
+  "Jensen",
+  "AMD",
+  "Intel",
+  "Qualcomm",
+  "Apple",
+  "OpenAI",
+  "Meta",
+  "Google",
+  "Microsoft",
+  "Amazon",
+  "Oracle",
+  "foundry",
+  "2nm",
+  "3nm",
+  "packaging",
+  "glass substrate",
+  "CPO",
+  "optical",
+  "PCB",
+  "shortage",
+  "price hike",
+  "capex",
+  "supply chain",
+  "Taiwan",
+  "Foxconn",
+  "Alchip"
+ ],
+ "kw_kr": [
+  "반도체",
+  "삼성",
+  "하이닉스",
+  "엔비디아",
+  "TSMC",
+  "HBM",
+  "D램",
+  "디램",
+  "낸드",
+  "메모리",
+  "파운드리",
+  "패키징",
+  "유리기판",
+  "기판",
+  "AI 서버",
+  "데이터센터",
+  "브로드컴",
+  "마이크론",
+  "애플",
+  "테슬라",
+  "트럼프",
+  "머스크",
+  "관세",
+  "수출",
+  "증설",
+  "공급",
+  "가격 인상",
+  "CAPEX",
+  "OpenAI",
+  "구글",
+  "인텔",
+  "AMD",
+  "퀄컴"
+ ],
+ "feeds": [
+  {
+   "name": "Yahoo股市・台股動態",
+   "url": "https://tw.stock.yahoo.com/rss?category=tw-market",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "Yahoo股市・最新新聞",
+   "url": "https://tw.stock.yahoo.com/rss?category=news",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "Yahoo股市・國際財經",
+   "url": "https://tw.stock.yahoo.com/rss?category=intl-markets",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "Yahoo股市・研究報導",
+   "url": "https://tw.stock.yahoo.com/rss?category=research",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "自由時報財經",
+   "url": "https://news.ltn.com.tw/rss/business.xml",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "TechNews 科技新報",
+   "url": "https://technews.tw/feed/",
+   "group": "台灣科技",
+   "filter": "all"
+  },
+  {
+   "name": "EE Times Taiwan",
+   "url": "https://www.eettaiwan.com/feed/",
+   "group": "台灣科技",
+   "filter": "all"
+  },
+  {
+   "name": "mashdigi",
+   "url": "https://mashdigi.com/feed/",
+   "group": "台灣科技",
+   "filter": "all"
+  },
+  {
+   "name": "Tom's Hardware",
+   "url": "https://www.tomshardware.com/feeds/all",
+   "group": "海外科技",
+   "filter": "kw"
+  },
+  {
+   "name": "Wccftech",
+   "url": "https://wccftech.com/feed/",
+   "group": "海外科技",
+   "filter": "kw"
+  },
+  {
+   "name": "ServeTheHome",
+   "url": "https://www.servethehome.com/feed/",
+   "group": "海外科技",
+   "filter": "kw"
+  },
+  {
+   "name": "The Next Platform",
+   "url": "https://www.nextplatform.com/feed/",
+   "group": "海外科技",
+   "filter": "all"
+  },
+  {
+   "name": "MacRumors",
+   "url": "https://feeds.macrumors.com/MacRumors-All",
+   "group": "海外科技",
+   "filter": "kw"
+  },
+  {
+   "name": "SCMP",
+   "url": "https://www.scmp.com/rss/36/feed",
+   "group": "海外科技",
+   "filter": "kw"
+  },
+  {
+   "name": "NVIDIA 新聞室",
+   "url": "https://nvidianews.nvidia.com/releases.xml",
+   "group": "海外科技",
+   "filter": "all"
+  },
+  {
+   "name": "THE ELEC",
+   "url": "https://www.thelec.kr/rss/allArticle.xml",
+   "group": "韓國科技",
+   "filter": "kw",
+   "kst": true
+  },
+  {
+   "name": "ETNews",
+   "url": "https://rss.etnews.com/Section901.xml",
+   "group": "韓國科技",
+   "filter": "kw",
+   "kst": true
+  },
+  {
+   "name": "BusinessKorea",
+   "url": "https://www.businesskorea.co.kr/rss/allArticle.xml",
+   "group": "韓國科技",
+   "filter": "kw",
+   "kst": true
+  },
+  {
+   "name": "韓國經濟 IT",
+   "url": "https://www.hankyung.com/feed/it",
+   "group": "韓國科技",
+   "filter": "kw",
+   "kst": true
+  }
+ ]
+}
