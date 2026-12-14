@@ -453,7 +453,11 @@ applyCustom().then(()=>{try{radarUI()}catch(e){console.error(e)}try{const t=loca
 /* 從戰情室點族群過來：sector.html#cg=族群名 → 直接打開這個族群的成分股，並顯示「回戰情室」 */
 function hashCG(){const m=location.hash.match(/^#cg=(.+)$/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){return}if(!G[k])return;setCG(k);
  if(!$('bk2')){const b=document.createElement('a');b.id='bk2';b.href='live.html';b.textContent='← 回戰情室';b.style.cssText='display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);font-weight:700;font-size:14px;text-decoration:none';
-  b.onclick=e=>{if(/live\.html/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};$('cw').parentNode.insertBefore(b,$('cw'))}}
+  b.onclick=e=>{if(/live\.html/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};$('cw').parentNode.insertBefore(b,$('cw'))}
+ /* 上方區塊（盤中異動、收盤價下載等）晚一點才載入會把圖往下推：前 6 秒內重新對準幾次，使用者自己捲動就停止 */
+ let stop=false;const halt=()=>{stop=true};['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,halt,{once:true,passive:true}));
+ const pin=()=>{if(stop)return;const el=$('pgt')||$('bk2');const y=el.getBoundingClientRect().top+scrollY-8;if(Math.abs(scrollY-y)>4)scrollTo({top:y,behavior:'auto'})};
+ [0,300,800,1500,2500,4000,6000].forEach(t=>setTimeout(pin,t))}
 addEventListener('hashchange',hashCG);window.addEventListener('resize',()=>{});
 }
 let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(()=>{if(innerWidth!==_rw){_rw=innerWidth;draw()}},200)});
