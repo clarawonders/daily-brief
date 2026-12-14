@@ -48,9 +48,18 @@ def load(url, local_env):
     if p:
         with open(p, encoding="utf-8") as f:
             return json.load(f)
-    r = requests.get(url, timeout=60, headers=HDR)
-    r.raise_for_status()
-    return r.json()
+    # 證交所／櫃買中心偶爾很慢或逾時：最多試 5 次，每次多等一點，不要一次失敗就整個流程停掉
+    err = None
+    for k in range(5):
+        try:
+            r = requests.get(url, timeout=(20, 120), headers=HDR)
+            r.raise_for_status()
+            return r.json()
+        except Exception as e:
+            err = e
+            print(f"[重試 {k+1}/5] {url.split('/')[2]} 讀取失敗：{e}", flush=True)
+            time.sleep(30 * (k + 1))
+    raise err
 
 def pick(row, names):
     for n in names:
