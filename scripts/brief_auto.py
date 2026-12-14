@@ -13,22 +13,19 @@ US = [("道瓊", "^DJI"), ("標普 500", "^GSPC"), ("那斯達克", "^IXIC"), ("
 TW = [("加權指數", "^TWII"), ("櫃買指數", "^TWOII")]
 
 def tw_close():
-    """台股最近一個交易日收盤（首頁大卡片用）"""
+    """台股最近一個交易日收盤：讀網站每天 16:30 更新的 data/index.json（t＝加權、o＝櫃買）"""
     out = []
-    for n, sym in TW:
-        try:
-            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}",
-                             params={"range": "10d", "interval": "1d"},
-                             headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
-            res = r.json()["chart"]["result"][0]
-            rows = [(t, c) for t, c in zip(res["timestamp"], res["indicators"]["quote"][0]["close"]) if c]
+    try:
+        d = json.load(open("data/index.json", encoding="utf-8"))
+        for key, n in (("t", "加權指數"), ("o", "櫃買指數")):
+            rows = sorted((d.get(key) or {}).items())
             if len(rows) >= 2:
-                (t1, c1), (_, c0) = rows[-1], rows[-2]
-                day = dt.datetime.fromtimestamp(t1, TPE).strftime("%m/%d").lstrip("0")
+                (d1, c1), (_, c0) = rows[-1], rows[-2]
+                day = f"{int(d1[5:7])}/{int(d1[8:10])}"
                 out.append({"n": f"{n} {day}", "v": f"{c1:,.2f}", "p": round((c1 / c0 - 1) * 100, 2)})
                 print(f"  台股 {out[-1]['n']}: {out[-1]['v']}（{out[-1]['p']:+.2f}%）", flush=True)
-        except Exception as e:
-            print(f"  台股 {n} 讀取失敗：{e}", flush=True)
+    except Exception as e:
+        print(f"  台股收盤讀取失敗：{e}", flush=True)
     return out
 
 def us_moves():
@@ -54,7 +51,9 @@ PROMPT = """你是台股盤前研究助理。以下是今天清晨整理的財�
 - 只能用材料裡有的事實，不要自己補數字、日期或公司；材料沒寫的就不要寫。
 - 一定要挑滿 10 件對「今天台股開盤」最重要的事，同一件事的多則標題合併成一件。優先：美股與半導體、AI 供應鏈、
   記憶體與零組件漲價缺貨、台積電、川普與關稅、聯準會、馬斯克、黃仁勳、重要公司的訂單與法說、台股盤勢。
-- 個股只寫公司名稱，不寫股票代號。
+- 個股只寫公司名稱，不寫股票代號。gr 的相關公司和 st 的個股都只放台股上市櫃公司，不放美股公司。
+- 只是「受邀參加法說會」「召開股東會」這類例行公告、沒有具體營運內容的，不要當成事件或個股消息。
+- 觀點只說可能影響哪些族群，不要寫「開盤有望」「具支撐」這類對個股走勢的預測。
 - 觀點寫「對台股或哪個族群的可能影響」，用「可能」「留意」這類語氣，不做買賣建議。
 
 輸出 JSON，格式：
@@ -69,7 +68,7 @@ PROMPT = """你是台股盤前研究助理。以下是今天清晨整理的財�
          "s": "相關台股公司名稱，用頓號分隔，最多 6 個"}],
  "st": [{"n": "公司名稱（台股為主）", "t": "一句重點", "b": "2～3 句說明"}],
  "rk": [{"t": "風險名稱", "b": "一句說明"}]}
-gr 給 4～5 個；st 給 5～8 個；rk 給 3 個。
+gr 給 4～5 個，每個至少列 3 家台股；st 給 5～8 個（材料不夠就少給，不要湊數）；rk 給 3 個。
 
 美股隔夜：
 {US}
