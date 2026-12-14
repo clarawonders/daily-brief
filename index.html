@@ -623,7 +623,13 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;b.hidden=fals
 addEventListener('appinstalled',()=>{b.hidden=true;h.hidden=true});
 b.hidden=false;
 b.onclick=()=>{if(dp){dp.prompt();dp.userChoice.then(r=>{if(r&&r.outcome==='accepted')b.hidden=true}).finally(()=>{dp=null});return}
-const en=LANG==='en';h.textContent=ios?(en?'iPhone / iPad: tap the browser\'s Share button, choose "Add to Home Screen", then "Add".':'iPhone／iPad：點瀏覽器下方（或上方）的「分享」按鈕，選「加入主畫面」，再按「新增」。'):(en?'Use the browser menu: "Install app" or "Add to Home screen".':'請從瀏覽器選單選「安裝應用程式」或「加到主畫面」。');h.hidden=!h.hidden};
+const U=navigator.userAgent,mob=/android|mobile/i.test(U),brave=!!navigator.brave,edge=/Edg\//.test(U);
+ h.textContent=ios?'iPhone／iPad：點瀏覽器的「分享」按鈕，選「加入主畫面」，再按「新增」。'
+ :mob?'Android：點瀏覽器右上角「⋮」選單，選「加到主畫面」或「安裝應用程式」。'
+ :brave?'電腦版 Brave：點右上角「≡」選單 →「儲存與分享」（或「更多工具」）→「建立捷徑…」，勾「以視窗開啟」再按「建立」，桌面和開始選單就會出現觀訊閣。若已經安裝過，選單裡會變成「開啟觀訊閣」，就不會再跳出安裝。'
+ :edge?'電腦版 Edge：點右上角「⋯」選單 →「應用程式」→「將此網站安裝為應用程式」。若已經安裝過，就不會再跳出安裝，可到 edge://apps 查看。'
+ :'電腦版 Chrome：點網址列右側的「安裝」小圖示，或右上角「⋮」選單 →「投放、儲存及分享」→「安裝頁面為應用程式」（或「建立捷徑」）。若已經安裝過，就不會再跳出安裝，可到 chrome://apps 查看。';
+ h.hidden=!h.hidden};
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script><script>(function(){const d=new Date(Date.now()+8*3600e3),wd=d.getUTCDay(),hm=d.getUTCHours()*60+d.getUTCMinutes();if(wd>0&&wd<6&&hm>=9*60&&hm<=13*60+30){const b=document.getElementById('lvb');b.querySelector('.lvdot').hidden=false;b.title='盤中'}})();</script><script src="home-digest.js"></script>
 <script>
