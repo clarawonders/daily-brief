@@ -66,6 +66,35 @@ def rss(url, kst=False):
             time.sleep(5 * (k + 1))
     return None
 
+def translate(titles):
+    """英文、韓文標題用 Gemini 翻成繁體中文（一次送一批）。沒有金鑰或失敗就回傳空的，保留原文"""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    if not key or not titles:
+        return {}
+    out = {}
+    for i in range(0, len(titles), 80):
+        batch = titles[i:i + 80]
+        prompt = ("把下面每一行財經科技新聞標題翻成繁體中文（台灣用語：輝達、台積電、三星、海力士、美光、川普、馬斯克），"
+                  "公司名、產品型號（HBM4、GB300、CoWoS…）保留。只輸出 JSON 陣列，順序和行數與原文相同。\n\n" +
+                  "\n".join(f"{n+1}. {t}" for n, t in enumerate(batch)))
+        for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  params={"key": key}, timeout=(15, 120),
+                                  json={"contents": [{"parts": [{"text": prompt}]}],
+                                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}})
+                if r.status_code != 200:
+                    print(f"   翻譯 {model} HTTP {r.status_code}", flush=True); continue
+                arr = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                if isinstance(arr, list) and len(arr) == len(batch):
+                    out.update({o: str(t).strip() for o, t in zip(batch, arr) if str(t).strip()})
+                    break
+                print(f"   翻譯行數不符（{len(arr) if isinstance(arr, list) else '?'}／{len(batch)}）", flush=True)
+            except Exception as e:
+                print(f"   翻譯失敗：{e}", flush=True)
+        print(f"   翻譯 {min(i + 80, len(titles))}/{len(titles)}", flush=True)
+    return out
+
 def ts(t):
     try:
         t = float(t)
@@ -145,6 +174,14 @@ def main():
                 y[f] += [v for v in x[f] if v not in y[f]]
             continue
         seen[norm] = x; out.append(x)
+    # 英文、韓文標題翻成中文（提到重點追蹤個股的標題不送出去翻譯）
+    foreign = [x for x in out if re.search(r"[가-힣]", x["t"]) or not re.search(r"[\u4e00-\u9fff]", x["t"])]
+    send = [x["t"] for x in foreign if not any(w.lower() in x["t"].lower() for w in focus)]
+    print(f"翻譯：外文標題 {len(foreign)} 則", flush=True)
+    tr = translate(send)
+    for x in foreign:
+        if x["t"] in tr:
+            x["o"] = x["t"]; x["t"] = tr[x["o"]]
     for x in out:
         x["s"] = [w for w in tags if w in x["t"]]                     # 標題裡出現的訊號詞
         x["f"] = bool(focus) and any(w.lower() in x["t"].lower() for w in focus)   # 標題真的提到重點個股才算
