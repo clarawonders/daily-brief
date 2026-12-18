@@ -174,7 +174,11 @@ def radar(themes_override=None):
         return [((a[i] / a[i - 1] - 1) if a[i] and a[i - 1] else 0.0) - mk[i - 1] for i in range(1, len(a))]
     R2 = {c: rets(c) for c in cand}
     def corr(x, y):
-        n = len(x); mx, my = sum(x) / n, sum(y) / n
+        n = min(len(x), len(y))
+        if n < 2:
+            return 0
+        x, y = x[-n:], y[-n:]
+        mx, my = sum(x) / n, sum(y) / n
         sx = sum((v - mx) ** 2 for v in x) ** .5; sy = sum((v - my) ** 2 for v in y) ** .5
         return sum((x[i] - mx) * (y[i] - my) for i in range(n)) / (sx * sy) if sx and sy else 0
     CR = {(a, b): corr(R2[a], R2[b]) for a in cand for b in cand if a < b}
@@ -202,8 +206,9 @@ def radar(themes_override=None):
             continue
         # 太大的群（大盤齊漲）用相關性再切：只留和群內平均最相關的前 12 檔
         if len(ms) > 12:
-            avg = [sum(R2[c][t] for c in ms) / len(ms) for t in range(20)]
-            ms = sorted(ms, key=lambda c: -corr(R2[c], avg))[:12]
+            T = min(len(R2[c]) for c in ms)
+            avg = [sum(R2[c][-T:][t] for c in ms) / len(ms) for t in range(T)]
+            ms = sorted(ms, key=lambda c: -corr(R2[c][-T:], avg))[:12]
         cov = {}
         for c in ms:
             for tk in in_th.get(c, []):
