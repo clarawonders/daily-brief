@@ -145,6 +145,48 @@ def translate(titles):
         print(f"   翻譯進度 {min(i + B, len(titles))}/{len(titles)}，目前成功 {len(out)} 則", flush=True)
     return out
 
+def ai_top(items):
+    """讓 Gemini 從規則分數最高的 40 則裡，挑出對台股盤勢展望影響最大的 5 件，附一句影響說明。失敗就回傳 None，改用規則排名"""
+    key = os.environ.get("GEMINI_API_KEY", "")
+    C = sorted(items, key=lambda x: (-news_filter.impact(x)[0], -x.get("sc", 0)))[:40]
+    if not key or len(C) < 5:
+        return None
+    prompt = ("你是台股盤前新聞編輯。從下面的標題挑出對「台股接下來盤勢展望」影響最大的 5 件事，依影響大小排序。\n"
+              "優先：會改變整個市場或大族群看法的事，例如央行利率決議、出口管制與黑名單、龍頭公司（台積電、輝達、美光、博通、雲端大廠）的財報指引與資本支出、需求或報價轉向、重大地緣事件。\n"
+              "不要挑：單純的漲跌收盤行情、除權息、喊盤與預測、名嘴或券商看法、市占排名、小公司訂單、舊事重提、人物八卦。\n"
+              "同一件事只挑一則，選事實最清楚的標題。真正重要的不到 5 件就少挑，不要湊數。\n"
+              "why：25 字內，只寫這件事牽動哪個族群或哪個面向，根據標題寫，不可加入標題沒有的數字或事實，不可預測漲跌，不可給買賣建議。\n"
+              '只輸出 JSON 陣列：[{"n": 編號, "why": "…"}]\n\n' +
+              "\n".join(f"{i+1}. {x['t']}" + (f"（{x['c']} 則報導）" if x.get("c") else "") for i, x in enumerate(C)))
+    for model in ["gemini-flash-latest", "gemini-flash-lite-latest"]:
+        for k in range(2):
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+                                  params={"key": key}, timeout=(15, 90),
+                                  json={"contents": [{"parts": [{"text": prompt}]}],
+                                        "generationConfig": {"responseMimeType": "application/json", "temperature": 0.1}})
+                if r.status_code != 200:
+                    print(f"   挑重點 {model} HTTP {r.status_code}", flush=True)
+                    if r.status_code in (429, 500, 503):
+                        time.sleep(20 * (k + 1)); continue
+                    break
+                arr = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
+                out, used = [], set()
+                for a in arr:
+                    n = int(a["n"]) - 1
+                    if 0 <= n < len(C) and n not in used:
+                        used.add(n)
+                        w = str(a.get("why", "")).strip()[:40]
+                        out.append((C[n], "" if re.search(r"買進|賣出|加碼|減碼|布局|佈局|看好|看壞|進場|避開|建議|上漲|下跌", w) else w))
+                if len(out) >= 3:
+                    print(f"挑重點：{model} 挑出 {len(out[:5])} 件", flush=True)
+                    return out
+                print("   挑重點：回覆不足 3 件，重試", flush=True)
+            except Exception as e:
+                print(f"   挑重點 {model} 失敗：{type(e).__name__}", flush=True)
+                time.sleep(5)
+    return None
+
 def ts(t):
     try:
         t = float(t)
@@ -300,10 +342,15 @@ def main():
     except Exception as e:
         print(f"公司公告失敗（不影響新聞）：{e}", flush=True)
     raw = len(pub)
-    pub, _ = news_filter.run(pub)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
+    pub, _ = news_filter.run(pub, pick=False)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
     fx, _ = news_filter.run(fx, log=False)         # 重點追蹤分開處理（不會混進公開清單）
+    order = ai_top(pub)
+    news_filter.top5(pub, order)
+    print("今天最重要（" + ("AI 挑選" if order else "規則挑選") + "）：", flush=True)
+    for x in sorted((x for x in pub if x.get("top")), key=lambda x: x["top"]):
+        print(f"   {x['top']}. [{x.get('im') or '其他'}] {x['t'][:60]}", flush=True)
     fx = mf_ + fx                                  # 重點追蹤公司的公告排最前面
-    body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub, "mo": mo}
+    body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub, "mo": mo, "pick": "ai" if order else "rule"}
     if mf:
         body["mf"] = mf                     # 昨日主流族群與個股（盤前速覽用）
     pwd = os.environ.get("PAGE_PASSWORD", "")
@@ -314,7 +361,7 @@ def main():
     days = sorted(f[:-5] for f in os.listdir("news") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
     for d in days[:-1]:                             # 以前存的舊檔也套用新規則一次（已處理過的有 v=2，會跳過）
         o = json.load(open(f"news/{d}.json", encoding="utf-8"))
-        if o.get("v") == 2 and not any(x.get("top") for x in o["items"]):
+        if o.get("v") == 2 and not any(x.get("im") for x in o["items"]):
             news_filter.top5(o["items"])           # 已篩過、還沒挑重點的：只補「最重要的 5 件事」
             json.dump(o, open(f"news/{d}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         elif o.get("v") != 2:

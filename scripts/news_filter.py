@@ -174,6 +174,8 @@ def topics(items):
             k.append("台股行情")
         if re.search(r"央行", t) and re.search(r"升息|降息|半碼", t):
             k.append("央行利率")
+        if re.search(r"黑名單|實體清單|封殺.*企業", t):
+            k.append("出口管制黑名單")
         if re.search(r"油輪|油價|原油|布蘭特", t):
             k.append("油價")
         if len(c) >= 2 and re.search(r"入股|合作|收購|協議|長約|合約|訂單|縮減|削減|自研|共同|攜手", t):
@@ -234,31 +236,81 @@ def merge(items):
     return sorted(out, key=lambda x: -x["ts"])
 
 
-def top5(items):
-    """今天最重要的 5 件事：很多家同時報、有數字、屬於財報／訂單／價格的優先；同類最多 2 則，同一家公司最多 2 則，行情只放 1 則"""
-    W = {"財報・法說": 5, "訂單・擴產": 4, "價格・供需": 4, "政策・管制": 2, "行情・總經": -2, "其他產業": -6}
-    def score(x):
-        t = x["t"]
-        return (min(x.get("c", 1), 10) + W[x["y"]] + (2 if x.get("z") else 0) + (2 if re.search(r"\d", t) else 0)
-                + (2 if re.search(r"台積電|輝達|美光|海力士|三星|鴻海|博通", t) else 0) - (3 if re.search(CLICK, t) else 0) - (3 if re.search(r"傳聞|分析師|預計|認為|稱", t) else 0)
-                - (8 if re.search(r"10-K|10-Q|前瞻|搬出|選舉|基準測試|反擊|股價仍|歸咎|臨近|潛在|除權|除息|有戲|可望", t) else 0))
-    n, who, out = {}, {}, []
-    for x in sorted(items, key=lambda x: (-score(x), -x["ts"])):
-        co = set(re.findall(CO + "|" + BIG, x["t"])[:2])
-        lim = 1 if x["y"] in ("行情・總經", "其他產業") else 2
-        if n.get(x["y"], 0) >= lim or any(who.get(c, 0) >= 2 for c in co) or any(x.get("tp") and x.get("tp") == y.get("tp") for y in out):
+# 對盤勢展望的影響：只看「會不會改變大家對後面的看法」，不看有幾家在報
+LEAD = r"台積電|TSMC|輝達|NVIDIA|美光|海力士|三星|博通|AMD|超微|甲骨文|微軟|Google|Meta|亞馬遜|AWS|蘋果|OpenAI|ASML|英特爾|鴻海|聯發科|廣達|台達電|日月光"
+GIANT = r"台積電|TSMC|輝達|NVIDIA|美光|海力士|博通|甲骨文|微軟|Google|Meta|亞馬遜|AWS|ASML|三星"
+KEYP = r"DRAM|NAND|HBM|記憶體|晶圓代工|先進製程|先進封裝|CoWoS|載板|CCL|銅箔|玻纖|MLCC|光模組|AI ?晶片|GPU|伺服器"
+IMPACT = [
+    ("貨幣政策", 10, lambda t: re.search(r"央行|聯準會|\bFed\b|FOMC|日銀|日本央行", t) and re.search(r"升息|降息|半碼|[1１一]碼|按兵不動|鷹派|鴿派|縮表|利率決議|凍漲", t) or re.search(r"(CPI|PCE|PPI|非農|通膨).{0,12}(高於|低於|升|降|優於|意外)", t)),
+    ("出口管制", 10, lambda t: re.search(r"出口管制|管制.{0,4}(升級|擴大|納|放寬)|黑名單|實體清單|封殺|禁令|禁售|制裁|豁免|暫停出貨|喊卡|關稅", t) and re.search(LEAD + r"|AI|晶片|半導體|台灣|台企|台廠|台積|製程", t)),
+    ("需求展望", 10, lambda t: re.search(LEAD + r"|中國三大|中國科技大廠|雲端|CSP", t) and re.search(r"指引|財測|展望|(台積電|美光|輝達|海力士|三星|博通|甲骨文|微軟|廣達|鴻海).{0,6}示警|降溫|砍單|減量|降價|下修|上修|上調|下調|延期|延後|延誤|售罄|供不應求|供過於求|長約|資本支出|資本開支|供需", t)),
+    ("價格供需", 8, lambda t: re.search(KEYP, t) and re.search(r"漲價|降價|跌價|缺貨|供不應求|供過於求|轉跌|轉漲|翻倍|合約價|均價|拉長|售罄|飆漲", t)),
+    ("龍頭財報", 7, lambda t: re.search(GIANT, t) and re.search(r"財報|財季|業績|營收|獲利|毛利|Q[1-4]", t)),
+    ("重大投資", 6, lambda t: re.search(GIANT, t) and re.search(r"(晶圓廠|新廠|建廠|擴產|擴建|量產|入股|收購|併購)", t) and re.search(r"億|兆|奈米|HBM|量產|座", t)),
+    ("龍頭事件", 6, lambda t: re.search(GIANT + r"|鴻海|鴻佰", t) and re.search(r"暴跌|重挫|腰斬|起訴|傳票|辭|復職|走私|外流|遭竊|內鬼|調查|聽證", t)),
+    ("地緣政治", 6, lambda t: re.search(r"海峽|開戰|停火|遇襲|台海|軍演|川習|習近平|G20", t) and re.search(r"油|台|晶片|貿易|關稅|AI", t)),
+    ("資金面", 6, lambda t: re.search(r"國安基金|斷頭|維持率|信用管制|流動性", t) and not re.search(r"房", t)),
+]
+WEAK = r"除權|除息|派股息|有戲|市[占佔]率|份額|排名|龍頭寶座|徵才|得獎|10-K|10-Q|前瞻|選舉|基準測試|股價仍|歸咎|臨近|潛在|午間|要聞|綜述|名單上|偶像|祕訣|成功|內幕|反擊|搬出|互槓|滅火|重申|房貸|購屋|投資人不敢|信心票|有趣|洞見|看漲|看跌|增持|減持|加碼買|空頭|受訪|盧秀燕|希拉蕊|塔塔|多倫多|兩極|搶人|差距|創始人|料將|登場|Siri|舊聞|獲得極大|取代輝達|大考|聚焦|讚台積|難擋|徵"
+VIEW = r"陸行之|葉育碩|專家|分析師|分析：|機構|富國|大摩|小摩|高盛|花旗|美銀|摩根|美國銀行|里昂|Counterpoint|認為|或將|有望|可望|恐|傳聞|？"
+RECAP = r"盤前|盤後|收盤|開盤|盤中|早盤|收紅|收黑|收漲|收跌|翻紅|連\d漲|漲逾|點\b|ADR"
+
+
+def impact(x):
+    """回傳（分數, 影響面）；0 分以下不會上榜"""
+    t = x["t"]
+    hit = sorted(((w, n) for n, w, f in IMPACT if f(t)), reverse=True)
+    if not hit:
+        return 0, ""
+    s = hit[0][0] + sum(w for w, _ in hit[1:]) * .25
+    s += min(x.get("c", 1), 10) * .5                       # 幾家在報只是小加分
+    s += 2 if re.search(r"台灣|台企|台廠|台積電|鴻海|台股", t) else 0
+    s += 1 if re.search(r"\d", t) else 0
+    s += 2 if re.search(r"降溫|示警|下修|減量|砍單|下調|延期|逆風", t) else 0      # 看法轉弱的訊號不能漏
+    if hit[0][1] == "貨幣政策":                             # 已經發生的決議＞事前猜測；台灣央行多加一點
+        s += 3 if re.search(r"突襲|意外|預防性|宣布|壓軸|終止|拍板", t) else 0
+        s += 2 if re.search(r"央行", t) and not re.search(r"歐|英|日本|日銀|韓|美國|聯準會", t) else 0
+        s -= 5 if re.search(r"料|預期|預測|估|是否|登場|總裁|官員|需再", t) else 0
+    s -= 9 if re.search(WEAK, t) else 0
+    s -= 4 if re.search(VIEW, t) else 0
+    s -= 15 if re.search(RECAP, t) and not re.search(r"示警|指引|升息|降息|管制", t) else 0
+    s -= 5 if re.search(r"走私|內鬼|遭竊|聽證|復職", t) and not re.search(r"管制|黑名單|封殺|暫停|起訴", t) else 0
+    s -= 5 if re.search(r"韓[元圓]", t) and not re.search(r"兆韓", t) else 0      # 韓國小供應商的小訂單
+    return round(s, 1), hit[0][1]
+
+
+EVENT = [r"日銀|日本央行|日本.*升息", r"黑名單|實體清單|封殺", r"晶背供電|出口管制台灣未獲", r"暫停出貨|停發|喊卡|暫停向中國", r"央行.*半碼|半碼.*央行", r"鴻佰|內鬼", r"聽證|作證", r"德州|得州.*(廠|奈米)"]
+
+
+def top5(items, order=None):
+    """今天最重要的 5 件事：對盤勢展望影響最大的。order＝AI 排好的 [(項目, 影響說明)]，沒有就用規則分數。不夠格就少放，不硬湊"""
+    for x in items:
+        for k in ("top", "im", "why"):
+            x.pop(k, None)
+    out = []
+    if order:
+        for x, w in order[:5]:
+            out.append(x); x["top"], x["im"] = len(out), impact(x)[1]
+            if w:
+                x["why"] = w
+        return out
+    n = {}
+    R = sorted(((impact(x), x) for x in items), key=lambda z: (-z[0][0], -z[1]["ts"]))
+    for (s, k), x in R:
+        if s < 6 or n.get(k, 0) >= 2:
             continue
-        if any(len((grams(x["t"]) - STOP) & (grams(y["t"]) - STOP)) >= 3 for y in out):      # 講同一件事的不重複
-            continue
-        n[x["y"]] = n.get(x["y"], 0) + 1
-        for c in co:
-            who[c] = who.get(c, 0) + 1
-        out.append(x); x["top"] = len(out)
+        co = set(re.findall(LEAD, x["t"])); g = grams(x["t"]) - STOP
+        ev = next((e for e in EVENT if re.search(e, x["t"])), None)
+        if any(ev and re.search(ev, y["t"]) or k == y["im"] and co & set(re.findall(LEAD, y["t"])) or len(g & (grams(y["t"]) - STOP)) >= 3 or x.get("tp") and x.get("tp") == y.get("tp") for y in out):
+            continue                                       # 同一件事、同一家公司的同一面向不重複
+        n[k] = n.get(k, 0) + 1
+        out.append(x); x["top"], x["im"] = len(out), k
         if len(out) == 5:
             break
+    return out
 
 
-def run(items, log=True):
+def run(items, log=True, pick=True):
     F = Filter(); keep, cut = [], {}
     for x in items:
         x["t"] = F.norm(x["t"])
@@ -275,7 +327,8 @@ def run(items, log=True):
     for x in out:
         x["z"] = themes(x["t"])
         x["y"] = kind(x["t"] + " " + x.get("tp", ""))
-    top5(out)
+    if pick:
+        top5(out)
     if log:
         print(f"篩選：{len(items)} 則 → 留 {len(keep)} 則 → 合併同一件事後 {len(out)} 則；擋掉 " + "、".join(f"{k} {len(v)}" for k, v in sorted(cut.items(), key=lambda z: -len(z[1]))), flush=True)
     return out, cut
