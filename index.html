@@ -348,11 +348,6 @@ body{background:var(--bg);position:relative}
 .hdx .evn,.fb,.fc a,.fc span,.hdx .hds,.sbx input,.dt .off,.hxc button,.hxc .hxm a{border-radius:2px!important}.hdx .evn,.fb:not(.on),.hdx .hds,.sbx input{background:var(--chip)!important;border-color:var(--chl)!important}
 .go{background:linear-gradient(var(--bt1),var(--bt2))!important;color:var(--btt)!important;border:1px solid var(--btl)!important;border-radius:2px!important;box-shadow:none!important;font-family:var(--serif);letter-spacing:.06em}
 #t3{font-family:var(--serif);font-weight:600;color:var(--gd);letter-spacing:.08em}.hxl::before{background:var(--rim)!important}.hxn{background:var(--ring)!important;border-color:var(--rim)!important;color:var(--gd)!important}
-/* 型態篩選（上鎖） */
-.hdx .pn0{margin:6px 0 2px;font-size:13px;color:var(--mu)}.hdx .evx h4 small a{color:var(--ac)}
-.hdx .ptr{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 14px;padding:5px 0}.hdx .pth b{display:block;font-size:14px}.hdx .pth small{font-size:12px;color:var(--mu)}.hdx .ptm summary{cursor:pointer;font-size:13px;color:var(--ac);padding:2px 4px}.hdx .ptm[open]{flex-basis:100%}.hdx .ptm[open] summary{margin-bottom:5px}
-.hdx #ptf{display:flex;gap:8px;max-width:380px;padding:2px 0 4px}.hdx #ptf input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--tx);background:var(--chip);border:1px solid var(--chl);border-radius:2px;padding:5px 11px}.hdx #ptf button{font:600 14px var(--serif);color:var(--btt);background:linear-gradient(var(--bt1),var(--bt2));border:1px solid var(--btl);border-radius:2px;padding:5px 18px;cursor:pointer}
-@media(max-width:720px){.hdx .ptr{grid-template-columns:1fr}.hdx .pth{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}}
 @media(min-width:1080px){.ban{position:absolute;left:max(28px,calc((100vw - 1400px)/2 + 28px));top:0;width:196px}.ban .f{clip-path:polygon(0 0,100% 0,100% calc(100% - 64px),50% 100%,0 calc(100% - 64px))}.ban .g{inset:0 2px 2.6px;clip-path:polygon(0 0,100% 0,100% calc(100% - 63px),50% 100%,0 calc(100% - 63px))}.ban>div{padding:26px 20px 78px}.ban a{padding:8px 0;font-size:15.5px;letter-spacing:.06em}.ban .sep{margin:12px 0}
 .w{margin-left:max(252px,calc((100vw - 1400px)/2 + 252px));margin-right:24px;max-width:1080px}.top{margin:6px 0 62px}.hall{height:270px;background-position:62% var(--hp)}}
 @media(max-width:1079px){.ban{position:relative;margin:78px 0 22px}.ban .g{inset:1px}.ban>div{padding:14px 12px 10px}.ban .big{display:none}.ban nav{display:grid;grid-template-columns:repeat(4,1fr)}.ban a{padding:8px 0;font-size:14.5px}.ban .sep{margin:8px 0 4px}.hall{height:300px;background-position:66% 0}.ftx{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;margin:18px 0 6px}.ftx button,.ftx summary{font:inherit;font-size:13px;color:var(--tx);background:var(--card);border:1px solid var(--chl);border-radius:2px;padding:3px 11px;cursor:pointer}.ftx details{border:0}}
@@ -720,32 +715,11 @@ Rr+='</div>';
 const tk=a=>(a||[]).map(([k,n,v])=>'<a class="tk" href="chips.html#'+k+'">'+n+'<i class="'+c(v)+'">'+f(v,1)+'</i></a>').join('');
 let F='';
 if(H.rev)F+='<div class="fc"><h4>月營收</h4><span class="rvx">'+H.rev.lbl+' 已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新增 '+H.rev.new+' 家'+(H.rev.nhi.length?'；創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'</span><a class="rvl" href="revenue.html">月營收 →</a></div>';
-const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2',重訊:'--rs2'};let E=!DGL.length||H.d===DGL[0]?'<div class="evx" id="ptx"></div>':'';
+const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2',重訊:'--rs2'};let E='';
 let NW='';if(H.news&&H.news.items&&H.news.items.length){NW='<div class="evx nwx"><h4>今日新聞標題<small>與今日事件相關的排最前・來源 '+H.news.src+'</small></h4><div class="nwl">'+H.news.items.map(x=>'<a class="nwr" href="'+x.u+'" target="_blank" rel="noopener"><span class="nwt">'+x.tm+'</span><span class="nwh">'+(x.k?'<span class="ekb" style="--c:var('+(EK[x.k]||'--mu')+');margin-right:6px">'+x.k+'</span>':'')+x.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span><span class="nws">'+x.s+'</span></a>').join('')+'</div></div>'}
 let h='<div class="hero">'+L+Rr+E+NW+F+'</div>';el.className='hdx';
-el.innerHTML=h;el.hidden=false;hdSel(H.d);ptShow()}
-/* 型態篩選：名單在 pattern-secret.js（加密），用和型態篩選頁同一組密碼解開；條件也和那一頁相同 */
-let PTS=null;
-const ptJs=u=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=u+'?v='+Date.now();s.onload=ok;s.onerror=no;document.head.appendChild(s)});
-async function ptOpen(pw){if(typeof PSEC==='undefined')await ptJs('pattern-secret.js');const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b(PSEC.s),iterations:PSEC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-let S;try{S=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b(PSEC.i)},key,b(PSEC.c))))}catch(e){return false}
-if(typeof T100==='undefined')await ptJs('top100-data.js');if(typeof FUND==='undefined')await ptJs('funding-data.js').catch(()=>{});
-const A=T100.rows.map(r=>Object.assign({},r,S.rx[r.c]||{})),ok=r=>r.z>=30&&r.mg!=null&&r.mg<=9&&r.z>r.m20&&r.z>r.m60&&r.z>r.m120&&(r.m240==null||r.z>r.m240)&&r.s20>0&&r.r120!=null&&r.r120>=-15&&r.r120<=25&&r.r60!=null&&r.r60<=20&&r.dd!=null&&r.dd>=-40;
-const xz=r=>r.mg<=5&&r.rg!=null&&r.rg<=25&&r.dd!=null&&r.dd>=-8,bv=(a,b)=>b.val-a.val,M=A.filter(ok).concat(S.ext||[]).sort(bv);
-const P=A.filter(r=>r.r240!=null&&r.r60!=null),q=P.map(r=>r.r240).sort((a,b)=>a-b),n=q.length,md=n?(n%2?q[(n-1)/2]:(q[n/2-1]+q[n/2])/2):0;
-PTS={d:T100.d,x:M.filter(xz),m:M.filter(r=>!xz(r)),l:P.filter(r=>r.r240<=md&&r.r5>0&&r.r20>0&&r.r60>0&&r.r60<=30&&r.dd!=null&&r.dd<=-10).sort((a,b)=>b.r60-a.r60)};return true}
-function ptDraw(){const el=document.getElementById('ptx');if(!el)return;const hd='<h4>型態篩選<small>'+(PTS?PTS.d.slice(5).replace('-','/')+' 收盤　<a href="pattern.html">看完整條件</a>　<a href="pattern.html#log">看篩選紀錄</a>':'🔒 需要密碼')+'</small></h4>';
-if(!PTS){el.innerHTML=hd+'<form id="ptf"><input type="password" aria-label="型態篩選密碼" placeholder="輸入密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><p class="pn0" id="ptm" role="status"></p>';return}
-const F=typeof FUND==='undefined'?null:FUND,fa=F&&F.a?new Set(String(F.a).split(',')):null,tg={r:'🔴',y:'🟡',p:'🔵',w:'⚪'},tl={r:'籌資風險高',y:'籌資要留意',p:'近半年有籌資公告',w:'財報資料不足'},us={};
-const tag=c=>{if(!F)return'';const f=F.f[c],k=f?(f.l||(f.p?'p':'')):(fa&&fa.has(c)?'':'w');if(k)us[k]=1;return tg[k]||''};
-const st=a=>a.map(r=>'<a class="evn" href="chips.html#'+r.c+'">'+r.n+'<i class="'+(r.chg>0?'u':r.chg<0?'d':'')+'">'+(r.chg>0?'+':r.chg<0?'−':'')+Math.abs(r.chg).toFixed(1)+'%</i>'+tag(r.c)+'</a>').join('');
-const pr=(n,d,a,k)=>a.length?'<div class="ptr"><div class="pth"><b>'+n+'</b><small>'+d+'・'+a.length+' 檔</small></div><div class="evc">'+st(a.slice(0,k))+(a.length>k?'<details class="ptm"><summary>其餘 '+(a.length-k)+' 檔</summary><div class="evc">'+st(a.slice(k))+'</div></details>':'')+'</div></div>':'';
-const b=pr('盤整後站上均線','均線差距 5% 內、接近一年高',PTS.x,12)+pr('均線糾結後站上','均線差距 9% 內，依成交值排',PTS.m,8)+pr('低基期轉強','成交值前 100 名內',PTS.l,8);
-el.innerHTML=hd+(b||'<p class="pn0">這天沒有符合條件的股票</p>')+(Object.keys(us).length?'<p class="pn0">'+Object.keys(us).map(k=>tg[k]+' '+tl[k]).join('　')+'</p>':'')+(F&&!F.cf?'<p class="pn0">籌資標籤目前缺現金流資料，沒有標籤不代表沒有風險。</p>':'')}
-async function ptShow(){ptDraw();if(PTS)return;let pw=null;try{pw=localStorage.getItem('pat-pw')}catch(e){}if(pw)try{if(await ptOpen(pw))ptDraw()}catch(e){}}
-document.addEventListener('submit',async e=>{if(e.target.id!=='ptf')return;e.preventDefault();const v=e.target.querySelector('input').value,m=document.getElementById('ptm');if(!v)return;m.textContent='解鎖中…';
-try{if(await ptOpen(v)){try{localStorage.setItem('pat-pw',v)}catch(x){}ptDraw()}else m.textContent='密碼不對，請再試一次。'}catch(x){m.textContent='資料讀取失敗，請重新整理再試。'}});
+el.innerHTML=h;el.hidden=false;hdSel(H.d)}
+
 window.DGS=new Set();
 function hdSel(cur){const dt=document.querySelector('#hd .dt');if(!dt||!DGL.length)return;const sel=document.createElement('select');sel.className='hds';sel.innerHTML=DGL.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+d.slice(5).replace('-','/')+(d===DGL[0]?'（最新）':'')+'</option>').join('');sel.onchange=()=>loadHD(sel.value,true);dt.appendChild(sel)}
 async function loadHD(d,scroll){try{const H=d===(window.HD&&HD.d)?HD:await (await fetch('digest/'+d+'.json',{cache:'no-store'})).json();renderHD(H);if(scroll)document.getElementById('hd').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
