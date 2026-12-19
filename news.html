@@ -30,7 +30,7 @@ select{flex:0 0 auto;max-width:45%}select,input{min-width:0;font:inherit;font-si
 .cl button.on{background:var(--ac);border-color:var(--ac);color:#fff}.cl button.on small{color:#fff}
 @media(max-width:640px){.cl>div{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.cl>div::-webkit-scrollbar{display:none}}
 /* sections */
-.sw h2{counter-increment:sec;font-size:19px;margin:30px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--ln);display:flex;align-items:baseline;gap:8px;scroll-margin-top:70px}
+.sw h2{counter-increment:sec;font-size:19px;margin:30px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--ln);display:flex;align-items:baseline;gap:8px;scroll-margin-top:100px}
 .sw h2::before{content:counter(sec);flex:0 0 auto;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:14px;font-weight:800;background:linear-gradient(135deg,#4a5cf0,#0b7fa8);align-self:center}
 .sw h2 small{margin-left:auto;font-size:13px;font-weight:400;color:var(--mu);text-align:right}
 /* cards */
@@ -42,6 +42,16 @@ select{flex:0 0 auto;max-width:45%}select,input{min-width:0;font:inherit;font-si
 .meta{font-size:12.5px;color:var(--mu);margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
 .c-a{--cc:#3b5bfd}.c-b{--cc:#d97706}.c-c{--cc:#dc2626}.c-d{--cc:#7c3aed}.c-e{--cc:#0e9fc4}.c-f{--cc:#07875f}.c-g{--cc:#db2777}.c-h{--cc:#64748b}
 [data-theme=dark] .c-a{--cc:#8fa0ff}[data-theme=dark] .c-b{--cc:#fbbf4a}[data-theme=dark] .c-c{--cc:#ff8a8a}[data-theme=dark] .c-d{--cc:#b794f6}[data-theme=dark] .c-e{--cc:#5fdcf5}[data-theme=dark] .c-f{--cc:#3ddc9f}[data-theme=dark] .c-g{--cc:#f9a8d4}[data-theme=dark] .c-h{--cc:#94a3b8}
+/* 今天最重要的 5 件事、公司公告 */
+.top{background:var(--pn);border:1px solid var(--ln);border-radius:18px;box-shadow:var(--glow);padding:4px 16px}
+.top>div{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}.top>div:first-child{border-top:0}
+.top .no{flex:0 0 auto;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--ac);color:#fff;font-weight:800;font-size:15px}
+.top .bd{min-width:0;flex:1}.top .bd>a{color:inherit;text-decoration:none;font-size:17px;font-weight:700;line-height:1.5}
+.tg{font-weight:700;color:var(--cc,var(--mu))}
+.dx{white-space:pre-wrap;font-size:14px;line-height:1.65;padding:6px 0;border-top:1px solid var(--ln);color:var(--tx)}
+.mo{background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--cc);border-radius:14px;margin:8px 0;padding:10px 14px;box-shadow:var(--glow)}
+.mo summary{cursor:pointer;list-style:none;font-weight:700;line-height:1.55}.mo summary::-webkit-details-marker{display:none}
+.mo summary .meta{font-weight:400}.mo[open] summary{margin-bottom:8px}
 /* 同一件事的其他報導 */
 .it>a{display:block;text-decoration:none;color:inherit}
 .gp{margin-top:6px;font-size:13.5px}.gp summary{cursor:pointer;color:var(--sd);font-size:13px;padding:3px 0}
@@ -59,7 +69,7 @@ select{flex:0 0 auto;max-width:45%}select,input{min-width:0;font:inherit;font-si
 <div class="bar"><select id="dd" aria-label="日期"></select><input id="q" type="search" placeholder="搜尋標題，例如 CPO、漲價、輝達"></div>
 <div id="ch"></div>
 <div id="out"></div>
-<div class="sf">標題來自富途公開新聞搜尋，以及 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS，自動篩選跟台股有關的內容並合併同一件事，未經查證；點標題開原文。<br>觀訊閣・克拉拉 記｜不構成投資建議</div>
+<div class="sf">標題來自富途公開新聞搜尋，以及 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS，自動篩選跟台股有關的內容並合併同一件事，未經查證；「最重要 5 件事」依報導則數與新聞類型自動挑；公司公告來自證交所、櫃買中心開放資料；點標題開原文。<br>觀訊閣・克拉拉 記｜不構成投資建議</div>
 </div>
 <script>
 const R=document.documentElement,btn=document.getElementById('th');
@@ -85,16 +95,23 @@ async function unlock(pw){if(!D||!D.fx)return false;try{FX=await dec(D.fx,pw);tr
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=$('pw').value,m=$('lm');if(!v)return;m.textContent='解鎖中…';if(await unlock(v))draw();else m.textContent='密碼不對，請再試一次。'});
 const hm=t=>{const d=new Date((t+8*3600)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
 function mk(t,s){let h=esc(t);(s||[]).slice().sort((a,b)=>b.length-a.length).forEach(w=>{h=h.split(esc(w)).join('<mark>'+esc(w)+'</mark>')});return h}
-function row(x){const m=x.m||[];return '<div class="it c-'+kd(x)[2]+'"><a href="'+esc(x.u)+'" target="_blank" rel="noopener"><div class="tt">'+mk(x.t,x.s)+'</div>'+(x.o?'<div class="og">'+esc(x.o)+'</div>':'')+'<div class="meta"><span>'+hm(x.ts)+'</span><span>'+esc(x.src||'富途')+'</span></div></a>'+(m.length?'<details class="gp"><summary>同一件事還有 '+(x.c-1)+' 則報導</summary>'+m.map(z=>'<a href="'+esc(z.u)+'" target="_blank" rel="noopener">'+esc(z.t)+'<small>'+esc(z.src)+'</small></a>').join('')+'</details>':'')+'</div>'}
+function row(x){if(x.dx!=null)return mrow(x);const m=x.m||[];return '<div class="it c-'+kd(x)[2]+'"><a href="'+esc(x.u)+'" target="_blank" rel="noopener"><div class="tt">'+mk(x.t,x.s)+'</div>'+(x.o?'<div class="og">'+esc(x.o)+'</div>':'')+'<div class="meta"><span>'+hm(x.ts)+'</span><span>'+esc(x.src||'富途')+'</span></div></a>'+(m.length?'<details class="gp"><summary>同一件事還有 '+(x.c-1)+' 則報導</summary>'+m.map(z=>'<a href="'+esc(z.u)+'" target="_blank" rel="noopener">'+esc(z.t)+'<small>'+esc(z.src)+'</small></a>').join('')+'</details>':'')+'</div>'}
+/* 公司公告：點開看公告內容 */
+const MC={'獲利':'c','投資・擴產':'a','法說會':'d','併購':'g','重大事件':'b','籌資':'b','庫藏股・減資':'f','澄清':'h'};
+function mrow(x){const m=x.m||[];return '<details class="mo c-'+(MC[x.y]||'h')+'"><summary>'+esc(x.t)+'<div class="meta"><span class="tg">'+esc(x.y)+(x.dd?'・'+esc(x.dd)+' 召開':'')+'</span><span>'+hm(x.ts)+'</span><span>'+esc(x.src)+'</span>'+(m.length?'<span>另有 '+m.length+' 則同類</span>':'')+'</div></summary><div class="dx">'+(esc(x.dx)||'（公告沒有附說明）')+'</div>'+m.map(z=>'<div class="dx"><b>'+esc(z.t)+'</b>\n'+esc(z.dx)+'</div>').join('')+'</details>'}
+function trow(x,i){return '<div><span class="no">'+(i+1)+'</span><div class="bd"><a href="'+esc(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><div class="meta c-'+kd(x)[2]+'"><span class="tg">'+esc(kd(x)[0])+'</span><span>'+hm(x.ts)+'</span>'+(x.c?'<span>'+x.c+' 則報導</span>':'<span>'+esc(x.src||'富途')+'</span>')+'</div></div></div>'}
 function list(arr,lim){if(!arr.length)return '';return arr.slice(0,lim).map(row).join('')+(arr.length>lim?'<div hidden>'+arr.slice(lim).map(row).join('')+'</div><button class="more" onclick="this.previousElementSibling.hidden=false;this.remove()">再看 '+(arr.length-lim)+' 則 ▾</button>':'')}
 function sec(id,title,sub,body){return body?'<h2 id="'+id+'">'+title+'<small>'+sub+'</small></h2>'+body:''}
 function draw(){if(!D)return;const q=$('q').value.trim().toLowerCase();
  const hit=x=>!q||x.t.toLowerCase().includes(q)||(x.o||'').toLowerCase().includes(q)||(x.k||[]).some(k=>k.toLowerCase().includes(q))||(x.m||[]).some(z=>z.t.toLowerCase().includes(q));
  const A=D.items.filter(hit).filter(x=>G==='全部'||inG(x,G)),F=(FX||[]).filter(hit);
- let h='';
- if(D.fx){if(FX)h+=sec('sF','⭐ 重點追蹤','共 '+F.length+' 則',list(F,20)||'<div class="empty">沒有符合的新聞</div>');
+ let h='';const plain=!q&&G==='全部',T=plain?A.filter(x=>x.top).sort((a,b)=>a.top-b.top):[];
+ if(T.length)h+='<h2 id="sT">⭐ 今天最重要 '+T.length+' 件事<small>自動挑選</small></h2><div class="top">'+T.map(trow).join('')+'</div>';
+ const MO=(D.mo||[]).filter(x=>G==='全部'&&(!q||(x.t+x.dx+x.y).toLowerCase().includes(q)));
+ if(MO.length)h+=sec('sA','📢 公司公告',MO.length+' 則・點開看內容',list(MO,q?30:6));
+ if(D.fx){if(FX)h+=sec('sF','🔑 重點追蹤','共 '+F.length+' 則',list(F,20)||'<div class="empty">沒有符合的新聞</div>');
   else h+='<h2 id="sF">🔒 重點追蹤<small>'+(D.fn||'')+' 則，輸入密碼查看</small></h2><div class="lock">和型態篩選同一組密碼<form id="lf"><input id="pw" type="password" placeholder="密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><div id="lm" style="font-size:13px;color:var(--mu)"></div></div>'}
- KD.forEach((k,i)=>{const L=A.filter(x=>kd(x)===k).sort((a,b)=>(b.c||1)-(a.c||1)||b.sc-a.sc||b.ts-a.ts);h+=sec('s'+i,k[1]+' '+k[0],L.length+' 則',list(L,q||G!=='全部'?30:i===5?4:8))});
+ KD.forEach((k,i)=>{const L=A.filter(x=>kd(x)===k&&!(plain&&x.top)).sort((a,b)=>(b.c||1)-(a.c||1)||b.sc-a.sc||b.ts-a.ts);h+=sec('s'+i,k[1]+' '+k[0],L.length+' 則',list(L,plain?(i===5?2:3):30))});
  $('out').innerHTML=h||'<div class="empty">沒有符合的新聞</div>'}
 /* 篩選：一排題材（對應台股族群）、一排人物；再點一次取消 */
 const inG=(x,g)=>VO.includes(g)?(x.p||[]).includes(g):(x.z||[]).includes(g);
