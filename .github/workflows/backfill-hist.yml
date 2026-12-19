@@ -1,0 +1,45 @@
+name: 補 2020 年以前收盤價（空頭回測用，手動跑）
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "最早年份"
+        default: "2018"
+      end:
+        description: "最晚年份"
+        default: "2020"
+permissions:
+  contents: write
+concurrency:
+  group: backfill-hist
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 取回上次抓到一半的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/hist
+          key: hist-prices-${{ github.run_id }}
+          restore-keys: hist-prices-
+      - name: 抓資料（每抓完一年就存檔）
+        env:
+          HIST_START: ${{ inputs.start }}
+          HIST_END: ${{ inputs.end }}
+          HIST_PUSH: "1"
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          python -u scripts/backfill_hist.py
+      - name: 存下抓到一半的資料（失敗也存，下次接續）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/hist
+          key: hist-prices-${{ github.run_id }}
