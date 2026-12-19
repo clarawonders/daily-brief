@@ -416,6 +416,11 @@ def live_t1():
     s = open("live-meta.js", encoding="utf-8").read()
     L = json.loads(s[s.index("{"):s.rindex("}") + 1])
     L["t1"] = out
+    cnt = {}                                            # 近 20 個交易日各股上榜天數：戰情室「今天新進榜」用來排除常客
+    for x in json.load(open(HIST, encoding="utf-8"))["days"][-20:]:
+        for c in x["top"]:
+            cnt[c] = cnt.get(c, 0) + 1
+    L["tc"] = cnt
     open("live-meta.js", "w", encoding="utf-8").write("window.LM=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("成交值前 100 vs 大盤：", len(out), "天，最新", out[-1] if out else None)
 
