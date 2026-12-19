@@ -236,6 +236,7 @@ async function load(){let list=[];try{list=await (await fetch('brief/index.json'
 const q=new URLSearchParams(location.search).get('d'),d=q||(list[0]&&list[0].d);
 if(!d){$('app').innerHTML='<div class="empty">目前還沒有 AI 速覽</div>';return}
 let B;try{B=await (await fetch('brief/'+d+'.json',{cache:'no-store'})).json()}catch(e){$('app').innerHTML='<div class="empty">找不到 '+esc(d)+' 的速覽</div>';return}
+if(B.v>=2){location.replace('brief2.html?d='+d+location.hash);return}
 const ds=d.replace(/-/g,'／')+'（'+WD[new Date(d+'T12:00:00+08:00').getUTCDay()]+'）';
 document.title='盤前速覽 '+d.replace(/-/g,'/')+'（AI）';
 const ev=B.ev||[],T=B.tiles||{},id=i=>'E'+String(i+1).padStart(2,'0');
