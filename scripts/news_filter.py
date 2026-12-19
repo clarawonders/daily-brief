@@ -236,12 +236,12 @@ def merge(items):
 
 def top5(items):
     """今天最重要的 5 件事：很多家同時報、有數字、屬於財報／訂單／價格的優先；同類最多 2 則，同一家公司最多 2 則，行情只放 1 則"""
-    W = {"財報・法說": 5, "訂單・擴產": 4, "價格・供需": 4, "政策・管制": 2, "行情・總經": 2, "其他產業": -6}
+    W = {"財報・法說": 5, "訂單・擴產": 4, "價格・供需": 4, "政策・管制": 2, "行情・總經": -2, "其他產業": -6}
     def score(x):
         t = x["t"]
         return (min(x.get("c", 1), 10) + W[x["y"]] + (2 if x.get("z") else 0) + (2 if re.search(r"\d", t) else 0)
                 + (2 if re.search(r"台積電|輝達|美光|海力士|三星|鴻海|博通", t) else 0) - (3 if re.search(CLICK, t) else 0) - (3 if re.search(r"傳聞|分析師|預計|認為|稱", t) else 0)
-                - (8 if re.search(r"10-K|10-Q|前瞻|搬出|選舉|基準測試|反擊|股價仍|歸咎|臨近|潛在", t) else 0))
+                - (8 if re.search(r"10-K|10-Q|前瞻|搬出|選舉|基準測試|反擊|股價仍|歸咎|臨近|潛在|除權|除息|有戲|可望", t) else 0))
     n, who, out = {}, {}, []
     for x in sorted(items, key=lambda x: (-score(x), -x["ts"])):
         co = set(re.findall(CO + "|" + BIG, x["t"])[:2])
