@@ -368,11 +368,11 @@ body{background:var(--bg);position:relative}
 .more{display:block;margin:16px auto 18px;background:none;border:1px solid var(--rim);border-radius:2px;color:var(--ac);font:600 14px var(--serif);padding:6px 22px;cursor:pointer}#ar[hidden]{display:none!important}
 @media(max-width:700px){.map{height:140px}.map button{width:44px;font-size:12.5px}.map .on{font-size:15px!important}}
 :root:not([data-theme=dark]) .hall{-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}:root:not([data-theme=dark]) .hall::after{display:none}
-/* 右欄：美股＋族群觀點；加權走勢＋漲跌家數＋法人＋均線＋強弱族群 */
+/* 右欄：美股；加權走勢＋漲跌家數＋法人＋均線＋強弱族群 */
 .hrp{gap:20px!important;align-content:start}.hrp h4{margin:0 0 9px!important;display:flex;align-items:baseline;gap:8px}.hrp h4 small{font:400 12.5px "Noto Sans TC",sans-serif;letter-spacing:0;color:var(--mu);margin-left:auto}
-@media(max-width:1079px){.t3 .xt{display:none!important}}.hrp .u{color:var(--up)}.hrp .d{color:var(--dn)}
-.ust{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.ust div{border-radius:3px;padding:7px 10px 8px;background:color-mix(in srgb,var(--c) var(--m),var(--card));border:1px solid color-mix(in srgb,var(--c) 26%,var(--row))}.ust span{display:block;font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ust b{font:700 17px/1.3 var(--mono);color:var(--c)}
-.grs{display:grid}.grs>div{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--row)}.grs>div:first-child{border-top:0;padding-top:2px}.grs em{font:600 12px "Noto Sans TC",sans-serif;text-align:center;border-radius:3px;padding:2px 0;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}.grs b{font-size:14.5px}.grs .p{font:700 14px var(--mono)}.grs small{grid-column:2/-1;font-size:12.5px;color:var(--mu);line-height:1.6}.grs small i{font-style:normal;margin-left:2px}
+.hrp .u{color:var(--up)}.hrp .d{color:var(--dn)}
+.usi{display:grid;grid-template-columns:1fr 1fr;margin:2px 0 8px}.usi div+div{border-left:1px solid var(--row);padding-left:22px}.usi span{display:block;font-size:13.5px;color:var(--mu)}.usi b{display:block;font:600 33px/1.25 var(--serif);letter-spacing:.01em}.usl>div{display:flex;align-items:baseline;justify-content:space-between;padding:10px 0;border-top:1px solid var(--row);font-size:15px}.usl b{font:700 16px var(--mono)}
+@media(min-width:721px){#hero .hrp{align-content:stretch}#hero .hrp>div{display:flex;flex-direction:column}#hero .usl{flex:1;display:flex;flex-direction:column}#hero .usl>div{flex:1;align-items:center}}@media(max-width:720px){.usi b{font-size:28px}.usl>div{padding:8px 0}}
 .ixh{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}.ixh b{font:700 23px/1.2 var(--mono);color:var(--tx)}.ixh span{font:700 15px var(--mono)}.ixh small{margin-left:auto;font-size:12.5px;color:var(--mu)}.ixc{display:block;width:100%;height:78px;overflow:visible}
 .udb{display:flex;height:9px;gap:2px;margin-top:10px}.udb i{border-radius:2px}.udl{display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px}
 .rgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rgs>div{display:flex;align-items:center;gap:11px}.rgs svg{width:54px;height:54px;flex:none}.rgs b{display:block;font:700 18px/1.2 var(--mono)}.rgs span{font-size:12.5px;color:var(--mu)}
@@ -735,7 +735,7 @@ const A=T100.rows.map(r=>Object.assign({},r,S.rx[r.c]||{})),ok=r=>r.z>=30&&r.mg!
 const xz=r=>r.mg<=5&&r.rg!=null&&r.rg<=25&&r.dd!=null&&r.dd>=-8,bv=(a,b)=>b.val-a.val,M=A.filter(ok).concat(S.ext||[]).sort(bv);
 const P=A.filter(r=>r.r240!=null&&r.r60!=null),q=P.map(r=>r.r240).sort((a,b)=>a-b),n=q.length,md=n?(n%2?q[(n-1)/2]:(q[n/2-1]+q[n/2])/2):0;
 PTS={d:T100.d,x:M.filter(xz),m:M.filter(r=>!xz(r)),l:P.filter(r=>r.r240<=md&&r.r5>0&&r.r20>0&&r.r60>0&&r.r60<=30&&r.dd!=null&&r.dd<=-10).sort((a,b)=>b.r60-a.r60)};return true}
-function ptDraw(){const el=document.getElementById('ptx');if(!el)return;const hd='<h4>型態篩選<small>'+(PTS?PTS.d.slice(5).replace('-','/')+' 收盤　<a href="pattern.html">看完整條件</a>':'🔒 需要密碼')+'</small></h4>';
+function ptDraw(){const el=document.getElementById('ptx');if(!el)return;const hd='<h4>型態篩選<small>'+(PTS?PTS.d.slice(5).replace('-','/')+' 收盤　<a href="pattern.html">看完整條件</a>　<a href="pattern.html#log">看篩選紀錄</a>':'🔒 需要密碼')+'</small></h4>';
 if(!PTS){el.innerHTML=hd+'<form id="ptf"><input type="password" aria-label="型態篩選密碼" placeholder="輸入密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><p class="pn0" id="ptm" role="status"></p>';return}
 const F=typeof FUND==='undefined'?null:FUND,fa=F&&F.a?new Set(String(F.a).split(',')):null,tg={r:'🔴',y:'🟡',p:'🔵',w:'⚪'},tl={r:'籌資風險高',y:'籌資要留意',p:'近半年有籌資公告',w:'財報資料不足'},us={};
 const tag=c=>{if(!F)return'';const f=F.f[c],k=f?(f.l||(f.p?'p':'')):(fa&&fa.has(c)?'':'w');if(k)us[k]=1;return tg[k]||''};
@@ -762,13 +762,12 @@ ar.before(m,t,mo);ar.hidden=true;mo.textContent='看全部日期';mo.onclick=()=
 const B=A.map((x,i)=>{const b=document.createElement('button'),s=document.createElement('span');b.type='button';b.style.left=P[i][0]+'%';b.style.top=P[i][1]+'%';s.textContent=x.d.slice(5).replace('-','/');b.appendChild(s);b.onclick=()=>go(i);m.appendChild(b);return b});
 function go(i){const x=A[i];B.forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)});t.innerHTML='';const p=document.createElement('p');p.textContent=(x.w||'')+'　'+(x.title||'');t.appendChild(p);(x.events||[]).slice(0,3).forEach(e=>{const a=document.createElement('a');a.href=x.url||'#';a.textContent=e.t;t.appendChild(a)})}go(n-2)})();</script><script>(function(){
 const E=s=>String(s==null?'':s).replace(/[<>&"]/g,q=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[q])),pc=(v,n=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n)+'%',c=v=>v>0?'u':v<0?'d':'',col=v=>v>0?'var(--up)':v<0?'var(--dn)':'var(--mu)',get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-/* 最新一天：隔夜美股＋族群觀點對照前一天實際漲跌 */
+/* 最新一天：隔夜美股 */
 const D=DAYS.concat(window.AIDAYS||[]).map(x=>x.d).sort().pop(),hero=document.getElementById('hero');
-if(hero&&D)get('brief/'+D+'.json').then(B=>{if(!B||!(B.us||[]).length||!(B.gr||[]).length)return;
-const N={'費城半導體':'費半','那斯達克':'那斯達克'};
-let s='<div><h4>隔夜美股</h4><div class="ust">'+B.us.slice(0,6).map(x=>'<div style="--c:'+col(x[1])+';--m:'+Math.min(26,4+Math.abs(x[1])*2.4).toFixed(0)+'%"><span>'+E(N[x[0]]||x[0])+'</span><b>'+pc(x[1],2)+'</b></div>').join('')+'</div></div>';
-s+='<div><h4>族群觀點'+(B.gr.some(g=>g.p!=null)?'<small>右邊是台股 '+E((B.gd||'').slice(5).replace('-','/'))+' 漲跌</small>':'')+'</h4><div class="grs">'+B.gr.slice(0,5).map(g=>{const v=/多/.test(g.d)?1:/空/.test(g.d)?-1:0;return '<div style="--c:'+col(v)+'"><em>'+(v>0?'偏多':v<0?'偏空':'分歧')+'</em><b>'+E(g.n)+'</b>'+(g.p!=null?'<span class="p '+c(g.p)+'">'+pc(g.p)+'</span>':'<span></span>')+'<small>'+((g.ss||[]).length?g.ss.slice(0,3).map(x=>E(x[0])+'<i class="'+c(x[1])+'">'+pc(x[1])+'</i>').join('　'):E(g.w||g.s||''))+'</small></div>'}).join('')+'</div></div>';
-const put=()=>{const a=hero.querySelector('.hr');if(a&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s;const l=hero.querySelector('.t3');if(l&&l.children.length===3)(B.ev||[]).slice(3,6).forEach((x,i)=>{const m=document.createElement('li');m.className='xt';m.innerHTML='<span class="n">'+(i+4)+'</span><span>'+E(x.t)+'</span>';l.appendChild(m)})}};put();new MutationObserver(put).observe(hero,{childList:true,subtree:true})});
+if(hero&&D)get('brief/'+D+'.json').then(B=>{if(!B||!(B.us||[]).length)return;
+const N={'費城半導體':'費半'},U=B.us.map(x=>[N[x[0]]||x[0],x[1]]),I=['費半','那斯達克'].map(k=>U.find(x=>x[0]===k)).filter(Boolean),O=U.filter(x=>!/^(費半|那斯達克|道瓊|標普 ?500)$/.test(x[0]));let L=O.slice(0,4);if(L.length<4)L=L.concat(U.filter(x=>!I.includes(x)&&!L.includes(x)).slice(0,4-L.length));
+let s='<div><h4>隔夜美股</h4><div class="usi">'+I.map(x=>'<div><span>'+E(x[0])+'</span><b class="'+c(x[1])+'">'+pc(x[1],2)+'</b></div>').join('')+'</div><div class="usl">'+L.map(x=>'<div><span>'+E(x[0])+'</span><b class="'+c(x[1])+'">'+pc(x[1],2)+'</b></div>').join('')+'</div></div>';
+const put=()=>{const a=hero.querySelector('.hr');if(a&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s;}};put();new MutationObserver(put).observe(hero,{childList:true,subtree:true})});
 /* 盤後：加權走勢、漲跌家數、法人、均線、強弱族群 */
 let IX=null;
 function ix(H){const k=Object.keys(IX.t).filter(d=>d<=H.d).sort().slice(-60);if(k.length<20||k[k.length-1]!==H.d)return'';const v=k.map(d=>IX.t[d]),n=v.length,lo=Math.min(...v),hi=Math.max(...v),X=i=>i/(n-1)*300,Y=q=>70-(q-lo)/(hi-lo||1)*62,p=v.map((q,i)=>X(i).toFixed(1)+' '+Y(q).toFixed(1)).join('L'),g=(v[n-1]/v[n-2]-1)*100,cc=col(g);

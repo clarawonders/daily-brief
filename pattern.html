@@ -40,7 +40,8 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 .wrap td:first-child,.wrap th:first-child{position:sticky;left:0;background:var(--pn);z-index:1}.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.bc{border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:var(--alt)}.bc small{color:var(--mu);font-size:12px}@media(max-width:820px){.bgrid{grid-template-columns:1fr}}.gm{font-size:12.5px;color:var(--mu);line-height:1.9;padding:2px 4px 6px 4px}.lgd{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:6px}.lgd i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 @media(max-width:820px){.zt{font-size:12px}}
 .sn{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 2px}.sn span{color:var(--mu);font-size:12.5px;margin-right:2px}.sn a{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:999px;padding:5px 14px;font-size:13.5px;text-decoration:none}.sn a.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700;pointer-events:none}
-.hd{margin:2px 0 10px}.hd summary{color:var(--ac);font-size:12.5px;cursor:pointer}.hd p{margin:6px 0 0;color:var(--mu);font-size:12.5px;line-height:1.7}.lock{text-align:center}.lock input{width:62%;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);font:inherit}.lock .btn{margin-left:8px}</style>
+.hd{margin:2px 0 10px}.hd summary{color:var(--ac);font-size:12.5px;cursor:pointer}.hd p{margin:6px 0 0;color:var(--mu);font-size:12.5px;line-height:1.7}.lock{text-align:center}.lock input{width:62%;padding:8px 14px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);font:inherit}.lock .btn{margin-left:8px}.lgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}.lgs>div{border:1px solid var(--ln);border-radius:12px;background:var(--alt);padding:10px 14px}.lgs h3{margin:0 0 6px;font-size:15px}.lgs dl{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:0;font-size:13.5px}.lgs dt{color:var(--mu)}.lgs dd{margin:0;font-weight:700;text-align:right}.lgs p{margin:6px 0 0;font-size:12.5px;color:var(--mu)}
+.lgt td:nth-child(2),.lgt th:nth-child(2){text-align:left}.lgt small{color:var(--mu)}.lgt .on{color:var(--ac);font-weight:700}.lgt .mt{display:none}@media(max-width:820px){.lgs{grid-template-columns:1fr}.lgt .mt{display:block;white-space:nowrap}.lgt th:nth-child(2),.lgt td:nth-child(2),.lgt th:nth-child(4),.lgt td:nth-child(4),.lgt th:nth-child(6),.lgt td:nth-child(6){display:none}.lgt td,.lgt th{padding-left:5px;padding-right:5px}}</style>
 </head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
@@ -59,6 +60,7 @@ footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 <script src="funding-data.js"></script>
 <script src="top100-data.js"></script>
 <script src="pattern-secret.js"></script>
+<script src="pattern-log.js"></script>
 <script>
 (function(){
 const R=document.documentElement;try{const t=localStorage.getItem('brief-theme-v2');if(t)R.dataset.t=t}catch(e){}
@@ -66,11 +68,11 @@ const B=document.getElementById('body'),th=document.getElementById('th');
 function lab(){th.textContent=R.dataset.t==='dark'?'淺色':'深色'}lab();
 th.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
 const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function dec(pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
-const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(PSEC.s),iterations:PSEC.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
-return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(PSEC.i)},key,b2u(PSEC.c))))}
+async function dec(pw,X=PSEC){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(X.s),iterations:X.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(X.i)},key,b2u(X.c))))}
 function start(){const s=document.createElement('script');s.text=document.getElementById('main').textContent;document.body.appendChild(s)}
-async function unlock(pw){try{const S=await dec(pw);T100.ext=S.ext||[];T100.rows.forEach(r=>Object.assign(r,S.rx[r.c]||{}));T100.unlocked=true;try{localStorage.setItem('pat-pw',pw)}catch(e){}start();return true}catch(e){return false}}
+async function unlock(pw){try{const S=await dec(pw);T100.ext=S.ext||[];T100.rows.forEach(r=>Object.assign(r,S.rx[r.c]||{}));T100.unlocked=true;if(typeof PLOG!=='undefined')try{T100.log=await dec(pw,PLOG)}catch(e){}try{localStorage.setItem('pat-pw',pw)}catch(e){}start();return true}catch(e){return false}}
 document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=document.getElementById('pw').value,m=document.getElementById('lm');if(!v)return;m.textContent='解鎖中…';if(!(await unlock(v)))m.textContent='密碼不對，請再試一次。'});
 document.addEventListener('DOMContentLoaded',async()=>{
 let saved=null;try{saved=localStorage.getItem('pat-pw')}catch(e){}
@@ -206,6 +208,17 @@ const fzTag=r=>{const f=fzOf(r);if(!f)return'';let t='';if(f.l==='w')return ' <s
  if(FZ[f.l])t+=' <span class="tag '+FZ[f.l][0]+'" title="'+f.h.join('、')+'">'+FZ[f.l][1]+'</span>';if(f.p)t+=' <span class="tag fb" title="'+f.p+'">🔵 籌資進行中</span>';return t};
 const fzLine=r=>{const f=fzOf(r);if(!f||f.l==='w')return'';let t='';if(f.h.length&&FZ[f.l])t+='<b>籌資疑慮 '+f.h.length+' 項</b>：'+f.h.join('｜')+(f.x?'（現金流資料未取得，部分項目沒算）':'');if(f.p)t+=(t?'<br>':'')+'🔵 '+f.p;return t?'<span class="fz">'+t+'</span>':''};
 const fzNote=()=>'<details class="hd"><summary>籌資風險標籤（🔴🟡🔵⚪）說明</summary><p>依最新一季財報與重大訊息，檢查 6 項：① 今年累計營業現金流為負 ② 營業＋投資現金流為負（自由現金流概算）③ 負債比高於 55% ④ 流動比低於 1.2 ⑤ 投資支出換算全年達總資產 10% 以上 ⑥ 近三年有現增／可轉債／私募／海外存託憑證公告，或股本一年增 5% 以上。中 5 項以上標 🔴、3～4 項標 🟡、近 180 天有籌資公告標 🔵、查不到資產負債表標 ⚪；沒疑慮不標。'+(typeof FUND!=='undefined'?'目前用的是 '+FUND.q.replace('Q',' 年第 ')+' 季財報'+(FUND.cf?'':'（這次現金流資料沒抓到，①②⑤ 沒算）')+'；籌資公告從 2026/12 起每天累積，更早的紀錄不完整。':'')+'門檻是整理者設的經驗值，沒有回測；財報一季一次，會落後。標籤只是提醒，不是賣出訊號，也不保證沒標的就不會辦現增。</p></details>';
+// ---- 篩選紀錄 ----
+const LN={x:'盤整後站上均線',m:'均線糾結後站上',l:'低基期轉強'};let LF='',LA=false;
+const lgv=v=>v?'<b class="'+cs(v[0])+'">'+sg(v[0],1)+'%</b>':'';
+function logSum(k){const G=T.log,A=G.e.filter(e=>e.k===k),S=n=>{const v=A.map(e=>e[n]).filter(Boolean),w=v.filter(x=>x[1]!=null);return v.length?{n:v.length,a:v.reduce((s,x)=>s+x[0],0)/v.length,u:v.filter(x=>x[0]>0).length,b:w.length?w.filter(x=>x[1]>0).length:null}:null};
+const a=S('r5'),b=S('r20'),ln=(t,s)=>'<dt>'+t+'</dt><dd>'+(s?'<span class="'+cs(s.a)+'">'+sg(s.a,1)+'%</span>':'還沒到')+'</dd>'+(s?'<dt>　上漲／贏大盤</dt><dd>'+s.u+'／'+(s.b==null?'—':s.b)+' 筆（共 '+s.n+'）</dd>':'');
+return '<div><h3>'+LN[k]+' <small style="color:var(--mu);font-weight:400">'+A.length+' 筆</small></h3><dl>'+ln('5 日後平均',a)+ln('20 日後平均',b)+'</dl>'+((a?a.n:0)<20?'<p>滿 5 日的只有 '+(a?a.n:0)+' 筆，太少，先別當結論。</p>':'')+'</div>'}
+function logTab(){const G=T.log,A=G.e.filter(e=>!LF||e.k===LF),V=LA?A:A.slice(0,20);
+return '<div class="wrap" style="max-height:none"><table class="lgt"><thead><tr><th>股票</th><th>型態</th><th>入選日</th><th>入選價</th><th>5 日後</th><th>20 日後</th><th>至今</th><th>贏大盤</th></tr></thead><tbody>'+V.map(e=>'<tr><td style="white-space:nowrap">'+(G.n[e.c]||e.c)+' <small>'+e.c+'</small>'+fzTag({c:e.c})+'<small class="mt">'+LN[e.k]+(e.on?'・名單中':'')+'</small></td><td style="white-space:nowrap">'+LN[e.k]+' '+(e.on?'<span class="on">名單中</span>':'')+(e.t>1?' <small>'+e.t+' 天</small>':'')+'</td><td>'+e.d.slice(5).replace('-','/')+'</td><td>'+e.p+'</td><td>'+(lgv(e.r5)||(e.a?'<small>第 '+e.a+' 日</small>':'<small>—</small>'))+'</td><td>'+(lgv(e.r20)||'<small>—</small>')+'</td><td>'+(lgv(e.now)||'<small>剛入選</small>')+'</td><td>'+(e.now&&e.now[1]!=null?'<span class="'+cs(e.now[1])+'">'+sg(e.now[1],1)+'</span>':'<small>—</small>')+'</td></tr>').join('')+'</tbody></table></div>'+(A.length>20?'<div class="bar" style="margin-top:8px"><button class="btn" id="lgm">'+(LA?'只看最近 20 筆':'看全部 '+A.length+' 筆')+'</button></div>':'')}
+function logSec(){if(LK)return'';const G=T.log;if(!G)return'<div class="pn" id="log"><h2>篩選紀錄</h2><p class="hint">還沒有資料，下一次盤後更新後會出現。</p></div>';
+return '<div class="pn" id="log"><h2>篩選紀錄 <span class="chip">'+G.f.slice(5).replace('-','/')+' 起・'+G.e.length+' 筆</span></h2><p class="hint">挑出來的股票，之後漲了還是跌了。每天收盤後自動記錄。</p><div class="lgs">'+['x','m','l'].map(logSum).join('')+'</div><div class="bar">'+[['','全部'],['x',LN.x],['m',LN.m],['l',LN.l]].map(z=>'<button class="btn'+(LF===z[0]?' on':'')+'" data-lf="'+z[0]+'">'+z[1]+'</button>').join('')+'</div><div id="lgb">'+logTab()+'</div><details class="hd"><summary>怎麼算的</summary><p>入選價用入選當天收盤價，5 日、20 日是之後第 5、第 20 個交易日的收盤價。「贏大盤」是至今漲跌減掉加權指數同期漲跌（百分點）。同一檔連續入選只算第一次；中斷 5 個交易日以內再出現，仍算同一筆。'+G.full.slice(5).replace('-','/')+' 以前只補得到成交值前 100 名的股票。股價沒有還原除權息，除息當天的下跌會算進去。也沒有計入手續費與交易稅。</p></details></div>'}
+function logBind(){const b=$('lgb');if(!b)return;const m=()=>{const x=$('lgm');if(x)x.onclick=()=>{LA=!LA;b.innerHTML=logTab();m()}};m();document.querySelectorAll('[data-lf]').forEach(x=>x.onclick=()=>{LF=x.dataset.lf;LA=false;document.querySelectorAll('[data-lf]').forEach(y=>y.classList.toggle('on',y===x));b.innerHTML=logTab();m()})}
 let EF=0;
 function extTable(){let a=(T.ext||[]).slice();if(EF===1)a=a.filter(e=>{const x=rvOf(e);return x&&x.s>=6});if(EF===2)a=a.filter(e=>{const x=rvOf(e);return x&&x.hc>=2});if(EF===3)a=a.filter(chBoth)
  return a.map(e=>'<tr><td style="white-space:normal;min-width:150px">'+e.n+' <small style="color:var(--mu)">'+e.c+'</small>'+xzTag(e)+fzTag(e)+fzLine(e)+'</td><td>'+e.k+'</td><td>'+e.val.toFixed(1)+'</td><td>'+spark(e.sp)+'</td><td>'+e.mg.toFixed(1)+'%</td><td class="'+cs(e.r120)+'">'+sg(e.r120,0)+'%</td><td class="'+cs(e.r60)+'">'+sg(e.r60,0)+'%</td><td>'+e.dd.toFixed(0)+'%</td><td style="text-align:left;white-space:normal;min-width:190px">'+rvTxt(e)+'</td><td style="text-align:left;white-space:normal;min-width:210px">'+chTxt(e)+chNote()+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>'}
@@ -221,9 +234,9 @@ const chc=(x,k)=>{const c=chOf(x);return c?'<td class="'+cs(c[k])+'">'+kz(c[k])+
 function table(){let r=T.rows.slice().map(x=>{const c=chOf(x);return Object.assign({f20:c?c.f20:null,t20:c?c.t20:null},x)});if(FL==='cb')r=r.filter(chBoth);if(FL==='u3')r=r.filter(up3);if(FL==='d3')r=r.filter(dn3);if(FL==='us')r=r.filter(isUS);if(FL==='rw')r=r.filter(isRW);if(FL==='nh')r=r.filter(x=>x.nh>0);if(CF)r=r.filter(x=>CF==='未歸類'?!x.cc:(x.cc||[]).includes(CF));
 r.sort((a,b)=>((a[SK]??-1e9)-(b[SK]??-1e9))*SD);
 $('tb').innerHTML=r.map(x=>'<tr><td>'+x.n+' <small style="color:var(--mu)">'+x.c+'</small></td><td class="'+cs(x.chg)+'">'+sg(x.chg)+'%</td>'+hc(x.r5,'r5')+hc(x.r20,'r20')+hc(x.r60,'r60')+hc(x.r120,'r120')+hc(x.r240,'r240')+'<td>'+(x.dd==null?'—':x.dd.toFixed(1)+'%')+'</td><td class="'+cs(x.cv)+'">'+sg(x.cv)+'%</td>'+chc(x,'f20')+chc(x,'t20')+'<td>'+x.val.toFixed(0)+'</td></tr>').join('')||'<tr><td colspan="10" class="empty">沒有符合的股票</td></tr>';$('cnt').textContent=r.length+' 檔'}
-$('body').innerHTML=pkpi()+
+$('body').innerHTML=pkpi()+logSec()+
 '<div class="pn"><h2>位階與動能：誰從低基點轉強</h2><p class="hint">橫軸是一年報酬（越左，一年來漲得越少，基期越低），縱軸是一季報酬。紅色圓點＝一週、一月、一季都在漲。滑鼠移到圓點上看資訊（手機點一下）。</p><div class="qbox"><div id="pwrap"></div><div id="ptip" class="qtip"></div></div></div>'+plists()+baseSec()+extSec()+''
-;
+;logBind();if(location.hash==='#log'&&$('log'))$('log').scrollIntoView();
 document.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{GM=b.dataset.gm;document.querySelectorAll('[data-gm]').forEach(x=>x.classList.toggle('on',x==b));$('gbody').innerHTML=ind();gbind()});gbind();
 document.querySelectorAll('[data-ef]').forEach(b=>b.onclick=()=>{EF=+b.dataset.ef;document.querySelectorAll('[data-ef]').forEach(x=>x.classList.toggle('on',x==b));$('eb').innerHTML=extTable()});
 const ptipShow=e=>{const tp=$('ptip'),bx=$('pwrap').parentNode;const c=e.target.closest?e.target.closest('circle[data-i]'):null;if(!c){tp.style.display='none';return}
