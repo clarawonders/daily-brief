@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
 不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
-import json, os, re, statistics as st, datetime as dt
+import json, os, re, subprocess, statistics as st, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -186,6 +186,15 @@ def main():
         out["turn"] = turn_part()
     except Exception as e:
         print("[提醒] 轉折檢核失敗：", e)
+    try:                                               # 戰情室收盤結果：先跑 war_digest.js（需要 node，GitHub 主機內建）；失敗就用已存的
+        subprocess.run(["node", f"{R}/scripts/war_digest.js"], timeout=420, check=False)
+    except Exception as e:
+        print("[提醒] 戰情室收盤結果沒有更新：", e)
+    try:
+        if out.get("d") and os.path.exists(f"{R}/data/intraday/war/{out['d']}.json"):
+            out["war"] = json.load(open(f"{R}/data/intraday/war/{out['d']}.json", encoding="utf-8"))
+    except Exception as e:
+        print("[提醒] 戰情室收盤結果失敗：", e)
     try:
         if out.get("d") and os.path.exists(f"{R}/data/intraday/{out['d']}.json"):
             out["pan"] = intraday_part(out["d"])

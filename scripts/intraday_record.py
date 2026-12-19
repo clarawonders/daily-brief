@@ -44,7 +44,8 @@ def main():
         D = json.load(open(src, encoding="utf-8"))
     else:
         print(f"讀取 {SNAP}/day?d={today} …", flush=True)
-        with urllib.request.urlopen(f"{SNAP}/day?d={today}", timeout=60) as r:
+        # 要帶瀏覽器 User-Agent，Python 預設的會被 Cloudflare 擋（403）
+        with urllib.request.urlopen(urllib.request.Request(f"{SNAP}/day?d={today}", headers={"User-Agent": "Mozilla/5.0 (daily-brief)"}), timeout=60) as r:
             D = json.load(r)
     if not D.get("b") or not D.get("f"):
         print("今天沒有盤中軌跡（休市、Worker 還沒更新，或排程沒跑），跳過")
