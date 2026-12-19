@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 /* 盤後整理用的「戰情室收盤結果」→ data/intraday/war/YYYY-MM-DD.json，由 digest.py 自動執行並併進首頁。
    判斷規則直接取自 live.html（PTH 今天盤勢、FLIP 轉向警報、STKT 個股大轉折、vfrac 均價加權），兩邊永遠一致。
+   另外把每天的盤中原始紀錄（每 5 分鐘、全市場價格）壓縮存成 data/intraday/raw/YYYY-MM-DD.json.gz；Cloudflare 那邊只留 30 天。
    資料：twse-snap Worker 的 /snap（收盤報價）與 /day（盤中每 5 分鐘一份）。過去幾天沒做的會自動補。 */
-const fs = require('fs'), path = require('path'), R = path.dirname(__dirname);
+const fs = require('fs'), zlib = require('zlib'), path = require('path'), R = path.dirname(__dirname);
 const SNAP = (process.env.SNAP_URL || 'https://twse-snap.rainwords29.workers.dev').replace(/\/$/, '');
 const LIVE = (process.env.LIVE_URL || 'https://twse-live.rainwords29.workers.dev').replace(/\/$/, '');
-const FIRST = '2026-12-15', OUT = path.join(R, 'data', 'intraday', 'war');
+const FIRST = '2026-12-15', OUT = path.join(R, 'data', 'intraday', 'war'), RAW = path.join(R, 'data', 'intraday', 'raw');
 const rd = p => fs.readFileSync(path.join(R, p), 'utf8');
 const obj = p => { const t = rd(p), i = t.indexOf('{'); return JSON.parse(t.slice(i, t.lastIndexOf('}') + 1)) };
 const r1 = v => v == null ? null : Math.round(v * 10) / 10, r2 = v => v == null ? null : Math.round(v * 100) / 100;
@@ -78,15 +79,23 @@ function build(day, F, D, ex) {
     main: main.slice(0, 5).map(g => row(g, 1)), mn: main.length, bad: bad.slice(0, 5).map(g => row(g, -1)), bn: bad.length, sd: tk(T.dn), su: tk(T.up)
   };
 }
+/* 盤中原始紀錄：收完盤、份數夠完整才存，已有就不重寫 */
+function saveRaw(d, j) {
+  const p = path.join(RAW, d + '.json.gz'); if (!j || !j.b || !j.f || j.f.length < 10 || fs.existsSync(p)) return;
+  if (!j.f.some(l => l.startsWith('13:30'))) { console.log(`  ${d} 還沒收到收盤那一份，原始紀錄先不存`); return }
+  const z = zlib.gzipSync(JSON.stringify({ d, b: j.b, f: j.f }), { level: 9 }); fs.writeFileSync(p, z); console.log(`  ${d} 原始紀錄已存（${j.f.length} 份，${Math.round(z.length / 1024)} KB）`);
+}
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(RAW, { recursive: true });
   const s = await get(SNAP + '/snap'); let D = null, day = null;
   if (s && s.msgArray && s.msgArray.length > LC.length * .5) { D = closeOf(s); day = D.qd && D.qd.length === 8 ? D.qd.slice(0, 4) + '-' + D.qd.slice(4, 6) + '-' + D.qd.slice(6) : null }
   let dg = []; try { dg = JSON.parse(rd('digest/index.json')) } catch (e) { }
   const miss = dg.filter(d => d >= FIRST && d !== day && !fs.existsSync(path.join(OUT, d + '.json'))), days = [...miss, ...(day ? [day] : [])];
   console.log('要做的日期：' + (days.join('、') || '沒有'));
+  const lim = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), rest = dg.filter(d => d >= FIRST && d >= lim && d !== '2026-12-18' && !days.includes(d) && !fs.existsSync(path.join(RAW, d + '.json.gz')));
+  for (const d of rest) saveRaw(d, await get(SNAP + '/day?d=' + d));      // 收盤結果做過、但原始紀錄還沒存的
   for (let i = 0; i < days.length; i++) {
-    const d = days[i], F = parseDay(await get(SNAP + '/day?d=' + d)); let ex = null;
+    const d = days[i], J = await get(SNAP + '/day?d=' + d), F = parseDay(J); saveRaw(d, J); let ex = null;
     if (d === day) { const q = await get(LIVE + '/?ex_ch=tse_t00.tw'), m = q && (q.msgArray || [])[0], y = m && parseFloat(m.y), p = v => { const x = parseFloat(v); return x > 0 && y > 0 ? (x / y - 1) * 100 : null }; if (m && m.d === day.replace(/-/g, '')) ex = { h: p(m.h), l: p(m.l), o: p(m.o) } }
     let o = null; try { o = build(d, F, d === day ? D : null, ex) } catch (e) { console.log('  計算失敗：' + e.message) }
     if (!o) { console.log(`[${i + 1}/${days.length}] ${d} 資料不足，跳過`); continue }
