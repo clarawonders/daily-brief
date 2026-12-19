@@ -1,0 +1,21 @@
+name: 美股 TOP20 走勢圖
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  charts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests tzdata
+      - run: python -u scripts/us_charts.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add brief
+          git diff --cached --quiet || (git commit -m "美股 TOP20 走勢圖" && git pull --rebase -X theirs && git push)
