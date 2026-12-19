@@ -394,5 +394,35 @@ def run():
         f.write("var T100=" + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + ";")
     print("OK", D, "前", n, "名；歷史", len(H["days"]), "天；開高低", len(ohlc), "檔")
 
+def live_t1():
+    """戰情室「成交值前 100 vs 大盤」：每天前 100 名等權平均漲跌 − 加權漲跌（百分點）、贏大盤檔數比例，寫進 live-meta.js 的 t1。"""
+    P = json.load(open("data/prices.json", encoding="utf-8"))
+    ix = json.load(open("data/index.json", encoding="utf-8"))["t"]
+    ds, C = P["dates"], P["c"]
+    out = []
+    for x in json.load(open(HIST, encoding="utf-8"))["days"][-30:]:
+        if x["d"] not in ds or ds.index(x["d"]) < 1:
+            continue
+        j = ds.index(x["d"])
+        a, b = ix.get(ds[j]), ix.get(ds[j - 1])
+        if not a or not b:
+            continue
+        r = [C[c][j] / C[c][j - 1] - 1 for c in x["top"] if c in C and C[c][j] and C[c][j - 1]]
+        r = [v for v in r if abs(v) <= 0.105]          # 除權息／減資等異常不計
+        if len(r) < 80:
+            continue
+        t = a / b - 1
+        out.append([x["d"], round((sum(r) / len(r) - t) * 100, 2), round(sum(v > t for v in r) / len(r) * 100)])
+    s = open("live-meta.js", encoding="utf-8").read()
+    L = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    L["t1"] = out
+    open("live-meta.js", "w", encoding="utf-8").write("window.LM=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print("成交值前 100 vs 大盤：", len(out), "天，最新", out[-1] if out else None)
+
+
 if __name__ == "__main__":
     run()
+    try:
+        live_t1()
+    except Exception as e:
+        print("[提醒] 成交值前 100 vs 大盤略過：", type(e).__name__, e)
