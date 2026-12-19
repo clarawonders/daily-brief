@@ -75,10 +75,10 @@ N.forEach(b=>b.onclick=()=>go(b.dataset.k));M.forEach(b=>b.onclick=()=>gp(b.data
 $('x').onclick=()=>$('dg').close();$('dg').onclick=q=>{if(q.target===$('dg'))$('dg').close()};
 const tn=()=>$('th').textContent=R.dataset.theme==='dark'?'淺色':'深色';tn();$('th').onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';tn();try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(q){}};
 (async()=>{let L=[];try{L=await(await fetch('brief/index.json',{cache:'no-store'})).json()}catch(q){}
- const q=new URLSearchParams(location.search).get('d'),d=/^\d{4}-\d\d-\d\d$/.test(q||'')?q:L[0]&&L[0].d;if(!d){$('m').innerHTML='<p class="em">目前還沒有速覽</p>';return}
+ const q=new URLSearchParams(location.search).get('d'),TQ=q==='test';let d=/^\d{4}-\d\d-\d\d$/.test(q||'')?q:L[0]&&L[0].d;if(!d){$('m').innerHTML='<p class="em">目前還沒有速覽</p>';return}
  const W=x=>'日一二三四五六'[new Date(x+'T12:00:00+08:00').getUTCDay()],A=L.map(x=>x.d);if(!A.includes(d))A.unshift(d);
- $('sel').innerHTML=A.map(x=>'<option value="'+e(x)+'"'+(x===d?' selected':'')+'>'+md(x)+'（'+W(x)+'）</option>').join('');$('sel').onchange=()=>{location.href='brief2.html?d='+$('sel').value};
- let b;try{const r=await fetch('brief/'+d+'.json',{cache:'no-store'});if(!r.ok)throw 0;b=await r.json()}catch(z){$('m').innerHTML='<p class="em">找不到 '+md(d)+' 的速覽</p>';return}
+ $('sel').innerHTML=(TQ?'<option value="test" selected>測試版</option>':'')+A.map(x=>'<option value="'+e(x)+'"'+(x===d&&!TQ?' selected':'')+'>'+md(x)+'（'+W(x)+'）</option>').join('');$('sel').onchange=()=>{location.href='brief2.html?d='+$('sel').value};
+ let b;try{const r=await fetch('brief/'+(TQ?'test':d)+'.json',{cache:'no-store'});if(!r.ok)throw 0;b=await r.json();if(TQ)d=b.d}catch(z){$('m').innerHTML='<p class="em">找不到 '+md(d)+' 的速覽</p>';return}
  if(!(b.v>=2)){location.replace('brief.html?d='+d+location.hash);return}
- const t='六日'.includes(W(d))?'週末整理':'盤前速覽';$('ti').textContent=t;document.title=t+' '+md(d)+'｜觀訊閣';draw(b)})();
+ const t='六日'.includes(W(d))?'週末整理':'盤前速覽';$('ti').textContent=t;document.title=t+' '+md(d)+'｜觀訊閣';if(b.src==='auto'){const f=document.querySelector('footer');f.textContent=(TQ?'測試版・':'')+'AI 自動整理（'+(b.at||'')+'）：內容依新聞內文撰寫，數字已和原文比對，但仍可能有誤，請點出處確認。僅供參考，不構成投資建議。'}draw(b)})();
 </script></body></html>

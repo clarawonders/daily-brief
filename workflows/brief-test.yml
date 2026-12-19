@@ -1,0 +1,29 @@
+name: 測試新版盤前速覽（手動）
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography tzdata playwright && python -m playwright install --with-deps chromium
+      - name: 產生測試版速覽（只寫 brief/test.json，不動正式的速覽）
+        run: python -u scripts/brief_v2.py
+        env:
+          BRIEF_TEST: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
+      - name: 美股 TOP20 走勢圖
+        continue-on-error: true
+        run: python -u scripts/us_charts.py test
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add brief/test.json
+          git diff --cached --quiet || (git commit -m "新版盤前速覽測試" && git pull --rebase -X theirs && git push)
