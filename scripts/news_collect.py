@@ -4,6 +4,7 @@
 import json, os, re, sys, time, datetime as dt
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import news_mops                    # 公司公告（證交所、櫃買中心重大訊息）
 import news_filter                  # 篩選規則：scripts/news_filter.py＋data/news-filter.json
 
 API = "https://ai-news-search.futunn.com/news_search"
@@ -287,10 +288,22 @@ def main():
         if not x["k"] and not x["g"]:
             continue                      # 只被重點詞搜到、標題又沒提到的，不公開
         pub.append(x)
+    # 公司公告：重點追蹤的公司一樣加密，不放進公開資料
+    mo, mf_ = [], []
+    try:
+        isf = lambda x: any(w == x["c0"] or w.lower() in (x["t"] + x.get("dx", "")).lower() for w in focus)
+        for x in news_mops.run(focus) or []:
+            if isf(x) or any(w.lower() in m["t"].lower() for m in x.get("m", []) for w in focus):
+                mf_.append({**x, "f": True, "g": ["公司公告"], "k": [], "s": [], "p": [], "sc": 99})
+            else:
+                mo.append(x)
+    except Exception as e:
+        print(f"公司公告失敗（不影響新聞）：{e}", flush=True)
     raw = len(pub)
     pub, _ = news_filter.run(pub)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
     fx, _ = news_filter.run(fx, log=False)         # 重點追蹤分開處理（不會混進公開清單）
-    body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub}
+    fx = mf_ + fx                                  # 重點追蹤公司的公告排最前面
+    body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub, "mo": mo}
     if mf:
         body["mf"] = mf                     # 昨日主流族群與個股（盤前速覽用）
     pwd = os.environ.get("PAGE_PASSWORD", "")
@@ -301,7 +314,10 @@ def main():
     days = sorted(f[:-5] for f in os.listdir("news") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
     for d in days[:-1]:                             # 以前存的舊檔也套用新規則一次（已處理過的有 v=2，會跳過）
         o = json.load(open(f"news/{d}.json", encoding="utf-8"))
-        if o.get("v") != 2:
+        if o.get("v") == 2 and not any(x.get("top") for x in o["items"]):
+            news_filter.top5(o["items"])           # 已篩過、還沒挑重點的：只補「最重要的 5 件事」
+            json.dump(o, open(f"news/{d}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        elif o.get("v") != 2:
             o["raw"] = len(o["items"])
             o["items"], _ = news_filter.run(o["items"], log=False)
             o["v"], o["n"] = 2, len(o["items"])

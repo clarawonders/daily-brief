@@ -33,7 +33,7 @@ def news(codes, day):
     import requests
     out = []
     for url in ("https://openapi.twse.com.tw/v1/opendata/t187ap04_L",
-                "https://www.tpex.org.tw/openapi/v1/mopsfe_t187ap04_O"):
+                "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"):
         try:
             r = requests.get(url, timeout=(15, 60), headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
             r.raise_for_status()

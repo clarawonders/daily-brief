@@ -234,6 +234,30 @@ def merge(items):
     return sorted(out, key=lambda x: -x["ts"])
 
 
+def top5(items):
+    """今天最重要的 5 件事：很多家同時報、有數字、屬於財報／訂單／價格的優先；同類最多 2 則，同一家公司最多 2 則，行情只放 1 則"""
+    W = {"財報・法說": 5, "訂單・擴產": 4, "價格・供需": 4, "政策・管制": 2, "行情・總經": 2, "其他產業": -6}
+    def score(x):
+        t = x["t"]
+        return (min(x.get("c", 1), 10) + W[x["y"]] + (2 if x.get("z") else 0) + (2 if re.search(r"\d", t) else 0)
+                + (2 if re.search(r"台積電|輝達|美光|海力士|三星|鴻海|博通", t) else 0) - (3 if re.search(CLICK, t) else 0) - (3 if re.search(r"傳聞|分析師|預計|認為|稱", t) else 0)
+                - (8 if re.search(r"10-K|10-Q|前瞻|搬出|選舉|基準測試|反擊|股價仍|歸咎|臨近|潛在", t) else 0))
+    n, who, out = {}, {}, []
+    for x in sorted(items, key=lambda x: (-score(x), -x["ts"])):
+        co = set(re.findall(CO + "|" + BIG, x["t"])[:2])
+        lim = 1 if x["y"] in ("行情・總經", "其他產業") else 2
+        if n.get(x["y"], 0) >= lim or any(who.get(c, 0) >= 2 for c in co) or any(x.get("tp") and x.get("tp") == y.get("tp") for y in out):
+            continue
+        if any(len((grams(x["t"]) - STOP) & (grams(y["t"]) - STOP)) >= 3 for y in out):      # 講同一件事的不重複
+            continue
+        n[x["y"]] = n.get(x["y"], 0) + 1
+        for c in co:
+            who[c] = who.get(c, 0) + 1
+        out.append(x); x["top"] = len(out)
+        if len(out) == 5:
+            break
+
+
 def run(items, log=True):
     F = Filter(); keep, cut = [], {}
     for x in items:
@@ -251,6 +275,7 @@ def run(items, log=True):
     for x in out:
         x["z"] = themes(x["t"])
         x["y"] = kind(x["t"] + " " + x.get("tp", ""))
+    top5(out)
     if log:
         print(f"篩選：{len(items)} 則 → 留 {len(keep)} 則 → 合併同一件事後 {len(out)} 則；擋掉 " + "、".join(f"{k} {len(v)}" for k, v in sorted(cut.items(), key=lambda z: -len(z[1]))), flush=True)
     return out, cut
