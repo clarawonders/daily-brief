@@ -363,15 +363,13 @@ body{background:var(--bg);position:relative}
 .more{display:block;margin:16px auto 18px;background:none;border:1px solid var(--rim);border-radius:2px;color:var(--ac);font:600 14px var(--serif);padding:6px 22px;cursor:pointer}#ar[hidden]{display:none!important}
 @media(max-width:700px){.map{height:140px}.map button{width:44px;font-size:12.5px}.map .on{font-size:15px!important}}
 :root:not([data-theme=dark]) .hall{-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}:root:not([data-theme=dark]) .hall::after{display:none}
-/* 右欄：美股；加權走勢＋漲跌家數＋法人＋均線＋強弱族群 */
+/* 右欄：隔夜美股 */
 .hrp{gap:20px!important;align-content:start}.hrp h4{margin:0 0 9px!important;display:flex;align-items:baseline;gap:8px}.hrp h4 small{font:400 12.5px "Noto Sans TC",sans-serif;letter-spacing:0;color:var(--mu);margin-left:auto}
 .hrp .u{color:var(--up)}.hrp .d{color:var(--dn)}
 .usi{display:grid;grid-template-columns:1fr 1fr;margin:2px 0 8px}.usi div+div{border-left:1px solid var(--row);padding-left:22px}.usi span{display:block;font-size:13.5px;color:var(--mu)}.usi b{display:block;font:600 33px/1.25 var(--serif);letter-spacing:.01em}.usl>div{display:flex;align-items:baseline;justify-content:space-between;padding:10px 0;border-top:1px solid var(--row);font-size:15px}.usl b{font:700 16px var(--mono)}
 @media(min-width:721px){#hero .hrp{align-content:stretch}#hero .hrp>div{display:flex;flex-direction:column}#hero .usl{flex:1;display:flex;flex-direction:column}#hero .usl>div{flex:1;align-items:center}}@media(max-width:720px){.usi b{font-size:28px}.usl>div{padding:8px 0}}
-.ixh{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}.ixh b{font:700 23px/1.2 var(--mono);color:var(--tx)}.ixh span{font:700 15px var(--mono)}.ixh small{margin-left:auto;font-size:12.5px;color:var(--mu)}.ixc{display:block;width:100%;height:78px;overflow:visible}
-.udb{display:flex;height:9px;gap:2px;margin-top:10px}.udb i{border-radius:2px}.udl{display:flex;justify-content:space-between;font-size:12.5px;margin-top:4px}
-.rgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.rgs>div{display:flex;align-items:center;gap:11px}.rgs svg{width:54px;height:54px;flex:none}.rgs b{display:block;font:700 18px/1.2 var(--mono)}.rgs span{font-size:12.5px;color:var(--mu)}
-.sws{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;padding-bottom:6px}@media(max-width:900px){.sws{grid-template-columns:1fr}}.sws>div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;position:relative;padding:7px 11px;border-radius:3px;overflow:hidden}.sws>div::before{content:"";position:absolute;inset:0 auto 0 0;width:100%;background:color-mix(in srgb,var(--c) var(--w),transparent)}.sws b,.sws span,.sws small{position:relative}.sws b{font-size:14px}.sws span{font:700 14px var(--mono);color:var(--c)}.sws small{grid-column:1/-1;font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 盤後整理：單欄，重點兩兩並排 */
+.hdx .hero.one{grid-template-columns:minmax(0,1fr)!important}@media(min-width:900px){.hdx .one .t3{grid-template-columns:1fr 1fr;column-gap:44px!important}.hdx .one .t3 li:last-child:nth-child(odd){grid-column:1/-1}}
 </style></head><body><div class="hall"></div><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -717,7 +715,7 @@ let F='';
 if(H.rev)F+='<div class="fc"><h4>月營收</h4><span class="rvx">'+H.rev.lbl+' 已公布 '+H.rev.rep+'／'+H.rev.tot+' 家，今天新增 '+H.rev.new+' 家'+(H.rev.nhi.length?'；創新高：'+H.rev.nhi.map(x=>x[1]).join('、'):'')+'</span><a class="rvl" href="revenue.html">月營收 →</a></div>';
 const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2',重訊:'--rs2'};let E='';
 let NW='';if(H.news&&H.news.items&&H.news.items.length){NW='<div class="evx nwx"><h4>今日新聞標題<small>與今日事件相關的排最前・來源 '+H.news.src+'</small></h4><div class="nwl">'+H.news.items.map(x=>'<a class="nwr" href="'+x.u+'" target="_blank" rel="noopener"><span class="nwt">'+x.tm+'</span><span class="nwh">'+(x.k?'<span class="ekb" style="--c:var('+(EK[x.k]||'--mu')+');margin-right:6px">'+x.k+'</span>':'')+x.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span><span class="nws">'+x.s+'</span></a>').join('')+'</div></div>'}
-let h='<div class="hero">'+L+Rr+E+NW+F+'</div>';el.className='hdx';
+let h='<div class="hero one">'+L+E+NW+F+'</div>';el.className='hdx';
 el.innerHTML=h;el.hidden=false;hdSel(H.d)}
 
 window.DGS=new Set();
@@ -742,16 +740,4 @@ if(hero&&D)get('brief/'+D+'.json').then(B=>{if(!B||!(B.us||[]).length)return;
 const N={'費城半導體':'費半'},U=B.us.map(x=>[N[x[0]]||x[0],x[1]]),I=['費半','那斯達克'].map(k=>U.find(x=>x[0]===k)).filter(Boolean),O=U.filter(x=>!/^(費半|那斯達克|道瓊|標普 ?500)$/.test(x[0]));let L=O.slice(0,4);if(L.length<4)L=L.concat(U.filter(x=>!I.includes(x)&&!L.includes(x)).slice(0,4-L.length));
 let s='<div><h4>隔夜美股</h4><div class="usi">'+I.map(x=>'<div><span>'+E(x[0])+'</span><b class="'+c(x[1])+'">'+pc(x[1],2)+'</b></div>').join('')+'</div><div class="usl">'+L.map(x=>'<div><span>'+E(x[0])+'</span><b class="'+c(x[1])+'">'+pc(x[1],2)+'</b></div>').join('')+'</div></div>';
 const put=()=>{const a=hero.querySelector('.hr');if(a&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s;}};put();new MutationObserver(put).observe(hero,{childList:true,subtree:true})});
-/* 盤後：加權走勢、漲跌家數、法人、均線、強弱族群 */
-let IX=null;
-function ix(H){const k=Object.keys(IX.t).filter(d=>d<=H.d).sort().slice(-60);if(k.length<20||k[k.length-1]!==H.d)return'';const v=k.map(d=>IX.t[d]),n=v.length,lo=Math.min(...v),hi=Math.max(...v),X=i=>i/(n-1)*300,Y=q=>70-(q-lo)/(hi-lo||1)*62,p=v.map((q,i)=>X(i).toFixed(1)+' '+Y(q).toFixed(1)).join('L'),g=(v[n-1]/v[n-2]-1)*100,cc=col(g);
-return '<div><h4>加權指數<small>近 60 日</small></h4><div class="ixh"><b>'+Math.round(v[n-1]).toLocaleString()+'</b><span class="'+c(g)+'">'+pc(g,2)+'</span><small>60 日高 '+Math.round(hi).toLocaleString()+'・低 '+Math.round(lo).toLocaleString()+'</small></div><svg class="ixc" viewBox="0 0 300 76" preserveAspectRatio="none" role="img" aria-label="加權指數近 60 日走勢"><defs><linearGradient id="ixg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ac);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--ac);stop-opacity:0"/></linearGradient></defs><path d="M'+p+'L300 76L0 76Z" fill="url(#ixg)"/><path d="M'+p+'" fill="none" style="stroke:var(--ac)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>'+ud(H)+'</div>'}
-function ud(H){const w=H.war;if(!w||!w.up)return'';return '<div class="udb"><i style="flex:'+w.up+';background:var(--up)"></i><i style="flex:'+w.dn+';background:var(--dn)"></i></div><div class="udl"><span class="u">上漲 '+w.up.toLocaleString()+' 家</span><span class="d">下跌 '+w.dn.toLocaleString()+' 家</span></div>'}
-const ring=(n,p)=>{const L=2*Math.PI*22,cc=p>=50?'var(--up)':'var(--dn)';return '<div><svg viewBox="0 0 54 54" aria-hidden="true"><circle cx="27" cy="27" r="22" fill="none" style="stroke:var(--trk)" stroke-width="7"/><circle cx="27" cy="27" r="22" fill="none" style="stroke:'+cc+'" stroke-width="7" stroke-dasharray="'+(L*p/100).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(-90 27 27)"/></svg><div><b style="color:'+cc+'">'+p+'%</b><span>站上'+n+'</span></div></div>'};
-async function plus(H){const e=document.querySelector('#hd .hr');if(!e||!H||e.dataset.p)return;e.dataset.p=1;if(!IX)IX=await get('data/index.json')||{t:{}};if(!e.isConnected)return;
-const sp=e.querySelector(':scope>div'),keep=sp&&/法人/.test(sp.textContent)?sp.outerHTML:'',b=(H.mkt||{}).br,w=H.war||{};let s=ix(H)||(ud(H)?'<div><h4>漲跌家數</h4>'+ud(H)+'</div>':'');s+=keep;
-if(b)s+='<div><h4>多少股票站上均線</h4><div class="rgs">'+ring('月線',b.m20)+ring('季線',b.m60)+'</div></div>';
-const A=(w.main||[]).slice(0,2),Z=(w.bad||[]).slice(0,2),_=0;
-let sw='';if(A.length+Z.length)sw='<h4>概念股強弱<small>收盤平均漲跌</small></h4><div class="sws">'+A.concat(Z).map(x=>'<div style="--c:'+col(x.r)+';--w:'+(6+Math.abs(x.r)/10*9).toFixed(0)+'%"><b>'+E(x.k)+'</b><span>'+pc(x.r)+'</span><small>'+(x.s||[]).slice(0,2).map(q=>E(q[1])+' '+pc(q[2])).join('　')+'</small></div>').join('')+'</div>';
-if(sw){const q=document.createElement('div');q.className='evx';q.innerHTML=sw;e.after(q)}if(s){e.classList.add('hrp');e.innerHTML=s}}
-const old=window.renderHD;window.renderHD=H=>{old(H);plus(H)};if(window.HD)plus(HD)})();</script></body></html>
+})();</script></body></html>
