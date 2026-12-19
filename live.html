@@ -384,15 +384,18 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .stk{display:flex;flex-wrap:wrap;gap:4px 14px;margin:12px 0 0!important;font-size:14.5px;color:var(--tx)}.lvx .stk i{font:600 13px var(--mono);color:var(--mu)}.lvx .stk b.d{color:var(--dn)}.lvx .stk b.u{color:var(--up)}
 .lvx .avl{margin-top:14px;text-align:left}.lvx .avb{position:relative;height:84px;background:var(--alt);border-radius:10px;overflow:hidden}.lvx .avb svg{width:100%!important;max-width:none!important;height:100%!important;margin:0!important;display:block}.lvx .avb s{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--mu)}.lvx .avb s.u{border-color:var(--up)}.lvx .avb s.d{border-color:var(--dn)}.lvx .avk{display:flex;gap:16px;font-size:12.5px;color:var(--mu);margin-top:5px}.lvx .avk i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .lvx .ptl{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}.lvx .ptl span{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--alt);color:var(--mu)}.lvx .ptl i{font:600 12px var(--mono);margin-right:5px;opacity:.75}.lvx .ptl .u{color:var(--up)}.lvx .ptl .d{color:var(--dn)}
+.top .lsb{font:inherit;font-weight:700;font-size:13px;line-height:1.5;padding:5px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;text-decoration:none;white-space:nowrap}
+@media(max-width:700px){.top{display:flex;flex-wrap:nowrap;align-items:center;gap:8px;margin:0 0 8px!important}.top h1{font-size:21px!important;margin:0 auto 0 0!important;white-space:nowrap}.top .lsl,.top .bkl{display:none}.top .lsb,.top #th{font-size:13px;padding:6px 11px;min-height:34px}.top .bk{font-size:13.5px;padding:6px 2px}.w{padding-top:12px!important}}
+#jmp{display:none}
+@media(max-width:700px){#jmp:not([hidden]){display:flex;position:sticky;top:0;z-index:30;gap:4px;margin:0 -8px 10px;padding:6px;border-radius:14px;background:var(--pn);border:1px solid var(--ln);box-shadow:0 4px 14px rgba(20,26,46,.10)}#jmp button{flex:1 1 0;min-width:0;min-height:40px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--mu);font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;white-space:nowrap}#jmp button.on{background:var(--ac);color:#fff}#jmp i{font:700 11px var(--mono);margin-left:3px;padding:1px 5px;border-radius:999px;color:#fff;vertical-align:1px}#jmp i.d{background:var(--dn)}#jmp i.u{background:var(--up)}#lv .gl,#lv .gm,#lv .nwh{scroll-margin-top:66px}}
 .lvx .gd{margin:-4px 0 14px}.lvx .gd>summary{cursor:pointer;list-style:none;text-align:center;padding:11px;border-radius:14px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);font-weight:700;font-size:14px}.lvx .gd>summary::-webkit-details-marker{display:none}.lvx .gd[open]>summary{margin-bottom:10px}.lvx .gd>summary::after{content:' ▾'}.lvx .gd[open]>summary::after{content:' ▴'}
 .lvx .ghe{margin:0 0 4px;font-size:14px;color:var(--tx)}.lvx .gev{font-size:13.5px;color:var(--mu)}.lvx .gev p{margin:6px 0;line-height:1.7}.lvx .gev .zmc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.lvx .gev .zmc span{font-size:12.5px;padding:2px 9px;border-radius:999px;border:1px solid var(--ln)}.lvx .gev .u{color:var(--up)}.lvx .gev .d{color:var(--dn)}
 @media(max-width:640px){.lvx .gl,.lvx .gm{padding:16px}.lvx .gg{grid-template-columns:minmax(0,1fr)}.lvx .ga svg{max-width:230px}.lvx .g3 b{font-size:20px}.lvx .gw{grid-template-columns:minmax(0,1fr)}}
 </style></head><body><div class="w">
-<div class="top"><h1>戰情室</h1><a class="bk" href="index.html">← 回首頁</a><button id="th" type="button">深色</button></div>
-<div id="gn"></div>
-<div class="lvtop"><p class="lvtip">交易日 9:00～13:30 每 1 分鐘更新</p><div><button type="button" id="lsin" style="font:inherit;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;margin-right:6px">🔊 在這裡聽主流</button><a href="listen.html?go=1" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div></div><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
+<div class="top"><h1>戰情室</h1><button type="button" id="lsin" class="lsb">🔊 聽主流</button><a class="lsb lsl" href="listen.html?go=1">🎧 開聽主流頁</a><a class="bk" href="index.html">← <span class="bkl">回</span>首頁</a><button id="th" type="button">深色</button></div>
+<nav id="jmp" aria-label="跳到區塊" hidden><button type="button" data-q=".gl">總覽</button><button type="button" data-q=".fl">警報</button><button type="button" data-q=".gw .gm">主流</button><button type="button" data-q=".gw .gm+.gm">重挫</button><button type="button" data-q=".ldc">轉折</button><button type="button" data-q=".nwh">進榜</button></nav><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
 
-<footer>觀訊閣・克拉拉 記</footer></div>
+<footer>交易日 9:00～13:30 每 1 分鐘更新<br>觀訊閣・克拉拉 記</footer></div>
 <script>(function(){const R=document.documentElement,btn=document.getElementById('th'),dark=()=>R.dataset.theme==='dark';function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
 <script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
 <script>
@@ -507,7 +510,7 @@ function PTH(P,ex,B){const n=P.length;if(!n)return null;let hi=-99,lo=99,sm=0,sw
  /* 站上／跌破均價線：離開 0.15 個百分點以上、連續兩次才算 */
  const X=[];let sd=0;for(let i=1;i<n;i++){if(mi5(A[i].t)<555)continue;const a=A[i].d>=.15?1:A[i].d<=-.15?-1:0;if(a&&a!==sd&&(A[i-1].d>=.15?1:A[i-1].d<=-.15?-1:0)===a){sd=a;X.push({t:A[i-1].t,s:a,v:A[i].v})}}
  /* 轉變紀錄：同一種走勢連續兩次才算，9:15 前太跳不算 */
- for(let i=1;i<n;i++){if(mi5(A[i].t)<555||A[i].nm!==A[i-1].nm||A[i].c===0&&!C.length)continue;let z=C.length-1,dup=false;while(z>=0&&C[z].c===A[i].c){if(C[z].nm===A[i].nm)dup=true;z--}if(!dup)C.push(A[i])}
+ for(let i=1;i<n;i++){if(mi5(A[i].t)<555||A[i].nm!==A[i-1].nm||A[i].c===0)continue;let z=C.length-1,dup=false;while(z>=0&&C[z].c===A[i].c){if(C[z].nm===A[i].nm)dup=true;z--}if(!dup)C.push(A[i])}
  return{...A[n-1],A,C,X,ok:n>=4?A[n-1].nm===A[n-2].nm:true}}
 let FLT=0,T1M=null;
 /* 個股大轉折：成交值前 100 裡，盤中漲過 4% 又翻黑（跌 0.5% 以下），或跌過 4% 又翻紅（漲 0.5% 以上） */
@@ -820,10 +823,18 @@ function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。�
 async function wake(){try{if(F&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
 addEventListener('message',e=>{if(F&&e.source===F.contentWindow&&e.data&&e.data.lvsay)say(e.data.lvsay)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
-b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}b.textContent='🔊 在這裡聽主流';return}
- say('開始收聽主流，報價抓好就念。');F=document.createElement('iframe');F.src='listen.html?embed=1';F.title='聽主流';F.style.cssText='display:none';document.body.appendChild(F);wake();b.textContent='⏹ 停止聽主流'};
+b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}b.textContent='🔊 聽主流';return}
+ say('開始收聽主流，報價抓好就念。');F=document.createElement('iframe');F.src='listen.html?embed=1';F.title='聽主流';F.style.cssText='display:none';document.body.appendChild(F);wake();b.textContent='⏹ 停止'};
 })();
 </script>
-<script src="gnav.js"></script>
 <script src="site-footer.js" defer></script>
+<script>
+/* 手機版跳轉列：點了直接到那一區，捲動時標出現在看到哪一區；警報達 3 燈時顯示燈數 */
+(function(){const N=document.getElementById('jmp'),B=document.getElementById('lv');if(!N||!B)return;const bs=[...N.children],el=b=>B.querySelector(b.dataset.q);let hold=0,tk=0;
+ const mark=x=>bs.forEach(b=>{b.classList.toggle('on',b===x);b.setAttribute('aria-current',b===x?'true':'false')});
+ const spot=()=>{tk=0;if(Date.now()<hold)return;let cur=null;bs.forEach(b=>{const e=el(b);if(e&&!b.hidden&&e.getBoundingClientRect().top<=90)cur=b});const vis=bs.filter(b=>!b.hidden);if(innerHeight+scrollY>=document.documentElement.scrollHeight-4&&scrollY>0)cur=vis[vis.length-1];mark(cur||vis[0])};
+ const sync=()=>{N.hidden=!B.querySelector('.gl');bs.forEach(b=>b.hidden=!el(b));const a=bs[1],h=B.querySelector('.fls .hd'),u=B.querySelector('.fls .hu'),t=h||u,n=t?(t.textContent.match(/(\d)／/)||[])[1]:'';a.innerHTML='警報'+(n?'<i class="'+(h?'d':'u')+'">'+n+'</i>':'');spot()};
+ N.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const t=el(b);if(!t)return;hold=Date.now()+900;mark(b);t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'})});
+ addEventListener('scroll',()=>{if(!tk)tk=requestAnimationFrame(spot)},{passive:true});new MutationObserver(sync).observe(B,{childList:true});sync()})();
+</script>
 </body></html>
