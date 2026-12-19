@@ -368,6 +368,10 @@ body{background:var(--bg);position:relative}
 .more{display:block;margin:16px auto 18px;background:none;border:1px solid var(--rim);border-radius:2px;color:var(--ac);font:600 14px var(--serif);padding:6px 22px;cursor:pointer}#ar[hidden]{display:none!important}
 @media(max-width:700px){.map{height:140px}.map button{width:44px;font-size:12.5px}.map .on{font-size:15px!important}}
 :root:not([data-theme=dark]) .hall{-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}:root:not([data-theme=dark]) .hall::after{display:none}
+/* 淺色：光點放在深色橫幅上才會發光 */
+:root:not([data-theme=dark]) .map{--gp:#e9c675;--gl:#e9cb85;--gw:#d9b76c38;--gon:#ffe9b5;--gh:#d9a94a66;--gc:#fff3cf;--mu:#b9c4cd;background:radial-gradient(90% 120% at 50% 40%,#2d465c,#1d2f40);box-shadow:0 0 0 1px #b89a63,0 0 0 4px var(--ring),0 0 0 5px var(--rim),var(--shd);height:186px;margin-top:18px}
+:root:not([data-theme=dark]) .mapd{margin-top:20px}
+@media(max-width:700px){:root:not([data-theme=dark]) .map{height:160px}}
 </style></head><body><div class="hall"></div><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
