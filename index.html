@@ -322,8 +322,8 @@ a.hxv:hover{border-color:var(--ac)}
 [data-theme=dark] .xbtn:hover{filter:none;border-color:rgba(53,208,240,.55)}
 
 /* ── 2026-12-19 大廳版面：深色＝夜裡，淺色＝白天，同一套樣式只換色 ── */
-:root{--bg:#dcebf0;--pn:#fafcfc;--alt:#ecf4f6;--ln:#c4dae1;--tx:#0d2a3a;--mu:#4a6674;--ac:#0b6780;--ac2:#0f8296;--sd:#0b6780;--up:#c02f3f;--dn:#14735a;--ok:#0f8296;--fx:#a8660f;--pd:#93adb8;--glow:none;
---serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;--gd:#0c5672;--rim:#c3a868;--card:#fafcfcf7;--ring:#e8f2f5;--side:#eaf4f6;--row:#d3e3e8;--chip:#f0f7f8;--chl:#bcd5dd;--trk:#d0e1e7;--tagb:#a43a45;--tagl:#a43a45;--tagt:#fff4ef;--bt1:#10718a;--bt2:#0b546e;--btt:#f4fdff;--btl:#0a4a61;--hall:url(hall-light.webp);--hp:62%;--hf:saturate(.62) opacity(.72);--shd:0 18px 40px -26px #0d4a66;--ban:#0a2f45}
+:root{--bg:#e9eef3;--pn:#fcfdfe;--alt:#f0f4f7;--ln:#cdd7e0;--tx:#1b2632;--mu:#566473;--ac:#3a6186;--ac2:#6f97b8;--sd:#3a6186;--up:#c02f3f;--dn:#14774f;--ok:#6f97b8;--fx:#a8660f;--pd:#9aa8b5;--glow:none;
+--serif:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;--gd:#34597c;--rim:#c3a868;--card:#fcfdfef7;--ring:#eff3f7;--side:#eff3f7;--row:#dae1e8;--chip:#f5f8fa;--chl:#c8d3dd;--trk:#d9e1e8;--tagb:#a43a45;--tagl:#a43a45;--tagt:#fff4ef;--bt1:#527a9d;--bt2:#3d6284;--btt:#ffffff;--btl:#345674;--hall:url(hall-light.webp);--hp:70%;--hf:none;--shd:0 18px 40px -26px #3b5064;--ban:#23384b}
 :root[data-theme=dark]{--bg:#090d0d;--pn:#0f1615;--alt:#15201e;--ln:#293833;--tx:#e6e3d8;--mu:#97a79f;--ac:#d0b27c;--ac2:#8fbcab;--sd:#d0b27c;--up:#ea7467;--dn:#63b893;--ok:#8fbcab;--fx:#e0a458;--pd:#5a6b65;--glow:none;
 --gd:#e2cb9c;--rim:#5d4f35;--card:#0e1514f2;--ring:#0a0f0f;--side:#0a100f99;--row:#263530;--chip:#131d1b;--chl:#2f3f39;--trk:#22302c;--tagb:#6c2a2c;--tagl:#93484a;--tagt:#f3ddc9;--bt1:#2a241a;--bt2:#191510;--btt:#ecd6a8;--btl:#a98b57;--hall:url(hall.webp);--hp:4%;--hf:none;--shd:0 22px 50px -20px #000;--ban:#050707}
 body{background:var(--bg);position:relative}
@@ -367,6 +367,7 @@ body{background:var(--bg);position:relative}
 .mapd{max-width:760px;margin:6px auto 0}.mapd p{text-align:center;color:var(--mu);font-size:13.5px;margin:0 0 2px}.mapd a{display:block;text-align:center;padding:10px 6px;color:var(--tx);text-decoration:none;font-size:15px;border-bottom:1px solid var(--row)}.mapd a:hover{color:var(--ac)}
 .more{display:block;margin:16px auto 18px;background:none;border:1px solid var(--rim);border-radius:2px;color:var(--ac);font:600 14px var(--serif);padding:6px 22px;cursor:pointer}#ar[hidden]{display:none!important}
 @media(max-width:700px){.map{height:140px}.map button{width:44px;font-size:12.5px}.map .on{font-size:15px!important}}
+:root:not([data-theme=dark]) .hall{-webkit-mask:linear-gradient(#000 45%,transparent);mask:linear-gradient(#000 45%,transparent)}:root:not([data-theme=dark]) .hall::after{display:none}
 </style></head><body><div class="hall"></div><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
