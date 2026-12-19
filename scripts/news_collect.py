@@ -3,6 +3,8 @@
 # 關鍵字在 data/news-keywords.json，可自行增減。
 import json, os, re, sys, time, datetime as dt
 import requests
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import news_filter                  # 篩選規則：scripts/news_filter.py＋data/news-filter.json
 
 API = "https://ai-news-search.futunn.com/news_search"
 HDR = {"User-Agent": "futunn-news-search/0.0.2 (Skill)"}
@@ -285,7 +287,10 @@ def main():
         if not x["k"] and not x["g"]:
             continue                      # 只被重點詞搜到、標題又沒提到的，不公開
         pub.append(x)
-    body = {"d": day, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub}
+    raw = len(pub)
+    pub, _ = news_filter.run(pub)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
+    fx, _ = news_filter.run(fx, log=False)         # 重點追蹤分開處理（不會混進公開清單）
+    body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub}
     if mf:
         body["mf"] = mf                     # 昨日主流族群與個股（盤前速覽用）
     pwd = os.environ.get("PAGE_PASSWORD", "")
@@ -294,6 +299,14 @@ def main():
         body["fn"] = len(fx)
     json.dump(body, open(f"news/{day}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     days = sorted(f[:-5] for f in os.listdir("news") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
+    for d in days[:-1]:                             # 以前存的舊檔也套用新規則一次（已處理過的有 v=2，會跳過）
+        o = json.load(open(f"news/{d}.json", encoding="utf-8"))
+        if o.get("v") != 2:
+            o["raw"] = len(o["items"])
+            o["items"], _ = news_filter.run(o["items"], log=False)
+            o["v"], o["n"] = 2, len(o["items"])
+            json.dump(o, open(f"news/{d}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            print(f"舊檔 {d}：{o['raw']} → {o['n']} 則", flush=True)
     for d in days[:-KEEP_DAYS]:
         os.remove(f"news/{d}.json")
     days = days[-KEEP_DAYS:]
