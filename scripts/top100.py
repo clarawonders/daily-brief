@@ -421,6 +421,7 @@ def live_t1():
         for c in x["top"]:
             cnt[c] = cnt.get(c, 0) + 1
     L["tc"] = cnt
+    L["tl"] = {x["d"]: x["top"] for x in json.load(open(HIST, encoding="utf-8"))["days"][-8:]}   # 近 8 天名單，回看走勢用
     open("live-meta.js", "w", encoding="utf-8").write("window.LM=" + json.dumps(L, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print("成交值前 100 vs 大盤：", len(out), "天，最新", out[-1] if out else None)
 
