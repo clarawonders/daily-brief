@@ -1,0 +1,35 @@
+name: 盤中 Telegram 通知
+on:
+  schedule:
+    - cron: "17 0 * * 1-5"      # 台北 08:17 啟動（GitHub 排程常會晚到，所以提早），程式會等到 9 點
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test＝只送測試訊息；watch＝立刻開始監看"
+        default: "test"
+        type: choice
+        options: [test, watch]
+permissions:
+  contents: read
+concurrency:
+  group: tg-watch-${{ inputs.mode || 'watch' }}
+  cancel-in-progress: true
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: inputs.mode != 'test'
+        run: pip install playwright
+      - name: 監看
+        env:
+          TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          TG_MODE: ${{ inputs.mode || 'watch' }}
+        run: python -u scripts/tg_watch.py
