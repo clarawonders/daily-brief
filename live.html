@@ -420,6 +420,9 @@ a.hxv:hover{border-color:var(--ac)}
 #lv[data-tab=st] .gl{padding-bottom:6px!important}}
 /* 近 20 日新高／新低：2026-12-19 先不顯示（看的是 20 天，和今天的強弱混在一起會矛盾）；要恢復就刪掉下一行 */
 .lvx .tg:has(.lvnw){display:none}
+/* 圖的左右留 6px，端點和最後一根柱子不會被切到 */
+.lvx .spk{border:0 solid var(--alt);border-width:0 6px}.lvx .t2b{padding:0 6px}.lvx .t2b svg{overflow:visible}
+@media(max-width:700px){.lvx .tg:has(.nws) .tr3{row-gap:10px}}
 </style><style id="tbs" media="not all">
 /* 平板：總覽＋一頁一件事。總覽把警報、主流、重挫放大，大盤縮小 */
 @media (min-width:701px) and (max-width:1400px){.w{max-width:1280px;padding-top:12px!important}.top{margin-bottom:8px}.top .lsl{display:none}.top .lsb,.top #th{font-size:15px;min-height:42px;padding:6px 16px}.top .bk{font-size:15.5px;padding:8px 6px}
@@ -448,6 +451,7 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .tg .nws{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);margin:0}.lvx .tg .nws button{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}
 .lvx .tg:not(:has(.nws)):has(.spk,.tr3>.t2b)::after{content:'9:00～13:30';position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:13px;color:var(--mu)}.lvx .tg .spk s,.lvx .gg .ax{display:none}.lvx .tg .tb{height:22px}.lvx .tvw>.tg:first-child{border-top:1px solid var(--ln)}
 }
+@media (min-width:701px) and (max-width:1400px){.lvx .tg:has(.nws) .tr3{row-gap:10px}}
 </style><script>/* 有觸控螢幕的裝置才套用平板版面，電腦不受影響 */if(navigator.maxTouchPoints>0)document.getElementById("tbs").media="all"</script>
 </head><body><div class="w">
 <div class="top"><h1>戰情室</h1><button type="button" id="lsin" class="lsb">🔊 聽主流</button><a class="lsb lsl" href="listen.html?go=1">🎧 開聽主流頁</a><a class="bk" href="index.html">← <span class="bkl">回</span>首頁</a><button id="th" type="button">深色</button></div>
@@ -897,11 +901,13 @@ box.addEventListener('click',e=>{const b=e.target.closest('.lvvs');if(!b)return;
  (b.closest('.lvc')||b).after(pn);
  pn.addEventListener('change',ev=>{if(ev.target.name==='lvv'){try{localStorage.setItem('lv-voice',ev.target.value)}catch(x){}UNL=true;say('這是戰情室的播報聲音。')}else if(ev.target.id==='lvrt'){try{localStorage.setItem('lv-rate',ev.target.value)}catch(x){}UNL=true;say('語速調整好了。')}})});
 box.addEventListener('change',e=>{const s=e.target.closest('.lvau');if(!s)return;AU=+s.value||0;try{localStorage.setItem('lv-auto',AU)}catch(x){}
- if(AU&&SS){UNL=true;LAST=Date.now();say(AU===999?'只播警報已開啟。有翻多翻空、個股大轉折或新主流才會念。':'自動播報已開啟，每 '+AU+' 分鐘念一次。'+SPT)}else if(SS){SS.cancel();SP=false;setBtn()}box.querySelectorAll('.lvau+small').forEach(x=>x.remove())});
+ if(AU&&SS){UNL=true;LAST=Date.now();say(AU===999?'只播警報已開啟。有翻多翻空、個股大轉折或新主流才會念。':'自動播報已開啟，每 '+AU+' 分鐘念一次。'+SPT)}else if(SS){SS.cancel();SP=false;setBtn()}box.querySelectorAll('.lvau+small').forEach(x=>x.remove());awake()});
 /* 瀏覽器規定要先點一下才能發聲：重新開頁後，點畫面任一處就開始 */
-document.addEventListener('pointerdown',function un(){if(!AU||UNL||!SS)return;UNL=true;LAST=Date.now();SS.speak(new SpeechSynthesisUtterance(''));box.querySelectorAll('.lvau+small').forEach(x=>x.remove());document.removeEventListener('pointerdown',un)});
+document.addEventListener('pointerdown',function un(){if(!AU||UNL||!SS)return;UNL=true;LAST=Date.now();SS.speak(new SpeechSynthesisUtterance(''));awake();box.querySelectorAll('.lvau+small').forEach(x=>x.remove());document.removeEventListener('pointerdown',un)});
 if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
-function loop(){clearTimeout(timer);if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt0()?60e3:(LASTD&&!LASTD.cache?600e3:60e3))}
+/* 自動播報開著、又在盤中時，讓螢幕保持亮著（螢幕一關，瀏覽器就可能停止播報） */
+let WK2=null,WKB=false;async function awake(){const want=AU&&UNL&&inMkt0()&&document.visibilityState==='visible';try{if(want&&!WK2&&!WKB&&'wakeLock' in navigator){WKB=true;const w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(WK2===w)WK2=null});WK2=w}else if(!want&&WK2){const w=WK2;WK2=null;await w.release()}}catch(e){}WKB=false}
+function loop(){clearTimeout(timer);awake();if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();timer=setTimeout(loop,inMkt0()?60e3:(LASTD&&!LASTD.cache?600e3:60e3))}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU)clearTimeout(timer)}else loop()});
 /* 先秀上次存的報價（秒開），背景再抓最新的 */
 try{const C=JSON.parse(localStorage.getItem('lv-last')||'null');if(C&&C.px){const pv0=PV;PV=true;C.cache=true;RE=true;try{render(C)}finally{RE=false;PV=pv0}}}catch(e){}
