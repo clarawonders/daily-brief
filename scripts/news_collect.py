@@ -12,9 +12,9 @@ HDR = {"User-Agent": "futunn-news-search/0.0.2 (Skill)"}
 # 用和測試時一樣的瀏覽器標頭（太簡短的會被部分網站當成機器人擋下）
 UA_RSS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 daily-brief-rss",
           "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, */*;q=0.8"}
-HOURS = 30          # 只留最近幾小時的新聞
 KEEP_DAYS = 30      # news/ 資料夾只保留最近 30 天，省 repo 空間
 TPE = dt.timezone(dt.timedelta(hours=8))
+HOURS = {0: 78, 6: 50}.get(dt.datetime.now(TPE).weekday(), 30)   # 只留最近幾小時的新聞；星期一往回看到星期五早上，才不會漏掉週五美股與週末的消息
 
 def get(kw):
     for k in range(3):
