@@ -312,6 +312,14 @@ try:
         idx = [_ix[z[0]] for z in g["m"] if z[0] in _ix]
         e20 = _r(g["x"], 20)
         LM["g"][k] = [g["t"][0], idx, None if e20 is None or _tw20 is None else round(e20 - _tw20, 1), _share(k)]
+    # 候選族群（戰情室「主流」頁燈號）：算失敗就不放，不影響其他資料
+    try:
+        sys.path.insert(0, f"{R}/scripts")
+        from candidates import compute
+        LM["cand"] = compute(dates, C, {k: g["codes"] for k, g in groups.items() if g["t"] == "主題"}, res["tw"], name)
+        print("候選族群", dates[-1], [z[0] for z in LM["cand"]["d"].get(dates[-1], [])])
+    except Exception as e:
+        print("候選族群略過：", e)
     open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
 except Exception as e:
     print("live-meta 失敗：", e)
