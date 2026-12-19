@@ -39,6 +39,7 @@ a{color:inherit;text-decoration:none}button,select,input{font:inherit;color:inhe
 .nw .tt{font-size:16.5px;line-height:1.5;font-weight:700;display:block}.nw a.tt:hover,.lead a.tt:hover{color:var(--ac)}
 .nw.rd .b>.tt{color:var(--mu);font-weight:500}
 .tt em{font-style:normal;color:var(--wm)}
+.why{font-size:14.5px;line-height:1.5;margin-top:2px;color:var(--tx)}
 .og{font-size:13px;color:var(--mu);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .b{min-width:0}.me{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mu);margin-top:3px;align-items:center}
 .me b{color:var(--tx);font-weight:700}.me .mr{color:var(--ac);font-weight:700;font-size:13px;min-height:26px}.me .od{border:1px solid var(--l2);border-radius:4px;padding:0 5px;font-size:12px}
@@ -70,7 +71,7 @@ aside .sec{margin-bottom:26px}aside .sh h2{font-size:16px}
 <label class="sw"><input type="checkbox" id="nw">只看今天新出現的</label><span id="at"></span></div></div>
 <nav class="tabs" aria-label="新聞類型"><div class="w" id="tb"></div></nav>
 <div class="w main" id="out"><div class="no">載入中…</div></div>
-<div class="w"><div class="sf">標題來自富途公開新聞搜尋與 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS；公司公告來自證交所、櫃買中心開放資料。程式自動篩選、合併同一件事，未經查證。頭條依報導則數與新聞類型自動挑選。已讀和收藏只存在這台裝置。<br>不構成投資建議</div></div>
+<div class="w"><div class="sf">標題來自富途公開新聞搜尋與 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS；公司公告來自證交所、櫃買中心開放資料。程式自動篩選、合併同一件事，未經查證。「今天最重要」依對盤勢展望的影響自動挑選，影響說明由 AI 依標題整理。已讀和收藏只存在這台裝置。<br>不構成投資建議</div></div>
 <script>
 const R=document.documentElement,btn=document.getElementById('th');
 function theme(m){R.dataset.theme=m;btn.textContent=m==='light'?'深色':'淺色'}
@@ -105,8 +106,8 @@ const isOld=x=>!!(OLD&&x.dx==null&&OLD.has(x.u));
 const IX=[];
 function row(x,o){o=o||{};const n=IX.push(x)-1,m=x.m||[],an=x.dx!=null,rd=RD.has(id(x));
  const tt=an?'<button type="button" class="tt" data-x="'+n+'" style="text-align:left">'+mk(x)+'</button>':'<a class="tt" data-r="'+n+'" href="'+href(x.u)+'" target="_blank" rel="noopener">'+mk(x)+'</a>';
- const me='<div class="me">'+(o.kind||an?'<b>'+esc(an?x.y+(x.dd?'・'+x.dd+' 召開':''):KD[kd(x)])+'</b>':'')+'<span>'+hm(x.ts)+'</span><span>'+esc(x.src||'富途')+'</span>'+(isOld(x)?'<span class="od">昨天已出現</span>':'')+(an||m.length?'<button type="button" class="mr" data-x="'+n+'" aria-expanded="false">'+(an?'公告內容'+(m.length?'（共 '+(m.length+1)+' 則）':''):x.c+' 則報導')+'</button>':'')+'</div>';
- return '<div class="'+(o.lead?'lead nw':'nw')+(rd?' rd':'')+'"><div class="b">'+tt+(x.o?'<div class="og">'+esc(x.o)+'</div>':'')+me+'<div class="ex" hidden></div></div><button type="button" class="st'+(saved(x)?' on':'')+'" data-s="'+n+'" aria-label="收藏" aria-pressed="'+saved(x)+'">'+(saved(x)?'★':'☆')+'</button></div>'}
+ const me='<div class="me">'+(o.kind||an?'<b>'+esc(an?x.y+(x.dd?'・'+x.dd+' 召開':''):o.top&&x.im||KD[kd(x)])+'</b>':'')+'<span>'+hm(x.ts)+'</span><span>'+esc(x.src||'富途')+'</span>'+(isOld(x)?'<span class="od">昨天已出現</span>':'')+(an||m.length?'<button type="button" class="mr" data-x="'+n+'" aria-expanded="false">'+(an?'公告內容'+(m.length?'（共 '+(m.length+1)+' 則）':''):x.c+' 則報導')+'</button>':'')+'</div>';
+ return '<div class="'+(o.lead?'lead nw':'nw')+(rd?' rd':'')+'"><div class="b">'+tt+(o.top&&x.why?'<div class="why">'+esc(x.why)+'</div>':'')+(x.o&&!o.top?'<div class="og">'+esc(x.o)+'</div>':'')+me+'<div class="ex" hidden></div></div><button type="button" class="st'+(saved(x)?' on':'')+'" data-s="'+n+'" aria-label="收藏" aria-pressed="'+saved(x)+'">'+(saved(x)?'★':'☆')+'</button></div>'}
 function more(x){const m=x.m||[];if(x.dx!=null)return '<div class="dx">'+(esc(x.dx)||'公告沒有附說明。')+'</div>'+m.map(z=>'<div class="dx"><b>'+esc(z.t)+'</b>\n'+esc(z.dx)+'</div>').join('');
  return m.map(z=>'<a href="'+href(z.u)+'" target="_blank" rel="noopener">'+esc(z.t)+'<small>'+esc(z.src)+'</small></a>').join('')}
 const sec=(t,right,body,cls)=>'<section class="sec '+(cls||'')+'"><div class="sh"><h2>'+t+'</h2>'+(right||'')+'</div>'+body+'</section>';
@@ -129,7 +130,7 @@ function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase
  const sl=$('tb').scrollLeft;$('tb').innerHTML=T.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===TAB?' class="on" aria-current="true"':'')+'>'+t[1]+(t[2]==null?'':'<small>'+t[2]+'</small>')+'</button>').join('');$('tb').scrollLeft=sl;
  let h=G?'<div class="flt"><span>只看「'+esc(G)+'」</span><button type="button" data-c="1">取消</button></div>':'';
  if(TAB==='top'){const P=A.filter(x=>x.top).sort((a,b)=>a.top-b.top);
-  if(P.length)h+=sec('今天最重要','<span>自動挑選</span>',row(P[0],{lead:1,kind:1})+'<div class="two">'+P.slice(1).map(x=>row(x,{kind:1})).join('')+'</div>','o1');
+  if(P.length)h+=sec('今天最重要','<span>對盤勢展望影響最大的</span>',row(P[0],{lead:1,kind:1,top:1})+'<div class="two">'+P.slice(1).map(x=>row(x,{kind:1,top:1})).join('')+'</div>','o1');
   if(FX&&F.length)h+=sec('重點追蹤',go('fx',F.length),F.slice(0,4).map(x=>row(x,{kind:1})).join(''),'o2');
   if(MO.length)h+=sec('公司公告',go('mo',MO.length),MO.slice(0,4).map(x=>row(x)).join(''),'o4');
   KD.forEach((k,i)=>{const L=A.filter(x=>kd(x)===i),V=L.filter(x=>!P.includes(x));if(V.length&&i<5)h+=sec(k,go('k'+i,L.length),V.slice(0,3).map(x=>row(x)).join(''))});
