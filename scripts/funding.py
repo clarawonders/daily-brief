@@ -170,6 +170,64 @@ def load_cf(y, q):
     return out
 
 
+# ---------- 綜合損益表彙總：最近一季有沒有虧損 ----------
+def parse_is(text):
+    """每個產業一張表，表頭找「歸屬於母公司業主」的淨利（找不到才用本期淨利）。回傳 {代號: 今年累計淨利（千元）}"""
+    out = {}
+    for tb in re.findall(r"<table[^>]*>.*?</table>", text, flags=re.S | re.I):
+        ix = None
+        for tr in re.findall(r"<tr[^>]*>.*?</tr>", tb, flags=re.S | re.I):
+            cs = _cells(tr)
+            if ix is None:
+                own = [j for j, c in enumerate(cs) if "母公司業主" in c and "綜合損益" not in c and "淨利" in c]
+                net = [j for j, c in enumerate(cs) if c.startswith("本期") and "淨利" in c]
+                if own or net:
+                    ix = (own or net)[0]
+                continue
+            if cs and re.fullmatch(r"\d{4}", cs[0]) and len(cs) > ix:
+                v = num(cs[ix])
+                if v is not None:
+                    out[cs[0]] = v
+    return out
+
+
+def load_is(y, q):
+    """某一季的今年累計淨利，上市＋上櫃"""
+    if os.environ.get("IS_FILE"):
+        return parse_is(open(os.environ["IS_FILE"].format(y=y, q=q), encoding="utf-8").read())
+    out = {}
+    for typek, label in (("sii", "上市"), ("otc", "上櫃")):
+        for host in MOPS_HOSTS:
+            data = dict(encodeURIComponent=1, step=1, firstin=1, off=1, isQuery="Y", TYPEK=typek, year=y, season=f"{q:02d}")
+            try:
+                r = requests.post(f"{host}/mops/web/ajax_t163sb04", data=data, headers={**HDR, "Referer": f"{host}/mops/web/t163sb04"}, timeout=(15, 90))
+                t = r.content.decode("utf-8", errors="replace")
+                if "公司代號" not in t:
+                    t = r.content.decode("big5hkscs", errors="replace")
+                part = parse_is(t)
+                print(f"[損益表] {label} {y}Q{q} -> HTTP {r.status_code}，解析 {len(part)} 家", flush=True)
+                if part:
+                    out.update(part)
+                    break
+                print("[損益表] 開頭內容：", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:150])
+            except Exception as e:
+                print(f"[損益表] {label} 失敗：{type(e).__name__}: {str(e)[:100]}")
+    return out
+
+
+def quarter_loss(y, q):
+    """最近一季單季虧損的公司 {代號: 單季淨損（億元）}；抓不到回傳 None。單季＝今年累計減掉前一季的累計"""
+    now = load_is(y, q)
+    before = load_is(y, q - 1) if q > 1 and now else {}
+    if not now or (q > 1 and not before):
+        print("[提醒] 損益表沒抓齊，這次不更新「最近一季虧損」標籤")
+        return None
+    one = {c: v - before[c] if q > 1 else v for c, v in now.items() if q == 1 or c in before}
+    loss = {c: round(v / 1e5, 2) for c, v in one.items() if v < 0}
+    print(f"[損益表] {y}Q{q} 單季：{len(one)} 家，虧損 {len(loss)} 家")
+    return loss
+
+
 # ---------- 籌資公告紀錄 ----------
 def roc_date(s):
     s = re.sub(r"\D", "", str(s or ""))
@@ -295,6 +353,20 @@ def run():
         if lv or pend:
             F[c] = rec
     obj = dict(d=TODAY.isoformat(), q=key, cf=bool(cf), n=len(bs), f=F, th=TH, a=",".join(sorted(bs)))
+    try:
+        loss = quarter_loss(y, q)
+    except Exception as e:
+        loss = None
+        print(f"[提醒] 損益表處理失敗：{type(e).__name__}: {str(e)[:100]}")
+    if loss is None and os.path.exists(OUT):        # 這次沒抓到：同一季就沿用上次的
+        try:
+            s = open(OUT, encoding="utf-8").read()
+            o = json.loads(s[s.index("{"):s.rindex("}") + 1])
+            loss = o.get("ls") if o.get("q") == key else None
+        except Exception:
+            pass
+    if loss is not None:
+        obj["ls"] = loss
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("var FUND=" + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + ";")
     cnt = {k: sum(1 for v in F.values() if v["l"] == k) for k in ("r", "y")}

@@ -14,6 +14,7 @@ from longpx import load
 
 OUT = os.environ.get("LOG_FILE", "pattern-log.js")
 GAP = 5
+BASE = 60      # 比近 240 日最低收盤價高超過這個 %，算「基期偏高」（只標示，不排除）
 
 
 def decrypt(path, pwd):
@@ -66,7 +67,7 @@ def entries(days, D, C, IX):
                 e = live[key] = {"c": c, "k": k, "d": d, "t": 1, "_j": j, "_l": j}; E.append(e)
     n = len(D) - 1
     for e in E:
-        j = e.pop("_j"); l = e.pop("_l"); L = C[e["c"]]; p = L[j]; e["p"] = p; e["on"] = int(l == n)
+        j = e.pop("_j"); l = e.pop("_l"); L = C[e["c"]]; p = L[j]; e["p"] = p; e["b"] = round((p / min(v for v in L[max(0, j - 239):j + 1] if v) - 1) * 100); e["on"] = int(l == n)
         ix = lambda a: IX.get(D[a])
         def ret(a):
             z = L[a]
@@ -92,9 +93,9 @@ def main():
     except Exception:
         TV = {}
     TV[TR["d"]] = {k: x[0] for k, x in TR["v"].items() if x[0]}
-    days, names = {}, {}
+    days, names, fs = {}, {}, {}
     if os.path.exists(OUT):
-        o = decrypt(OUT, pwd); days, names = o["days"], o["n"]
+        o = decrypt(OUT, pwd); days, names = o["days"], o["n"]; fs = o.get("fs", {})
     todo = [d for d in sorted(H) if d in D and (d not in days or d == TR["d"])]
     print(f"篩選紀錄：已有 {len(days)} 天，這次要算 {len(todo)} 天", flush=True)
     for i, d in enumerate(todo, 1):
@@ -102,7 +103,19 @@ def main():
         print(f"[{i}/{len(todo)}] {i * 100 // len(todo)}%  {d}：均線 {len(days[d]['ma'])} 檔、低基期 {len(days[d]['low'])} 檔" + ("" if d in TV else "（只有前 100 名）"), flush=True)
     names.update({k: x[4] for k, x in TR["v"].items()})
     E = entries(days, D, C, IX); used = {e["c"] for e in E}
-    body = {"u": D[-1], "f": min(days), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
+    try:                                    # 入選當時最近一季有沒有虧損：第一次看到就記下來，之後不再改
+        s = open("funding-data.js", encoding="utf-8").read(); F = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    except Exception:
+        F = {}
+    for e in E:
+        k = e["c"] + "|" + e["d"]
+        if k not in fs and "ls" in F:
+            fs[k] = [F["q"], F["ls"].get(e["c"], 0)]
+        if fs.get(k, [0, 0])[1] < 0:
+            e["ls"] = fs[k]
+    fs = {k: v for k, v in fs.items() if k in {e["c"] + "|" + e["d"] for e in E}}
+    print(f"基期偏高 {sum(e['b'] > BASE for e in E)} 筆、入選時最近一季虧損 {sum('ls' in e for e in E)} 筆" + ("" if "ls" in F else "（這次沒有損益資料）"), flush=True)
+    body = {"fs": fs, "u": D[-1], "f": min(days), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
     open(OUT, "w", encoding="utf-8").write("var PLOG=" + json.dumps(T.encrypt_secret(body, pwd), separators=(",", ":")) + ";\n")
     print(f"完成：{min(days)}～{D[-1]}，共 {len(E)} 筆（已加密）", flush=True)
     return body
