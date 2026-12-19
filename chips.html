@@ -43,7 +43,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <div id="det"><div class="empty">搜尋一檔股票，或點下方排行榜的列。</div></div></section>
 
 <section class="card"><h2>排行榜<small id="rkd"></small></h2>
-<div class="bar"><span class="lb">範圍</span><div class="seg" id="lst"><button data-l="all" class="on">全市場</button><button data-l="top100">成交值前 100</button><button data-l="hp">高價股 120</button><button data-l="my">我的自選</button></div></div>
+<div class="bar"><span class="lb">範圍</span><div class="seg" id="lst"><button data-l="all" class="on">全市場</button><button data-l="top100">成交值前 100</button><button data-l="hp">高價股 100</button><button data-l="my">我的自選</button></div></div>
 <div class="bar"><span class="lb">看誰</span><div class="seg" id="who2"><button data-w="f" class="on">外資</button><button data-w="i">投信</button><button data-w="m">融資</button><button data-w="h">集保大戶</button></div></div>
 <div class="bar"><span class="lb">指標</span><div class="seg" id="met"></div><span class="sp"></span>
 <div class="seg" id="dir"><button data-d="1" class="on">買超／增加</button><button data-d="-1">賣超／減少</button></div></div>
@@ -144,12 +144,12 @@ let W2='f',MK=0;
 function metBtns(){const a=MSET[W2];MK=Math.min(MK,a.length-1);MI=a[MK][0];$('met').innerHTML=a.map(([m,t],k)=>'<button data-k="'+k+'"'+(k===MK?' class="on"':'')+'>'+t+'</button>').join('');
 $('met').querySelectorAll('button').forEach(b=>b.onclick=()=>{MK=+b.dataset.k;metBtns();rank()})}
 seg('who2',b=>{W2=b.dataset.w;metBtns()});metBtns();
-function rank(){const pool=LS==='all'?codes:LS==='my'?my.filter(c=>S[c]):(CK.L[LS]||[]).filter(c=>S[c]);
+function rank(){const pool=LS==='all'?codes:LS==='my'?my.filter(c=>S[c]):(CK.L[LS]||[]).slice(0,100).filter(c=>S[c]);
 $('myw').hidden=LS!=='my';if(LS==='my'){$('myl').innerHTML=my.filter(c=>S[c]).map(c=>'<span data-c="'+c+'">'+S[c][0]+'<button data-x="'+c+'" title="移除">✕</button></span>').join('')||'<span class="mu" style="cursor:default">尚未加入</span>';
 $('myl').querySelectorAll('span[data-c]').forEach(s=>s.onclick=e=>{if(e.target.dataset.x){my=my.filter(x=>x!==e.target.dataset.x);saveMy(my);rank();e.stopPropagation()}else pick(s.dataset.c)})}
 const[nm,un]=MT[MI],LI={3:20,4:21,5:22,6:23,7:24,8:25}[MI];let rows=pool.filter(c=>S[c][MI]!=null&&(LS==='my'||DIR*S[c][MI]>0));
 rows.sort((a,b)=>DIR*(S[b][MI]-S[a][MI]));if(LS!=='my')rows=rows.slice(0,30);
-$('rkd').textContent=(LS==='all'?'全市場':LS==='top100'?'成交值前 100':LS==='hp'?'高價股 120':'我的自選')+'・'+nm+(DIR>0?' 買超／增加':' 賣超／減少')+(LS==='my'?'':' 前 30');
+$('rkd').textContent=(LS==='all'?'全市場':LS==='top100'?'成交值前 100':LS==='hp'?'高價股 100':'我的自選')+'・'+nm+(DIR>0?' 買超／增加':' 賣超／減少')+(LS==='my'?'':' 前 30');
 const mxa=Math.max(1e-9,...rows.map(c=>Math.abs(S[c][MI])));
 $('tb').innerHTML='<tr><th>個股</th><th>'+nm+'（'+un+'）</th><th>連續<br>外資／投信</th><th class="hm">收盤</th><th>20 日</th></tr>'+
 (rows.map((c,i)=>{const s=S[c],v=s[MI],vt=un==='億'?fmt(v,2):un==='天'?(v>0?'連買 ':'連賣 ')+Math.abs(v):fmt(v,MI>=16?2:un==='%'?1:2);

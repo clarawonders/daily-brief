@@ -97,7 +97,7 @@ $('fl').querySelectorAll('select[data-s]').forEach(el=>el.onchange=()=>{const k=
 $('fl').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{on.delete(b.dataset.x);PI=-1;LIM=50;render()});
 $('fl').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{on.set(b.dataset.q,DEF[b.dataset.q]);PI=-1;LIM=50;render()});
 $('addc').onchange=e=>{const k=e.target.value;if(!k)return;on.set(k,DEF[k]);PI=-1;LIM=50;render()};
-const sc=[['all','全市場'],['top100','成交值前 100'],['hp','高價股 120'],['my','我的自選']];
+const sc=[['all','全市場'],['top100','成交值前 100'],['hp','高價股 100'],['my','我的自選']];
 $('sc').outerHTML='<span id="sc">'+sc.map(([k,t])=>'<button class="ch'+(SCP===k?' on':'')+'" data-s="'+k+'">'+t+'</button>').join(' ')+'</span>';
 $('sc').querySelectorAll('.ch').forEach(b=>b.onclick=()=>{SCP=b.dataset.s;LIM=50;render()});
 $('wh').innerHTML=[['a','合計'],['f','外資'],['t','投信']].map(([k,t])=>'<button class="ch'+(WHO===k?' on':'')+'" data-w="'+k+'">'+t+'</button>').join(' ');
@@ -114,7 +114,7 @@ return '<div class="fb"><span class="'+cl(f)+'">外 '+fmt(f,1)+'</span>'+b(f,MXF
 const spark=a=>{if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math.max(...a),w=56,h=18,X=i=>i/(a.length-1)*w,Y=v=>h-1-(v-mn)/((mx-mn)||1)*(h-2);
 return '<svg class="spk" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path d="'+a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'" fill="none" stroke="var(--'+(a[a.length-1]>=0?'up':'dn')+')" stroke-width="1.6"/></svg>'};
 function render(){presets();filters();
-let pool=SCP==='all'?codes:SCP==='my'?myList().filter(c=>RW[c]):(SC.L[SCP]||[]).filter(c=>RW[c]);
+let pool=SCP==='all'?codes:SCP==='my'?myList().filter(c=>RW[c]):(SC.L[SCP]||[]).slice(0,100).filter(c=>RW[c]);
 let rows=pool.filter(c=>pass(RW[c],on));const col=COLS.find(c=>c[0]===SK)||COLS[3];
 if(col[2])rows.sort((a,b)=>{const x=col[2](RW[a]),y=col[2](RW[b]);return (x==null)-(y==null)||SD*(x-y)});
 {const vis=rows.slice(0,Math.max(LIM,50));MXF=Math.max(1,...vis.map(c=>Math.max(Math.abs(RW[c][17]||0),Math.abs(RW[c][18]||0))));MXT=Math.max(1,...vis.map(c=>Math.abs(WV[WHO][1](RW[c])||0)))}

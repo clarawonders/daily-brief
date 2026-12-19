@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>高價股相對強弱</title><meta name="description" content="高價股前 120 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta property="og:type" content="website"><meta property="og:site_name" content="觀訊閣"><meta property="og:title" content="高價股｜觀訊閣"><meta property="og:description" content="高價股前 120 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/highprice.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="高價股｜觀訊閣"><meta name="twitter:description" content="高價股前 120 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png">
+<title>高價股相對強弱</title><meta name="description" content="高價股前 100 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta property="og:type" content="website"><meta property="og:site_name" content="觀訊閣"><meta property="og:title" content="高價股｜觀訊閣"><meta property="og:description" content="高價股前 100 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/highprice.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="高價股｜觀訊閣"><meta name="twitter:description" content="高價股前 100 名的相對強弱、創新高新低家數與法人買賣超，觀察大盤方向。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--sd:#2f49d1;--up:#d92d45;--dn:#07875f;--fx:#e8870b;--glow:0 14px 34px -22px #26336b66;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
 :root[data-theme=dark]{--bg:#080c17;--pn:#111728;--alt:#192138;--ln:#252f4b;--tx:#e8ecf8;--mu:#97a1bf;--ac:#6d83ff;--ac2:#35d0f0;--sd:#8fd8ff;--up:#ff6678;--dn:#3ddc9f;--fx:#ffad4a;--glow:0 18px 40px -24px #000}
@@ -70,19 +70,19 @@ svg text{fill:var(--mu);font:10.5px var(--mono)}
 <nav id="gn"></nav><script src="gnav.js"></script>
 <h1>高價股相對強弱</h1>
 <p class="sub" id="sub"></p>
-<section class="card hq-or" id="hq" hidden><div class="hd"><h2>整天的強弱，一張圖看完（高價股前 120 名）</h2><div class="seg" id="hqx"><button data-xm="rel">橫軸：相對加權</button><button data-xm="chg">橫軸：當日漲跌幅</button></div></div><div class="qbox"><div id="hqw"></div><div class="qtip" id="hqt"></div></div><div id="hql"></div><p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。圓圈大小＝成交值。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值和距一年高點。</p></section>
+<section class="card hq-or" id="hq" hidden><div class="hd"><h2>整天的強弱，一張圖看完（高價股前 100 名）</h2><div class="seg" id="hqx"><button data-xm="rel">橫軸：相對加權</button><button data-xm="chg">橫軸：當日漲跌幅</button></div></div><div class="qbox"><div id="hqw"></div><div class="qtip" id="hqt"></div></div><div id="hql"></div><p class="hint">虛線圓＝超出圖的範圍，已貼在邊上，名字後面是實際數字。灰點＝收盤幾乎等於均價，不分強弱。圓圈大小＝成交值。滑鼠移到圓圈上（手機點一下）可看該檔的漲跌、均價差、成交值和距一年高點。</p></section>
 <section class="card"><div class="hd"><h2>累積報酬比較（區間起點 = 100）</h2><div class="seg" id="seg"></div></div>
 <div class="lg" id="lg"></div><svg id="ch" viewBox="0 0 800 280" role="img" aria-label="累積報酬比較線圖"></svg>
 <svg id="gp" viewBox="0 0 800 110" style="display:none"></svg>
 <div class="hd" style="margin-top:6px"><h2>外資與投信每日買賣超（高價股，億元）</h2></div><div class="lg"><span style="--c:var(--ac)">外資</span><span style="--c:var(--fx)">投信</span><span id="bnote" style="--c:transparent"></span></div><svg id="bc2" viewBox="0 0 800 150" role="img" aria-label="每日買賣超金額"></svg><div class="zb" id="zb1"></div></section>
-<section class="card" id="hb" hidden><div class="hd"><h2>高價股強弱（前 120 名的創新高／新低）</h2><div class="seg" id="hbw"><button data-w="0">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div></div>
+<section class="card" id="hb" hidden><div class="hd"><h2>高價股強弱（前 100 名的創新高／新低）</h2><div class="seg" id="hbw"><button data-w="0">1 個月</button><button data-w="1">3 個月</button><button data-w="2">半年</button><button data-w="3">1 年</button></div></div>
 <div class="hbn" id="hbn"></div>
 <div class="hbc"><div><div class="hbcap" id="hbcap"></div><svg id="hb1" viewBox="0 0 720 230" role="img" aria-label="高價股創新高新低家數"></svg></div><div><div class="hbcap">站上均線的比例（藍＝20 日、橘＝60 日）</div><svg id="hb2" viewBox="0 0 480 230" role="img" aria-label="高價股站上均線比例"></svg></div></div>
 <div class="zb" id="hbz"></div>
-<p class="notes" style="margin:8px 0 0">每天用前一交易日收盤價排出前 120 名，再算當天收盤 ≥ 前 N 日最高（新高）、≤ 前 N 日最低（新低）的家數；1 個月＝20 日、3 個月＝60 日、半年＝120 日、1 年＝240 日。價格未還原除權息。收盤價歷史約一年，所以「1 年」只有最近幾週有資料，「半年」從今年中開始。可和大盤籌碼頁的全市場版對照，看高價股是先轉弱還是後轉弱。</p></section>
+<p class="notes" style="margin:8px 0 0">每天用前一交易日收盤價排出前 100 名，再算當天收盤 ≥ 前 N 日最高（新高）、≤ 前 N 日最低（新低）的家數；1 個月＝20 日、3 個月＝60 日、半年＝120 日、1 年＝240 日。價格未還原除權息。收盤價歷史約一年，所以「1 年」只有最近幾週有資料，「半年」從今年中開始。可和大盤籌碼頁的全市場版對照，看高價股是先轉弱還是後轉弱。</p></section>
 <section class="g3" id="g3" style="display:none"></section>
 <section hidden><div id="tier"></div></section>
-<section class="card" id="cs"><div class="hd"><h2>外資與投信買賣超（高價股前 120 名）</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="x23"> 不含台積電</label><div class="seg" id="seg2"></div></div></div>
+<section class="card" id="cs"><div class="hd"><h2>外資與投信買賣超（高價股前 100 名）</h2><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="chk"><input type="checkbox" id="x23"> 不含台積電</label><div class="seg" id="seg2"></div></div></div>
 <div class="g3" id="cg" style="display:none"></div><div hidden><h2 id="bt"></h2><div id="lg2"></div><svg id="bc" viewBox="0 0 800 200"></svg><div id="zb2"></div></div>
 <div class="c2" id="c2"></div><p class="notes" style="margin:10px 0 0" id="cn"></p></section>
 <section class="card"><div class="hd"><h2>算法與限制</h2></div><ul class="notes" id="nt"></ul></section>
@@ -96,7 +96,7 @@ const $=id=>document.getElementById(id);
 (function(){try{const t=localStorage.getItem('brief-theme-v2');if(t)document.documentElement.dataset.theme=t}catch(e){}})();
 $('th').onclick=()=>{const dk=document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);const n=dk?'light':'dark';document.documentElement.dataset.theme=n;try{localStorage.setItem('brief-theme-v2',n)}catch(e){}};
 const f1=(v,s)=>v==null?'—':(v>0&&s!==0?'+':'')+v.toFixed(2)+'%',cl=v=>v>0?'u':v<0?'d':'';
-$('sub').textContent='資料至 '+SNAP.date+'・以收盤價最高的 120 檔上市櫃一般股（第 120 名約 '+Math.round(SNAP.cut)+' 元）・等權平均';
+$('sub').textContent='資料至 '+SNAP.date+'・以收盤價最高的 100 檔上市櫃一般股（第 100 名約 '+Math.round(SNAP.cut)+' 元）・等權平均';
 const P=[['1 個月',21],['3 個月',63],['半年',126],['1 年',248]];let cur=2;
 $('seg').innerHTML='';P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.setAttribute('aria-pressed',i===cur);b.onclick=()=>{cur=i;[...$('seg').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));ST.a=null;draw();zb1()};$('seg').appendChild(b)});
 const COL={h:'var(--ac)',w:'var(--mu)',m:'var(--fx)'};
@@ -136,7 +136,7 @@ if(SR){g+=`<path d="${path(RS)}" fill="none" stroke="var(--rsc)" stroke-width="2
 g+=`<path d="${path(M)}" fill="none" stroke="${COL.m}" stroke-width="2"/><path d="${path(W)}" fill="none" stroke="${COL.w}" stroke-width="2" stroke-dasharray="5 3"/><path d="${path(H)}" fill="none" stroke="${COL.h}" stroke-width="2.6"/>`;
 $('ch').innerHTML=g;
 const last=a=>a[a.length-1];
-$('lg').innerHTML=[['高價股前 120',COL.h,H],['加權指數',COL.w,W],['全市場平均',COL.m,M]].concat(SR?[['相對強弱（高價股÷加權）','var(--rsc)',RS]]:[]).map(([n,c,a])=>`<span style="--c:${c}">${n}<b>${last(a)==null?'—':(last(a)-100>0?'+':'')+(last(a)-100).toFixed(1)+'%'}</b></span>`).join('')+`<label class="chk rst"><input type="checkbox" id="rsb"${SR?' checked':''}> 顯示相對強弱線</label>`+(SR?'<span class="rsn">▼＝相對強弱跌破近 20 日低點（第一天）</span>':'');
+$('lg').innerHTML=[['高價股前 100',COL.h,H],['加權指數',COL.w,W],['全市場平均',COL.m,M]].concat(SR?[['相對強弱（高價股÷加權）','var(--rsc)',RS]]:[]).map(([n,c,a])=>`<span style="--c:${c}">${n}<b>${last(a)==null?'—':(last(a)-100>0?'+':'')+(last(a)-100).toFixed(1)+'%'}</b></span>`).join('')+`<label class="chk rst"><input type="checkbox" id="rsb"${SR?' checked':''}> 顯示相對強弱線</label>`+(SR?'<span class="rsn">▼＝相對強弱跌破近 20 日低點（第一天）</span>':'');
 $('rsb').onchange=e=>{try{localStorage.setItem('hp-rs',e.target.checked?'1':'0')}catch(_){}draw()};
 const D=s.map((r,i)=>W[i]==null?null:H[i]-W[i]),dv=D.filter(x=>x!=null),m=Math.max(1,...dv.map(Math.abs)),Z=55,bw=Math.max(1,740/s.length-1);
 let q=`<line x1="40" x2="780" y1="${Z}" y2="${Z}" stroke="var(--mu)" opacity=".5"/><text x="34" y="${Z+3}" text-anchor="end">0</text><text x="34" y="14" text-anchor="end">+${m.toFixed(0)}</text><text x="34" y="104" text-anchor="end">-${m.toFixed(0)}</text>`;
@@ -151,7 +151,7 @@ const fi=bv.findIndex(Boolean);if(fi>0)q2+=`<rect x="40" y="4" width="${(X(fi)-4
 $('bc2').innerHTML=q2;$('bnote').textContent=ex?'（不含台積電）':'';
 window._BV=bv;}
 hov2(['ch','bc2'],s.length,X,i=>{const bv=window._BV||[],f1b=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cb=v=>v>0?'color:var(--up)':v<0?'color:var(--dn)':'',pc=v=>(v-100>=0?'+':'')+(v-100).toFixed(1)+'%';
-return '<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 120 '+pc(H[i])+'</div>'+(W[i]!=null?'<div>加權指數 '+pc(W[i])+'</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+pc(M[i])+'</div>'+(SR&&RS[i]!=null?'<div style="color:var(--rsc)">相對強弱 '+pc(RS[i])+(BRK[ST.a+i]?'・<b style="color:var(--dn)">跌破 20 日低</b>':'')+'</div>':'')+'<div class="tsep"></div>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div class="mu">當天無法人資料</div>')})}
+return '<b>'+s[i][0]+'</b><div style="color:'+COL.h+'">高價股前 100 '+pc(H[i])+'</div>'+(W[i]!=null?'<div>加權指數 '+pc(W[i])+'</div>':'')+'<div style="color:'+COL.m+'">全市場平均 '+pc(M[i])+'</div>'+(SR&&RS[i]!=null?'<div style="color:var(--rsc)">相對強弱 '+pc(RS[i])+(BRK[ST.a+i]?'・<b style="color:var(--dn)">跌破 20 日低</b>':'')+'</div>':'')+'<div class="tsep"></div>'+(bv[i]?'<div>外資 <span style="'+cb(bv[i][0])+'">'+f1b(bv[i][0])+'</span> 億</div><div>投信 <span style="'+cb(bv[i][1])+'">'+f1b(bv[i][1])+'</span> 億</div>':'<div class="mu">當天無法人資料</div>')})}
 draw();zb1();
 const T=SNAP.top,Mk=SNAP.mkt,I=SNAP.idx;
 function card(t,rows,gap){return `<div class="card k"><h3>${t}</h3><table><tr><th></th><th>一週</th><th>一個月</th><th>一季</th></tr>${rows.map(r=>`<tr class="${r[3]?'hi':''}"><td>${r[0]}</td>${r[1].map(v=>`<td class="${cl(v)}">${f1(v)}</td>`).join('')}</tr>`).join('')}</table><div class="gap">${gap}</div></div>`}
@@ -159,10 +159,10 @@ const df=(a,b)=>a==null||b==null?null:+(a-b).toFixed(2),fd=v=>v==null?'—':(v>0
 const gp=(lab,a,b)=>`${lab}：一週 <b class="${cl(df(a[0],b[0]))}">${fd(df(a[0],b[0]))}</b>・一個月 <b class="${cl(df(a[1],b[1]))}">${fd(df(a[1],b[1]))}</b>・一季 <b class="${cl(df(a[2],b[2]))}">${fd(df(a[2],b[2]))}</b> 個百分點`;
 const tv=[T.r5,T.r20,T.r60],tm=[T.m5,T.m20,T.m60],mv=[Mk.r5,Mk.r20,Mk.r60],iv=[I.r5,I.r20,I.r60];
 $('g3').innerHTML=card('平均漲跌',[['高價股 平均',tv,0,1],['高價股 中位數',tm],['全市場 平均',mv],['加權指數',iv]],gp('平均 減加權',tv,iv)+'<br>'+gp('平均 減全市場',tv,mv))
-+`<div class="card k"><h3>創高比例（60 日新高）</h3><table><tr><th></th><th>占比</th></tr><tr class="hi"><td>高價股前 120</td><td>${T.nh.toFixed(1)}%</td></tr><tr><td>全市場</td><td>${Mk.nh.toFixed(1)}%</td></tr></table><div class="gap">差距 <b class="${cl(df(T.nh,Mk.nh))}">${fd(df(T.nh,Mk.nh))}</b> 個百分點</div></div>`
-+`<div class="card k"><h3>站上均線比例</h3><table><tr><th></th><th>20 日</th><th>60 日</th></tr><tr class="hi"><td>高價股前 120</td><td>${T.a20.toFixed(1)}%</td><td>${T.a60.toFixed(1)}%</td></tr><tr><td>全市場</td><td>${Mk.a20.toFixed(1)}%</td><td>${Mk.a60.toFixed(1)}%</td></tr></table><div class="gap">差距 20 日 <b class="${cl(df(T.a20,Mk.a20))}">${fd(df(T.a20,Mk.a20))}</b>・60 日 <b class="${cl(df(T.a60,Mk.a60))}">${fd(df(T.a60,Mk.a60))}</b> 個百分點</div></div>`;
++`<div class="card k"><h3>創高比例（60 日新高）</h3><table><tr><th></th><th>占比</th></tr><tr class="hi"><td>高價股前 100</td><td>${T.nh.toFixed(1)}%</td></tr><tr><td>全市場</td><td>${Mk.nh.toFixed(1)}%</td></tr></table><div class="gap">差距 <b class="${cl(df(T.nh,Mk.nh))}">${fd(df(T.nh,Mk.nh))}</b> 個百分點</div></div>`
++`<div class="card k"><h3>站上均線比例</h3><table><tr><th></th><th>20 日</th><th>60 日</th></tr><tr class="hi"><td>高價股前 100</td><td>${T.a20.toFixed(1)}%</td><td>${T.a60.toFixed(1)}%</td></tr><tr><td>全市場</td><td>${Mk.a20.toFixed(1)}%</td><td>${Mk.a60.toFixed(1)}%</td></tr></table><div class="gap">差距 20 日 <b class="${cl(df(T.a20,Mk.a20))}">${fd(df(T.a20,Mk.a20))}</b>・60 日 <b class="${cl(df(T.a60,Mk.a60))}">${fd(df(T.a60,Mk.a60))}</b> 個百分點</div></div>`;
 $('tier').innerHTML='<table><tr><th>股價分層</th><th>檔數</th><th>一週</th><th>一個月</th><th>一季</th><th>創高占比</th><th>站上 60 日</th></tr>'+SNAP.tiers.map(t=>`<tr><td>${t.name}</td><td>${t.n}</td><td class="${cl(t.r5)}">${f1(t.r5)}</td><td class="${cl(t.r20)}">${f1(t.r20)}</td><td class="${cl(t.r60)}">${f1(t.r60)}</td><td>${t.nh.toFixed(1)}%</td><td>${t.a60.toFixed(1)}%</td></tr>`).join('')+'</table>';
-$('nt').innerHTML=['線圖：每天以「前一日收盤價」排出前 120 名，再計算這些股票當日的等權平均漲跌，逐日連乘；不用當天名單，避免把當天漲多的股票算進來。','名單每天重排，線圖不是固定一組股票。分層表與數字卡為最新交易日的名單。','全市場為上市櫃一般股（4 位數代號，不含 ETF）等權平均；單日漲跌超過 10.5% 者視為除權息、減資等資料異常，不計入。','收盤價未還原除權息，除息日會使當日報酬略偏低；高價股與全市場同樣受影響。','只含目前仍在市場上的股票，已下市者沒有資料。','外資與投信買賣超取自證交所與櫃買中心公開資料，每個交易日收盤後更新。','高價股流通股數通常較少，價格波動可能來自量小，不一定代表大資金動向。此頁只呈現統計，不構成投資建議。'].map(x=>`<li>${x}</li>`).join('');
+$('nt').innerHTML=['線圖：每天以「前一日收盤價」排出前 100 名，再計算這些股票當日的等權平均漲跌，逐日連乘；不用當天名單，避免把當天漲多的股票算進來。','名單每天重排，線圖不是固定一組股票。分層表與數字卡為最新交易日的名單。','全市場為上市櫃一般股（4 位數代號，不含 ETF）等權平均；單日漲跌超過 10.5% 者視為除權息、減資等資料異常，不計入。','收盤價未還原除權息，除息日會使當日報酬略偏低；高價股與全市場同樣受影響。','只含目前仍在市場上的股票，已下市者沒有資料。','外資與投信買賣超取自證交所與櫃買中心公開資料，每個交易日收盤後更新。','高價股流通股數通常較少，價格波動可能來自量小，不一定代表大資金動向。此頁只呈現統計，不構成投資建議。'].map(x=>`<li>${x}</li>`).join('');
 
 if(CHP&&CHP.rows.length){const R=CHP.rows,WS=[['5 日',5],['20 日',20],['60 日',60]];let wi=1;
 $('seg2').innerHTML='';WS.forEach((w,i)=>{const b=document.createElement('button');b.textContent=w[0];b.setAttribute('aria-pressed',i===wi);b.onclick=()=>{wi=i;[...$('seg2').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i));cdraw()};$('seg2').appendChild(b)});
@@ -238,7 +238,7 @@ document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#
 draw();let rt;window.addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(draw,150)})})();
 </script>
 <script>
-/* ---- 高價股前 120 名：創 N 日新高／新低（仿大盤強弱） ---- */
+/* ---- 高價股前 100 名：創 N 日新高／新低（仿大盤強弱） ---- */
 (function(){const BRW=(typeof HP!=='undefined'&&HP.br)||[];if(!BRW.length)return;$('hb').hidden=false;
 const NMW=['1個月','3個月','半年','1年'];let W=0;try{W=+(localStorage.getItem('hp-bw')||0)||0}catch(e){}
 const f1=v=>v==null?'–':(Math.round(v*10)/10).toString(),md=d=>d.slice(5).replace('-','/');
