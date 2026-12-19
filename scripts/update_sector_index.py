@@ -255,8 +255,8 @@ try:
     LM = {"d": dates[-1], "c": ",".join(LVC), "y": res["lv"]["y"], "x": res["lv"]["x"], "g": {}, "sn": len(_hd)}
     # 加權近 250 日（起點 100 的相對值），首頁「大盤氛圍」算 20 日線／季線／半年線／年線乖離用
     LM["tw"] = res["tw"][-250:]
-    # 近 5 個交易日全市場成交值（億），戰情室「預估全日量」比較用
-    LM["tv"] = [[d, H[d]["_t"]] for d in sorted(H)[-5:] if H[d].get("_t")]
+    # 近 6 個交易日全市場成交值（億），戰情室「預估全日量」跟前 5 日平均比（多留一天：收盤更新後最後一天就是當天，要扣掉）
+    LM["tv"] = [[d, H[d]["_t"]] for d in sorted(H)[-6:] if H[d].get("_t")]
     # 各股近 5 日平均成交值（億，對齊 LVC），戰情室算「量比」用（data/tv-history.json 由 events.py 每天累積，再補上今天）
     try:
         _VH = json.load(open(f"{R}/data/tv-history.json", encoding="utf8"))
