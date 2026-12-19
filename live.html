@@ -412,6 +412,14 @@ a.hxv:hover{border-color:var(--ac)}
 .ov b.u{color:var(--up)}.ov b.d{color:var(--dn)}.ov b.z{color:var(--mu)}.ov .oh b{font-size:17px}
 .ov .or{align-items:center;gap:12px;min-height:46px;padding:5px 14px;border-top:1px solid var(--ln)}.ov .ok{flex:none;width:32px;font-size:14.5px;color:var(--mu)}.ov .om{flex:1;min-width:0}.ov .or>b{font-size:15.5px;font-weight:800;white-space:nowrap}.ov u{text-decoration:none;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}.ov .ol{display:flex;justify-content:space-between;gap:10px;line-height:25px}.ov .ol b{font-size:15.5px}.ov .oz{font-size:15px;color:var(--mu)}
 .ob{display:flex;gap:2px;height:14px;border-radius:6px;overflow:hidden}.ob i.u{background:var(--up)}.ob i.d{background:var(--dn)}.od{display:flex;gap:7px}.od i{width:15px;height:15px;border-radius:50%;background:var(--ln)}.od i.u{background:var(--up)}.od i.d{background:var(--dn)}}
+@media(max-width:700px){/* 強弱四塊統一：標題＋結論／滿版圖／左右數字，切換鈕放在數字中間 */
+.lvx .tg{position:relative;margin:0!important;padding:11px 0 9px;border-top:1px solid var(--ln)}.lvx .tg:first-child{border-top:0}.lvx .tvw{margin:0}.lvx .th{min-height:28px;margin-bottom:6px}.lvx .th strong{font-size:16px}
+.lvx .tr3,.lvx .tvw .tr3{grid-template-columns:1fr 1fr;gap:3px 0;min-height:0}.lvx .tr3>:nth-child(2){grid-column:1/-1;grid-row:1}.lvx .tr3>span{display:flex;align-items:baseline;gap:6px;min-height:34px;padding-top:5px;font-size:14px;text-align:left}.lvx .tr3>span.d{justify-content:flex-end;flex-direction:row-reverse;justify-content:flex-start}.lvx .tr3>span b{display:inline;font-size:20px}
+.lvx .tg .nws{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);margin:0}.lvx .tg .nws button{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}
+.lvx .tg:not(:has(.nws)):has(.spk,.tr3>.t2b)::after{content:'9:00～13:30';position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:13px;color:var(--mu)}.lvx .tg .spk s,.lvx .gg .ax{display:none}.lvx .tg .tb{height:22px}.lvx .tvw>.tg:first-child{border-top:1px solid var(--ln)}
+#lv[data-tab=st] .gl{padding-bottom:6px!important}}
+/* 近 20 日新高／新低：2026-12-19 先不顯示（看的是 20 天，和今天的強弱混在一起會矛盾）；要恢復就刪掉下一行 */
+.lvx .tg:has(.lvnw){display:none}
 </style><style id="tbs" media="not all">
 /* 平板：總覽＋一頁一件事。總覽把警報、主流、重挫放大，大盤縮小 */
 @media (min-width:701px) and (max-width:1400px){.w{max-width:1280px;padding-top:12px!important}.top{margin-bottom:8px}.top .lsl{display:none}.top .lsb,.top #th{font-size:15px;min-height:42px;padding:6px 16px}.top .bk{font-size:15.5px;padding:8px 6px}
@@ -434,6 +442,12 @@ a.hxv:hover{border-color:var(--ac)}
 @media (min-width:701px) and (max-width:1400px) and (orientation:landscape) and (min-width:1000px){#lv[data-tab=ov]{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:0 12px;align-items:start}#lv[data-tab=ov]>.gl{grid-column:1/-1;grid-row:1}#lv[data-tab=ov]>.ov{grid-column:1;grid-row:2;display:block}.ov .oh{width:100%;padding:8px}.ov .oh strong{font-size:23px}.ov .oh span{font-size:15px}.ov .oh b{font-size:16.5px}.ov .or{width:100%;border-left:0;border-top:1px solid var(--ln);min-height:42px;padding:3px 16px}.ov .or>b,.ov u{font-size:15.5px}
 #lv[data-tab=ov]>.fl{grid-column:1;grid-row:3;padding:12px 16px}#lv[data-tab=ov] .flg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#lv[data-tab=ov] .flg div{padding:5px 10px}#lv[data-tab=ov] .flg div:first-child{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}#lv[data-tab=ov]>.fl .flb,#lv[data-tab=ov]>.fl .ax,#lv[data-tab=ov]>.fl .nt,#lv[data-tab=ov]>.fl .stk{display:none}#lv[data-tab=ov] .flh{margin-bottom:4px}
 #lv[data-tab=ov]>.gwm{grid-column:2;grid-row:2/span 2}#lv[data-tab=ov]>.gwm>.gm{padding:12px 18px}}
+@media (min-width:701px) and (max-width:1400px){/* 強弱四塊統一：標題＋結論／滿版圖／左右數字，切換鈕放在數字中間 */
+.lvx .tg{position:relative;margin:0!important;padding:11px 0 9px;border-top:1px solid var(--ln)}.lvx .tg:first-child{border-top:0}.lvx .tvw{margin:0}.lvx .th{min-height:28px;margin-bottom:6px}.lvx .th strong{font-size:16px}
+.lvx .tr3,.lvx .tvw .tr3{grid-template-columns:1fr 1fr;gap:3px 0;min-height:0}.lvx .tr3>:nth-child(2){grid-column:1/-1;grid-row:1}.lvx .tr3>span{display:flex;align-items:baseline;gap:6px;min-height:34px;padding-top:5px;font-size:14px;text-align:left}.lvx .tr3>span.d{justify-content:flex-end;flex-direction:row-reverse;justify-content:flex-start}.lvx .tr3>span b{display:inline;font-size:20px}
+.lvx .tg .nws{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);margin:0}.lvx .tg .nws button{min-height:34px!important;padding:3px 12px!important;font-size:14px!important}
+.lvx .tg:not(:has(.nws)):has(.spk,.tr3>.t2b)::after{content:'9:00～13:30';position:absolute;left:50%;bottom:13px;transform:translateX(-50%);font-size:13px;color:var(--mu)}.lvx .tg .spk s,.lvx .gg .ax{display:none}.lvx .tg .tb{height:22px}.lvx .tvw>.tg:first-child{border-top:1px solid var(--ln)}
+}
 </style><script>/* 有觸控螢幕的裝置才套用平板版面，電腦不受影響 */if(navigator.maxTouchPoints>0)document.getElementById("tbs").media="all"</script>
 </head><body><div class="w">
 <div class="top"><h1>戰情室</h1><button type="button" id="lsin" class="lsb">🔊 聽主流</button><a class="lsb lsl" href="listen.html?go=1">🎧 開聽主流頁</a><a class="bk" href="index.html">← <span class="bkl">回</span>首頁</a><button id="th" type="button">深色</button></div>
