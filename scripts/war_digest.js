@@ -2,11 +2,12 @@
 /* 盤後整理用的「戰情室收盤結果」→ data/intraday/war/YYYY-MM-DD.json，由 digest.py 自動執行並併進首頁。
    判斷規則直接取自 live.html（PTH 今天盤勢、FLIP 轉向警報、STKT 個股大轉折、vfrac 均價加權），兩邊永遠一致。
    另外把每天的盤中原始紀錄（每 5 分鐘、全市場價格）壓縮存成 data/intraday/raw/YYYY-MM-DD.json.gz；Cloudflare 那邊只留 30 天。
+   以及 data/intraday/day/YYYY-MM-DD.json.gz：那天收盤報價＋當時的判斷基準，給戰情室「切換日期」用（清單在 data/intraday/index.json）。
    資料：twse-snap Worker 的 /snap（收盤報價）與 /day（盤中每 5 分鐘一份）。過去幾天沒做的會自動補。 */
 const fs = require('fs'), zlib = require('zlib'), path = require('path'), R = path.dirname(__dirname);
 const SNAP = (process.env.SNAP_URL || 'https://twse-snap.rainwords29.workers.dev').replace(/\/$/, '');
 const LIVE = (process.env.LIVE_URL || 'https://twse-live.rainwords29.workers.dev').replace(/\/$/, '');
-const FIRST = '2026-12-15', OUT = path.join(R, 'data', 'intraday', 'war'), RAW = path.join(R, 'data', 'intraday', 'raw');
+const FIRST = '2026-12-15', OUT = path.join(R, 'data', 'intraday', 'war'), RAW = path.join(R, 'data', 'intraday', 'raw'), DAYD = path.join(R, 'data', 'intraday', 'day');
 const rd = p => fs.readFileSync(path.join(R, p), 'utf8');
 const obj = p => { const t = rd(p), i = t.indexOf('{'); return JSON.parse(t.slice(i, t.lastIndexOf('}') + 1)) };
 const r1 = v => v == null ? null : Math.round(v * 10) / 10, r2 = v => v == null ? null : Math.round(v * 100) / 100;
@@ -42,12 +43,12 @@ function parseDay(j) {
   }).filter(q => /^\d\d:\d\d$/.test(q.t) && Object.keys(q.px).length > LC.length * .5);
 }
 function closeOf(s) {            // 收盤快照 → 跟戰情室一樣的 D
-  const D = { px: {}, chg: {}, val: {}, hi: {}, lo: {}, qd: '' };
+  const D = { px: {}, chg: {}, val: {}, hi: {}, lo: {}, y: {}, qd: '', tm: '' };
   s.msgArray.forEach(m => {
     let v = [m.z, m.pz].map(parseFloat).find(x => x > 0); if (!v) v = [m.b, m.a].map(x => parseFloat(String(x || '').split('_')[0])).find(x => x > 0); if (!v) return;
     const y = parseFloat(m.y), q = parseFloat(m.v), h = parseFloat(m.h), l = parseFloat(m.l);
     D.px[m.c] = v; if (y > 0) D.chg[m.c] = (v / y - 1) * 100; if (q > 0) D.val[m.c] = q * v / 1e5; if (h > 0 && l > 0) { D.hi[m.c] = Math.max(h, v); D.lo[m.c] = Math.min(l, v) }
-    if (m.n && !NM[m.c]) NM[m.c] = m.n; if (m.d && m.d > D.qd) D.qd = m.d;
+    if (y > 0) D.y[m.c] = y; if (m.n && !NM[m.c]) NM[m.c] = m.n; if (m.d && m.d > D.qd) D.qd = m.d; if (m.t && m.t > D.tm) D.tm = m.t;
   });
   (s.idx || []).forEach(m => { const z = parseFloat(m.z), y = parseFloat(m.y); if (z > 0 && y > 0) D[m.c === 't00' ? 'tw' : 'ot'] = (z / y - 1) * 100 });
   return D;
@@ -85,10 +86,28 @@ function saveRaw(d, j) {
   if (!j.f.some(l => l.startsWith('13:30'))) { console.log(`  ${d} 還沒收到收盤那一份，原始紀錄先不存`); return }
   const z = zlib.gzipSync(JSON.stringify({ d, b: j.b, f: j.f }), { level: 9 }); fs.writeFileSync(p, z); console.log(`  ${d} 原始紀錄已存（${j.f.length} 份，${Math.round(z.length / 1024)} KB）`);
 }
+/* 切換日期用：只放「那天以前」的基準，重現當天的判斷 */
+let IDX = {}; try { IDX = JSON.parse(rd('data/index.json')).t } catch (e) { }
+let TH = []; try { TH = JSON.parse(rd('data/top100-history.json')).days } catch (e) { }
+function saveDay(d, D, ex) {
+  const p = path.join(DAYD, d + '.json.gz'); if (fs.existsSync(p) && !D) return;
+  const bf = Object.keys(TVH).filter(x => x < d).sort(), l5 = bf.slice(-5), val = D ? D.val : TVH[d]; if (!val || Object.keys(val).length < LC.length * .5) return;
+  const pv = TH.filter(x => x.d < d), tc = {}; pv.slice(-20).forEach(x => x.top.forEach(c => { tc[c] = (tc[c] || 0) + 1 }));
+  const sum = x => LC.reduce((a, c) => a + (TVH[x][c] || 0), 0), tot = l5.map(sum), b = {};
+  if (l5.length) for (const k in LM.g) b[k] = r2(l5.reduce((a, x, i) => a + LM.g[k][1].reduce((q, j) => q + (TVH[x][LC[j]] || 0), 0) / tot[i] * 100, 0) / l5.length);
+  const hs = { 20: (LM.nhw || {})['20'] || [], 60: (LM.nhw || {})['60'] || [], 250: LM.nh || [] }, nhw = {}, nc = {};
+  for (const w in hs) { nhw[w] = hs[w].filter(z => z[0] < d); const z = hs[w].find(z => z[0] === d); if (z) nc[w] = [z[1], z[2]] }
+  let mg = null; try { mg = JSON.parse(rd('digest/' + d + '.json')).mkt.mg || null } catch (e) { }
+  const o = { d, pd: pv.length ? pv[pv.length - 1].d : '', c: LC.join(','), v: LC.map(c => r2(val[c]) || 0), v5: LC.map(c => l5.length ? r2(l5.reduce((a, x) => a + (TVH[x][c] || 0), 0) / l5.length) : 0), n5: l5.length,
+    tw: Object.keys(IDX).filter(x => x < d).sort().slice(-250).map(x => IDX[x]), nhw, nc, tc, pt: pv.length ? pv[pv.length - 1].top : [], t1: (LM.t1 || []).filter(z => z[0] < d), tv: l5.map((x, i) => [x, r1(tot[i])]), b, hp: (LM.hp && LM.hp.c) || [], mg };
+  if (D) { o.cl = { z: LC.map(c => D.px[c] || 0), y: LC.map(c => D.y[c] || 0), h: LC.map(c => D.hi[c] || 0), l: LC.map(c => D.lo[c] || 0) }; o.ix = { tw: r2(D.tw), ot: r2(D.ot), h: ex && r2(ex.h), l: ex && r2(ex.l), o: ex && r2(ex.o) } }
+  fs.writeFileSync(p, zlib.gzipSync(JSON.stringify(o), { level: 9 })); console.log(`  ${d} 切換日期用的資料已存（${Math.round(fs.statSync(p).size / 1024)} KB）`);
+}
 (async () => {
-  fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(RAW, { recursive: true });
+  fs.mkdirSync(OUT, { recursive: true }); fs.mkdirSync(RAW, { recursive: true }); fs.mkdirSync(DAYD, { recursive: true });
   const s = await get(SNAP + '/snap'); let D = null, day = null;
   if (s && s.msgArray && s.msgArray.length > LC.length * .5) { D = closeOf(s); day = D.qd && D.qd.length === 8 ? D.qd.slice(0, 4) + '-' + D.qd.slice(4, 6) + '-' + D.qd.slice(6) : null }
+  if (D && D.tm && D.tm < '13:24:00') { console.log('還沒收盤（報價時間 ' + D.tm + '），今天先不存'); D = null; day = null }
   let dg = []; try { dg = JSON.parse(rd('digest/index.json')) } catch (e) { }
   const miss = dg.filter(d => d >= FIRST && d !== day && !fs.existsSync(path.join(OUT, d + '.json'))), days = [...miss, ...(day ? [day] : [])];
   console.log('要做的日期：' + (days.join('、') || '沒有'));
@@ -97,10 +116,15 @@ function saveRaw(d, j) {
   for (let i = 0; i < days.length; i++) {
     const d = days[i], J = await get(SNAP + '/day?d=' + d), F = parseDay(J); saveRaw(d, J); let ex = null;
     if (d === day) { const q = await get(LIVE + '/?ex_ch=tse_t00.tw'), m = q && (q.msgArray || [])[0], y = m && parseFloat(m.y), p = v => { const x = parseFloat(v); return x > 0 && y > 0 ? (x / y - 1) * 100 : null }; if (m && m.d === day.replace(/-/g, '')) ex = { h: p(m.h), l: p(m.l), o: p(m.o) } }
+    if (d === day) try { saveDay(d, D, ex) } catch (e) { console.log('  切換日期資料失敗：' + e.message) }
     let o = null; try { o = build(d, F, d === day ? D : null, ex) } catch (e) { console.log('  計算失敗：' + e.message) }
     if (!o) { console.log(`[${i + 1}/${days.length}] ${d} 資料不足，跳過`); continue }
     fs.writeFileSync(path.join(OUT, d + '.json'), JSON.stringify(o));
     const p = path.join(R, 'digest', d + '.json'); if (fs.existsSync(p)) { const h = JSON.parse(fs.readFileSync(p, 'utf8')); h.war = o; fs.writeFileSync(p, JSON.stringify(h)) }
     console.log(`[${i + 1}/${days.length}] ${d} 完成：${o.pt ? o.pt.nm : '—'}，盤中 ${F.length} 份，主流 ${o.mn}、重挫 ${o.bn}`);
   }
+  for (const d of dg.filter(x => x >= FIRST && x !== day)) try { saveDay(d, null, null) } catch (e) { console.log(`  ${d} 切換日期資料失敗：${e.message}`) }
+  const has = (a, d) => fs.existsSync(path.join(a, d + '.json.gz')), one = d => !!JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(DAYD, d + '.json.gz')))).cl;
+  const L = fs.readdirSync(DAYD).filter(f => /^\d{4}-\d\d-\d\d\.json\.gz$/.test(f)).map(f => f.slice(0, 10)).filter(d => has(RAW, d) || one(d)).sort().reverse().map(d => [d, has(RAW, d) ? 1 : 0]);
+  fs.writeFileSync(path.join(R, 'data', 'intraday', 'index.json'), JSON.stringify(L)); console.log('戰情室可切換的日期：' + L.map(z => z[0] + (z[1] ? '' : '（只有收盤）')).join('、'));
 })().catch(e => { console.error(e); process.exit(1) });
