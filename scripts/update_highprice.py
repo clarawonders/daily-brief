@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""高價股前 120 名相對強弱 + 外資／投信買賣超 → hp-data.js（highprice.html 讀這個檔）
+"""高價股前 100 名相對強弱 + 外資／投信買賣超 → hp-data.js（highprice.html 讀這個檔）
 
 資料全部來自倉庫裡已有的檔案，不另外連網：
   data/prices.json        每天收盤價（update_trade.py 產生）
@@ -8,7 +8,7 @@
   revenue-trade.js        股票名稱
 
 算法（頁面下方也有寫）
-  - 每天用「前一個交易日收盤價」排出前 120 名（上市櫃 4 位數代號的一般股），再算這些股票當天的等權平均漲跌，逐日連乘。
+  - 每天用「前一個交易日收盤價」排出前 100 名（上市櫃 4 位數代號的一般股），再算這些股票當天的等權平均漲跌，逐日連乘。
   - 全市場＝同一批一般股全部，等權平均。單日漲跌超過 10.5% 視為除權息／減資等資料異常，不計入。
   - 法人買賣超金額＝買賣超股數 × 當天收盤價（估算，單位：億元）。只含外資與投信，不含自營商。
   失敗不會影響其他更新（workflow 用 continue-on-error）。
@@ -20,7 +20,7 @@ INDEX = os.environ.get("HP_INDEX", "data/index.json")
 CHIPS = os.environ.get("HP_CHIPS", "data/chip-history.json")
 TRADE = os.environ.get("HP_TRADE", "revenue-trade.js")
 OUT = os.environ.get("HP_OUT", "hp-data.js")
-TOP = 120
+TOP = 100
 LIM = 0.105
 
 
@@ -154,7 +154,7 @@ def main():
             print("[提醒] 成交值日期", TJ.get("d"), "與收盤價最新日", dates[i], "不同，四象限先不更新")
     except Exception as e:
         print("[提醒] 四象限資料略過：", e)
-    # ---- 首頁「盤中焦點」用：把高價股前 120 名名單與昨日強弱比例寫進 live-meta.js（族群指數步驟先產生該檔）----
+    # ---- 首頁「盤中焦點」用：把高價股前 100 名名單與昨日強弱比例寫進 live-meta.js（族群指數步驟先產生該檔）----
     try:
         _lp = "live-meta.js"
         if os.path.exists(_lp):
@@ -184,6 +184,7 @@ def main():
     # 手動回補：設 HP_BACKFILL=天數，會向證交所／櫃買補抓 chip-history 沒有的舊日子（只在記憶體彙總，不存個股明細）。
     HPH = "data/hp-chips-hist.json"
     hist_rows = jload(HPH, {}) or {}
+    hist_rows = {k: v for k, v in hist_rows.items() if len(v) > 5 and v[5] == TOP}   # 名單檔數改過時，舊口徑的日子不混在一起
     bf = int(os.environ.get("HP_BACKFILL", "0") or 0)
     if bf:
         import sys, time
@@ -253,7 +254,7 @@ def main():
     stocks = [[c, NM.get(c, c), F[c]["p"], stock_amt[c][0], stock_amt[c][1]] for c in top]
     chips = dict(rows=drows, stocks=stocks, w=len(last), n=len(top))
 
-    # ---- 高價股前 120 名的市場廣度：每天用「前一交易日收盤」排出前 120 名，算創 N 日新高／新低家數、站上均線比例 ----
+    # ---- 高價股前 100 名的市場廣度：每天用「前一交易日收盤」排出前 100 名，算創 N 日新高／新低家數、站上均線比例 ----
     BWIN = [20, 60, 120, 240]
     br = []
     for t in range(1, N):

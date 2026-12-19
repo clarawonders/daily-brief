@@ -307,7 +307,7 @@ def build():
         top100 = [r["c"] for r in T["rows"] if r.get("c") in S]
     except Exception as e:
         print("[提醒] 前 100 名名單讀取失敗：", e); top100 = []
-    hp120 = sorted((c for c in S if S[c][1]), key=lambda c: -S[c][1])[:120]
+    hp100 = sorted((c for c in S if S[c][1]), key=lambda c: -S[c][1])[:100]
     os.makedirs(f"{R}/chips", exist_ok=True)
     for k, v in shards.items():
         save(f"{R}/chips/{k}.json", {"d": dates, "s": v})
@@ -317,7 +317,7 @@ def build():
     except Exception as e:
         print("[提醒] 加權指數讀取失敗：", e); IX = {}
     out = {"ix": {d: IX[d] for d in dates if d in IX}, "d": dates[-1], "md": max(MS) if MS else None, "tw": weeks[-1] if weeks else None, "S": S,
-           "L": {"top100": top100, "hp": hp120}}
+           "L": {"top100": top100, "hp": hp100}}
     open(f"{R}/chips-data.js", "w", encoding="utf-8").write("window.CK=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(f"個股籌碼：{len(S)} 檔，{len(dates)} 天，最新 {dates[-1]}；融資融券 {len(MS)} 天；集保 {len(weeks)} 週")
 
