@@ -101,7 +101,7 @@ function marks(px,chg){const L=window.SML;if(!L||!px||L.d>=tpe().d)return null;c
   ks.forEach(k=>{const m=L.g[k].m;sh[k]=m.filter(c=>hy.has(c)).length/m.length*100;const a=m.map(c=>chg[c]).filter(v=>v!=null);rs[k]=a.length?L.g[k].r*(1+a.reduce((x,y)=>x+y,0)/a.length/100):null});
   const nh=ks.slice().sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));
   nh.forEach(k=>{if(rr.has(k)&&!L.g[k].q)out[k]={t,who:L.g[k].m.filter(c=>hy.has(c)).map(c=>NM[c]||L.nm[c]||c)}})});return out}
-let NMK=null,NMP=null,KL=[];const kline=()=>KL.length?'爆量殺低，留意出貨：'+KL.map(x=>sn(x.k)+'跌 '+Math.abs(x.r).toFixed(1)+'%').join('、')+'。':'';const NMANN=new Set();
+let NMK=null,NMP=null,KL=[];const kline=()=>KL.length?'爆量殺低：'+KL.map(x=>sn(x.k)+'跌 '+Math.abs(x.r).toFixed(1)+'%').join('、')+'。':'';const NMANN=new Set();
 const nmLine=k=>{const x=NMK[k];return sn(k)+'（'+LBT[x.t]+'），今天 '+x.who.length+' 檔創一年新高：'+x.who.slice(0,3).join('、')};
 
 /* ---- 語音 ---- */
