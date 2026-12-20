@@ -65,6 +65,113 @@ def analyse(L, we):
                 st=round(z * (1 - STOP), 2), up=int(z > m5 and z > m20 and wk >= 0), g="b" if bq <= 4 else "w" if bq <= 10 else "f")
 
 
+def habit(L, t, k, win):
+    """t 這天之前的 win 天，有沒有守住 k 日線：收在線下不超過 2 天、沒有連續 2 天，而且靠近（3% 內）後彈開（5% 以上）至少 2 次"""
+    if t - win - k < 0: return False
+    below = run = hits = 0; near = False
+    for i in range(t - win, t):
+        m = mean(L[i - k + 1:i + 1], int(k * .9))
+        if not L[i] or not m: return False
+        g = L[i] / m - 1
+        if g < 0:
+            below += 1; run += 1
+            if run > 1 or below > 2: return False
+        else: run = 0
+        if g <= .03: near = True
+        elif g >= .05 and near: hits += 1; near = False
+    return hits >= 2
+
+
+def ride(L, t, k, win=12):
+    """急漲模式：t 前一天的 20 日漲幅 30% 以上，而且近 12 天沿著 k 日線走（收在線下不超過 2 天、沒有連續 2 天）"""
+    if t < 40 or not L[t - 1] or not L[t - 21] or L[t - 1] / L[t - 21] < 1.3: return False
+    run = below = 0
+    for i in range(t - win, t):
+        m = mean(L[i - k + 1:i + 1], k - 1)
+        if not L[i] or not m: return False
+        run = run + 1 if L[i] < m else 0; below += L[i] < m
+        if run > 1 or below > 2: return False
+    return True
+
+
+def habit_line(L):
+    """慣性線：急漲的先看 5／10 日線，其他先看月線（近 30 天），再看季線（近 60 天）。
+    回傳 [5|10|20|60, 狀態, 天數, 均線價, 離線%]；狀態 0＝守著（天數＝守了幾天）、1＝今天剛跌破、2＝跌破後隔天沒站回（天數＝跌破幾天）。沒有明顯慣性線回傳 None。"""
+    n = len(L)
+    if not L[-1]: return None
+    best = None
+    for k, win in ((5, 0), (10, 0), (20, 30), (60, 60)):
+        if k >= 20 and best: return best               # 急漲模式已有結果（10 日線剛跌破）
+        test = (lambda t: ride(L, t, k)) if not win else (lambda t: habit(L, t, k, win))
+        ma = lambda i: mean(L[i - k + 1:i + 1], int(k * .9)) if i >= k - 1 else None
+        m = ma(n - 1)
+        if not m: continue
+        off = round((L[-1] / m - 1) * 100, 1)
+        if L[-1] < m:                                  # 目前在線下：找這次是哪天跌破的
+            u = n - 1
+            while u > 0 and L[u - 1] and ma(u - 1) and L[u - 1] < ma(u - 1): u -= 1
+            if n - u <= 10 and test(u):
+                best = [k, 1 if u == n - 1 else 2, n - u, round(m, 2), off]
+                if win: return best
+        elif test(n):                      # 守著：往回數到上一次連續 2 天收在線下為止
+            d = i = 0; run = 0
+            for i in range(n - 1, k, -1):
+                mi = ma(i)
+                if not L[i] or not mi: break
+                run = run + 1 if L[i] < mi else 0
+                if run == 2: d -= 1; break
+                d += 1
+            return [k, 0, d, round(m, 2), off]
+    return best
+
+
+NAMES = {20: "月線", 60: "季線", 120: "半年線", 240: "年線"}
+
+
+def touches(L, M, side, band):
+    """靠近均線之後守住幾次、穿過幾次。side 1＝從上方回測（支撐）、-1＝從下方挑戰（壓力）。"""
+    H = B = i = 0; st = away = False; n = len(L)
+    g = [((a / m - 1) * side if a and m else None) for a, m in zip(L, M)]
+    while i < n:
+        x = g[i]
+        if x is None: st = away = False; i += 1; continue
+        if not st:
+            if x >= 2 * band: away = True
+            elif x <= .6 * band and away and x > -3 * band: st, away = True, False
+        if st:
+            if x >= 2 * band: H += 1; st, away = False, True
+            elif x < -.6 * band and i + 1 < n and g[i + 1] is not None and g[i + 1] < -.6 * band: B += 1; st = False; i += 1
+        i += 1
+    return H, B
+
+
+def sup_res(L):
+    """最近的支撐和壓力：從月／季／半年／年線和水平轉折價位裡，挑 15% 以內、過去一年最常擋住股價的一條（均線優先）。
+    回傳 [支撐, 壓力]，每個是 [名稱, 價位, 離現價%, 守住次數, 總次數]，沒有明顯的就是 None。"""
+    z = L[-1]; R = [a / b - 1 for a, b in zip(L[-60:], L[-61:-1]) if a and b]
+    if not z or len(R) < 40: return [None, None]
+    av = sum(R) / len(R); band = max(.015, 1.5 * (sum((r - av) ** 2 for r in R) / len(R)) ** .5)
+    C = []
+    for k, nm in NAMES.items():
+        M = [mean(L[max(0, i - k + 1):i + 1], int(k * .9)) for i in range(max(0, len(L) - 250), len(L))]
+        if not M[-1]: continue
+        side = 1 if z >= M[-1] else -1; h, b = touches(L[-len(M):], M, side, band)
+        if h >= 2 and h >= b: C.append((side, nm, M[-1], h, h + b))
+    Y = L[-250:]; pt = sorted(Y[i] for i in range(5, len(Y) - 5) if all(Y[i - 5:i + 6]) and Y[i] in (max(Y[i - 5:i + 6]), min(Y[i - 5:i + 6])))
+    grp = []
+    for v in pt:
+        if grp and v / grp[-1][0] - 1 <= 1.3 * band: grp[-1].append(v)
+        else: grp.append([v])
+    for g in grp:
+        if len(g) >= 3: C.append((1 if z >= sum(g) / len(g) else -1, "水平價位", sum(g) / len(g), len(g), 0))
+    out = []
+    for side in (1, -1):
+        c = [x for x in C if x[0] == side and .005 < abs(x[2] / z - 1) <= .15]
+        b = max(c, key=lambda x: (x[4] > 0, x[3], -abs(x[2] / z - 1)), default=None)
+        out.append(b and [b[1], round(b[2], 1 if b[2] >= 100 else 2), round((b[2] / z - 1) * 100, 1), b[3], b[4]])
+    return out
+
+
 def market(D):
     """加權指數和季線、月線的距離（%）"""
     try:
@@ -79,20 +186,23 @@ def build(TR, REV=None, CHIP=None):
     from longpx import load
     D, C = load((dt.date.fromisoformat(TR["d"]) - dt.timedelta(days=365 * 4)).isoformat())
     if TR["d"] in D: D = D[:D.index(TR["d"]) + 1]
-    n = len(D); we = week_ends(D); rows = []
+    n = len(D); we = week_ends(D); rows = []; hb = {}
     for c, x in TR["v"].items():
         if not re.fullmatch(r"[1-9]\d{3}", c) or not x[0] or x[0] < MINVAL or not x[2] or x[2] < MINPRICE or c not in C: continue
-        L = adjust(C[c][:n]); r = analyse(L, we)
+        L = adjust(C[c][:n]); h = [habit_line(L[-260:])] + sup_res(L[-500:]); hb[c] = [x[4], x[2]] + h
+        r = analyse(L, we)
         if not r: continue
-        r.update(c=c, n=x[4], i=x[6], val=x[0], chg=x[5], rv=(REV or {}).get(c), ch=(CHIP or {}).get(c))
+        r.update(c=c, n=x[4], i=x[6], val=x[0], chg=x[5], rv=(REV or {}).get(c), ch=(CHIP or {}).get(c), hb=h)
         if r["g"] != "f":                    # 已拉開的只列名字，不放走勢
             r["sp"] = [None if not L[i] else round(L[i], 1 if L[i] >= 100 else 2) for i in we[-(SHOW + 60):]]
         rows.append(r)
     rows.sort(key=lambda r: ("bwf".index(r["g"]), -r["up"], -r["bl"]))
     cnt = {g: sum(r["g"] == g for r in rows) for g in "bwf"}
     print(f"週線大底：買點區 {cnt['b']}、等拉回 {cnt['w']}、已拉開 {cnt['f']} 檔")
+    v = [h[2] for h in hb.values() if h[2]]; print(f"支撐 {sum(bool(h[3]) for h in hb.values())} 檔、壓力 {sum(bool(h[4]) for h in hb.values())} 檔有明顯價位")
+    print(f"慣性線：{len(hb)} 檔中，守著 {sum(h[1] == 0 for h in v)}、今天剛跌破 {sum(h[1] == 1 for h in v)}、跌破沒站回 {sum(h[1] == 2 for h in v)} 檔")
     fri = dt.date.fromisoformat(D[-1]).weekday() == 4
-    return dict(d=D[-1], fri=int(fri), mk=market(D[-1]), rows=rows)
+    return dict(d=D[-1], fri=int(fri), mk=market(D[-1]), rows=rows, hb=hb)
 
 
 if __name__ == "__main__":
