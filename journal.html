@@ -6,7 +6,7 @@
 <script>try{const t=localStorage.getItem("brief-theme-v2");if(t=="dark"||t=="light")document.documentElement.dataset.theme=t}catch{}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#080c17);--pn:light-dark(#fff,#111728);--alt:light-dark(#f3f5fb,#192138);--ln:light-dark(#d5dbea,#2c3756);--ink:light-dark(#141a2e,#e8ecf8);--mu:light-dark(#566079,#a2acc8);--ac:light-dark(#2f49d1,#8c9dff);--btn:light-dark(#2f49d1,#4a60e0);--up:light-dark(#c9243b,#ff6678);--dn:light-dark(#07775a,#3ddc9f);--warn:light-dark(#8a5200,#ffc766);--wb:light-dark(#fff4dc,#33270f)}
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#080c17);--pn:light-dark(#fff,#111728);--alt:light-dark(#f3f5fb,#192138);--ln:light-dark(#d5dbea,#2c3756);--ink:light-dark(#141a2e,#e8ecf8);--mu:light-dark(#566079,#a2acc8);--ac:light-dark(#2f49d1,#8c9dff);--btn:light-dark(#2f49d1,#4a60e0);--or:light-dark(#c2570c,#d9822b);--up:light-dark(#c9243b,#ff6678);--dn:light-dark(#07775a,#3ddc9f);--warn:light-dark(#8a5200,#ffc766);--wb:light-dark(#fff4dc,#33270f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip}
@@ -62,7 +62,9 @@ section{margin-bottom:36px}section>p{margin-bottom:12px}
 .br{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding-block:8px}
 .br small{display:block;color:var(--mu);font-size:13px}.tr{height:18px;position:relative;background:linear-gradient(var(--mu),var(--mu)) 50%/1px 100% no-repeat}
 .tr i{position:absolute;inset-block:0;border-radius:3px}.br>b{text-align:end}
-.mr{width:100%;display:grid;grid-template-columns:3em minmax(0,1fr) 6.5em;gap:12px;align-items:center;border:0;border-radius:0;background:none;padding:6px 0;text-align:start}.mr b{text-align:end}.mr small{display:block;color:var(--mu);font-size:13px;text-align:end;font-weight:400}.mr:disabled{color:var(--mu);cursor:default}
+.mc{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));max-width:720px}.mc button{position:relative;border:0;border-radius:8px;background:none;padding:0;min-height:0}.mc button[aria-pressed=true]{background:var(--pn);box-shadow:inset 0 0 0 1px var(--ln)}.mc button:disabled{cursor:default;color:var(--mu)}
+.mc i{position:absolute;inset-inline:14%}.mc em{position:absolute;inset-inline:-4px;font-style:normal;font-size:13px;line-height:20px;text-align:center}.mc span{position:absolute;inset-inline:0;bottom:4px;font-size:13px;color:var(--mu);white-space:nowrap}.mc [aria-pressed=true] span{color:var(--ink);font-weight:700}.mc hr{position:absolute;inset-inline:0;margin:0;border:0;border-top:1px solid var(--mu);pointer-events:none}
+.ms{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;max-width:720px;margin-top:10px}.ms small{display:block;font-size:14px}
 #cv{position:relative;touch-action:pan-y;margin-bottom:10px}#cv svg{display:block;width:100%;overflow:visible}#cv text{font-size:13px;fill:var(--mu)}#cv .h{font-size:14px;font-weight:700;fill:var(--ink)}
 #tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.5;max-width:220px;z-index:2}.fx{margin:0 0 4px;padding-inline-start:1.2em}
 #tot{font-size:clamp(34px,9vw,52px);font-weight:900;line-height:1.2;display:block}.k4{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin-bottom:32px}.k4 b{display:block;font-size:24px;line-height:1.35}
@@ -94,6 +96,7 @@ label,fieldset{display:grid;gap:6px;font-weight:500}fieldset{border:0;padding:0;
 <dialog id="id" aria-labelledby="ih"><form id="ig" novalidate><h2 id="ih">匯入對帳單</h2><p class="mu s">把今年所有月份的 CSV 一次全選。分開匯會接不上跨月的持股。檔案只在這台瀏覽器讀取。</p>
 <label for="if">券商對帳單 CSV<input type="file" id="if" accept=".csv,text/csv" multiple></label><div id="ir" aria-live="polite"></div><p id="ie" role="alert" style="color:var(--up);font-weight:700"></p>
 <div class="ft"><button type="button" id="ix">取消</button><button class="p" id="io" disabled>匯入</button></div></form></dialog>
+<dialog id="rb" aria-labelledby="rh"><form id="rf" novalidate><h2 id="rh">退傭</h2><label for="rv">每成交 100 萬元退多少元<input id="rv" inputmode="numeric" autocomplete="off"></label><p class="mu s">買進和賣出都算。會跟紀錄一起同步，填一次就好。填 0 就是不算退傭。</p><p id="re" role="alert" style="color:var(--up);font-weight:700"></p><div class="ft"><button type="button" id="rx">取消</button><button class="p">儲存</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
 <script>
 {
@@ -111,7 +114,7 @@ const upTick=p=>{const t=tick(p);return +(Math.ceil(p/t-1e-6)*t).toFixed(2)};
 // n 個交易日後（只扣週末）
 const after=(s,n)=>{const d=new Date(s+'T12:00');while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return iso(d)};
 // 費率：手續費買賣各一次；交易稅只有賣出
-const FEE=.000425,TAX=.003;let net=true;try{net=localStorage.getItem('tj-net')!='0'}catch{}
+const FULL=.001425,TAX=.003;let FEE=FULL;let net=true;try{net=localStorage.getItem('tj-net')!='0'}catch{}
 const byD=a=>[...(a||[])].sort((x,y)=>x.d.localeCompare(y.d));
 // 配股、減資：dq 是股數增減，c 是每股退還現金；出場價照比例換算
 const calc=t=>{const f=net?FEE:0,x=net?FEE+TAX:0,S=!!t.short;let buy=t.price*t.shares,bq=t.shares,sell=0,back=0,q=t.shares,stop=t.stop;
@@ -206,31 +209,33 @@ const review=()=>{const all=closed();if(!all.length)return empty('賣出第一�
  <div class="q">${q('照計畫，賺',cell(true,true),'繼續做')}${q('照計畫，賠',cell(true,false),'好交易，正常成本')}${q('沒照計畫，賺',cell(false,true),'運氣，要當警訊',1)}${q('沒照計畫，賠',badLoss,'最該改掉',1)}</div></section>
  <section><h2>哪種型態最賺</h2><p class="mu">平均每筆賺賠幾倍風險，每種滿 20 筆再下結論。</p>${bars(L,'pat',[...PAT,'未分類'])}</section>
  <section><h2>大盤好壞差多少</h2><p class="mu">依買進當天的大盤分類。</p>${bars(L,'mkt',MK)}</section>
- <section><h2>${fu.length?'賣出後又漲 20% 以上的有 '+early.length+' 筆':'還不知道有沒有賣太早'}</h2><p class="mu">${fu.length?'已回填 '+fu.length+' 筆。'+(early.length?early.map(t=>esc(t.name)).join('、'):''):'賣出滿 20 個交易日後回填股價，就會統計。'}</p></section><p class="s mu">${net?'損益已扣費用：手續費買賣各 0.0425%、交易稅賣出 0.3%。':'損益未扣手續費與交易稅。'}</p>`};
+ <section><h2>${fu.length?'賣出後又漲 20% 以上的有 '+early.length+' 筆':'還不知道有沒有賣太早'}</h2><p class="mu">${fu.length?'已回填 '+fu.length+' 筆。'+(early.length?early.map(t=>esc(t.name)).join('、'):''):'賣出滿 20 個交易日後回填股價，就會統計。'}</p></section><p class="s mu">${net?'損益已扣費用：手續費買賣各 ${num(FEE*100,4)}%、交易稅賣出 0.3%。':'損益未扣手續費與交易稅。'}</p>`};
 // 每次賣出實現多少（平均成本）
-const flows=t=>{const f=net?FEE:0,x=net?FEE+TAX:0,o=[],S=!!t.short;let c=t.price*t.shares*(S?1-x:1+f),q=t.shares;const end=(d,p,s)=>{s=Math.min(s,q);if(!(s>0))return;const k=c/q*s;o.push({d,v:S?k-p*s*(1+f):p*s*(1-x)-k,t});c-=k;q-=s};
+const flows=t=>{const f=net?FULL:0,x=net?FULL+TAX:0,o=[],S=!!t.short;let c=t.price*t.shares*(S?1-x:1+f),q=t.shares;const end=(d,p,s)=>{s=Math.min(s,q);if(!(s>0))return;const k=c/q*s;o.push({d,v:S?k-p*s*(1+f):p*s*(1-x)-k,t});c-=k;q-=s};
  for(const e of byD(t.ev)){if(e.t=='add'){c+=e.p*e.s*(S?1-x:1+f);q+=e.s}if(e.t=='cut')end(e.d,e.p,e.s);if(e.dq){c-=(e.c||0)*q;q+=e.dq}}if(t.out)end(t.out.d,t.out.p,q);return o};
+// 退傭照成交日累計，買賣都算
+const rebs=t=>{const o=/期初/.test(t.why)?[]:[{d:t.date,a:t.price*t.shares}];for(const e of t.ev||[])if(e.t=='add'||e.t=='cut')o.push({d:e.d,a:e.p*e.s});if(t.out)o.push({d:t.out.d,a:t.out.p*calc(t).q});return o.map(x=>({d:x.d,v:x.a*reb()/1e6}))};
 let SG=null,sgT=0;const loadSG=async()=>{if(SG||sgT)return;sgT=1;try{const j=await(await fetch('data/signals-long.json')).json(),a=j.cols.indexOf('d'),b=j.cols.indexOf('tw'),v=j.rows.map(x=>x[b]);SG=j.rows.map((x,i)=>({d:x[a],v:v[i],m:mean(v,i,60)}));curve()}catch{}};
-let PTS=[];
+let PTS=[],RB=[];
 const curve=()=>{const el=$('cv');if(!el||!PTS.length)return;loadSG();const W=el.clientWidth;if(!W)return;const dn=d=>Math.round((Date.parse(d)-Date.parse(yr+'-01-01'))/864e5),end=[yr+'-12-31',today()].sort()[0],X0=52,X1=W-10,mxd=Math.max(30,dn(end)),px=d=>X0+dn(d)/mxd*(X1-X0);
  const nice=(a,b)=>{const z=(b-a)||1,p=10**Math.floor(Math.log10(z/3)),s=[1,2,5,10].map(k=>k*p).find(k=>z/k<=4.2),o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+s*1e-9;v+=s)o.push(Math.abs(v)<s*1e-6?0:v);return o},ab=v=>Math.abs(v)>=1e4?num(v/1e4,1)+' 萬':num(v,0);
- const cs=PTS.map(p=>p.c),lo=Math.min(0,...cs),hi=Math.max(0,...cs),pd=(hi-lo||1)*.06,T0=30,B0=220,y=v=>B0-(v-lo+pd)/(hi-lo+2*pd)*(B0-T0);
- let ln=`M${px(yr+'-01-01')} ${y(0)}`;for(const p of PTS)ln+=`H${px(p.d)}V${y(p.c)}`;ln+=`H${px(end)}`;
+ const at=(a,d)=>{let c=0;for(const q of a)if(q.d<=d)c=q.c;else break;return c},TP=RB.length?[...new Set([...PTS,...RB].map(x=>x.d))].sort().map(d=>({d,c:at(PTS,d)+at(RB,d)})):[],cs=[...PTS,...TP].map(p=>p.c),lo=Math.min(0,...cs),hi=Math.max(0,...cs),pd=(hi-lo||1)*.06,T0=30,B0=220,y=v=>B0-(v-lo+pd)/(hi-lo+2*pd)*(B0-T0);
+ let ln=`M${px(yr+'-01-01')} ${y(0)}`;for(const p of PTS)ln+=`H${px(p.d)}V${y(p.c)}`;ln+=`H${px(end)}`;let l2='';if(TP.length){l2=`M${px(yr+'-01-01')} ${y(0)}`;for(const p of TP)l2+=`H${px(p.d)}V${y(p.c)}`;l2+=`H${px(end)}`}
  const ix=SG?SG.filter(x=>x.d.startsWith(yr)&&x.m):[],T1=270,B1=ix.length>1?380:B0;let low='',y2=null;
  if(ix.length>1){const a=Math.min(...ix.map(x=>Math.min(x.v,x.m))),b=Math.max(...ix.map(x=>Math.max(x.v,x.m)));y2=v=>B1-(v-a)/(b-a||1)*(B1-T1);const pa=k=>ix.map((x,i)=>(i?'L':'M')+px(x.d).toFixed(1)+' '+y2(x[k]).toFixed(1)).join('');
   low=`<text class="h" x="0" y="${T1-16}">加權指數（虛線是季線）</text>`+nice(a,b).map(v=>`<line x1="${X0}" x2="${X1}" y1="${y2(v)}" y2="${y2(v)}" stroke="var(--ln)"/><text x="${X0-8}" y="${y2(v)+4}" text-anchor="end">${num(v/1e4,1)} 萬</text>`).join('')+`<path d="${pa('m')}" fill="none" stroke="var(--mu)" stroke-width="1.5" stroke-dasharray="4 4"/><path d="${pa('v')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`}
  const D=PTS.dd,band=D&&D.v>0?`<rect x="${px(D.a)}" y="${T0}" width="${Math.max(3,px(D.b)-px(D.a))}" height="${B1-T0}" fill="var(--dn)" opacity=".12"/>`:'',H=B1+26,lp=PTS[PTS.length-1];
  const mo=MM.map(m=>yr+'-'+m+'-01').filter(d=>d<=end),st=W<520?3:1;
- el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${yr} 年累計已實現損益曲線，最後 ${esc(yuan(lp.c))}">${band}<text class="h" x="0" y="14">累計已實現損益</text>${nice(lo,hi).map(v=>`<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-6?'var(--mu)':'var(--ln)'}"/><text x="${X0-8}" y="${y(v)+4}" text-anchor="end">${ab(v)}</text>`).join('')}<path d="${ln}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${px(end)}" cy="${y(lp.c)}" r="4.5" fill="var(--ac)" stroke="var(--bg)" stroke-width="2"/>${low}${mo.filter((_,i)=>i%st==0).map(d=>`<text x="${px(d)}" y="${H-6}">${+d.slice(5,7)} 月</text>`).join('')}<line id="cx1" y1="${T0}" y2="${B1}" stroke="var(--mu)" visibility="hidden"/></svg><div id="tip" hidden></div>`;
+ el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}" role="img" aria-label="${yr} 年累計已實現損益曲線，最後 ${esc(yuan(lp.c))}">${band}<text class="h" x="0" y="14">累計已實現損益</text>${TP.length?`<line x1="118" x2="136" y1="10" y2="10" stroke="var(--ac)" stroke-width="3"/><text x="141" y="14">對帳單</text><line x1="194" x2="212" y1="10" y2="10" stroke="var(--or)" stroke-width="3"/><text x="217" y="14">加上退傭</text>`:''}${nice(lo,hi).map(v=>`<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="${Math.abs(v)<1e-6?'var(--mu)':'var(--ln)'}"/><text x="${X0-8}" y="${y(v)+4}" text-anchor="end">${ab(v)}</text>`).join('')}${l2?`<path d="${l2}" fill="none" stroke="var(--or)" stroke-width="2" stroke-linejoin="round"/><circle cx="${px(end)}" cy="${y(TP[TP.length-1].c)}" r="4.5" fill="var(--or)" stroke="var(--bg)" stroke-width="2"/>`:''}<path d="${ln}" fill="none" stroke="var(--ac)" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${px(end)}" cy="${y(lp.c)}" r="4.5" fill="var(--ac)" stroke="var(--bg)" stroke-width="2"/>${low}${mo.filter((_,i)=>i%st==0).map(d=>`<text x="${px(d)}" y="${H-6}">${+d.slice(5,7)} 月</text>`).join('')}<line id="cx1" y1="${T0}" y2="${B1}" stroke="var(--mu)" visibility="hidden"/></svg><div id="tip" hidden></div>`;
  el.onpointermove=el.onpointerdown=e=>{const x=e.clientX-el.getBoundingClientRect().left,n=Math.max(0,Math.min(dn(end),Math.round((x-X0)/(X1-X0)*mxd))),d=new Date(Date.parse(yr+'-01-01')+n*864e5).toISOString().slice(0,10);let p=null;for(const q of PTS)if(q.d<=d)p=q;
   // 靠近某個賣出日就吸附過去
   const nr=PTS.reduce((a,q)=>Math.abs(px(q.d)-x)<Math.abs(px(a.d)-x)?q:a),on=Math.abs(px(nr.d)-x)<9?nr:null,dd=on?on.d:d;if(on)p=on;let z=null;for(const q of ix)if(q.d<=dd)z=q;const t=$('tip'),gx=px(dd);$('cx1').setAttribute('x1',gx);$('cx1').setAttribute('x2',gx);$('cx1').setAttribute('visibility','visible');
-  t.innerHTML=`<b>${dd.slice(5).replace('-','/')}　累計 ${yuan(p?p.c:0)}</b>${on?'<br>當天 '+yuan(on.v)+(on.n.length?'<br>'+on.n.slice(0,3).map(esc).join('、')+(on.n.length>3?' 等 '+on.n.length+' 檔':''):''):''}${z?'<br>加權 '+num(z.v,0)+(z.v>z.m?'，季線之上':'，季線之下'):''}`;t.hidden=false;t.style.top='24px';t.style.left=Math.max(0,Math.min(W-t.offsetWidth,gx>W/2?gx-t.offsetWidth-12:gx+12))+'px'};
+  t.innerHTML=`<b>${dd.slice(5).replace('-','/')}　累計 ${yuan(p?p.c:0)}</b>${TP.length?'<br>加上退傭 '+yuan((p?p.c:0)+at(RB,dd)):''}${on?'<br>當天 '+yuan(on.v)+(on.n.length?'<br>'+on.n.slice(0,3).map(esc).join('、')+(on.n.length>3?' 等 '+on.n.length+' 檔':''):''):''}${z?'<br>加權 '+num(z.v,0)+(z.v>z.m?'，季線之上':'，季線之下'):''}`;t.hidden=false;t.style.top='24px';t.style.left=Math.max(0,Math.min(W-t.offsetWidth,gx>W/2?gx-t.offsetWidth-12:gx+12))+'px'};
  el.onpointerleave=()=>{$('tip').hidden=true;$('cx1').setAttribute('visibility','hidden')};
  if(SG){let a=0,b=0,n=0;for(const p of PTS)if(p.f){let z=null;for(const q of SG)if(q.d<=p.d)z=q;else break;if(z?.m){n++;z.v>z.m?a+=p.f:b+=p.f}}$('cm').innerHTML=n?`大盤在季線之上時賣出，合計 <b class="${cls(a)}">${yuan(a)}</b>；季線之下時 <b class="${cls(b)}">${yuan(b)}</b>`:'';$('cm').hidden=!n}};
-const MM=[...Array(12)].map((_,i)=>p2(i+1));let yr='';
+const MM=[...Array(12)].map((_,i)=>p2(i+1));let yr='',mSel='';
 const year=()=>{const C=closed(),yrs=[...new Set([String(new Date().getFullYear()),...C.map(t=>t.out.d.slice(0,4)),...Object.entries(M).filter(([k,d])=>/^[my]-/.test(k)&&!d.del).map(([k])=>k.slice(2,6))])].sort().reverse();if(!yrs.includes(yr))yr=yrs[0];
- const L=C.filter(t=>t.out.d.startsWith(yr)).map(t=>({t,...calc(t)})),cap=M['y-'+yr]?.del?0:M['y-'+yr]?.v,FL=T.flatMap(flows).filter(x=>x.d.startsWith(yr));
+ const L=C.filter(t=>t.out.d.startsWith(yr)).map(t=>({t,...calc(t)})),cap=M['y-'+yr]?.del?0:M['y-'+yr]?.v,FL=T.flatMap(flows).filter(x=>x.d.startsWith(yr)),RL=net&&reb()?T.flatMap(rebs).filter(x=>x.d.startsWith(yr)):[],rt=RL.reduce((a,x)=>a+x.v,0);RB=[];{const g={};for(const x of RL)g[x.d]=(g[x.d]||0)+x.v;let c=0;for(const d of Object.keys(g).sort())RB.push({d,c:c+=g[d]})}
  const ms=MM.map(m=>{const a=L.filter(x=>x.t.out.d.slice(5,7)==m),h=M['m-'+yr+'-'+m],hand=h&&!h.del,fl=FL.filter(x=>x.d.slice(5,7)==m);return{m,n:a.length,hand,fl,v:hand?h.v:fl.length?fl.reduce((s,x)=>s+x.v,0):null}});
  PTS=[];{let c=0,top=0,td=yr+'-01-01',best={v:0};for(const x of ms){if(x.v==null)continue;const g={};for(const q of x.fl)(g[q.d]??={f:0,n:new Set}).f+=q.v,g[q.d].n.add(q.t.name);const k=Object.keys(g).sort(),e=k[k.length-1]||[yr+'-'+x.m+'-'+p2(new Date(+yr,+x.m,0).getDate()),today()].sort()[0];g[e]??={f:0,n:new Set};const ad=x.v-x.fl.reduce((z,q)=>z+q.v,0);
   for(const d of k.length?k:[e]){const v=g[d].f+(d==e?ad:0);c+=v;PTS.push({d,v,c,f:g[d].f,n:[...g[d].n]});if(c>top){top=c;td=d}if(top-c>best.v)best={v:top-c,a:td,b:d}}}PTS.dd=best;PTS.top=top;PTS.td=td}
@@ -240,10 +245,12 @@ const year=()=>{const C=closed(),yrs=[...new Set([String(new Date().getFullYear(
  const bar=`<div class="bar"><select id="yr" aria-label="年份">${yrs.map(y=>`<option ${y==yr?'selected':''}>${y}</option>`).join('')}</select><button id="imp" class="p">匯入對帳單</button><button id="fill">填每月損益</button></div>`;
  if(!H.length)return bar+empty(yr+' 年還沒有損益','<p class="mu">賣出交易後會自動累計。按「匯入對帳單」，選券商的 CSV 就會自動整理。</p>');
  const a=half(0,6),b=half(6,12);
- return bar+`<section><h2>${yr} 年已實現損益</h2><span id="tot" class="${cls(tot)}">${yuan(tot)}</span></section>
+ return bar+`<section><h2>${yr} 年已實現損益</h2><span id="tot" class="${cls(tot)}">${yuan(tot)}</span>${net?`<p>${reb()?`加上退傭 ${num(rt,0)} 元，實際 <b class="${cls(tot+rt)}">${yuan(tot+rt)}</b>`:'還沒算退傭'} <button class="t" id="rbt">${reb()?'改退傭':'填退傭'}</button></p>`:''}</section>
  <div class="k4">${k('報酬率',cap?sg(tot/cap*100,1)+'%':'未填資金',cap?cls(tot):'')}${k('賺錢月份',H.filter(x=>x.v>0).length+' / '+H.length)}${k('累計獲利最多回吐',num(dd,0)+' 元')}${k('上半年',hv(a),cls(a||0))}${k('下半年',hv(b),cls(b||0))}</div>
  <section><h2>損益曲線</h2><div id="cv"></div><ul class="fx">${PTS.top>0?`<li>最高點在 ${md(PTS.td)}，累計 ${yuan(PTS.top)}${PTS.top-tot>1?'，現在比最高點少 '+num(PTS.top-tot,0)+' 元':''}</li>`:'<li>今年累計還沒有轉正過</li>'}${dd>1?`<li>回吐最多的一段：${md(PTS.dd.a)} 到 ${md(PTS.dd.b)}，吐回 ${num(dd,0)} 元（圖上綠色區間）</li>`:''}<li id="cm" hidden></li></ul></section>
- <section><h2>每個月賺賠</h2><p class="mu">點月份看那個月的檢討。</p>${ms.map(x=>`<button class="mr" data-m="${yr}-${x.m}" ${x.n?'':'disabled'}><span>${+x.m} 月</span><div class="tr">${x.v==null?'':`<i style="width:${Math.abs(x.v)/mx*50}%;${x.v<0?'right':'left'}:50%;background:var(--${x.v<0?'dn':'up'})"></i>`}</div><b class="${cls(x.v||0)}">${x.v==null?'—':sg(Math.round(x.v),0)}<small>${[x.hand?'對帳單':'',x.n?x.n+' 筆':''].filter(Boolean).join('・')}</small></b></button>`).join('')}</section>
+ <section><h2>每個月賺賠</h2><p class="mu s">單位：萬元。點月份看金額。</p>${(()=>{const up=Math.max(0,...H.map(x=>x.v)),lo=Math.max(0,...H.map(x=>-x.v)),a=up+lo||1,PX=130,z=up/a*PX,sel=ms.some(x=>x.m==mSel&&x.v!=null)?mSel:H[H.length-1].m,c=ms.find(x=>x.m==sel);
+ return `<div class="mc" style="height:${PX+74}px">${ms.map(x=>{const h=x.v==null?0:Math.max(2,Math.abs(x.v)/a*PX),n=x.v<0;return `<button data-ms="${x.m}" ${x.v==null?'disabled':''} aria-pressed="${x.m==sel}" aria-label="${+x.m} 月 ${x.v==null?'沒有資料':yuan(x.v)}">${x.v==null?'':`<i style="top:${22+(n?z:z-h)}px;height:${h}px;border-radius:${n?'0 0 4px 4px':'4px 4px 0 0'};background:var(--${n?'dn':'up'})"></i><em style="top:${22+(n?z+h:z-h-20)}px">${num(Math.abs(x.v)/1e4,1)}</em>`}<span>${+x.m}月</span></button>`}).join('')}<hr style="top:${22+z}px"></div>
+ <div class="ms"><span><b>${+c.m} 月　<span class="${cls(c.v)}">${yuan(c.v)}</span></b><small class="mu">${[c.hand?'對帳單金額':'',c.n?c.n+' 筆賣出':'',rt?'加退傭 '+yuan(c.v+RL.filter(x=>x.d.slice(5,7)==c.m).reduce((a,x)=>a+x.v,0)):''].filter(Boolean).join('・')}</small></span>${c.n?`<button data-m="${yr}-${c.m}">看這個月檢討</button>`:''}</div>`})()}</section>
  ${L.length?`<section><h2>日誌裡的 ${L.length} 筆交易</h2><p class="mu">只算有逐筆記錄的，不含對帳單補登的月份總額。</p><div class="k4">${k('勝率',Math.round(W.length/L.length*100)+'%')}${k('平均每筆',R(avg(L.map(x=>x.r))),cls(avg(L.map(x=>x.r))))}${k('平均賺',W.length?yuan(avg(W.map(x=>x.pnl))):'—','up')}${k('平均賠',Z.length?yuan(avg(Z.map(x=>x.pnl))):'—','dn')}${k('照計畫',(z=>z.length?Math.round(z.filter(x=>x.t.out.ok).length/z.length*100)+'%':'未評')(L.filter(x=>x.t.out.ok!=null)))}</div></section>`:''}
  <p class="s mu">只算已賣出的損益，不含持股帳面。對帳單補登的金額照你填的計算，不受費用切換影響。</p>`};
 const draw=()=>{$('c0').setAttribute('aria-pressed',!net);$('c1').setAttribute('aria-pressed',net);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
@@ -311,7 +318,7 @@ $('todo').onclick=e=>{const b=e.target.closest('[data-f]');if(b)open('follow',b.
 $('view').addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?opened.add(i):opened.delete(i)},true);
 $('view').addEventListener('change',e=>{if(e.target.id=='mon')month=e.target.value;else if(e.target.id=='yr')yr=e.target.value;else if(e.target.id=='nold')noOld=e.target.checked;else return;draw()});
 $('view').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id=='fill')return fill();if(b.id=='imp'){$('ir').innerHTML='';$('io').disabled=true;$('ie').textContent='';$('if').value='';$('id').showModal();return}if(b.dataset.m){month=b.dataset.m;noOld=false;location.hash='review';scrollTo(0,0);return}
+ if(b.id=='fill')return fill();if(b.id=='rbt'){$('rv').value=reb()||'';$('re').textContent='';$('rb').showModal();return}if(b.id=='imp'){$('ir').innerHTML='';$('io').disabled=true;$('ie').textContent='';$('if').value='';$('id').showModal();return}if(b.dataset.ms){mSel=b.dataset.ms;const y=scrollY;draw();scrollTo(0,y);return}if(b.dataset.m){month=b.dataset.m;noOld=false;location.hash='review';scrollTo(0,0);return}
  if(b.dataset.n)return open('in',null,{date:today(),old:b.dataset.n=='1'});
  if(b.id=='copy'){const L=closed().filter(t=>(!month||t.out.d.startsWith(month))&&!(noOld&&t.old)),tx=['股票\t型態\t大盤\t下單\t買進日\t買進價\t股數\t原訂出場價\t理由\t賣出日\t賣出價\tR\t'+(net?'損益（已扣費用）':'損益（未扣費用）')+'\t出場原因\t照計畫\t違反\t教訓\t20日後\t60日後',...L.map(t=>{const c=calc(t),o=t.out;return [t.name,t.pat,t.mkt,t.how,t.date,t.price,t.shares,t.stop,t.why,o.d,o.p,c.r.toFixed(2),Math.round(c.pnl),o.why,o.ok==null?'未評':o.ok?'有':'沒有',o.broke,o.lesson,t.f20??'',t.f60??''].join('\t')})].join('\n');
   try{await navigator.clipboard.writeText(tx);toast('已複製 '+L.length+' 筆')}catch{toast('瀏覽器不允許複製')}return}
@@ -325,11 +332,14 @@ const ok=x=>x&&typeof x=='object'&&!Array.isArray(x),good=d=>ok(d)&&d.u>0&&(d.de
 const merge=(a,b)=>{const o={...a};for(const k in b)if(good(b[k])&&(!o[k]||b[k].u>o[k].u))o[k]=b[k];return o};
 const str=m=>'{\n'+Object.keys(m).sort().map(k=>JSON.stringify(k)+':'+JSON.stringify(m[k])).join(',\n')+'\n}';
 let M={},busy=false,again=false;
-const show=()=>{T=Object.entries(M).filter(([k,d])=>!d.del&&!/^[mya]-\d/.test(k)).map(([id,d])=>({...d,id}));draw();prices()};
+const reb=()=>M['a-0']&&!M['a-0'].del?M['a-0'].v:0;
+const show=()=>{FEE=FULL-Math.min(reb()/1e6,FULL);T=Object.entries(M).filter(([k,d])=>!d.del&&!/^[mya]-\d/.test(k)).map(([id,d])=>({...d,id}));draw();prices()};
 const keep=m=>{M=merge(merge({},rd(DK)||{}),m);localStorage.setItem(DK,JSON.stringify(M));show()};
 const put=(id,d)=>{keep({...M,[id]:{...d,u:Math.max(Date.now(),(M[id]?.u||0)+1)}});sync()};
 db={doc:p=>{const id=p.split('/')[1];return{set:async d=>put(id,d),delete:async()=>put(id,{del:1})}}};
 const fill=()=>{$('yh').textContent=yr+' 年對帳單損益';const g=k=>M[k]&&!M[k].del?num(M[k].v,0):'';$('ycap').value=g('y-'+yr);$('ym').innerHTML=MM.map(m=>`<label for="ym${m}">${+m} 月<input id="ym${m}" autocomplete="off" value="${g('m-'+yr+'-'+m)}"></label>`).join('');$('ye').textContent='';$('yd').showModal();$('yd').scrollTop=0};
+$('rx').onclick=()=>$('rb').close();
+$('rf').onsubmit=e=>{e.preventDefault();const v=Number($('rv').value.replace(/[,，\s元]/g,''));if($('rv').value.trim()===''||!(v>=0&&v<=1425)){$('re').textContent='請填 0 到 1,425 之間的數字（手續費每 100 萬是 1,425 元）';return}try{keep({...M,'a-0':{v,u:Math.max(Date.now(),(M['a-0']?.u||0)+1)}});$('rb').close();toast('已儲存');sync()}catch{$('re').textContent='沒有存進去，請再試一次'}};
 $('yx').onclick=()=>$('yd').close();
 $('yf').onsubmit=e=>{e.preventDefault();const n={...M};for(const[k,el,l]of[['y-'+yr,$('ycap'),'年初資金'],...MM.map(m=>['m-'+yr+'-'+m,$('ym'+m),+m+' 月'])]){
  const x=el.value.replace(/[,，\s元]/g,'').replace(/[－−–]/,'-'),old=M[k]&&!M[k].del?M[k].v:null,v=x===''?null:Number(x);if(v!=null&&(!Number.isFinite(v)||(k[0]=='y'&&v<=0))){$('ye').textContent=l+'要填數字';el.focus();return}
@@ -359,7 +369,7 @@ const card=t=>{let B=t.B.map(b=>({d:b.d,p:b.a/b.q,s:b.q})),first=false;if(t.def)
  return{id:(t.short?'s-':'i-')+t.cd+'-'+t.date,cd:t.cd,d:{name:t.n+' '+t.cd,pat:'未分類',mkt:MK[0],how:t.odd?'盤中零股':'盤中整股',price,shares:f.s,stop:t.short?dnTick(price*1.05):upTick(price*.95),habit:null,why:first?'匯入，期初就有的部位':'匯入',date:t.date,old:true,imp:true,at:Date.parse(t.date),...(t.short?{short:true}:{}),
   ev:byD([...t.E,...ad.map(x=>({t:'add',d:x.d,p:r4(x.p),s:x.s,n:''})),...cs.map(x=>({t:'cut',d:x.d,p:r4(x.a/x.q),s:x.q,n:''}))]),...(last?{out:{p:r4(last.a/last.q),d:last.d,why:'未填',ok:null,broke:'',lesson:''}}:{})},def:t.def&&t.B.length?t.def:0}};
 let IM=null,seq=0;
-let FILES=null;const adj=()=>Object.entries(M).filter(([k,d])=>/^a-\d/.test(k)&&!d.del).map(([k,d])=>({key:k,cd:d.cd,d:d.d,t:d.t,s:d.v,c:d.c||0}));
+let FILES=null;const adj=()=>Object.entries(M).filter(([k,d])=>/^a-\d/.test(k)&&k!='a-0'&&!d.del).map(([k,d])=>({key:k,cd:d.cd,d:d.d,t:d.t,s:d.v,c:d.c||0}));
 $('if').onchange=async e=>{FILES=null;const me=++seq;IM=null;$('io').disabled=true;$('ie').textContent='';$('ir').innerHTML='<p class="mu">正在整理…</p>';try{const fs=[...e.target.files];if(!fs.length){$('ir').innerHTML='';return}
  const per=[];for(const f of fs)per.push(await readCsv(f));
  // 檔案之間日期重疊時，同一天只採用筆數最多的那份
