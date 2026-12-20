@@ -29,6 +29,10 @@ nav a{padding:10px 0;color:var(--mu);text-decoration:none;font-weight:500;border
 nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--ac)}
 .sw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:10px}.sw p{flex:1 1 150px}.sw #now{border:0;min-height:44px;padding:0 4px;border-radius:8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}.sw div{display:flex;flex:none}.sw div button{border-radius:10px 0 0 10px;font-size:15px;padding-inline:14px}.sw div button+button{border-radius:0 10px 10px 0;border-inline-start:0}.sw [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 main{padding-block:24px 64px}
+#gd{background:var(--pn);border:1px solid var(--ln);border-radius:14px;padding:16px;margin-bottom:20px}#gd h2{font-size:22px;display:flex;align-items:center;gap:10px}#gd h2 i{width:16px;height:16px;border-radius:50%;background:var(--c);flex:none}#gd>p{margin-top:4px}
+.bz{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px 24px;margin-top:14px}.bz div>span{display:flex;justify-content:space-between;gap:8px;font-size:15px}.bz u{display:block;height:10px;border-radius:5px;background:var(--alt);overflow:hidden;margin-top:6px;text-decoration:none}.bz u i{display:block;height:100%;background:var(--ac)}.bz .f u i{background:var(--up)}.bz .f b{color:var(--up)}
+.gl{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.gl ul{list-style:none;margin:6px 0 0;padding:0}.gl li{display:flex;justify-content:space-between;gap:12px;padding-block:6px}.gl li b{font-size:18px}
+.pk{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:10px;margin-top:8px}@media(min-width:640px){.pk{max-width:420px}}.ck0{margin-top:10px;border-radius:10px;padding:10px 14px;background:var(--alt)}.ck0.no{background:var(--wb);color:var(--warn)}.ck0>b{font-size:18px}.ck0 ul{margin:4px 0 0;padding-inline-start:1.2em}
 .hs{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 20px;margin-bottom:16px}.hs b{display:block;font-size:24px;line-height:1.35}.hs small{display:block;font-size:14px;color:var(--mu)}
 .px{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;font-size:17px;font-weight:700}.px small{display:block;font-size:13px;font-weight:400;color:var(--mu)}
 .ov{grid-column:1/-1;margin-top:8px;font-size:15px;color:var(--warn);background:var(--wb);border-radius:8px;padding:6px 10px}
@@ -60,7 +64,7 @@ dt{color:var(--mu)}dd{margin:0;overflow-wrap:anywhere}
 </style>
 <header><div class="w"><div class="hd"><h1>交易日誌</h1><button class="p" id="add">記一筆買進</button></div>
 <nav aria-label="頁面"><a href="#open">持有中</a><a href="#closed">已賣出</a><a href="#review">檢討</a><a href="#year">績效</a><button class="t" id="set" style="margin-inline-start:auto">備份與同步</button></nav><div class="sw"><p class="s mu"><span id="st" role="status"></span> <button class="t" id="now">立即同步</button></p><div role="group" aria-label="損益算法"><button id="c0">未扣費用</button><button id="c1">已扣費用</button></div></div></div></header>
-<main class="w"><div id="alm" hidden></div><div id="todo" hidden></div><div id="view"><p class="mu">正在讀取紀錄…</p></div></main>
+<main class="w"><div id="alm" hidden></div><section id="gd" hidden></section><div id="todo" hidden></div><div id="view"><p class="mu">正在讀取紀錄…</p></div></main>
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:20px}
 select,input,textarea{width:100%;min-height:46px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);padding:8px 12px;font-size:16px}
@@ -162,9 +166,11 @@ const advise=(t,c,d)=>{const i=c.length-1,C=c[i],o=calc(t),p0=aj(t,t.price,t.dat
  else if(brk){A.k='sell';A.head='全部賣出';A.why.push('慣性改變：'+md(d[brk.j])+' 收盤跌破一路守住的'+LN[brk.k]+'，到現在還沒站回')}
  else{const k=hb||20,L=mean(c,i,k),lv=L&&dnTick(L);
   A.why.push(hb?'慣性線是'+LN[hb]+'（'+num(L,0)+'），回檔都守得住':'還看不出慣性線，先用月線'+(L?'（'+num(L,0)+'）':'')+'代替');
-  let nx=o.stop;if(lv&&C>L&&lv>o.stop){if(C>=p0+risk){nx=lv;A.k='act';A.up=lv;A.n='守'+LN[k];A.head='出場價上調到 '+num(lv)}else A.why.push('漲幅還不到一倍風險，先守原出場價，免得太早被洗掉')}
-  else if(L&&C<=L)A.why.push('股價在'+LN[k]+'之下，先守原出場價');
-  if(aq&&la){const m10=mean(c,i,10),as=Math.max(upTick(la.p*.95),m10&&m10<C?dnTick(m10):0);if(C<=as){A.k='sell';A.head='先賣加碼的 '+num(aq)+' 股';A.why.push('加碼的出場價是 '+num(as)+'，收盤 '+num(C)+' 已經到了。底倉守 '+num(nx));A.cut=1}
+  const p5=upTick(o.avg*.95),by=lv&&C>L&&lv>p5?lv:p5;let nx=Math.max(o.stop,by);
+  if(C<=p5&&p5>o.stop){A.k='sell';A.head='全部賣出';A.why.push('收盤 '+num(C)+' 已經賠超過 5%（'+num(p5)+'）')}
+  else if(nx>o.stop){A.k='act';A.up=nx;A.n=nx==lv?'守'+LN[k]:'守 -5%';A.head='出場價上調到 '+num(nx)}
+  if(L&&C<=L)A.why.push('股價在'+LN[k]+'之下，守均價 -5%');A.g=nx;
+  if(A.k!='sell'&&aq&&la){const m10=mean(c,i,10),as=Math.max(upTick(la.p*.95),m10&&m10<C?dnTick(m10):0);if(C<=as){A.k='sell';A.head='先賣加碼的 '+num(aq)+' 股';A.why.push('加碼的出場價是 '+num(as)+'，收盤 '+num(C)+' 已經到了。底倉守 '+num(nx));A.cut=1}
    else{A.why.push('加碼的 '+num(aq)+' 股：跌到 '+num(as)+' 先賣');A.why.push('底倉 '+num(Math.max(0,o.q-aq))+' 股：跌到 '+num(nx)+' 才賣');A.head=A.up?'底倉上調到 '+num(nx)+'，加碼守 '+num(as):'底倉守 '+num(nx)+'，加碼守 '+num(as)}}}
  if(m20&&A.k!='sell'){const g=(C/m20-1)*100;if(g>10)A.why.push('高出月線 '+num(g,0)+'%，先不要加碼')}
  const X=Object.values(CK.ix),xm=mean(X,X.length-1,60);if(xm&&X[X.length-1]<xm)A.why.push('大盤在季線之下，不加碼');
@@ -198,7 +204,7 @@ const dd=(a,b)=>b?`<dt>${a}</dt><dd>${b}</dd>`:'';
 const row=t=>{const c=calc(t),o=t.out,A=o?null:adv(t);
  const sp=spent(t),dy=d=>d?'抱 '+d+' 天':'當天',days=b=>Math.max(0,Math.round((Date.parse(b)-Date.parse(t.date))/864e5)),pc=v=>sg(v/sp*100,1)+'%',tag=x=>x&&x!='未分類'?'・'+esc(x):'',md=d=>esc(d.slice(5).replace('-','/')),cb=t.price*c.q&&c.avg*c.q,CP=capNow(),big=!o&&CP&&cb>CP*.1;
  const head=o?`<span class="n ${cls(c.pnl)}">${yuan(c.pnl)}</span><span class="s mu">${md(o.d)} ${t.short?'回補':'賣出'}・${dy(days(o.d))}・投入 ${num(sp/1e4,1)} 萬${tag(t.pat)}</span><span class="s r ${cls(c.pnl)}">${pc(c.pnl)}</span>${o.ok==null&&t.imp?'':`<span class="s ${o.ok===false?'up':'mu'}" style="grid-column:1/-1">${(t.imp?'':R(c.r)+'・')+(o.ok==null?'還沒評有沒有照計畫':o.ok?'照計畫':'沒照計畫')}</span>`}`
- :`<span class="n ${A.C?cls(A.pl):'mu'}">${A.C?yuan(A.pl):'—'}</span><span class="s mu">${num(c.q,0)} 股・${dy(days(today()))}${tag(t.pat)}</span><span class="s r ${A.C?cls(A.pl):'mu'}">${A.C?pc(A.pl):'帳面損益'}</span><div class="px"><span><small>均價</small>${num(c.avg)}</span><span><small>${A.C?md(A.day)+' 收盤':'收盤'}</small>${A.C?num(A.C):'—'}</span><span><small>出場價</small>${num(c.stop)}</span></div><div class="ad">${A.e?`<span class="mu">${esc(A.e)}</span>`:`<b class="${A.k}">${A.k=='sell'?'該賣':A.k=='act'?'要調整':'續抱'}</b>${esc(A.head)}${A.k!='sell'&&A.C?`<span class="mu">，離出場價 ${num(Math.abs(1-c.stop/A.C)*100,1)}%</span>`:''}`}</div>${big?`<div class="ov">買進成本 ${num(cb/1e4,1)} 萬，占資金 ${num(cb/CP*100,0)}%，超過單檔 10%（${num(CP/1e5,1)} 萬）。先不要加碼。</div>`:''}`;
+ :`<span class="n ${A.C?cls(A.pl):'mu'}">${A.C?yuan(A.pl):'—'}</span><span class="s mu">${num(c.q,0)} 股・${dy(days(today()))}${tag(t.pat)}</span><span class="s r ${A.C?cls(A.pl):'mu'}">${A.C?pc(A.pl):'帳面損益'}</span><div class="px"><span><small>均價</small>${num(c.avg)}</span><span><small>${A.C?md(A.day)+' 收盤':'收盤'}</small>${A.C?num(A.C):'—'}</span><span><small>${A.g>c.stop?'守價':'出場價'}</small>${num(Math.max(c.stop,A.g||0))}</span></div><div class="ad">${A.e?`<span class="mu">${esc(A.e)}</span>`:`<b class="${A.k}">${A.k=='sell'?'該賣':A.k=='act'?'要調整':'續抱'}</b>${esc(A.head)}${A.k!='sell'&&A.C?`<span class="mu">，離${A.g>c.stop?'守價':'出場價'} ${num(Math.abs(1-Math.max(c.stop,A.g||0)/A.C)*100,1)}%</span>`:''}`}</div>${big?`<div class="ov">買進成本 ${num(cb/1e4,1)} 萬，占資金 ${num(cb/CP*100,0)}%，超過單檔 10%（${num(CP/1e5,1)} 萬）。先不要加碼。</div>`:''}`;
  const ev=(t.ev||[]).map(e=>`${esc(e.d)}　${EV[e.t]||''}${e.p?' '+num(e.p):''}${e.s?'（'+num(e.s)+' 股）':''}${e.dq?' '+sg(e.dq,0)+' 股'+(e.c?'，每股退 '+num(e.c)+' 元':''):''}${e.n?'：'+esc(e.n):''}`).join('<br>');
  const f=n=>t['f'+n]==null?esc(after(o.d,n))+' 後回填':num(t['f'+n])+`（<span class="${cls(t['f'+n]-o.p)}">${sg((t['f'+n]/o.p-1)*100,1)}%</span>）`;
  return `<details data-id="${esc(t.id)}" ${opened.has(t.id)?'open':''}><summary><b>${esc(nm(t))}${t.short?' <span class="s mu">融券</span>':''}${t.imp?'':t.old?' <span class="s mu">回填</span>':''}</b>${head}</summary><div class="bd">${A&&!A.e?`<div class="why"><b>依 ${esc(A.day)} 收盤 ${num(A.C)} 元，帳面 <span class="${cls(A.pl)}">${yuan(A.pl)}</span></b><ul>${A.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${A.up?`<button data-a="up" data-p="${A.up}" data-w="${esc(A.n)}">照建議上調</button>`:''}</div>`:''}<dl>
@@ -210,6 +216,33 @@ const row=t=>{const c=calc(t),o=t.out,A=o?null:adv(t);
 const capNow=()=>{const y=today().slice(0,4),o=M['y-'+y];if(!o||o.del||!(o.v>0))return 0;if(capNow.k!==M||capNow.n!==net){const z=one(y);capNow.k=M;capNow.n=net;capNow.v=o.v+z.tot+z.rt}return capNow.v};
 const holdTop=O=>{const z=O.map(t=>({t,c:calc(t),A:adv(t)})),ok=z.filter(x=>x.A.C&&!x.t.short);if(!ok.length)return'';const mv=ok.reduce((a,x)=>a+x.A.C*x.c.q,0),cb=ok.reduce((a,x)=>a+x.c.avg*x.c.q,0),pl=ok.reduce((a,x)=>a+x.A.pl,0),st=z.filter(x=>!x.t.short).reduce((a,x)=>a+x.c.atStop,0),C=capNow();
  return `<div class="hs"><div><span class="mu">持股市值</span><b>${num(mv/1e4,1)} 萬</b><small>${O.length} 檔${C?'，買進成本占資金 '+num(cb/C*100,0)+'%':''}</small></div><div><span class="mu">帳面損益</span><b class="${cls(pl)}">${yuan(pl)}</b><small>${sg(pl/cb*100,1)}%${ok.length<O.length?'，只算 '+ok.length+' 檔':''}</small></div><div><span class="mu">全部照出場價賣</span><b class="${cls(st)}">${yuan(st)}</b><small>跳空時可能更差</small></div></div>`};
+// 狀態燈：最近 20 筆留倉的成績決定單檔大小；大盤離季線太遠算過熱
+const lamp=()=>{const L=closed().filter(t=>!t.short&&t.out.d>t.date).slice(0,20).map(t=>calc(t).pnl/spent(t)*100),w=L.filter(x=>x>0).length,sm=L.reduce((a,x)=>a+x,0),G=grade(),gap=G?(G.x/G.q-1)*100:null,hot=gap>10;
+ const k=L.length<20?'mid':sm<=0?'red':w>=12&&!(gap<0)?'go':'mid',P={red:[.05,3,'變難：少做'],mid:[.075,6,'普通：照規則做'],go:[.1,10,'變順：可以多買幾檔']}[k];return{k,hot,n:L.length,w,sm,gap,pct:P[0],max:P[1],h:hot?'過熱：不加碼、不放大':P[2]}};
+const quota=()=>{const y=today().slice(0,4),m=today().slice(5,7),o=one(y),x=o.ms.find(z=>z.m==m),pl=(x?.v||0)+o.RL.filter(z=>z.d.slice(5,7)==m).reduce((a,z)=>a+z.v,0),lost=Math.max(0,-pl),lim=Math.max(0,(CAPM-lost)*10),H=T.filter(t=>!t.out&&!t.short).map(t=>({t,c:calc(t)})),used=H.filter(z=>z.c.stop<z.c.even).reduce((a,z)=>a+z.c.avg*z.c.q,0);return{lost,lim,used,H,C:capNow()}};
+const W1=v=>num(v/1e4,1)+' 萬';
+const hist=k=>{const z=k&&SH[k.slice(0,2)],c=z&&z!='x'&&z.s?.[k]?.c;return c?c.filter(x=>x>0):null};
+let hl='';const need=async k=>{const q=k.slice(0,2);if(SH[q]||hl==q||!CK)return;hl=q;try{const x=await fetch('chips/'+q+'.json?v='+CK.d);if(!x.ok)throw 0;SH[q]=await x.json()}catch{SH[q]='x'}hl='';if($('po'))pkDraw();if(form)hint()};
+// 買進前檢查：no 是不能買，warn 是提醒
+const buyCk=(name,price)=>{const S=lamp(),Q=quota(),k=code(name||''),no=[],wn=[];if(k)need(k);const me=Q.H.filter(z=>k?code(z.t.name)==k:z.t.name==name),own=me.reduce((a,z)=>a+z.c.avg*z.c.q,0),cap=Q.C?Q.C*S.pct:0;
+ if(Q.lost>=CAPM)no.push('這個月已經賠 '+W1(Q.lost)+'，到停手線了');
+ if(!own&&Q.H.length>=S.max)no.push('已經有 '+Q.H.length+' 檔，現在的狀態最多 '+S.max+' 檔');
+ if(S.k=='red'&&!own&&T.some(t=>t.date==today()&&!t.old))no.push('今天已經買過一檔，狀態變難時一天只買一檔');
+ if(own&&S.hot)no.push('大盤過熱，不加碼');
+ if(own&&adv(me[0].t).pl<0)no.push('這檔帳面還在賠，不往下攤平');
+ if(cap&&own>=cap)no.push('這檔已經買 '+W1(own)+'，超過單檔上限 '+W1(cap));
+ const room=Q.lim-Q.used;if(room<=0&&Q.lost<CAPM)no.push('還沒脫離成本的已經有 '+W1(Q.used)+'，額度 '+W1(Q.lim)+' 用完了。先把賺錢的出場價拉到成本以上');
+ if(!Q.C)wn.push('還沒填今年的年初資金，算不出單檔上限');
+ const c=hist(k);if(c&&c.length>=20&&price){const hi=Math.max(...c.slice(-60)),g=price/hi-1,m=mean(c,c.length-1,20),u=price/c[c.length-1]-1;if(Math.abs(g)<.03)wn.push('離近三個月最高收盤 '+num(hi)+' 不到 3%，這個位置最容易賠');if(price<m)wn.push('在月線 '+num(m,1)+' 之下，買了照規則就該賣');if(u>=.06&&u<.11)wn.push('比上次收盤漲 '+num(u*100,1)+'%，追強勢現在效果不好');if(Math.abs(u)>.11)wn.push('和上次收盤 '+num(c[c.length-1])+' 差太多，確認價格有沒有打錯')}
+ const amt=Math.max(0,Math.min(cap?cap-own:Infinity,room)),q=price&&!no.length?Math.floor(amt/price):0;if(price&&!no.length&&q<1)no.push('剩下的額度買不到 1 股');return{no,wn,q,amt,k}};
+const ckH=(x,price)=>`<div class="ck0 ${x.no.length?'no':''}"><b>${x.no.length?'現在不能買':'最多買 '+num(x.q,0)+' 股'}</b>${x.no.length?'':'（約 '+W1(x.q*price)+'）'}${x.no.length+x.wn.length?`<ul>${[...x.no,...x.wn].map(z=>`<li>${esc(z)}</li>`).join('')}</ul>`:''}</div>`;
+const PK={n:'',p:''};const pkDraw=()=>{const p=+String(PK.p).replace(/,/g,''),n=PK.n.trim();$('po').innerHTML=!n||!(p>0)?'':code(n)?ckH(buyCk(n,p),p):'<div class="ck0">認不出這檔股票，請填代號。</div>'};
+const guard=()=>{const el=$('gd');if(view!='open'||!T.length||!CK){el.hidden=true;return}if(!el.hidden&&el.contains(document.activeElement)&&document.activeElement.tagName=='INPUT')return;el.hidden=false;const S=lamp(),Q=quota(),A=Q.H.map(z=>({...z,a:adv(z.t)})).filter(z=>z.a.C),bar=(l,v,m)=>`<div class="${v>=m?'f':''}"><span>${l}<b>${W1(v)} / ${W1(m)}</b></span><u><i style="width:${m?Math.min(100,v/m*100):100}%"></i></u></div>`;
+ el.innerHTML=`<h2 style="--c:${S.hot?'var(--or)':S.k=='red'?'var(--up)':S.k=='go'?'var(--dn)':'var(--mu)'}"><i></i>${S.h}</h2><p class="mu">${S.n<20?'留倉紀錄還不到 20 筆，先當普通。':'最近 20 筆留倉贏 '+S.w+' 筆，合計'+(S.sm>0?'賺錢':'賠錢')+'。'}${S.gap==null?'':'大盤比季線'+(S.gap<0?'低 ':'高 ')+num(Math.abs(S.gap),0)+'%。'}</p>
+ <p><b>${Q.C?'單檔最多 '+W1(Q.C*S.pct):'單檔上限要先填今年的年初資金'}，最多 ${S.max} 檔${S.k=='red'?'，一天最多買 1 檔':''}</b></p>
+ <div class="bz">${bar('本月已賠',Q.lost,CAPM)}${bar('還沒脫離成本',Q.used,Q.lim)}</div><p class="mu s">本月已賠不含期貨，有做期貨請自己加上去。</p>
+ ${A.length?`<div class="gl"><b>13:20 看一次，跌破守價當天尾盤賣</b><ul>${A.map(z=>`<li><span>${esc(nm(z.t))}</span>${z.a.k=='sell'?'<b class="up">已經該賣</b>':'<b>'+num(Math.max(z.c.stop,z.a.g||0))+'</b>'}</li>`).join('')}</ul></div>`:''}
+ <div class="gl"><b>買進前檢查</b><div class="pk"><input id="pn" aria-label="股票代號或名稱" placeholder="代號或名稱" autocomplete="off" value="${esc(PK.n)}"><input id="pp" aria-label="打算買的價格" placeholder="價格" inputmode="decimal" autocomplete="off" value="${esc(PK.p)}"></div><div id="po" aria-live="polite"></div></div>`;pkDraw()};
 const SF={y:'',w:'',o:'new',q:'',n:50};
 const soldList=()=>{const q=SF.q.trim().toLowerCase(),L=closed().filter(t=>(!SF.y||t.out.d.startsWith(SF.y))&&(!q||nm(t).toLowerCase().includes(q))).map(t=>({t,p:calc(t).pnl})).filter(x=>!SF.w||(SF.w=='up'?x.p>0:x.p<=0));
  if(SF.o!='new')L.sort((a,b)=>SF.o=='hi'?b.p-a.p:a.p-b.p);if(!L.length)return'<p class="mu">沒有符合的交易。</p>';
@@ -289,7 +322,7 @@ const diag=(L0,mv,cap)=>{const L=L0.filter(x=>!x.t.short).map(x=>({...x,c:spent(
  const vs=(a,b,o)=>{if(a.length<N||b.length<N)return;if(sum(a)<0&&pc(a)<pc(b)&&sum(a)/a.length<sum(b)/b.length)bad.push({cost:-sum(a),h:o.h,s:o.an+'：'+say(a)+'。'+o.bn+'：'+say(b)+'。'+(o.nt||''),act:o.act,ji:o.ji});else good.push(o.an+'：'+say(a)+'；'+o.bn+'：'+say(b))};
  if(L.length<N)return{bad,good,n:L.length};
  const los=L.filter(x=>x.pnl<0),big=los.filter(x=>-x.pnl>x.c*.06),ex=big.reduce((a,x)=>a-x.pnl-x.c*.05,0),top=[...los].sort((a,b)=>a.pnl-b.pnl).slice(0,5);
- if(big.length)bad.push({cost:ex,h:'停損太慢',s:big.length+' 筆賠超過 6%，共 '+yuan(sum(big))+'。如果都在 -5% 出場，大約可以少賠這個金額（跳空時做不到）。賠最多：'+top.slice(0,3).map(x=>esc(x.t.name)+' '+num(x.pnl,0)).join('、')+'。',act:'買進當下就設 -5% 的到價提醒，收盤跌破，隔天開盤就賣。',ji:'凹單'});
+ if(big.length)bad.push({cost:ex,h:'停損太慢',s:big.length+' 筆賠超過 6%，共 '+yuan(sum(big))+'。如果都在 -5% 出場，大約可以少賠這個金額（跳空時做不到）。賠最多：'+top.slice(0,3).map(x=>esc(x.t.name)+' '+num(x.pnl,0)).join('、')+'。',act:'買進當下就設 -5% 的到價提醒，收盤跌破，當天尾盤就賣。',ji:'凹單'});
  const md=L.map(x=>x.c).sort((a,b)=>a-b)[L.length>>1],hu=L.filter(x=>x.pnl<0&&x.c>md*15).sort((a,b)=>a.pnl-b.pnl);if(hu.length)bad.push({cost:-sum(hu),h:'部位突然放大，賠在這裡',s:hu.slice(0,3).map(x=>esc(x.t.name)+' '+x.t.date.slice(5).replace('-','/')+' 買 '+num(x.c/1e4,0)+' 萬，是平常的 '+num(x.c/md,0)+' 倍，賠 '+num(-x.pnl,0)).join('；')+'。確認是不是下錯單。',act:'在下單軟體設定單筆金額上限，超過就跳確認。',ji:''});
  if(cap){const hv=L.filter(x=>peak(x.t)>cap*.1),hl=hv.filter(x=>x.pnl<0).sort((a,b)=>a.pnl-b.pnl);if(hl.length)bad.push({cost:-sum(hl),h:'單檔押太重',s:hv.length+' 筆超過年初資金的 10%，其中賠的 '+hl.length+' 筆共 '+yuan(sum(hl))+'，全部合計 '+yuan(sum(hv))+'。最重的賠錢單：'+hl.slice(0,3).map(x=>esc(x.t.name)+' '+Math.round(peak(x.t)/cap*100)+'%（'+num(x.pnl,0)+'）').join('、')+'。',act:'單檔最多 10%，加碼也算在內。',ji:'重壓單檔'})}
  const nm=L.filter(x=>!x.open0);
@@ -349,7 +382,7 @@ const year=()=>{const now=new Date().getFullYear(),has=new Set([...T.flatMap(flo
  ${L.length?`<section><h2>日誌裡的 ${L.length} 筆交易</h2><p class="mu">只算有逐筆記錄的，不含對帳單補登的月份總額。</p><div class="k4">${k('勝率',Math.round(W.length/L.length*100)+'%')}${k('平均每筆',yuan(avg(L.map(x=>x.pnl))),cls(avg(L.map(x=>x.pnl))))}${k('平均賺',W.length?yuan(avg(W.map(x=>x.pnl))):'—','up')}${k('平均賠',Z.length?yuan(avg(Z.map(x=>x.pnl))):'—','dn')}${k('照計畫',(z=>z.length?Math.round(z.filter(x=>x.t.out.ok).length/z.length*100)+'%':'未評')(L.filter(x=>x.t.out.ok!=null)))}</div></section>`:''}
  <p class="s mu">只算已賣出的損益，不含持股帳面。對帳單補登的金額照你填的計算，不受費用切換影響。</p>`};
 const draw=()=>{$('c0').setAttribute('aria-pressed',!net);$('c1').setAttribute('aria-pressed',net);document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+view?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(!ready)return;alm();const D=due();$('todo').hidden=!D.length;
+ if(!ready)return;alm();guard();const D=due();$('todo').hidden=!D.length;
  $('todo').innerHTML='<b>可以回填賣出後的股價了</b><div>'+D.slice(0,6).map(x=>`<button data-f="${esc(x.t.id)}">${esc(x.t.name)}（${x.n} 日）</button>`).join('')+(D.length>6?'還有 '+(D.length-6)+' 筆':'')+'</div>';
  const O=T.filter(t=>!t.out).sort((a,b)=>(x=>x(a)-x(b))(t=>({sell:0,act:1})[adv(t).k]??2)||b.date.localeCompare(a.date)||b.at-a.at),C=closed(),list=a=>'<div class="list">'+a.map(row).join('')+'</div>';
  $('view').innerHTML=view=='review'?review():view=='year'?year():view=='closed'?(C.length?sold():empty('還沒有賣出的交易','<p class="mu">賣出時記原因和有沒有照計畫，約 1 分鐘。</p>'))
@@ -374,7 +407,7 @@ const open=(k,id,v)=>{if(!ready){toast('紀錄還沒讀取完成，請稍等');r
  form.auto=k=='in'&&!t&&!v.stop;
  $('f').innerHTML=F[k](v)+'<p id="err" role="alert"></p><div class="ft"><button type="button" id="cx">取消</button><button class="p" id="ok">儲存</button></div>';hint();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0};
 const shut=()=>{form=null;LS.set(null);if($('dlg').open)$('dlg').close()};
-const hint=()=>{const v=vals(),h=[],t=cur();if(form.id&&!t)return;
+const hint=()=>{let ck=null;const v=vals(),h=[],t=cur();if(form.id&&!t)return;
  if(form.k=='in'){const p=nf(v.price),hb=nf(v.habit),sh=nf(v.shares);
   if(p&&form.auto){const s=upTick(Math.max(p*.95,hb&&hb<p?hb:0));$('i-stop').value=v.stop=s}
   const s=nf(v.stop);
@@ -382,12 +415,10 @@ const hint=()=>{const v=vals(),h=[],t=cur();if(form.id&&!t)return;
   if(p&&s&&s<p){const pc=(1-s/p)*100;h.push(['i','到出場價會虧 '+num(pc,1)+'%'+(sh?'，約 '+num((p-s)*sh+(net?p*sh*FEE+s*sh*(FEE+TAX):0),0)+' 元'+(net?'（含費用）':''):'')]);if(pc>5.05)h.push(['','超過單筆 5% 的停損上限。'])}
   if(v.how=='盤中零股')h.push(['x','不買盤中零股：當天轉弱也賣不掉。']);
   if(!v.old&&!form.id){if(grade()?.g===0&&v.date>=today())h.push(['x','今日不宜買進：大盤在季線和月線之下。']);else if(v.mkt=='跌破季線')h.push(['','大盤跌破季線，賠錢多半在這種時候。']);
-   if(T.some(x=>x.date==v.date&&!x.old))h.push(['','這天已經買過一檔新股，上限是一天一檔。']);
-   if(T.filter(x=>!x.out).length>=5)h.push(['','持股已經有 5 檔，到上限了。']);
-   const L=closed().filter(x=>!x.old).slice(0,3);if(L.length==3&&L.every(x=>calc(x).pnl<0))h.push(['x','已經連虧 3 筆，這筆部位減半。'])}}
- if(form.k=='ev'){const c=calc(t);$('evn').hidden=v.t=='想改變計畫';$('i-s').parentNode.hidden=v.t=='上調出場價';$('i-p').parentNode.hidden=v.t=='配股';$('i-p').parentNode.firstChild.data=v.t=='減資'?'每股退還現金（選填）':'價格';$('i-s').parentNode.firstChild.data=v.t=='配股'?'多拿到幾股':v.t=='減資'?'減資後剩幾股':'股數';h.push(['i','目前出場價 '+num(c.stop)+'，持股 '+num(c.q)+' 股'])}
+   if(p&&v.name&&CK&&code(v.name)&&v.date>=today())ck=[v.name,p,sh]}}
+ if(form.k=='ev'){const c=calc(t);$('evn').hidden=v.t=='想改變計畫';$('i-s').parentNode.hidden=v.t=='上調出場價';$('i-p').parentNode.hidden=v.t=='配股';$('i-p').parentNode.firstChild.data=v.t=='減資'?'每股退還現金（選填）':'價格';$('i-s').parentNode.firstChild.data=v.t=='配股'?'多拿到幾股':v.t=='減資'?'減資後剩幾股':'股數';h.push(['i','目前出場價 '+num(c.stop)+'，持股 '+num(c.q)+' 股']);if(v.t=='加碼'&&!t.short&&nf(v.p)&&CK&&v.d>=today())ck=[t.name,nf(v.p),nf(v.s)]}
  if(form.k=='out'){$('bk').hidden=v.ok!='沒有';const p=nf(v.p);if(p){const c=calc({...t,out:{p}});h.push(['i','損益 '+yuan(c.pnl)+'，'+R(c.r)]);if(!t.short&&p<calc({...t,out:null}).stop*.995)h.push(['','賣在出場價以下。是停損太慢，還是跳空？'])}}
- $('hint').innerHTML=h.map(([c,m])=>`<p class="${c}">${esc(m)}</p>`).join('')};
+ let cx='';if(ck){const x=buyCk(ck[0],ck[1]);if(!x.no.length&&ck[2]>x.q)h.push(['x','股數超過上限 '+num(x.q,0)+' 股']);cx=ckH(x,ck[1])}$('hint').innerHTML=cx+h.map(([c,m])=>`<p class="${c}">${esc(m)}</p>`).join('')};
 const submit=async()=>{const v=vals(),k=form.k,t=cur(),bad=m=>{$('err').textContent=m};let n;if(form.id&&!t)return bad('這筆已在另一台裝置刪除');
  if(k=='in'){const price=nf(v.price),shares=nf(v.shares),stop=nf(v.stop),habit=nf(v.habit);
   if(!v.name.trim())return bad('請填股票名稱');if(!v.pat||!v.mkt||!v.how)return bad('型態、大盤、下單方式都要選');if(!price||!shares||!stop)return bad('買進價、股數、出場價都要填');if(stop>=price)return bad('出場價要低於買進價');if(!v.why.trim())return bad('請寫一句買進理由');if(!v.date)return bad('請填買進日期');
@@ -410,6 +441,7 @@ $('dlg').addEventListener('cancel',()=>{form=null;LS.set(null)});
 for(const i of[0,1])$('c'+i).onclick=()=>{net=!!i;try{localStorage.setItem('tj-net',i)}catch{}draw()};
 $('add').onclick=()=>open('in');
 $('todo').onclick=e=>{const b=e.target.closest('[data-f]');if(b)open('follow',b.dataset.f)};
+$('gd').addEventListener('input',e=>{if(e.target.id=='pn')PK.n=e.target.value;if(e.target.id=='pp')PK.p=e.target.value;pkDraw()});
 $('view').addEventListener('input',e=>{if(e.target.id=='sq'){SF.q=e.target.value;SF.n=50;$('sl').innerHTML=soldList()}});
 $('view').addEventListener('toggle',e=>{const i=e.target.dataset?.id;if(i)e.target.open?opened.add(i):opened.delete(i)},true);
 $('view').addEventListener('change',e=>{if(e.target.dataset.r){cR='x';if(e.target.dataset.r=='a')cA=e.target.value;else cB=e.target.value;const y=scrollY;draw();scrollTo(0,y);return}if(e.target.dataset.s){SF[e.target.dataset.s]=e.target.value;SF.n=50;$('sl').innerHTML=soldList();return}if(e.target.id=='mon'){if(e.target.value[0]=='h'){yr=e.target.value.slice(1);location.hash='year';scrollTo(0,0);return}month=e.target.value}else if(e.target.id=='yr')yr=e.target.value;else if(e.target.id=='nold')noOld=e.target.checked;else return;draw()});
