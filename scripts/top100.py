@@ -389,7 +389,13 @@ def run():
     if chg_list:
         pr = {c: TR["v"][c][4] for c in chg_list["out"] if c in TR["v"]}
         obj["turn"]["names"] = {**names, **pr}
-    write_secret(split_secret(obj))
+    sec = split_secret(obj)
+    try:                                                   # 週線大底名單（weekly_base.py），和型態篩選一起加密
+        import weekly_base
+        sec["wb"] = weekly_base.build(TR, REV, CHIP)
+    except Exception as e:
+        print("[提醒] 週線大底略過：", type(e).__name__, e)
+    write_secret(sec)
     with open(OUT, "w", encoding="utf-8") as f:
         f.write("var T100=" + json.dumps(obj, ensure_ascii=False, separators=(",", ":")) + ";")
     print("OK", D, "前", n, "名；歷史", len(H["days"]), "天；開高低", len(ohlc), "檔")
