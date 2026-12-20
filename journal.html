@@ -27,7 +27,7 @@ h1{font-size:clamp(26px,5vw,34px);font-weight:900;line-height:1.2}
 nav{display:flex;gap:clamp(12px,4vw,24px)}nav button{padding:0!important;white-space:nowrap}nav a{white-space:nowrap}
 nav a{padding:10px 0;color:var(--mu);text-decoration:none;font-weight:500;border-bottom:3px solid transparent}
 nav a[aria-current]{color:var(--ink);font-weight:700;border-color:var(--ac)}
-.sw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:10px}.sw p{flex:1 1 150px}.sw div{display:flex;flex:none}.sw button{border-radius:10px 0 0 10px;font-size:15px;padding-inline:14px}.sw button+button{border-radius:0 10px 10px 0;border-inline-start:0}.sw [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
+.sw{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding-block:10px}.sw p{flex:1 1 150px}.sw #now{border:0;min-height:44px;padding:0 4px;border-radius:8px;font-size:14px;text-decoration:underline;text-underline-offset:3px}.sw div{display:flex;flex:none}.sw div button{border-radius:10px 0 0 10px;font-size:15px;padding-inline:14px}.sw div button+button{border-radius:0 10px 10px 0;border-inline-start:0}.sw [aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:700}
 main{padding-block:24px 64px}
 #alm{background:var(--pn);border:1px solid var(--ln);border-top:6px solid var(--up);border-radius:14px;padding:16px;margin-bottom:20px}
 .al{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:center}.al .d{text-align:center;color:var(--up);line-height:1.25;font-size:14px}.al .d b{display:block;font-size:46px;line-height:1.05;font-weight:900}.al h2{font-size:clamp(26px,7.5vw,34px);font-weight:900}
@@ -50,7 +50,7 @@ dt{color:var(--mu)}dd{margin:0;overflow-wrap:anywhere}
 .empty ol{margin:16px 0 0;padding-inline-start:1.4em}.empty li{margin-block:6px}
 </style>
 <header><div class="w"><div class="hd"><h1>交易日誌</h1><button class="p" id="add">記一筆買進</button></div>
-<nav aria-label="頁面"><a href="#open">持有中</a><a href="#closed">已賣出</a><a href="#review">檢討</a><a href="#year">績效</a><button class="t" id="set" style="margin-inline-start:auto">備份與同步</button></nav><div class="sw"><p class="s mu" id="st" role="status"></p><div role="group" aria-label="損益算法"><button id="c0">未扣費用</button><button id="c1">已扣費用</button></div></div></div></header>
+<nav aria-label="頁面"><a href="#open">持有中</a><a href="#closed">已賣出</a><a href="#review">檢討</a><a href="#year">績效</a><button class="t" id="set" style="margin-inline-start:auto">備份與同步</button></nav><div class="sw"><p class="s mu"><span id="st" role="status"></span> <button class="t" id="now">立即同步</button></p><div role="group" aria-label="損益算法"><button id="c0">未扣費用</button><button id="c1">已扣費用</button></div></div></div></header>
 <main class="w"><div id="alm" hidden></div><div id="todo" hidden></div><div id="view"><p class="mu">正在讀取紀錄…</p></div></main>
 <style>
 .bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:20px}
@@ -87,7 +87,7 @@ label,fieldset{display:grid;gap:6px;font-weight:500}fieldset{border:0;padding:0;
 <dialog id="dlg" aria-labelledby="ft"><form id="f" novalidate></form></dialog>
 <dialog id="sd" aria-labelledby="sh"><form id="sf" novalidate><h2 id="sh">備份與同步</h2>
 <div class="ac" style="margin:0"><button type="button" id="ex">下載備份檔</button><button type="button" id="im">匯入備份檔</button><input type="file" id="fi" accept=".json,application/json" hidden></div>
-<h2>手機和電腦同步</h2><p class="mu s">紀錄會存進你自己的 GitHub 私人 repo。每台裝置各設定一次。</p>
+<p class="mu s">備份檔只會存在這台，不會傳到其他裝置。要讓每台看到一樣的紀錄，請用下面的同步。</p><h2>手機和電腦同步</h2><p class="mu s">紀錄會存進你自己的 GitHub 私人 repo。<b>每台裝置、每個瀏覽器都要各設定一次</b>，填一樣的內容。</p>
 <label for="rp">私人 repo<input id="rp" placeholder="帳號/repo 名稱" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
 <label for="tk">GitHub 權杖（token）<input id="tk" type="password" autocomplete="off"></label>
 <p class="mu s">權杖只存在這台裝置的瀏覽器。只開放這一個 repo 的 Contents 讀寫權限。</p>
@@ -456,15 +456,15 @@ $('ig').onsubmit=e=>{e.preventDefault();if(!IM)return;const n={...M},now=today()
  try{keep(n);yr=IM.a.slice(0,4)==IM.b.slice(0,4)?IM.b.slice(0,4):'all';$('id').close();toast('已匯入 '+IM.use.length+' 筆');draw();sync()}catch{$('ie').textContent='沒有存進去，這台瀏覽器的空間可能不夠'}};
 const st=(m,bad)=>{$('st').textContent=m;$('st').style.color=bad?'var(--up)':''};
 const enc=x=>{let b='';for(const c of new TextEncoder().encode(x))b+=String.fromCharCode(c);return btoa(b)},dec=x=>new TextDecoder().decode(Uint8Array.from(atob(x.replace(/\s/g,'')),c=>c.charCodeAt()));
-const api=async(c,p,o={})=>{const x=await fetch('https://api.github.com/repos/'+c.repo+p,{...o,cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});return{s:x.status,j:await x.json().catch(()=>({}))}};
+const api=async(c,p,o={})=>{const x=await fetch('https://api.github.com/repos/'+c.repo+p,{...o,cache:'no-store',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github+json'}});return{s:x.status,j:await x.json().catch(()=>({}))}};
 const check=async c=>{const x=await api(c,'');if(x.s==401)throw'權杖無效或已過期，請重新設定';if(x.s!=200)throw'找不到這個 repo，請檢查名稱和權杖權限';if(!x.j.private)throw'這個 repo 是公開的，為了保護紀錄，不會同步。請改用私人 repo'};
 const once=async c=>{await check(c);for(let i=0;i<4;i++){const g=await api(c,'/contents/trades.json');let R={};
-  if(g.s==200){try{let tx;if(g.j.content)tx=dec(g.j.content);else{const x=await fetch('https://api.github.com/repos/'+c.repo+'/contents/trades.json',{cache:'no-store',headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github.raw+json'}});if(!x.ok)throw 0;tx=await x.text()}R=JSON.parse(tx)}catch{throw'雲端的 trades.json 壞掉了，先不覆蓋它'}if(!ok(R))throw'雲端的 trades.json 格式不對，先不覆蓋它'}else if(g.s!=404)throw'讀取失敗（'+g.s+'）';
-  keep(merge(M,R));const now=str(M);if(g.s==200&&now==str(R))return;if(g.s==404&&!Object.keys(M).length)return;
+  if(g.s==200){try{let tx;if(g.j.content)tx=dec(g.j.content);else{const x=await fetch('https://api.github.com/repos/'+c.repo+'/contents/trades.json',{cache:'no-store',signal:AbortSignal.timeout(30000),headers:{Authorization:'Bearer '+c.token,Accept:'application/vnd.github.raw+json'}});if(!x.ok)throw 0;tx=await x.text()}R=JSON.parse(tx)}catch{throw'雲端的 trades.json 壞掉了，先不覆蓋它'}if(!ok(R))throw'雲端的 trades.json 格式不對，先不覆蓋它'}else if(g.s!=404)throw'讀取失敗（'+g.s+'）';
+  if(str(merge(M,R))!=str(M))keep(merge(M,R));const now=str(M);if(g.s==200&&now==str(R))return;if(g.s==404&&!Object.keys(M).length)return;
   const w=await api(c,'/contents/trades.json',{method:'PUT',body:JSON.stringify({message:'更新交易日誌',content:enc(now),...(g.j.sha?{sha:g.j.sha}:{})})});
   if(w.s==200||w.s==201)return;if(w.s!=409&&w.s!=422)throw w.s==403||w.s==404?'權杖沒有寫入權限，請開啟 Contents 讀寫':'寫入失敗（'+w.s+'）'}throw'另一台正在同步，請稍後再試'};
-const sync=async()=>{const c=rd(SK);if(!c)return st('只存在這台裝置。清除瀏覽器資料會一起消失，請設定同步或下載備份。');
- if(busy){again=true;return}busy=true;st('同步中…');try{do{again=false;await once(c)}while(again);const d=new Date();st('已同步 '+p2(d.getHours())+':'+p2(d.getMinutes()))}catch(e){st('還沒同步：'+(typeof e=='string'?e:'連不上 GitHub')+'。紀錄已存在這台。',1)}busy=false};
+const sync=async q=>{const c=rd(SK);$('now').textContent=c?'立即同步':'設定同步';if(!c)return st('這台還沒設定同步，看不到其他裝置的紀錄，這裡記的也不會傳出去。',1);
+ if(busy){again=true;return}busy=true;if(q!==true)st('同步中…');try{do{again=false;await once(c)}while(again);const d=new Date();st('已同步 '+p2(d.getHours())+':'+p2(d.getMinutes())+'・共 '+num(T.length,0)+' 筆')}catch(e){st('還沒同步：'+(typeof e=='string'?e:'連不上 GitHub')+'。紀錄已存在這台。',1)}busy=false};
 $('set').onclick=()=>{const c=rd(SK);$('rp').value=c?.repo||'';$('tk').value='';$('tk').placeholder=c?'已設定，要換才填':'';$('off').hidden=!c;$('se').textContent='';$('sd').showModal()};
 $('sx').onclick=()=>$('sd').close();$('off').onclick=()=>{localStorage.removeItem(SK);$('sd').close();sync()};
 $('sf').onsubmit=async e=>{e.preventDefault();const c={repo:$('rp').value.trim().replace(/^https:\/\/github\.com\//,'').replace(/(\.git)?\/*$/,''),token:$('tk').value.trim()||rd(SK)?.token};
@@ -474,7 +474,10 @@ $('ex').onclick=()=>{const a=document.createElement('a');a.href=URL.createObject
 $('im').onclick=()=>$('fi').click();
 $('fi').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!ok(d)||!Object.values(d).every(good))throw 0;keep(merge(M,d));$('sd').close();toast('已匯入備份');sync()}catch{$('se').textContent='這不是交易日誌的備份檔'}};
 addEventListener('storage',e=>{if(e.key==DK){M=merge(M,rd(DK)||{});show()}});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',sync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});addEventListener('online',()=>sync());
+// 頁面開著時每分鐘自動抓一次其他裝置的新紀錄
+setInterval(()=>{if(!document.hidden&&!document.querySelector('dialog[open]')&&rd(SK))sync(true)},60000);
+$('now').onclick=()=>rd(SK)?sync():$('set').onclick();
 M=merge({},rd(DK)||{});ready=true;route();show();{const b=LS.get();if(b?.k)open(b.k,b.id,b.v)}sync();navigator.storage?.persist?.();
 }
 </script>
