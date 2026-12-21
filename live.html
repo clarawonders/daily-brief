@@ -1110,6 +1110,9 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   /* 主流：目前的主流族群，從什麼時候開始連續兩次贏大盤 2 點以上 */
   {const M={},B={};DF.forEach(q=>M[q.t]=q.tw);alS.forEach(k=>{const S=gs_(G[k]);for(let i=1;i<S.length;i++){const ok=z=>M[z.t]!=null&&z.v-M[z.t]>=2;if(ok(S[i])&&ok(S[i-1])){(B[S[i].t]=B[S[i].t]||[]).push(k);break}}});
    for(const k in B)ad(k,1,'主流：'+B[k].slice(0,4).map(sn).join('、')+(B[k].length>4?' 等 '+B[k].length+' 個':''),6)}
+  /* 族群急拉：族群平均 15 分鐘（10～20 分鐘）內漲 1.5 點以上、同時比加權多漲 1 點以上、族群成交（盤中預估全日）20 億以上；同一族群 30 分鐘內只記一次。只用 5 分鐘整點的紀錄，時間才不會跟著跳 */
+  FLS.jr=[];try{const TWM={};DF.forEach(q=>TWM[q.t]=q.tw);Object.keys(G).filter(k=>BIG(k)).forEach(k=>{const S=gs_(G[k]).filter(p=>mi5(p.t)%5===0);let last=-999;for(let i=1;i<S.length;i++){const m=mi5(S[i].t);if(m<555)continue;let j=i-1;while(j>0&&m-mi5(S[j].t)<15)j--;const dm=m-mi5(S[j].t);if(dm<10||dm>20)continue;const a=TWM[S[i].t],b=TWM[S[j].t];if(a==null||b==null)continue;const dv=S[i].v-S[j].v,rel=dv-(a-b);if(dv>=1.5&&rel>=1&&m-last>=30){last=m;FLS.jr.push({k,t:S[i].t,dm,dv,rel})}}})}catch(e){FLS.jr=[]}
+  FLS.jr.forEach(z=>ad(z.t,1,'急拉：<b>'+sn(z.k)+'</b> '+z.dm+' 分鐘 +'+z.dv.toFixed(1)+' 點（比加權多 '+z.rel.toFixed(1)+'）',5,'jr:'+z.k+':'+z.t));
   if(CDV&&!CDV.nx)CDV.A.forEach(z=>{if(z.h)ad(z.h,1,(z.own?'關注':'觀察')+'族群點火'+(z.av?'（逆勢）':'')+'：<b>'+sn(z.k)+'</b>',5,'g:'+z.k);if(z.bk)ad(z.bk,-1,'回落：<b>'+sn(z.k)+'</b>',8,'b:'+z.k);if(z.w&&z.e&&z.e!==z.h)ad(z.e,1,'關注族群轉強：<b>'+sn(z.k)+'</b>',5)});
   E.sort((a,b)=>mi5(b.t)-mi5(a.t)||a.n-b.n);
   /* 給 Telegram 通知程式（scripts/tg_watch.py）讀的當日紀錄，和鈴鐺同一份 */
@@ -1126,7 +1129,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
  if(!RE&&!RP&&!VD){const ev=[],m=mi5(hh);
   const nw=alS.filter(k=>isN('m'+k)),sk=[['dn','翻黑'],['up','翻紅']].map(z=>[z[0],z[1],ST[z[0]].filter(q=>isN(z[0]+q.x))]),cl=[[1,'大盤確認轉強，先轉強的族群有'],[-1,'大盤確認轉弱，先轉弱的族群有']].map(z=>[z[0],z[1],(FLS['c'+z[0]]||[]).filter(q=>isN('c'+z[0]+q[0]))]);
   const cdn=CDV&&!CDV.nx?CDV.A.flatMap(z=>[z.h?['g',z]:null,z.w&&z.e&&!z.h?['e',z]:null]).filter(q=>q&&isN(q[0]+q[1].k)):[];
-  const avt=q=>{TCL.a={d:t.d,s:q.s,m:mi5(q.t)}},vq=VLG&&VLG.d===t.d?VLG.E[VLG.E.length-1]:null,all=()=>{if(vq)tell('v'+vq.g);if(AVQ.e)avt(AVQ.e);if(PT&&PT.X.length){const z=PT.X[PT.X.length-1];tell('x'+z.t+z.s)}if(PT&&PT.ok)tell('p'+PT.nm);cdn.forEach(z=>tell(z[0]+z[1].k));nw.forEach(k=>tell('m'+k));sk.forEach(z=>z[2].forEach(q=>tell(z[0]+q.x)));cl.forEach(z=>z[2].forEach(q=>tell('c'+z[0]+q[0])))};
+  const avt=q=>{TCL.a={d:t.d,s:q.s,m:mi5(q.t)}},vq=VLG&&VLG.d===t.d?VLG.E[VLG.E.length-1]:null,all=()=>{if(vq)tell('v'+vq.g);if(AVQ.e)avt(AVQ.e);if(PT&&PT.X.length){const z=PT.X[PT.X.length-1];tell('x'+z.t+z.s)}if(PT&&PT.ok)tell('p'+PT.nm);cdn.forEach(z=>tell(z[0]+z[1].k));nw.forEach(k=>tell('m'+k));(FLS.jr||[]).forEach(z=>tell('j'+z.k+z.t));sk.forEach(z=>z[2].forEach(q=>tell(z[0]+q.x)));cl.forEach(z=>z[2].forEach(q=>tell('c'+z[0]+q[0])))};
   if(!FIRST||QUIET)all();
   else if(!SP){
    if(m>=555)[['d1','sd','翻空'],['u1','su','翻多']].forEach(z=>{const q=FLS[z[0]];if(q&&FLS[z[1]]!==t.d){FLS[z[1]]=t.d;ev.push(z[2]+'警報，亮'+zh[q.n]+'個燈。'+q.L.filter(y=>y[0]).map(y=>y[1]).join('、')+'。'+(z[2]==='翻多'&&BR?'長線仍是空頭。':''))}});
@@ -1138,6 +1141,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
     ev.push(A.length<=3?'個股轉折，'+A.map(q=>nmx(q.x)+'從'+f(q.a,0)+'%'+z[1]+'，現在 '+f(q.v,1)+'%').join('；')+'。':'個股轉折，'+A.length+' 檔熱門股'+z[1]+'，成交最大的是'+A.slice(0,3).map(q=>nmx(q.x)).join('、')+'。')});
    cl.forEach(z=>{const A=z[2];if(FLS[z[0]>0?'su':'sd']===t.d){A.forEach(q=>tell('c'+z[0]+q[0]));return}if(!A.length||Date.now()-(TCL[z[0]]||0)<10*60e3)return;TCL[z[0]]=Date.now();A.forEach(q=>tell('c'+z[0]+q[0]));ev.push(z[1]+A.slice(0,2).map(q=>gsp(q[0])+'，'+q[1].slice(0,2).map(nmx).join('、')).join('；')+(A.length>2?'，共 '+A.length+' 個族群':'')+'。')});
    [['g','點火'],['e','轉強']].forEach(y=>{const A=cdn.filter(q=>q[0]===y[0]);if(!A.length)return;A.forEach(q=>tell(q[0]+q[1].k));const B=A.map(q=>q[1]).filter(z=>m-mi5(z.h&&y[0]==='g'?z.h:z.e)<=10&&z.st&&z.c);if(B.length)ev.push((y[0]==='e'||B.every(z=>z.own)?'關注':'觀察')+'族群'+y[1]+'，'+B.slice(0,3).map(z=>gsp(z.k)+'，比多數股票強 '+z.c.x.toFixed(1)+'%，'+Math.round(z.c.w*100)+'% 成員領先'+(y[0]==='g'&&z.av?'，大盤下跌時逆勢':'')+(y[0]==='g'&&z.fd.length?'，前十個交易日點火過 '+z.fd.length+' 次':'')).join('；')+'。')});
+   {const A=(FLS.jr||[]).filter(z=>isN('j'+z.k+z.t));A.forEach(z=>tell('j'+z.k+z.t));const B=A.filter(z=>m-mi5(z.t)<=10);if(B.length)ev.push('族群急拉，'+B.slice(0,3).map(z=>gsp(z.k)+'，'+z.dm+' 分鐘漲 '+z.dv.toFixed(1)+' 點，比加權多 '+z.rel.toFixed(1)+' 點，'+lead(z.k,2)).join('；')+'。')}
    if(nw.length){nw.forEach(k=>tell('m'+k));ev.push('新主流，'+nw.slice(0,2).map(k=>gsp(k)+(bearNow(k)?'，季線下彎':'')+'，'+lead(k,2)).join('；')+'。')}
    if(ev.length)say(tx(ev.join('')));else if(Date.now()-LAST>=AU*60e3){LAST=Date.now();say(SPT)}}}
  FIRST=true}

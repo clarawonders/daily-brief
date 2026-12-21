@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """盤中 Telegram 通知：在 GitHub Actions 裡用瀏覽器打開戰情室，讀它的當日紀錄（window.LVLOG，和鈴鐺同一份），有新的就送出。
-只送兩種：大盤翻多／翻空警報、觀察族群點火。只陳述事實，不含建議。
+只送三種：大盤翻多／翻空警報、觀察族群點火、族群急拉。只陳述事實，不含建議。
 每個交易日早上由排程提早啟動，等到 9 點開始，13:32 結束；休市自動結束。
 
 Secrets：TG_TOKEN（@BotFather 給的）、TG_CHAT_ID。密鑰和訊息內容都不印在紀錄裡（公開 repo 的紀錄誰都看得到）。
@@ -12,7 +12,7 @@ TOKEN = os.environ.get("TG_TOKEN", "").strip()
 CHAT = os.environ.get("TG_CHAT_ID", "").strip()
 MODE = os.environ.get("TG_MODE", "watch")
 URL = os.environ.get("LIVE_PAGE", "https://clarawonders.github.io/daily-brief/live.html")
-KEEP = ("al", "g:")
+KEEP = ("al", "g:", "jr:")
 TZ = dt.timezone(dt.timedelta(hours=8))
 now = lambda: dt.datetime.now(TZ)
 hm = lambda: now().hour * 60 + now().minute
@@ -44,7 +44,7 @@ def send(text, quiet=False):
 
 def test():
     if CHAT:
-        sys.exit(0 if send("戰情室通知測試成功 ✅\n盤中會通知：大盤翻多／翻空警報、觀察族群點火。") else "送不出去：請檢查 TG_TOKEN、TG_CHAT_ID，並確認你已經先傳過訊息給機器人")
+        sys.exit(0 if send("戰情室通知測試成功 ✅\n盤中會通知：大盤翻多／翻空警報、觀察族群點火、族群急拉。") else "送不出去：請檢查 TG_TOKEN、TG_CHAT_ID，並確認你已經先傳過訊息給機器人")
     up = api("getUpdates") or []
     ids = {u["message"]["chat"]["id"] for u in up if u.get("message", {}).get("chat", {}).get("type") == "private"}
     if not ids:
@@ -63,6 +63,8 @@ def text(L, new, late):
     for e in sorted(new, key=lambda e: (e["t"], e["n"])):
         if e["k"].startswith("al"):
             out.append(f"{'🔴' if e['s'] > 0 else '🟢'} {e['t']} {e['x']}")
+        elif e["k"].startswith("jr:"):
+            out.append(f"⚡ {e['t']} {e['x']}")
         else:
             out.append(f"🔥 {e['t']} {e['x']}")
             a = A.get(e["k"][2:])
