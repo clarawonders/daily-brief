@@ -96,6 +96,80 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <div style="text-align:right;margin:4px 0 8px"><button type="button" id="lsin" style="font:inherit;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;margin-right:6px">🔊 在這裡聽主流</button><a href="listen.html?go=1" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div>
 <section class="card sm" id="alr" hidden></section>
 <section class="card sm" id="sum" hidden></section>
+<section class="card mrx" id="mrx" aria-labelledby="mrx-h"><div class="rqh"><h2 id="mrx-h">主流雷達<small id="mrx-sub"></small></h2><div class="seg" id="mrxt"><button data-t="主題" class="on">概念股</button><button data-t="大類">類股</button><button data-t="產業">細產業</button></div></div>
+<div class="mrs" id="mrx-s"></div>
+<div class="mrh"><span class="lg4"><i class="c1"></i>醞釀中<i class="c2"></i>主流期<i class="c3"></i>亮大★</span><span>每格＝1 個交易日，最右＝最新</span><details class="mrd"><summary>判定方式</summary>亮過大★或小★就進入主流期；之後只要族群強弱線站在 20 日均線上方、20 日相對加權為正，就持續算主流，不因單日沒擠進前 3 而中斷。強弱線連 3 天跌破均線或相對轉負＝退燒；60 天內當過主流、強弱線連 3 天站回均線且相對為正＝回歸主流。★ 標記與下方走勢圖相同。點族群名稱可加入下方走勢圖。</details></div>
+<div class="mrl" id="mrx-l"></div><button type="button" class="mrmore" id="mrx-m" hidden>顯示全部</button></section>
+<style>
+.mrx{--mg:#b07d12;--mt:#e8a400}
+:root[data-t=dark] .mrx{--mg:#d4a24c;--mt:#ffc233}
+.mrx .rqh h2 small{font-weight:400;font-size:12.5px;color:var(--mu);margin-left:10px}
+.mrs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.mrs>div{border:1px solid var(--ln);border-left:3px solid var(--c);border-radius:10px;padding:8px 12px;min-width:0}
+.mrs small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--c);font-weight:700}
+.mrs span{display:block;font-size:13.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrs span.none{color:var(--mu)}
+.mrh{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;font-size:12px;color:var(--mu);margin-bottom:4px}
+.lg4{display:inline-flex;align-items:center;gap:5px}.lg4 i{width:12px;height:12px;border-radius:3px;display:inline-block;margin-left:6px}
+.mrx .c1{box-shadow:inset 0 0 0 1.5px var(--mg)}.mrx .c2{background:color-mix(in srgb,var(--mg) 62%,transparent)}.mrx .c3{background:var(--mg);position:relative}.mrx .strip i.c3::after{content:'★';position:absolute;inset:0;display:grid;place-items:center;font-size:10px;line-height:1;color:#fff}.mrx .lg4 i.c3::after{content:'★';display:grid;place-items:center;font-size:8px;line-height:12px;color:#fff}
+.mrd{margin-left:auto}.mrd summary{cursor:pointer;color:var(--ac)}.mrd[open]{flex-basis:100%;margin:4px 0;line-height:1.7;color:var(--tx);background:var(--alt);padding:8px 10px;border-radius:8px}
+.mrr{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) 92px 66px 58px;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ln)}
+.mrr .n{min-width:0}
+.mrr .n button{background:none;border:0;padding:0;font:700 14.5px inherit;color:var(--tx);cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.mrr .n button:hover{color:var(--ac)}
+.mrr .n small{display:block;font-size:12px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mrr .n small a{color:var(--tx);text-decoration:none}.mrr .n small a:hover{color:var(--ac)}
+.strip{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
+.strip i{height:16px;border-radius:3px;background:color-mix(in srgb,var(--ln) 70%,transparent)}
+.strip i.c1{background:transparent}
+.strip i:last-child{outline:1px solid var(--mu);outline-offset:1px}
+.st2{font-size:13px;font-weight:700;color:var(--c);white-space:nowrap}.st2 small{display:block;font-weight:400;color:var(--mu);font-size:11.5px}
+.mrr .v{font-size:14px;font-weight:700;text-align:right;white-space:nowrap}.mrr .v small{display:block;font-size:11px;font-weight:400;color:var(--mu)}
+.mrr .v.u{color:var(--up)}.mrr .v.d{color:var(--dn)}
+.mrmore{margin-top:8px;background:none;border:1px solid var(--ln);border-radius:999px;padding:3px 14px;font-size:13px;color:var(--ac);cursor:pointer}
+@media(max-width:760px){.mrs{grid-template-columns:1fr 1fr}
+ .mrr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "s s" "t t";gap:5px 12px}
+ .mrr .n{grid-area:n}.mrr .strip{grid-area:t}.mrr .st2{grid-area:s}.mrr .st2 small{display:inline;margin-left:8px}.mrr .v.r20{grid-area:v}.mrr .v.r1{display:none}.strip i{height:12px}.mrr .n small{white-space:normal}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',function(){const SM=window.SM,SI=window.SI;if(!SM||!SM.g||!SI)return;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1),cls=v=>v>0?'u':v<0?'d':'',md=d=>d?(+d.slice(5,7))+'/'+d.slice(8,10):'';
+const SMI={};SM.dates.forEach((d,i)=>SMI[d]=i);const MRC={0:'',1:'c1',2:'c2',3:'c3'};
+let T='主題',ALL=false;try{const v=localStorage.getItem('sector-mrx');if(['主題','大類','產業'].includes(v))T=v}catch(e){}
+/* 主流階段：亮過大★／小★進入；強弱線站上 20 日均線且 20 日相對加權>0 就維持；連 3 天跌破或相對轉負＝退燒；60 天內當過主流、連 3 天站回均線且相對為正＝回歸 */
+function phaseOf(k){const g=SI.g[k];if(!g||!g.x||g.x.length<100||!SM.g[k])return null;const x=g.x,tw=SI.tw,D=SI.dates,n=x.length,rs=x.map((v,i)=>v/tw[i]),ma=i=>{let a=0;for(let j=i-19;j<=i;j++)a+=rs[j];return a/20};
+ const ph=[],code=[];let st=0,below=0,last=-999,entry=-1,exitAt=-1,via='';
+ for(let i=80;i<n;i++){const c=+(SM.g[k][SMI[D[i]]]||0),r20=(x[i]/x[i-20]-1)*100-(tw[i]/tw[i-20]-1)*100,up=rs[i]>=ma(i);
+  if(c>=2){if(st!==2){entry=i;via='star'}st=2;below=0;last=i}
+  else if(st===2){below=up?0:below+1;if(below>=3||r20<0){st=0;exitAt=i}else last=i}
+  else if(i-last<=60&&up&&r20>0&&rs[i-1]>=ma(i-1)&&rs[i-2]>=ma(i-2)){st=2;below=0;last=i;entry=i;via='re'}
+  ph.push(st);code.push(c)}
+ const m=ph.length,d20=[];for(let i=m-20;i<m;i++)d20.push(ph[i]===2?(code[i]===3?3:2):(code[i]===1?1:0));let streak=0;for(let i=m-1;i>=0&&ph[i]===2;i--)streak++;
+ return{d20,cur:ph[m-1]===2,streak,via,star3:code.slice(-5).includes(3),exitRecent:ph[m-1]!==2&&exitAt>=n-5,exitD:exitAt>=0?D[exitAt]:null,brewing:ph[m-1]!==2&&code[m-1]===1}}
+const ret=(a,n)=>(a[a.length-1]/a[a.length-1-n]-1)*100,L=SM.dates.length-1;
+const P={};Object.keys(SM.g).forEach(k=>{const p=phaseOf(k);if(p)P[k]=p});
+/* 點族群：用上方族群輪動的同一套方式加入走勢圖 */
+function add(k){const want=SI.g[k].t==='產業'?'':SI.g[k].t,ty=$('typ'),cur=ty&&ty.querySelector('button.on');if(ty&&cur&&cur.dataset.t!==want){const b=[...ty.querySelectorAll('button')].find(b=>b.dataset.t===want);if(b)b.click()}
+ setTimeout(()=>{const r=[...document.querySelectorAll('tr.row')].find(r=>r.dataset.k===k);if(r){if(!r.classList.contains('sel'))r.click();const c=$('mode');if(c)(c.closest('.card')||c).scrollIntoView({behavior:'smooth',block:'start'})}},60)}
+function draw(){const rows=Object.keys(P).filter(k=>SI.g[k].t===T).map(k=>{const o=P[k],g=SI.g[k];
+  const st=o.cur?(o.star3?['新主流浮現','var(--mt)']:o.via==='re'&&o.streak<=5?['回歸主流','var(--mg)']:['主流','var(--mg)']):o.brewing?['醞釀中','var(--mg)']:o.exitRecent?['退燒','var(--mu)']:null;
+  const hc=(SM.h[k]||{})[L],lead=hc?hc.split(' ').slice(0,3).map(c=>[c,SM.nm[c]||c]):(g.m||[]).slice().sort((a,b)=>(b[2]||0)-(a[2]||0)).slice(0,3).map(z=>[z[0],z[1]]);
+  const score=(o.cur?30+Math.min(o.streak,30)/3+(o.star3?6:0):0)+(o.brewing?12:0)+(o.exitRecent?8:0)+o.d20.filter(c=>c>=2).length*.3;
+  return{k,...o,st,lead,newH:!!hc,r20:ret(g.x,20),r1:ret(g.x,1),score}}).filter(o=>o.score>0).sort((a,b)=>b.score-a.score);
+ const nm=k=>k.replace(/（.*?）/g,''),S=[['新主流浮現','var(--mt)',rows.filter(o=>o.cur&&o.star3)],['主流延續','var(--mg)',rows.filter(o=>o.cur&&!o.star3)],['醞釀中','var(--mg)',rows.filter(o=>o.brewing)],['退燒','var(--mu)',rows.filter(o=>o.exitRecent)]];
+ $('mrx-s').innerHTML=S.map(([t,c,a])=>'<div style="--c:'+c+'"><small>'+t+'<b>'+a.length+'</b></small>'+(a.length?'<span>'+a.slice(0,3).map(o=>esc(nm(o.k))).join('、')+'</span>':'<span class="none">目前沒有</span>')+'</div>').join('');
+ $('mrx-sub').textContent=md(SM.d||SM.dates[L])+'・近 20 個交易日';
+ const show=ALL?rows:rows.slice(0,12);
+ $('mrx-l').innerHTML=show.map(o=>'<div class="mrr"><div class="n"><button type="button" data-k="'+esc(o.k)+'" title="加入下方走勢圖">'+esc(o.k)+'</button><small>'+(o.lead.length?(o.newH?'創高 ':'領漲 ')+o.lead.map(z=>'<a href="chips.html#'+esc(z[0])+'">'+esc(z[1])+'</a>').join('、'):'')+'</small></div>'+
+  '<div class="strip">'+o.d20.map(c=>'<i class="'+MRC[c]+'"></i>').join('')+'</div>'+
+  '<div class="st2" style="--c:'+(o.st?o.st[1]:'var(--mu)')+'">'+(o.st?o.st[0]:'—')+'<small>'+(o.cur?'連續 '+o.streak+' 天':o.exitRecent&&o.exitD?md(o.exitD)+' 轉弱':'')+'</small></div>'+
+  '<div class="v r20 '+cls(o.r20)+'">'+fmt(o.r20)+'%<small>20 日</small></div><div class="v r1 '+cls(o.r1)+'">'+fmt(o.r1)+'%<small>今日</small></div></div>').join('')||'<p style="color:var(--mu)">這個分類近 20 日沒有主流訊號</p>';
+ $('mrx-l').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>add(b.dataset.k));
+ const mb=$('mrx-m');mb.hidden=rows.length<=12;mb.textContent=ALL?'收合':'顯示全部 '+rows.length+' 個';mb.onclick=()=>{ALL=!ALL;draw()};
+ $('mrxt').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t===T);b.onclick=()=>{T=b.dataset.t;ALL=false;try{localStorage.setItem('sector-mrx',T)}catch(e){}draw()}})}
+draw()});
+</script>
 <section class="card rq" id="rq" aria-labelledby="rq-h"><div class="rqh"><h2 id="rq-h">族群輪動<small>橫軸：近 20 日比加權強多少　縱軸：近 5 日比加權強多少</small></h2><div class="seg rqt" id="rqt"><button data-t="大類" class="on">類股</button><button data-t="產業">細產業</button><button data-t="主題">概念股</button></div></div>
 <div class="rqw"><div><svg id="rqs" viewBox="0 0 520 440" role="img" aria-label="族群輪動象限圖"></svg><p class="rqn">點圓點：加入下方走勢圖比較。線尾＝最強、最弱幾個族群過去 5 個交易日的移動軌跡。</p></div><div class="rql" id="rql"></div></div></section>
 <style>
