@@ -113,10 +113,36 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 
   #panel.show,#panel.left.show{transform:translateY(0)}#close{display:block}#ph{padding-right:30px}
   td.sm{min-width:220px}
 }
+
+.note summary{cursor:pointer;color:var(--mu);font-size:13.5px}.note p{margin-top:6px}
+.more{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--ac);font-weight:700;font-size:14px}
+tr.hid{display:none}
+@media (max-width:700px){
+  .tape{padding:7px 0;font-size:12px}
+  .nv{margin-bottom:10px;gap:12px}.nv a:nth-child(3){display:none}
+  .eye{display:none}h1{font-size:21px;margin-top:0}.sub{font-size:13px;margin-top:4px}
+  header{margin-bottom:10px;gap:8px}
+  .kpi{display:none}
+  .lean{height:7px;margin:2px 0 4px}.leanl{font-size:12.5px;gap:4px 12px;margin-bottom:8px}.lnote{display:none}
+  .flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:12.5px;padding:4px 10px}.flt .lb{flex:none}
+  .hint{font-size:11.5px;margin:2px 0 8px}
+  h2{margin:20px 0 8px;font-size:16px}
+  table{font-size:14px}th,td{padding:8px 10px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}
+  td:first-child{white-space:normal}
+}
+
+.leanl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.leanl .lb{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;padding:4px 11px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--c,var(--tx))}
+.leanl .lb b{font-weight:700}.leanl .lb.on{border-color:var(--c,var(--ac2));box-shadow:0 0 0 1px var(--c,var(--ac2)) inset}
+.leanl .lb.tw{--c:var(--ac2);color:var(--tx)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:12px}
+@media (max-width:700px){.leanl .lb{font-size:12.5px;padding:3px 9px}.leanl{gap:5px;margin-bottom:10px}}
 </style>
 </head>
 <body>
-<div class="tape" aria-hidden="true"><div id="tape"></div></div>
 <div class="wrap">
   <nav class="nv"><a href="./">← 回首頁</a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">舊版 X 熱詞</a><select id="xd" aria-label="切換日期" hidden></select><button id="th" type="button">淺色</button></nav>
   <header>
@@ -125,19 +151,12 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 
       <h1>X 風向文字雲：<em>KOL 在吵什麼</em></h1>
       <p class="sub" id="sub"></p>
     </div>
-    <div class="kpi" id="kpi"></div>
   </header>
   <div class="lean" id="lean"></div>
   <div class="leanl" id="leanl"></div>
-  <div class="flt" id="fs"><span class="lb">風向</span></div>
-  <div class="flt" id="fc"><span class="lb">類別</span></div>
-  <p class="hint">字越大＝越多帳號、越多獨立來源在講；顏色＝多空（紅多、綠空、金色分歧）；「台」＝貼文提到台灣公司。點字看重點和原始貼文。</p>
   <div id="stage" role="list" aria-label="X 風向關鍵字"></div>
 
-  <h2>熱度排行</h2>
-  <div class="tbl"><table><thead><tr><th>關鍵字</th><th>風向</th><th>類別</th><th>帳號</th><th>來源</th><th>多／空／中</th><th>重點</th></tr></thead><tbody id="tb"></tbody></table></div>
-  <p class="note" id="note"></p>
-  <footer>資料來源：X平台公開發文 | 非投資建議，請自行DYODD.</footer>
+    <footer>資料來源：X平台公開發文 | 非投資建議，請自行DYODD.</footer>
 </div>
 
 <aside id="panel" aria-live="polite">
@@ -145,10 +164,9 @@ footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 
   <div class="pt"><span class="bd" id="pg"></span><span class="bd cat" id="pc"></span><span class="bd twb" id="ptw" hidden>台灣相關</span></div>
   <h3 id="ph"></h3>
   <div class="cnt" id="pn"></div>
-  <div class="bar3" id="pbar"></div>
   <p id="psum"></p>
   <p id="pcf" hidden></p>
-  <div class="pl"><h4>原始貼文</h4><div id="pposts"></div></div>
+  <div class="pl"><div id="pposts"></div></div>
 </aside>
 
 <script>
@@ -167,32 +185,18 @@ let t0 = null; try{ t0 = localStorage.getItem('brief-theme-v2'); }catch(e){}
 theme(t0 || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
 $('th').onclick = () => { const m = R.dataset.theme==='light' ? 'dark' : 'light'; theme(m); try{ localStorage.setItem('brief-theme-v2', m); }catch(e){} };
 
-/* 頁首數字 */
-$('sub').textContent = '時間窗 '+META.win+'（Asia/Taipei）・'+META.acc+' 個帳號、'+META.posts+' 則貼文，歸成 '+DATA.length+' 個題材';
-[['題材',DATA.length],['帳號',META.acc],['貼文',META.posts],['台灣相關',DATA.filter(d=>d.tw).length]].forEach(([k,v])=>{ const d = el('div'); d.append(el('small',null,k), el('b',null,v)); $('kpi').append(d); });
-const tot = DATA.length;
-['up','mix','neu','dn'].forEach(k=>{ const n = META.lean[k]; if(!n) return; const i = el('i','s-'+k); i.style.cssText = 'width:'+(n/tot*100)+'%;background:var(--c)'; $('lean').append(i);
-  const s = el('span','s-'+k); s.append(el('b',null,SA[k]+' '+SL[k]+' '+n)); s.style.color = 'var(--c)'; $('leanl').append(s); });
-$('leanl').append(el('span',null,'（依題材數；單一題材的多空由其貼文判斷）'));
-const topW = DATA.slice(0,14);
-$('tape').append(...topW.map(d=>{ const s = el('span','s-'+d.s); const b = el('b',null,SA[d.s]+' '); b.style.color='var(--c)'; s.append(b, document.createTextNode(d.text+' '+d.acc.length)); return s; }));
-
-/* 篩選 */
-let fS = null, fC = null;
-function chip(box, key, label, n, color, get, set){
-  const b = el('button','chip'); b.type='button'; if(color) b.style.setProperty('--k', color);
-  b.append(el('i'), el('span',null,label), el('em',null,n));
-  b.onclick = e => { e.stopPropagation(); set(get()===key ? null : key); box.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x===b && get()===key)); applyFilter(); };
-  box.append(b);
-}
-['up','dn','mix','neu'].forEach(k=>{ const n = DATA.filter(d=>d.s===k).length; if(n) chip($('fs'),k,SL[k],n,'var(--'+k+')',()=>fS,v=>fS=v); });
-[...new Set(DATA.map(d=>d.cat))].forEach(c=>chip($('fc'),c,c,DATA.filter(d=>d.cat===c).length,null,()=>fC,v=>fC=v));
-chip($('fc'),'tw','台灣相關',DATA.filter(d=>d.tw).length,'var(--ac2)',()=>fC,v=>fC=v);
-const pass = d => (!fS || d.s===fS) && (!fC || (fC==='tw' ? d.tw : d.cat===fC));
-function applyFilter(){
-  $('stage').querySelectorAll('.w').forEach(e=>e.classList.toggle('dim', !pass(DATA[e.dataset.i])));
-  $('tb').querySelectorAll('tr').forEach(r=>r.hidden = !pass(DATA[r.dataset.i]));
-}
+/* 頁首：一句說明；多空列＝篩選（點一下只看那一類，再點取消） */
+$('sub').textContent = META.win+'・'+META.acc+' 個帳號、'+META.posts+' 則貼文・點字看貼文';
+const tot = DATA.length; let fS = null, fT = false;
+['up','mix','neu','dn'].forEach(k=>{ const n = META.lean[k]; if(!n) return;
+  const i = el('i','s-'+k); i.style.cssText = 'width:'+(n/tot*100)+'%;background:var(--c)'; $('lean').append(i);
+  const b = el('button','lb s-'+k); b.type='button'; b.append(el('b',null,SA[k]+' '+SL[k]+' '+n));
+  b.onclick = e => { e.stopPropagation(); fS = fS===k ? null : k; $('leanl').querySelectorAll('.lb').forEach(x=>x.classList.toggle('on', x===b && fS===k)); applyFilter(); };
+  $('leanl').append(b); });
+{ const n = DATA.filter(d=>d.tw).length; if(n){ const b = el('button','lb tw'); b.type='button'; b.append(el('span','tk','台'), document.createTextNode(' 台灣相關 '+n));
+  b.onclick = e => { e.stopPropagation(); fT = !fT; b.classList.toggle('on', fT); applyFilter(); }; $('leanl').append(b); } }
+const pass = d => (!fS || d.s===fS) && (!fT || d.tw);
+function applyFilter(){ $('stage').querySelectorAll('.w').forEach(e=>e.classList.toggle('dim', !pass(DATA[e.dataset.i]))); }
 
 /* 排版：螺旋嵌合（沿用原本文字雲的做法） */
 const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
@@ -205,7 +209,7 @@ function pack(W,H,scale,maxS,minS){
     const it = DATA[i], size = (minS + Math.pow(it.weight/100,1.15)*(maxS-minS))*scale;
     ctx.font = wCss(it.weight)+' '+size+'px '+FONT;
     const tw = ctx.measureText(it.text).width*1.03 + (it.tw ? size*.35+10 : 0), th = size, bh = size*.95;
-    const orients = it.weight<40 && i%4===3 ? [90,0] : [0,90];
+    const orients = it.tw ? [0] : it.weight<40 && i%4===3 ? [90,0] : [0,90];
     let found = null;
     for(const o of orients){
       const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw; let a = 0;
@@ -227,8 +231,8 @@ let lastW = 0, active = null, pinned = false;
 const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
 function render(){
   const stage = $('stage'), W = stage.clientWidth; lastW = W;
-  const mobile = W < 700, H = mobile ? W*1.45 : W*.5;
-  const maxS = clamp(W*.07,34,96), minS = clamp(W*.014,13,18);
+  const mobile = W < 700, H = mobile ? W*1.05 : W*.5;
+  const maxS = mobile ? clamp(W*.11,30,46) : clamp(W*.07,34,96), minS = mobile ? 12 : clamp(W*.014,13,18);
   let res = null, sc = 1;
   while(!res && sc>.3){ res = pack(W,H,sc,maxS,minS); if(!res) sc -= .04; }
   stage.innerHTML = ''; if(!res) return;
@@ -261,7 +265,6 @@ function show(i, anchor){
   $('ph').textContent = d.text;
   const pn = $('pn'); pn.textContent = '';
   pn.append(el('b',null,d.acc.length), document.createTextNode(' 個帳號・'), el('b',null,d.ns), document.createTextNode(' 個獨立來源・貼文多 '+d.c[0]+'／空 '+d.c[1]+'／中 '+d.c[2]));
-  bar3($('pbar'), d.c);
   $('psum').textContent = d.sum;
   $('pcf').hidden = !d.cf; $('pcf').textContent = d.cf;
   const box = $('pposts'); box.textContent = '';
@@ -285,15 +288,6 @@ $('close').onclick = e => { e.stopPropagation(); hide(); };
 document.addEventListener('click', hide);
 document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
 
-/* 排行表 */
-DATA.forEach((d,i)=>{
-  const tr = el('tr','s-'+d.s); tr.dataset.i = i;
-  const k = el('td'); k.append(el('b',null,d.text)); if(d.tw){ k.append(document.createTextNode(' '), el('span','tk','台')); }
-  tr.append(k, el('td','sg',SA[d.s]+' '+SL[d.s]), el('td',null,d.cat), el('td','n',d.acc.length), el('td','n',d.ns), el('td','n',d.c.join('／')), el('td','sm',d.sum));
-  tr.onclick = e => { e.stopPropagation(); const w = $('stage').querySelector('.w[data-i="'+i+'"]'); pinned = true; show(i, null); if(w){ active = w; w.classList.add('active'); } };
-  $('tb').append(tr);
-});
-$('note').textContent = '整理方式：同一件事歸成一個題材；獨立來源＝具名出處（彭博、TrendForce…）同一個只算一次，發文者原創或沒註明出處的各算一個；多空依貼文標記，多空都有且比例接近就算分歧。收集限制：Muse 未登入 X，每個帳號只看得到最新約 5 則，高頻帳號可能漏文；回覆與轉推多半看不到；訂閱鎖定貼文只依預覽。'+(META.extra||'');
 
 /* 切換日期：讀 x-index.json（最新在最前面） */
 fetch('x-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
