@@ -324,6 +324,7 @@ a.hxv:hover{border-color:var(--ac)}
 /* 12/19：導覽 8 顆排成 4×2；盤前與盤後右欄同一種橫條 */
 .t3 .st:empty{display:none}@media(min-width:721px){.xnav{display:grid!important;grid-template-columns:repeat(4,1fr)!important}}
 .hr .u{color:var(--up)}.hr .d{color:var(--dn)}#hero .hr .heat,#hd .hr .heat{gap:11px}#hero .hr .hb,#hd .hr .hb{grid-template-columns:minmax(0,1fr) 124px 62px;font-size:14.5px}#hero .hr .hb b,#hd .hr .hb b{font-size:14px}@media(max-width:480px){#hero .hr .hb,#hd .hr .hb{grid-template-columns:minmax(108px,1fr) minmax(0,112px) 62px}}
+.jkx{display:block;margin-top:16px}.jkx .hero{--ac2:#d98a14;--dk:#c2410c}.jkx .evr .q{font:700 13px var(--mono);white-space:nowrap}.jkx .jkm{color:var(--mu);font-weight:500;font-size:12.5px}.jkx .jkw{color:var(--tx);font-weight:400;font-size:12.5px;opacity:.85}.jkx .jkb{grid-template-columns:minmax(0,1fr) auto!important}.jkx .jkb small{color:var(--mu);font-size:11.5px;margin-left:6px}.jkx .jfx{font-size:12.5px;color:var(--mu)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -332,7 +333,7 @@ a.hxv:hover{border-color:var(--ac)}
 <div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 <div class="mk" id="mk" hidden></div>
 <div id="hero"><p class="sub">載入中…</p></div>
-<div class="blk hd" id="hd" hidden></div>
+<div class="blk hd" id="hd" hidden></div><div id="jkc" hidden></div>
 <section class="sr" id="sr" aria-label="搜尋與篩選"><div class="sbx"><input id="q" type="search" placeholder="搜尋事件、個股、代號、族群（按 / 開始）" autocomplete="off"><button id="qc" type="button" hidden>清除</button></div><div id="fl"></div><div id="res" hidden></div></section>
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
@@ -639,6 +640,33 @@ const U=navigator.userAgent,mob=/android|mobile/i.test(U),brave=!!navigator.brav
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))})();
 </script><script>(function(){const d=new Date(Date.now()+8*3600e3),wd=d.getUTCDay(),hm=d.getUTCHours()*60+d.getUTCMinutes();if(wd>0&&wd<6&&hm>=9*60&&hm<=13*60+30){const b=document.getElementById('lvb');b.querySelector('.lvdot').hidden=false;b.title='盤中'}})();</script><script src="home-digest.js"></script>
 <script>
+function renderJK(H){const el=document.getElementById('jkc');const jk=H&&H.jk;if(!jk||(!(jk.idx||[]).length&&!(jk.st||[]).length&&!(jk.jp_hot||[]).length&&!(jk.kr_hot||[]).length)){el.hidden=true;el.innerHTML='';return}
+const f=(v,d=1)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',pc=v=>'<span class="'+c(v)+'">'+f(v)+'%</span>',sk=g=>g.split('（')[0],OFF={jp:'日本',kr:'韓國'},esc=t=>String(t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const vd=(p,q)=>p>0&&q<=0?'台股沒跟上':p<0&&q>=0?'台股逆勢強':p>q?(q>0?'台股漲得少':'台股跌得多'):(q>0?'台股漲得多':'台股跌得少');
+const dd=new Date(H.d+'T00:00:00+08:00'),WK='日一二三四五六',AI=jk.ai||{},WHY=AI.why||{};
+/* 一句話：Gemini 有寫就用，沒有就用數字拼 */
+let sm=AI.one?esc(AI.one).replace(/【(.+?)】/g,'<b>【$1】</b>'):(jk.idx||[]).map(([n,,p])=>n+' '+pc(p)).join('、')+((jk.jp_hot||[])[0]?'；日本最熱 <b>'+jk.jp_hot[0].g+'</b>':'')+((jk.kr_hot||[])[0]?'、韓國最熱 <b>'+jk.kr_hot[0].g+'</b>':'');
+if((jk.off||[]).length)sm+='<span style="color:var(--mu)">（'+jk.off.map(m=>OFF[m]).join('、')+'今天休市）</span>';
+/* 最熱族群：日、韓輪流挑，共 3 個 */
+const J=(jk.jp_hot||[]).map(h=>['日',h]),K=(jk.kr_hot||[]).map(h=>['韓',h]),T=[];for(let i=0;T.length<3&&(i<J.length||i<K.length);i++){if(J[i])T.push(J[i]);if(K[i]&&T.length<3)T.push(K[i])}
+let L='<div class="hl"><div class="dt"><span class="tag">日韓</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>日韓盤後</h2><p class="sm">'+sm+'</p>';
+if(T.length)L+='<ol class="t3">'+T.map(([m,h])=>{const tag=h.p>=1?['量價齊揚','--up']:h.p<=-1?['爆量下跌','--dn']:['資金集中','--mu'];
+ return '<li><span class="n">'+m+'</span><span><b>'+esc(h.g)+'</b> <small class="jkm">成交值占 '+h.sh.toFixed(0)+'%・</small>'+pc(h.p)+'<br><small class="jkm">'+h.s.slice(0,3).map(([n,p])=>esc(n)+' <span class="'+c(p)+'">'+f(p)+'%</span>').join('、')+'</small>'+(WHY[h.g]?'<br><small class="jkw">'+esc(WHY[h.g])+'</small>':'')+'</span><span class="st" style="--c:var('+tag[1]+')">'+tag[0]+'</span></li>'}).join('')+'</ol>';
+L+='</div>';
+const bar=(lab,v,mx,txt,col)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(col||(v>=0?'up':'dn'))+')"></i></span><b class="'+(col?'z':c(v))+'">'+txt+'</b></div>';
+let R='<div class="hr">';
+if((jk.idx||[]).length){const mx=Math.max(1,...jk.idx.map(x=>Math.abs(x[2])));R+='<div><h4>日韓指數</h4><div class="heat">'+jk.idx.map(([n,,p])=>bar(n,p,mx,f(p,2)+'%')).join('')+'</div></div>'}
+const tops=[['日本成交值前 5',jk.jp_top,'億円'],['韓國成交值前 5',jk.kr_top,'億韓元']].filter(x=>(x[1]||[]).length);
+tops.forEach(([t,a])=>{R+='<div><h4>'+t+'</h4><div class="heat">'+a.slice(0,5).map(([n,,p,v,g])=>'<div class="hb jkb"><span title="'+esc(g)+'・'+Math.round(v).toLocaleString()+'">'+esc(n)+'<small>'+esc(g)+'</small></span><b class="'+c(p)+'">'+f(p,2)+'%</b></div>').join('')+'</div></div>'});
+if((jk.fx||[]).length)R+='<div class="jfx">'+jk.fx.map(([n,v,p])=>n+' '+v+'（'+(p>0?'貶':p<0?'升':'平')+' '+Math.abs(p).toFixed(1)+'%）').join('　')+'</div>';
+R+='</div>';
+let F='';if((jk.kr_th||[]).length)F='<div class="fc"><h4>韓國熱門主題</h4>'+jk.kr_th.slice(0,6).map(t=>'<span class="tk" title="'+esc(t.kn)+((t.lead||[]).length?'・'+t.lead.join('、'):'')+'">'+esc(t.n||t.kn)+'<i class="'+c(t.p)+'">'+f(t.p)+'%</i></span>').join('')+'</div>';
+/* 對照台股 */
+const G=[],M={};(jk.st||[]).forEach(([n,,p,g,q])=>{if(!M[g]){M[g]={g,q,s:[],mx:0};G.push(M[g])}M[g].s.push([n,p]);if(q!=null)M[g].mx=Math.max(M[g].mx,Math.abs(p-q))});G.sort((a,b)=>b.mx-a.mx);
+let E='';if(G.length){const b=jk.big;E='<div class="evx"><h4>對照台股族群<small>'+(b?'落差最大：'+esc(b[0])+' '+f(b[1])+'%，台股'+esc(sk(b[2]))+' '+f(b[3])+'%，'+vd(b[1],b[3]):'依日韓同業和台股族群的漲跌落差排序')+'</small></h4><div class="evl">'+G.map(r=>'<div class="evr"><a href="sector.html">'+esc(sk(r.g))+'</a><span class="q">'+(r.q==null?'—':pc(r.q))+'</span><span class="evt">'+r.s.map(([n,p])=>esc(n)+' <span class="'+c(p)+'">'+f(p)+'%</span>').join('、')+'</span></div>').join('')+'</div></div>'}
+let NW='';if((jk.news||[]).length){const tm=t=>{const d=new Date((t+8*3600)*1000);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+ NW='<div class="evx nwx"><h4>日韓新聞<small>最近 20 小時・來源 富途</small></h4><div class="nwl">'+jk.news.slice(0,8).map(x=>'<a class="nwr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nwt">'+tm(x.ts)+'</span><span class="nwh">'+esc(x.t)+'</span></a>').join('')+'</div></div>'}
+el.className='hdx jkx';el.innerHTML='<div class="hero">'+L+R+F+E+NW+'</div>';el.hidden=false}
 function renderHD(H){const el=document.getElementById('hd');if(!H||!H.d)return;
 const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.chip||{};
 const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
@@ -649,12 +677,11 @@ if(H.sec)L+='<p class="sm">'+H.sec+'</p>';
 const it=[];if(fu)it.push('外資台指期淨'+(fu.n<0?'空':'多')+' '+N(fu.n)+' 口'+(fu.chg?'（'+(fu.n<0?(fu.chg>0?'空單減 ':'空單增 '):(fu.chg>0?'多單增 ':'多單減 '))+N(fu.chg)+'）':''));
 if(mg)it.push('融資 '+Math.round(mg.loan).toLocaleString()+' 億（'+f(mg.chg,0)+'），維持率 '+mg.r.toFixed(1)+'%（'+f(mg.rc,1)+' 點）');
 if(br)it.push('一年新高 '+br.h1+' 家、新低 '+br.l1+' 家；站上月線 '+br.m20+'%');
-const tn=H.turn;if(tn)it.push('<a href="market.html" style="color:inherit">轉折檢核 <b style="color:var(--'+(tn.n>=4?'up':tn.n>=3?'or2':'mu')+')">'+tn.n+'／6・'+(tn.n>=4?'高度警戒':tn.n>=3?'留意':'平靜')+'</b>'+(tn.lit.length?'（'+tn.lit.join('、')+'）':'')+'，加權距高點 '+tn.dh.toFixed(0)+'%</a>');
 const nmx=H.nm;if(nmx){const sk=k=>k.split('（')[0];it.push('<a href="sector.html" style="color:inherit">新主流 '+(nmx.big.length?nmx.big.slice(0,4).map(o=>'<b style="color:#e8a400">★</b> <b>'+sk(o.k)+'</b><small style="color:var(--mu)">（'+o.t+' '+o.d.slice(5).replace('-','/')+'）</small>').join('、'):'<span style="color:var(--mu)">近 20 日沒有</span>')+(nmx.brew.length?'；醞釀中：'+nmx.brew.slice(0,4).map(o=>sk(o.k)).join('、'):'')+'</a>')}
 const pn=null;if(pn){const sk=k=>k.split('（')[0],fp=v=>v==null?'':' <small class="'+c(v)+'">'+f(v,1)+'%</small>';let s='<a href="sector.html" style="color:inherit">盤中異動 '+pn.n+' 個';
  if(pn.n)s+='，撐到收盤 <b>'+pn.held.length+'</b>'+(pn.held.length?'：'+pn.held.map(a=>'<b>'+sk(a[0])+'</b>'+fp(a[2])).join('、'):'')+(pn.fade.length?'；回落：'+pn.fade.slice(0,4).map(a=>sk(a[0])).join('、')+(pn.fade.length>4?' 等':''):'');
  s+='</a><br><small style="color:var(--mu)">上漲家數 盤中最高 '+Math.round(pn.up.hi)+'%（'+pn.up.ht+'）、最低 '+Math.round(pn.up.lo)+'%（'+pn.up.lt+'）→ 收 '+Math.round(pn.up.cl)+'%'+(pn.tail?'；尾盤'+{拉:'拉高',殺:'殺低',平:'持平'}[pn.tail]+'（13:00 後上漲家數 '+f(pn.dup,0)+' 點）':'')+'</small>';it.push(s)}
-const IC=[];if(fu)IC.push('期');if(mg)IC.push('資');if(br)IC.push('高');if(tn)IC.push('轉');if(nmx)IC.push('主');if(pn)IC.push('盤');
+const IC=[];if(fu)IC.push('期');if(mg)IC.push('資');if(br)IC.push('高');if(nmx)IC.push('主');if(pn)IC.push('盤');
 if(it.length)L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol>';
 L+='</div>';
 const bar=(lab,v,mx,txt)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+(v>0?'u':v<0?'d':'z')+'">'+txt+'</b></div>';
@@ -670,7 +697,7 @@ const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2
 
 let NW='';if(H.news&&H.news.items&&H.news.items.length){NW='<div class="evx nwx"><h4>今日新聞標題<small>與今日事件相關的排最前・來源 '+H.news.src+'</small></h4><div class="nwl">'+H.news.items.map(x=>'<a class="nwr" href="'+x.u+'" target="_blank" rel="noopener"><span class="nwt">'+x.tm+'</span><span class="nwh">'+(x.k?'<span class="ekb" style="--c:var('+(EK[x.k]||'--mu')+');margin-right:6px">'+x.k+'</span>':'')+x.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span><span class="nws">'+x.s+'</span></a>').join('')+'</div></div>'}
 let h='<div class="hero">'+L+Rr+E+NW+F+'</div>';el.className='hdx';
-el.innerHTML=h;el.hidden=false;hdSel(H.d)}
+el.innerHTML=h;el.hidden=false;hdSel(H.d);try{renderJK(H)}catch(e){}}
 let DGL=[];window.DGS=new Set();
 function hdSel(cur){const dt=document.querySelector('#hd .dt');if(!dt||!DGL.length)return;const sel=document.createElement('select');sel.className='hds';sel.innerHTML=DGL.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+d.slice(5).replace('-','/')+(d===DGL[0]?'（最新）':'')+'</option>').join('');sel.onchange=()=>loadHD(sel.value,true);dt.appendChild(sel)}
 async function loadHD(d,scroll){try{const H=d===(window.HD&&HD.d)?HD:await (await fetch('digest/'+d+'.json',{cache:'no-store'})).json();renderHD(H);if(scroll)document.getElementById('hd').scrollIntoView({behavior:'smooth',block:'start'})}catch(e){}}
