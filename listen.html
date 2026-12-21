@@ -127,9 +127,11 @@ function draw(){if(!DATA){return}const top=DATA.rows.slice(0,3).map(x=>x.k);
 async function tick(){clearTimeout(timer);const D=await pull();
  if(D){if(D.kl)KL=D.kl;loadSML();NMK=marks(D.px,D.chg);const nmNow=NMK?Object.keys(NMK):[],nmNew=NMP?nmNow.filter(k=>NMP.includes(k)&&!NMANN.has(k)):[];NMP=nmNow;
   const top=D.rows.slice(0,3).map(x=>x.k),nw=PREV?top.filter(k=>PREV.includes(k)&&!ANN.has(k)):[];/* 連續兩輪都在前 3 才算新主流，避免小族群跳進跳出 */DATA=D;draw();
-  /* 族群急拉（同戰情室規則）：這頁開著時每分鐘記一次，族群平均 13～17 分鐘前到現在漲 1.5 點以上、比加權多漲 1 點以上（沒有加權資料時要漲 2 點以上）、族群已成交 10 億以上；同一族群 30 分鐘只念一次 */
+  /* 族群急拉（同戰情室規則，只看觀察族群）：這頁開著時每分鐘記一次，族群平均 13～17 分鐘前到現在漲 1.5 點以上、比加權多漲 1 點以上（沒有加權資料時要漲 2 點以上）、族群已成交 10 億以上；同一族群 30 分鐘只念一次 */
   const mnow=tpe().hm,jr=[];HS.push({m:mnow,r:Object.fromEntries(D.rows.map(x=>[x.k,x.r])),tw:D.tw});HS=HS.filter(e=>mnow-e.m<=20);
-  {const h=HS.find(e=>mnow-e.m>=13&&mnow-e.m<=17);if(h&&inMkt()&&mnow>=555)D.rows.forEach(x=>{const r0=h.r[x.k];if(r0==null)return;const dv=x.r-r0,rel=D.tw!=null&&h.tw!=null?dv-(D.tw-h.tw):null,gv=(GR[x.k]||[]).reduce((a,c)=>a+((D.val||{})[c]||0),0);if(dv>=1.5&&(rel==null?dv>=2:rel>=1)&&gv>=10&&(!JRA[x.k]||mnow-JRA[x.k]>=30)){JRA[x.k]=mnow;jr.push({k:x.k,dv,rel,m:mnow-h.m})}})}
+  /* 只看觀察族群：戰情室今天存下的名單；沒有的話用最近一天的候選名單＋自己關注的 */
+  const WS=(()=>{try{const a=JSON.parse(LS('lv-watch-set')||'null');if(a&&a.d===tpe().d&&a.ks&&a.ks.length)return a.ks}catch(e){}const K=(LM.cand&&LM.cand.d)||{},ds=Object.keys(K).sort(),l=ds[ds.length-1];let ks=l?K[l].map(z=>z[0]):[];try{ks=ks.concat(JSON.parse(LS('lv-watch-groups')||'[]'))}catch(e){}return [...new Set(ks)]})();
+  {const h=HS.find(e=>mnow-e.m>=13&&mnow-e.m<=17);if(h&&inMkt()&&mnow>=555)D.rows.forEach(x=>{if(!WS.includes(x.k))return;const r0=h.r[x.k];if(r0==null)return;const dv=x.r-r0,rel=D.tw!=null&&h.tw!=null?dv-(D.tw-h.tw):null,gv=(GR[x.k]||[]).reduce((a,c)=>a+((D.val||{})[c]||0),0);if(dv>=1.5&&(rel==null?dv>=2:rel>=1)&&gv>=10&&(!JRA[x.k]||mnow-JRA[x.k]>=30)){JRA[x.k]=mnow;jr.push({k:x.k,dv,rel,m:mnow-h.m})}})}
   if(ON&&inMkt()){let T='';
    if(Date.now()-LAST>=(+$('iv').value)*60e3-5e3){T=tt(D.t)+'，主流前三。'+D.rows.slice(0,3).map(line).join('')+bline()+kline()+(nmNow.length?'新主流浮現：'+nmNow.map(k=>sn(k)).join('、')+'。':'');nmNow.forEach(k=>NMANN.add(k));LAST=Date.now();ANN=new Set(top);if(BIGD)BANN=new Set(BIGD.rows.slice(0,3).map(x=>x.k))}
    else if(nw.length){nw.forEach(k=>ANN.add(k));T='新主流：'+nw.map(k=>{const x=D.rows.find(r=>r.k===k);return sn(k)+'，平均'+pct(x.r)+'，領頭 '+ldn(x)}).join('；')+'。'}
