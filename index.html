@@ -329,7 +329,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 
 <header class="hd"><h1>觀訊閣</h1><span class="motto">收羅市場線索，以眼，不斷言</span><span class="clk" id="clk"></span><span class="ph" id="ph"><i></i><span></span></span><button id="th" type="button">深色</button></header>
 
-<nav class="qnav" aria-label="功能頁"><a href="live.html" id="qlive">戰情室<i class="lvdot" hidden></i></a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">X 熱詞雲</a><a href="calendar.html">事件日曆</a><a href="market.html">大盤籌碼</a><a href="sector-new.html">族群指數</a><a href="screen.html">綜合選股</a><a href="pattern.html">型態篩選</a></nav>
+<nav class="qnav" aria-label="功能頁"><a href="live.html" id="qlive">戰情室<i class="lvdot" hidden></i></a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">X 熱詞雲</a><a href="calendar.html">事件日曆</a><a href="market.html">大盤籌碼</a><a href="sector.html">族群指數</a><a href="screen.html">綜合選股</a><a href="pattern.html">型態篩選</a></nav>
 <nav class="qsub" aria-label="其他工具"><span>其他工具</span><a href="stock.html">股價創高</a><a href="revenue.html">月營收轉折</a><a href="top100.html">前 100 名</a><a href="highprice.html">高價股</a><a href="chips.html">個股籌碼</a><a href="wordcloud.html">關鍵字文字雲</a><a href="history.html">歷史速覽與搜尋</a></nav>
 <div class="fl">
  <section class="card mr" aria-labelledby="h-mr"><div class="ch"><h2 id="h-mr">主流雷達<small id="mrsub"></small></h2><span class="seg2" id="mrt"><button type="button" data-t="" aria-pressed="true">全部</button><button type="button" data-t="大類" aria-pressed="false">類股</button><button type="button" data-t="產業" aria-pressed="false">細產業</button><button type="button" data-t="主題" aria-pressed="false">概念股</button></span></div>
@@ -341,7 +341,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
  <section class="card" aria-labelledby="h-out"><div class="ch"><h2 id="h-out">資金流出<small>成交占比 vs 前 5 日</small></h2></div><ul class="rk fr" id="fout"></ul></section>
  
 </div>
-<div class="g2 mk2"><section class="card fmap" aria-labelledby="h-fm"><div class="ch"><h2 id="h-fm">今日資金地圖<small id="fmsub"></small></h2><a href="sector-new.html">族群指數</a></div>
+<div class="g2 mk2"><section class="card fmap" aria-labelledby="h-fm"><div class="ch"><h2 id="h-fm">今日資金地圖<small id="fmsub"></small></h2><a href="sector.html">族群指數</a></div>
   <div class="tm" id="tm" role="img" aria-label="各類股成交值占比與漲跌"></div>
   <div class="tml"><span>面積＝成交值占比</span><span class="sc"><i style="background:var(--dn)"></i>跌　<i style="background:var(--ln2)"></i>平　<i style="background:var(--up)"></i>漲</span><span>✦＝成交值比近 20 日均放大 1.5 倍以上</span></div></section>
  <section class="card hero" aria-label="大盤位置"><div class="hx" id="hx"></div><div class="hc"><div class="rg"><span class="lg3" id="hlg"></span><span class="seg" id="hrg"><button type="button" data-n="60">3M</button><button type="button" data-n="120" aria-pressed="true">6M</button><button type="button" data-n="250">1Y</button></span></div><svg id="hsv" viewBox="0 0 600 190" preserveAspectRatio="none" role="img" aria-label="加權指數走勢"></svg><div class="ft" id="hft"></div></div></section></div>
@@ -358,7 +358,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 </div>
 
 <div class="g3 g2c">
- <section class="card qcard" aria-labelledby="h-q"><div class="ch"><h2 id="h-q">族群輪動<small>類股・20 日 × 5 日相對加權</small></h2><a href="sector-new.html">族群指數</a></div><svg class="qm" id="qm" viewBox="0 0 400 240" role="img" aria-label="類股輪動象限縮圖"></svg><div class="ql2" id="ql2"></div></section>
+ <section class="card qcard" aria-labelledby="h-q"><div class="ch"><h2 id="h-q">族群輪動<small>類股・20 日 × 5 日相對加權</small></h2><a href="sector.html">族群指數</a></div><svg class="qm" id="qm" viewBox="0 0 400 240" role="img" aria-label="類股輪動象限縮圖"></svg><div class="ql2" id="ql2"></div></section>
  
  <section class="card" aria-labelledby="h-cal"><div class="ch"><h2 id="h-cal">接下來要追蹤</h2><a href="calendar.html">事件日曆</a></div><ul class="rk cal" id="cal"></ul></section>
 </div>
@@ -423,7 +423,7 @@ function drawMap(){SEC=secData();const el=$('tm');if(!SEC){el.innerHTML='<p clas
  const up=cssv('--up'),dn=cssv('--dn'),base=R.dataset.theme==='dark'?'#2a3140':'#9aa3b2';
  el.innerHTML=sq(items,0,0,W,Hh).map(o=>{const t=Math.min(1,Math.abs(o.r1)/3),c=o.r1>=0?up:dn,bg='color-mix(in srgb,'+c+' '+Math.round(25+t*70)+'%,'+base+')';
   const area=o.w*o.h,sz=area>26000?'big':area<2600||o.w<46||o.h<30?'tiny':area<7000?'sm':'';
-  return '<a href="sector-new.html" class="'+sz+'" style="left:'+o.x.toFixed(1)+'px;top:'+o.y.toFixed(1)+'px;width:'+o.w.toFixed(1)+'px;height:'+o.h.toFixed(1)+'px;background:'+bg+'" title="'+esc(o.k)+'：成交 '+Math.round(o.tv)+' 億（占 '+o.sh.toFixed(1)+'%）、今日 '+fmt(o.r1)+'%'+(o.tvx?'、量能 ×'+o.tvx.toFixed(2):'')+'"><b>'+(o.tvx>=1.5?'✦ ':'')+esc(o.nm)+'</b><span>'+fmt(o.r1)+'%</span><span>占 '+o.sh.toFixed(1)+'%</span></a>'}).join('');
+  return '<a href="sector.html" class="'+sz+'" style="left:'+o.x.toFixed(1)+'px;top:'+o.y.toFixed(1)+'px;width:'+o.w.toFixed(1)+'px;height:'+o.h.toFixed(1)+'px;background:'+bg+'" title="'+esc(o.k)+'：成交 '+Math.round(o.tv)+' 億（占 '+o.sh.toFixed(1)+'%）、今日 '+fmt(o.r1)+'%'+(o.tvx?'、量能 ×'+o.tvx.toFixed(2):'')+'"><b>'+(o.tvx>=1.5?'✦ ':'')+esc(o.nm)+'</b><span>'+fmt(o.r1)+'%</span><span>占 '+o.sh.toFixed(1)+'%</span></a>'}).join('');
  /* 流入／流出：成交占比變化 */
  const byD=SEC.filter(o=>o.dsh!=null).sort((a,b)=>b.dsh-a.dsh);
  const row=o=>'<li><span class="nm2">'+esc(o.nm)+'<small>占 '+o.sh.toFixed(1)+'%・今日 <span class="'+cls(o.r1)+'">'+fmt(o.r1)+'%</span>'+(o.tvx?'・×'+o.tvx.toFixed(1):'')+'</small></span><span class="dl '+(o.dsh>=0?'u':'d')+'">'+(o.dsh>=0?'+':'−')+Math.abs(o.dsh).toFixed(1)+' 點</span></li>';
@@ -461,7 +461,7 @@ function drawMR(){const SM=window.SM,SI=window.SI;if(!SM||!SM.g){$('mrl').innerH
  const nm=k=>k.replace(/（.*?）/g,'');
  $('mrs').innerHTML=S.map(([t,c,a])=>'<div style="--c:'+c+'"><small>'+t+'<b>'+a.length+'</b></small>'+(a.length?'<span>'+a.slice(0,3).map(o=>esc(nm(o.k))).join('、')+'</span>':'<span class="none">目前沒有</span>')+'</div>').join('');
  $('mrsub').textContent=md(SM.d||SM.dates[L])+'・近 20 個交易日';
- $('mrl').innerHTML=all.slice(0,12).map(o=>'<div class="mrr" role="row"><div class="n"><a href="sector-new.html" title="'+esc(o.k)+'">'+esc(o.k)+'</a><small>'+(TYN[o.t]||'')+(o.lead.length?'・'+(o.newH?'創高 ':'')+'<em>'+esc(o.lead.join('、'))+'</em>':'')+'</small></div>'+
+ $('mrl').innerHTML=all.slice(0,12).map(o=>'<div class="mrr" role="row"><div class="n"><a href="sector.html" title="'+esc(o.k)+'">'+esc(o.k)+'</a><small>'+(TYN[o.t]||'')+(o.lead.length?'・'+(o.newH?'創高 ':'')+'<em>'+esc(o.lead.join('、'))+'</em>':'')+'</small></div>'+
   '<div class="strip" aria-label="近 20 日狀態">'+[...o.d20].map(c=>'<i class="'+MRC[c]+'"></i>').join('')+'</div>'+
   '<div class="st2" style="--c:'+(o.st?o.st[1]:'var(--mu)')+'">'+(o.st?o.st[0]:'—')+'<small>'+(o.streak?'連續 '+o.streak+' 天':o.first>=0?md(SM.dates[o.first])+' 浮現':'')+'</small></div>'+
   '<div class="v r20 '+cls(o.r20)+'">'+fmt(o.r20)+'%<small>20 日</small></div><div class="v r1 '+cls(o.r1)+'">'+fmt(o.r1)+'%<small>今日</small></div></div>').join('')||'<p class="mu">這個分類近 20 日沒有主流訊號</p>';
@@ -555,7 +555,7 @@ function drawQ(){const SI=window.SI;if(!SI){$('ql2').innerHTML='<span class="mu"
  let h='';[['turn',P,P],['lead',X(0),P],['lag',P,Y(0)],['weak',X(0),Y(0)]].forEach(([q,x,y])=>{const w=q==='turn'||q==='lag'?X(0)-P:W-P-X(0),hh=q==='turn'||q==='lead'?Y(0)-P:Hh-P-Y(0);
   h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+cv(q)+'" opacity=".07"/><text class="ql" x="'+(q==='lead'||q==='weak'?W-P-6:P+6)+'" y="'+(q==='turn'||q==='lead'?P+15:Hh-P-6)+'" text-anchor="'+(q==='lead'||q==='weak'?'end':'start')+'" fill="'+cv(q)+'">'+Q[q][0]+'</text>'});
  h+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+P+'" y2="'+(Hh-P)+'" stroke="var(--ln2)" stroke-dasharray="3 3"/><line x1="'+P+'" x2="'+(W-P)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--ln2)" stroke-dasharray="3 3"/>';
- L.forEach(o=>h+='<a href="sector-new.html"><circle cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.y).toFixed(1)+'" r="5" fill="'+cv(o.q)+'" stroke="var(--pn)" stroke-width="1.5"><title>'+esc(o.k)+'：20 日相對 '+fmt(o.x)+'、5 日相對 '+fmt(o.y)+'</title></circle></a>');
+ L.forEach(o=>h+='<a href="sector.html"><circle cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.y).toFixed(1)+'" r="5" fill="'+cv(o.q)+'" stroke="var(--pn)" stroke-width="1.5"><title>'+esc(o.k)+'：20 日相對 '+fmt(o.x)+'、5 日相對 '+fmt(o.y)+'</title></circle></a>');
  const top=[...L].sort((a,b)=>(Math.abs(b.x)/mx+Math.abs(b.y)/my)-(Math.abs(a.x)/mx+Math.abs(a.y)/my)).slice(0,4);
  top.forEach(o=>{const nm=o.k.replace(/（.*?）/g,'').split('／')[0],rt=X(o.x)>W-90;h+='<text x="'+(X(o.x)+(rt?-8:8)).toFixed(1)+'" y="'+(Y(o.y)+4).toFixed(1)+'" text-anchor="'+(rt?'end':'start')+'">'+esc(nm)+'</text>'});
  $('qm').innerHTML=h;
