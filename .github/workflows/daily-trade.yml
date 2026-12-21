@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests cryptography
+      - run: pip install requests cryptography openpyxl
       - name: 盤中軌跡紀錄（要在族群指數更新前跑；當天已有就跳過；失敗不影響其他更新）
         continue-on-error: true
         run: python -u scripts/intraday_record.py
@@ -61,6 +61,11 @@ jobs:
       - name: 今日指標性事件（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/events.py
+      - name: 日韓盤後對照（日韓指數、匯率、15 檔對照個股；失敗不影響其他更新）
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 日韓一句話總結、韓國主題翻譯；沒有也能跑
+        run: python -u scripts/jpkr.py
       - name: 首頁盤後整理（16:30 先出一版，21:30 融資出來後再補；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/digest.py
@@ -69,6 +74,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add revenue-trade.js revenue-breadth.js data/prices.json data/breadth.json
+          git add data/jpkr.json data/jpx-sectors.json || true
           git add revenue-index.js data/index.json || true
           git add top100-data.js data/top100-history.json || true
           git add pattern-secret.js || true
