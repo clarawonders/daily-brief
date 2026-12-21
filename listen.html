@@ -100,9 +100,9 @@ async function pull(){if(busy)return null;busy=true;try{
 let SMLD=false;function loadSML(){if(window.SML||SMLD)return;SMLD=true;const sc=document.createElement('script');sc.src='live-mainstream.js?v='+tpe().d;document.head.appendChild(sc)}
 const LBT={'大類':'類股','產業':'細產業','主題':'概念股'},SKIPG=new Set(['散裝／航空']);
 function marks(px,chg){const L=window.SML;if(!L||!px||L.d>=tpe().d)return null;const hy=new Set();L.c.forEach((c,i)=>{if(px[c]&&L.y[i]!=null&&px[c]>=L.y[i])hy.add(c)});
- const out={};['大類','產業','主題'].forEach(t=>{const ks=Object.keys(L.g).filter(k=>L.g[k].t===t&&!SKIPG.has(k));if(ks.length<4)return;const sh={},rs={};
-  ks.forEach(k=>{const m=L.g[k].m;sh[k]=m.filter(c=>hy.has(c)).length/m.length*100;const a=m.map(c=>chg[c]).filter(v=>v!=null);rs[k]=a.length?L.g[k].r*(1+a.reduce((x,y)=>x+y,0)/a.length/100):null});
-  const nh=ks.slice().sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));
+ const out={};['大類','產業','主題'].forEach(t=>{const ks=Object.keys(L.g).filter(k=>L.g[k].t===t&&!SKIPG.has(k));if(ks.length<4)return;const sh={},rs={},cn={};
+  ks.forEach(k=>{const m=L.g[k].m;cn[k]=m.filter(c=>hy.has(c)).length;sh[k]=cn[k]/m.length*100;const a=m.map(c=>chg[c]).filter(v=>v!=null);rs[k]=a.length?L.g[k].r*(1+a.reduce((x,y)=>x+y,0)/a.length/100):null});
+  const nh=ks.filter(k=>cn[k]>=(L.mn||1)).sort((a,b)=>sh[b]-sh[a]).slice(0,L.top).filter(k=>sh[k]>=L.thr),rr=new Set(ks.filter(k=>rs[k]!=null).sort((a,b)=>rs[b]-rs[a]).slice(0,L.top));
   nh.forEach(k=>{if(rr.has(k)&&!L.g[k].q)out[k]={t,who:L.g[k].m.filter(c=>hy.has(c)).map(c=>NM[c]||L.nm[c]||c)}})});return out}
 let NMK=null,NMP=null,KL=[];const kline=()=>KL.length?'爆量殺低：'+KL.map(x=>sn(x.k)+'跌 '+Math.abs(x.r).toFixed(1)+'%').join('、')+'。':'';const NMANN=new Set();
 const nmLine=k=>{const x=NMK[k];return sn(k)+'（'+LBT[x.t]+'），今天 '+x.who.length+' 檔創一年新高：'+x.who.slice(0,3).join('、')};
