@@ -47,7 +47,7 @@ tr.r:hover td{background:var(--alt)}
 .brh{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}.brh b{font-size:15px}.brh .sp{flex:1}
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}.seg button{border:0;background:var(--pn);color:var(--mu);font:inherit;font-size:12.5px;padding:3px 12px;cursor:pointer}.seg button.on{background:var(--ac);color:#fff}
 .brn{margin:8px 0 4px;font-size:13.5px;line-height:1.8}.brn b{font-size:15px}.brn .tag{display:inline-block;margin-right:14px;white-space:nowrap}
-.brc{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:6px}.ch{position:relative;min-width:0}.cap{font-size:12px;color:var(--mu);margin:4px 0 2px}
+.brc{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:6px}.ch{position:relative;min-width:0}#br{position:relative}.cap{font-size:12px;color:var(--mu);margin:4px 0 2px}
 .ch svg{width:100%;height:auto;display:block;touch-action:pan-y;overflow:visible}
 .tip{position:absolute;z-index:5;pointer-events:none;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--sh);border-radius:8px;padding:6px 9px;font-size:12px;line-height:1.55;white-space:nowrap}
 #mgn .tag{white-space:normal}.brc.m2{grid-template-columns:1fr 1fr}@media(max-width:640px){.brc.m2{grid-template-columns:1fr}}
@@ -156,8 +156,9 @@ function nums(){const rows=series();const el=$('brn');if(!rows.length){el.innerH
  const r=rows[rows.length-1],p=rows[rows.length-2],n=r[1],h=r[2+W],l=r[6+W],net=h-l;
  const dn=p?(net-(p[2+W]-p[6+W])):null;
  el.innerHTML='<span class="tag"><b>'+r[0]+'</b>（共 '+n+' 檔有收盤價）</span><span class="tag">創'+NMW[W]+'新高 <b class="u">'+h+'</b> 家（'+f1(h/n*100)+'%）</span><span class="tag">創'+NMW[W]+'新低 <b class="d">'+l+'</b> 家（'+f1(l/n*100)+'%）</span><span class="tag">淨值 <b class="'+(net>0?'u':net<0?'d':'')+'">'+(net>0?'+':'')+net+'</b>'+(dn==null?'':'（較前一日 '+(dn>0?'+':'')+dn+'）')+'</span>'+(r[10]!=null?'<span class="tag">站上 20 日均線 <b>'+f1(r[10]/r[11]*100)+'%</b></span>':'')+(r[12]!=null?'<span class="tag">站上 60 日均線 <b>'+f1(r[12]/r[13]*100)+'%</b></span>':'')}
-function tip(box,html,x,y){const t=$('tip');t.hidden=false;t.innerHTML=html;const b=box.getBoundingClientRect(),pr=box.offsetParent?box.offsetParent.getBoundingClientRect():{left:0,top:0};
- let left=x-pr.left+12,top=y-pr.top+12;const tw=t.offsetWidth;if(left+tw>pr.width-6)left=x-pr.left-tw-12;t.style.left=Math.max(4,left)+'px';t.style.top=top+'px'}
+function tip(box,html,x,y){const t=$('tip');t.hidden=false;t.innerHTML=html;const pr=(t.offsetParent||document.body).getBoundingClientRect(),touch=window._pt==='touch';
+ let left=x-pr.left+12,top=touch?y-pr.top-t.offsetHeight-22:y-pr.top+12;const tw=t.offsetWidth;if(left+tw>pr.width-6)left=x-pr.left-tw-12;if(top<0)top=y-pr.top+28;t.style.left=Math.max(4,left)+'px';t.style.top=top+'px'}
+['pointerdown','pointermove'].forEach(ev=>document.addEventListener(ev,e=>{window._pt=e.pointerType},true));
 function axisX(g,rows,x0,pw,y){const n=rows.length;[0,Math.floor((n-1)/2),n-1].forEach((i,k)=>{if(i<0)return;g.appendChild(mk('text',{x:x0+(i+.5)*pw/n,y:y,'text-anchor':k==0?'start':k==2?'end':'middle',fill:'var(--mu)','font-size':11},md(rows[i][0])))})}
 function chart1(){const svg=$('c1');svg.innerHTML='';const rows=series();$('cap1').textContent='創'+NMW[W]+'新高家數（紅，向上）、新低家數（綠，向下）與淨值（藍線）';
  if(!rows.length){svg.appendChild(mk('text',{x:'50%',y:115,'text-anchor':'middle',fill:'var(--mu)','font-size':13},'這個期間的歷史還在累積，暫時沒有資料'));return}
@@ -245,7 +246,7 @@ function brush(id,base,R,ov,after){const host=$(id);host.textContent='';const ro
  svg.onpointermove=e=>{if(!D)return;const i=I(px(e));let a=D.a0,b=D.b0;if(D.t==='l')a=Math.min(i,b-9);else if(D.t==='r')b=Math.max(i,a+9);else{const d=i-D.i0,len=b-a;a=Math.max(0,Math.min(n-1-len,a+d));b=a+len}put(a,b)};
  svg.onpointerup=svg.onpointercancel=()=>{D=null}}
 function bb(){brush('zb1',B1,R1,r=>r[2+W]-r[6+W],()=>{nums();chart1()});brush('zb2',B2,R2,r=>r[10]/r[11]*100,()=>chart2())}
-let _rz;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setTimeout(bb,150)});
+let _rz,_rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===_rw)return;_rw=innerWidth;clearTimeout(_rz);_rz=setTimeout(bb,150)});/* 手機捲動時網址列收合只改高度，不重畫，避免閃動 */
 function draw(){nums();chart1();chart2();drawM();bb()}
 $('bw').onclick=e=>{const b=e.target.closest('button');if(!b)return;W=+b.dataset.w;R1.a=R1.b=null;[...$('bw').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
 $('bd').onclick=e=>{const b=e.target.closest('button');if(!b)return;DAYS=+b.dataset.d;R1.a=R1.b=R2.a=R2.b=null;[...$('bd').children].forEach(x=>x.classList.toggle('on',x==b));draw()};
@@ -286,7 +287,7 @@ function kcard(o){const t=o.btn?'button':'div';return '<'+t+(o.btn?' type="butto
 function legend(el,S,withIx){el.innerHTML=S.map(s=>'<button type="button" data-s="'+s.k+'" class="'+(HIDE[s.k]?'off':'')+'"><span class="dt" style="background:'+s.c+'"></span>'+s.n+'</button>').join('')+(withIx?'<button type="button" data-ix="1" class="ix'+(IXON?'':' off')+'"><span class="dt" style="background:'+IXC+'"></span>加權收盤</button>':'');
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ix){IXON=!IXON}else{HIDE[b.dataset.s]=!HIDE[b.dataset.s]}render()}}
 function bindHover(svg,tip,ds,x0,pw,html,on,off){const mv=ev=>{const b=svg.getBoundingClientRect(),sx=720/b.width;const px=(ev.clientX-b.left)*sx;const i=Math.floor((px-x0)/(pw/ds.length));if(i<0||i>=ds.length){tip.hidden=true;off&&off();return}
-  tip.hidden=false;tip.innerHTML=html(i);on&&on(i);const pr=svg.parentElement.getBoundingClientRect();let l=ev.clientX-pr.left+14;if(l+tip.offsetWidth>pr.width-4)l=ev.clientX-pr.left-tip.offsetWidth-14;tip.style.left=Math.max(2,l)+'px';tip.style.top=Math.max(0,ev.clientY-pr.top-10)+'px'};
+  tip.hidden=false;tip.innerHTML=html(i);on&&on(i);const pr=svg.parentElement.getBoundingClientRect();let l=ev.clientX-pr.left+14;if(l+tip.offsetWidth>pr.width-4)l=ev.clientX-pr.left-tip.offsetWidth-14;tip.style.left=Math.max(2,l)+'px';tip.style.top=(ev.pointerType==='touch'?Math.max(0,ev.clientY-pr.top-tip.offsetHeight-22):Math.max(0,ev.clientY-pr.top-10))+'px'};
   svg.onpointermove=mv;svg.onpointerdown=mv;svg.onpointerleave=()=>{tip.hidden=true;off&&off()}}
 function empty(svg,msg){svg.innerHTML='';svg.appendChild(mk('text',{x:360,y:130,'text-anchor':'middle',fill:'var(--mu)','font-size':13},msg));svg.onpointermove=null;svg.onpointerdown=null}
 function gridY(g,L,pw,T,ph,lo,hi,fmt){const Y=v=>T+(hi-v)/(hi-lo)*ph;ticks(lo,hi,4).forEach(t=>{g.appendChild(mk('line',{x1:L,x2:L+pw,y1:Y(t),y2:Y(t),stroke:'var(--ln)','stroke-width':1,'stroke-dasharray':'2 4'}));g.appendChild(mk('text',{x:L-8,y:Y(t)+4,'text-anchor':'end',fill:'var(--mu)','font-size':11},fmt(t)))});
@@ -387,7 +388,7 @@ function hideAll(){ids.forEach(i=>{const e=document.getElementById(i);if(e)e.hid
 function arm(){clearTimeout(T);T=setTimeout(hideAll,6000)}
 document.addEventListener('pointerleave',e=>{if(e.pointerType==='touch'||e.pointerType==='pen')e.stopImmediatePropagation()},true);
 document.addEventListener('pointercancel',e=>{if(e.pointerType==='touch')e.stopImmediatePropagation()},true);
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(e.target.closest&&e.target.closest('.ch svg'))arm();else{clearTimeout(T);hideAll()}},true);
+document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if(e.target.closest&&e.target.closest('.ch svg')){hideAll();arm()}else{clearTimeout(T);hideAll()}},true);
 document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.target.closest&&e.target.closest('.ch svg'))arm()},true);
 })();
 
