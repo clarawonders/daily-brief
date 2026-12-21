@@ -108,15 +108,6 @@ a.kpi:hover{border-color:var(--ac)}
 .cal .tt{min-width:0}
 .cal .tt small{display:block;color:var(--mu);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-/* 4 工具入口 */
-.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:14px}
-.tool{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:11px 13px;display:grid;gap:2px;min-width:0;box-shadow:var(--sh)}
-.tool:hover{border-color:var(--ac)}
-.tool b{font-size:14.5px}
-.tool span{font-size:12.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tool span em{font-style:normal;font-weight:700;color:var(--tx)}
-.sec-t{font-size:13px;color:var(--mu);font-weight:700;margin:4px 2px 8px}
-
 /* 5 歷史速覽 */
 .hist li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid var(--ln);font-size:14.5px}
 .hist li:last-child{border-bottom:0}
@@ -317,6 +308,11 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 .mk2{align-items:stretch}
 .mk2 .hx dl{grid-template-columns:auto 1fr}
 @media(max-width:720px){.f2{grid-template-columns:1fr}}
+.qsub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin:-6px 0 14px;font-size:13.5px}
+.qsub span{color:var(--mu);font-size:12.5px;letter-spacing:.06em;margin-right:6px}
+.qsub a{padding:3px 10px;border-radius:999px;color:var(--tx);border:1px solid transparent}
+.qsub a:hover{border-color:var(--ac);color:var(--ac)}
+@media(max-width:720px){.qsub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent);padding-bottom:2px}.qsub::-webkit-scrollbar{display:none}.qsub a{white-space:nowrap;border-color:var(--ln)}.qsub span{white-space:nowrap}}
 /* 頂端功能按鈕 */
 .qnav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 14px}
 .qnav a{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 6px;border:1px solid var(--ln);border-radius:10px;background:linear-gradient(180deg,var(--pn),var(--pn2));box-shadow:var(--sh);font:700 14.5px var(--body);letter-spacing:.04em;text-align:center}
@@ -334,6 +330,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 <header class="hd"><h1>觀訊閣</h1><span class="motto">收羅市場線索，以眼，不斷言</span><span class="clk" id="clk"></span><span class="ph" id="ph"><i></i><span></span></span><button id="th" type="button">深色</button></header>
 
 <nav class="qnav" aria-label="功能頁"><a href="live.html" id="qlive">戰情室<i class="lvdot" hidden></i></a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">X 熱詞雲</a><a href="calendar.html">事件日曆</a><a href="market.html">大盤籌碼</a><a href="sector-new.html">族群指數</a><a href="screen.html">綜合選股</a><a href="pattern.html">型態篩選</a></nav>
+<nav class="qsub" aria-label="其他工具"><span>其他工具</span><a href="stock.html">股價創高</a><a href="revenue.html">月營收轉折</a><a href="top100.html">前 100 名</a><a href="highprice.html">高價股</a><a href="chips.html">個股籌碼</a><a href="wordcloud.html">關鍵字文字雲</a><a href="history.html">歷史速覽與搜尋</a></nav>
 <div class="fl">
  <section class="card mr" aria-labelledby="h-mr"><div class="ch"><h2 id="h-mr">主流雷達<small id="mrsub"></small></h2><span class="seg2" id="mrt"><button type="button" data-t="" aria-pressed="true">全部</button><button type="button" data-t="大類" aria-pressed="false">類股</button><button type="button" data-t="產業" aria-pressed="false">細產業</button><button type="button" data-t="主題" aria-pressed="false">概念股</button></span></div>
   <div class="mrs" id="mrs"></div><div class="mrh"><span class="lg4"><i class="c1"></i>醞釀中<i class="c2"></i>主流<i class="c3"></i>新主流浮現</span><span>每格＝1 個交易日，最右＝最新</span><a href="sector.html">主流判定方式</a></div><div class="mrl" id="mrl" role="table" aria-label="近 20 日主流狀態"></div></section>
@@ -366,8 +363,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
  <section class="card" aria-labelledby="h-cal"><div class="ch"><h2 id="h-cal">接下來要追蹤</h2><a href="calendar.html">事件日曆</a></div><ul class="rk cal" id="cal"></ul></section>
 </div>
 
-<p class="sec-t">更多工具</p>
-<nav class="tools" id="tools" aria-label="功能頁"></nav>
+
 
 <section class="card" aria-labelledby="h-hist"><div class="ch"><h2 id="h-hist">歷史速覽</h2><a href="history.html">全部與搜尋</a></div><ul class="rk hist" id="hist"></ul></section>
 
@@ -570,23 +566,6 @@ if(window.SI)drawQ();else addEventListener('DOMContentLoaded',()=>setTimeout(dra
 (function(){let W=[];try{W=WATCH}catch(e){}const t=tpe().d,mon=t.slice(0,7);
  const up=W.filter(e=>!e.done&&!e.res&&(e.p==='d'||e.p==='w'?e.d>=t:e.p==='m'?e.d>=mon:e.d>=t.slice(0,4))).sort((a,b)=>((b.p==='d'||b.p==='w')-(a.p==='d'||a.p==='w'))||(a.d<b.d?-1:1)).slice(0,4);
  $('cal').innerHTML=up.length?up.map(e=>'<li><span class="dd">'+(e.p==='d'||e.p==='w'?md(e.d):esc(e.label||e.d))+'<small>'+(e.p==='d'?wk(e.d):e.p==='w'?'當週':e.p==='m'?'當月':'')+'</small></span><span class="tt">'+esc(e.t)+(e.g?'<small>'+esc(e.g)+'</small>':'')+'</span></li>').join(''):'<li class="mu">近期沒有待追蹤事件</li>'})();
-
-/* 4 工具入口：每格帶一個數字 */
-(function(){const W=H.war||{},fu=(H.mkt||{}).fut,br=(H.mkt||{}).br,p=phase();
- const T=[['stock.html','股價創高',br?'一年新高 <em>'+br.h1+'</em> 家':'創新高個股整理'],
- ['revenue.html','月營收轉折','營收轉折與創高'],
- ['top100.html','前 100 名','成交值前 100 名'],
- ['highprice.html','高價股','高價股法人動向'],
- ['chips.html','個股籌碼','單一個股法人進出'],
- ['sector-new.html','族群輪動','<em id="t-sec">—</em> 個類股領先'],
- ['live.html','上一盤盤勢',esc(W.pt&&W.pt.nm||'—')],
- ['market.html','期貨部位',fu?'外資淨'+(fu.n<0?'空':'多')+' <em>'+(Math.abs(fu.n)/1e4).toFixed(1)+' 萬口</em>':'法人、期貨、融資'],
- ['history.html','歷史速覽','全部日期與搜尋'],
- ['wordcloud.html','關鍵字文字雲','每日熱門關鍵字']];
- $('tools').innerHTML=T.map(t=>'<a class="tool" href="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></a>').join('')})();
-const fillSec=()=>{const SI=window.SI,el=$('t-sec');if(!SI||!el)return;const TW=SI.tw,ret=(a,n)=>(a[a.length-1]/a[a.length-1-n]-1)*100,t20=ret(TW,20),t5=ret(TW,5);
- el.textContent=Object.values(SI.g).filter(g=>g.t==='大類'&&g.x&&g.x.length>21&&ret(g.x,20)>t20&&ret(g.x,5)>t5).length};
-if(window.SI)fillSec();else addEventListener('DOMContentLoaded',()=>setTimeout(fillSec,0));
 
 /* 5 歷史速覽（最近 6 期）*/
 (function(){const L=AI.slice(1,7);$('hist').innerHTML=L.length?L.map(x=>'<li><a href="'+esc(x.url)+'" style="display:contents"><span class="dd">'+md(x.d)+'<small>'+esc(x.w||'')+'</small></span><span class="tt">'+esc(x.summary||x.title||'')+'</span></a></li>').join(''):'<li class="mu">沒有更早的紀錄</li>'})();
