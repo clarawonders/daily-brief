@@ -566,6 +566,15 @@ a.hxv:hover{border-color:var(--ac)}
 #lv[data-tab=mn] .cdx i{width:7px;height:7px}
 #lv[data-tab=mn] .cdx em.t{grid-column:1/-1;font:700 11px/1.2 var(--mono);color:var(--mu);letter-spacing:0;text-align:center}
 }
+/* 手機主流頁：漲停家數放到漲幅下方，名稱再長也不會切到；低檔轉強只留四個字 */
+.gr>b small.lmx{display:none}
+@media(max-width:700px){
+#lv[data-tab=mn] .gm>a.gr{grid-template-columns:minmax(0,1fr) 52px 66px!important;padding:3px 0!important}
+#lv[data-tab=mn] .gm>a.gr>b{line-height:1!important;align-self:center}
+#lv[data-tab=mn] .gm>a.gr>b small.lmx{display:block;font:700 11px/1.1 var(--mono);margin-top:2px}
+#lv[data-tab=mn] .gm>a.gr>.n i.lu:not(.br){display:none}
+#lv[data-tab=mn] .rcr .lx{display:none}
+}
 </style>
 <dialog id="cdlg" aria-labelledby="cdt"><div class="cdh"><span id="cdt">觀察族群</span><button type="button" id="cdl" hidden></button><button type="button" id="cdc">關閉</button></div><div class="cdl" id="cdb"></div></dialog>
 <script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
@@ -1073,7 +1082,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
  const gs_=g=>g.sr||(g.sr=ser0(q=>{let a=0,n=0;g.cs.forEach(x=>{const v=q.chg[x];if(v!=null){a+=Math.max(-11,Math.min(11,v));n++}});return n?a/n:null}));
  const KLS=new Set(fl.filter(k=>G[k].dp>0&&G[k].sh/G[k].b>=1.2&&G[k].r<0));
  const gr=(k,wk)=>{const g=G[k],ok=g.cs.filter(x=>D.chg[x]!=null),lm=ok.filter(x=>wk?D.chg[x]<=-9.5:D.chg[x]>=9.5).length,ld=ok.filter(x=>wk?D.chg[x]<0:D.chg[x]>0).sort((a,b)=>(D.val[b]||0)-(D.val[a]||0)).slice(0,4),S=gs_(g);
-  return '<a class="gr" data-gk="'+k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(k)+'"><span class="n">'+sn(k)+(lm?'<i class="lu'+(wk?' wk':'')+'">'+(wk?'跌停 ':'漲停 ')+lm+'</i>':'')+(wk&&KLS.has(k)?'<i class="lu v">爆量</i>':'')+(!wk&&CDO&&CDO.A.some(z=>z.k===k)?'<i class="lu br wt">觀察中</i>':!wk&&bearNow(k)?'<i class="lu br">空頭</i>':'')+'</span><b class="'+c(g.r)+'">'+f(g.r)+'%</b><span class="bx">'+(S.length>=3?(wk?SPK(S,-10,3,0,30):SPK(S,-3,10,0,30)):'<span class="bb'+(wk?' wk':'')+'"><i style="width:'+Math.max(2,Math.min(100,Math.abs(g.r)*10)).toFixed(0)+'%"></i></span>')+'<span class="ld lv4">'+ld.map(x=>'<span>'+(NMQ[x]||x)+' <i class="'+c(D.chg[x])+'">'+f(D.chg[x])+'</i><small>'+(D.val[x]>=1?D.val[x].toFixed(0):'<1')+'億</small></span>').join('')+'</span></span></a>'};
+  return '<a class="gr" data-gk="'+k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(k)+'"><span class="n">'+sn(k)+(lm?'<i class="lu'+(wk?' wk':'')+'">'+(wk?'跌停 ':'漲停 ')+lm+'</i>':'')+(wk&&KLS.has(k)?'<i class="lu v">爆量</i>':'')+(!wk&&CDO&&CDO.A.some(z=>z.k===k)?'<i class="lu br wt">觀察中</i>':!wk&&bearNow(k)?'<i class="lu br">空頭</i>':'')+'</span><b class="'+c(g.r)+'">'+f(g.r)+'%'+(lm&&!wk?'<small class="lmx">漲停 '+lm+'</small>':'')+'</b><span class="bx">'+(S.length>=3?(wk?SPK(S,-10,3,0,30):SPK(S,-3,10,0,30)):'<span class="bb'+(wk?' wk':'')+'"><i style="width:'+Math.max(2,Math.min(100,Math.abs(g.r)*10)).toFixed(0)+'%"></i></span>')+'<span class="ld lv4">'+ld.map(x=>'<span>'+(NMQ[x]||x)+' <i class="'+c(D.chg[x])+'">'+f(D.chg[x])+'</i><small>'+(D.val[x]>=1?D.val[x].toFixed(0):'<1')+'億</small></span>').join('')+'</span></span></a>'};
  const NR=EVX?30:5;
  /* 點族群：開視窗看族群走勢＋指標股（近 5 日均成交值最大 3 檔）＋今天成交值大的個股走勢，最多 10 檔 */
  GDR=k=>{const g=G[k];if(!g)return null;const ix={};LC.forEach((x,i)=>ix[x]=i);const v5=x=>(LM.v5&&LM.v5[ix[x]])||0;
@@ -1119,7 +1128,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
  const WKS=(()=>{try{return CDV&&CDV.A?CDV.A.map(z=>z.k).filter(k=>G[k]&&!alS.includes(k)):[]}catch(e){return []}})();
  const twm={};try{ser0(q=>q.tw).forEach(p=>twm[p.t]=p.v)}catch(e){}
  const WTG=k=>{try{const S=gs_(G[k]);if(S.length<4)return {s:0,h:''};let mi=0,mx=0;S.forEach((p,i)=>{if(p.v<S[mi].v)mi=i;if(p.v>S[mx].v)mx=i});const lo=S[mi],hi=S[mx],nw=S[S.length-1],dt=mi5(nw.t)-mi5(lo.t),rl=twm[lo.t]!=null&&twm[nw.t]!=null?(nw.v-twm[nw.t])-(lo.v-twm[lo.t]):null;
-   if(dt>=10&&nw.v-lo.v>=1&&(rl==null||rl>=.5))return {s:2,h:'<i class="lu lw">低檔轉強 '+lo.t+' 起 +'+(nw.v-lo.v).toFixed(1)+'</i>'};
+   if(dt>=10&&nw.v-lo.v>=1&&(rl==null||rl>=.5))return {s:2,h:'<i class="lu lw">低檔轉強<span class="lx"> '+lo.t+' 起 +'+(nw.v-lo.v).toFixed(1)+'</span></i>'};
    if(mx<S.length-1&&hi.v-nw.v>=1&&dt<10)return {s:1,h:'<i class="lu lp">回檔中 -'+(hi.v-nw.v).toFixed(1)+'</i>'};return {s:0,h:''}}catch(e){return {s:0,h:''}}};
  const WT={};WKS.forEach(k=>WT[k]=WTG(k));
  /* 主流列表／疊圖只放今天的主流；近期主流固定在下面，一個一行（名稱、漲跌、狀態），列表和疊圖模式都看得到，點了開族群視窗 */
