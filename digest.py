@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
 不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
-import json, os, re, statistics as st, datetime as dt
+import json, os, re, subprocess, statistics as st, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -160,6 +160,40 @@ def intraday_part(d):
             "dup": round(cl["up"] - ref["up"], 1), "tail": tail, "frames": I.get("n")}
 
 
+def jk_part(d):
+    """日韓對照：讀 scripts/jpkr.py 存的 data/jpkr.json，配上台股對照族群當天漲跌，算出落差。"""
+    J = json.load(open(f"{R}/data/jpkr.json", encoding="utf-8"))
+    if J.get("d") != d:
+        return None
+    SI = jsobj("sector-index.js")
+    gp = {}
+    if SI.get("dates") and SI["dates"][-1] == d:
+        for k, g in SI["g"].items():
+            x = g.get("x") or []
+            if len(x) >= 2 and x[-1] and x[-2]:
+                gp[k] = round((x[-1] / x[-2] - 1) * 100, 2)
+    st_ = [[n, sym, p, g, gp.get(g)] for n, sym, p, g in J.get("st", [])]
+    st_.sort(key=lambda r: -abs(r[2] - r[4]) if r[4] is not None else 0)
+    big = next(([n, p, g, q] for n, sym, p, g, q in st_ if q is not None and abs(p - q) >= 3), None)
+    out = {"idx": J.get("idx", []), "fx": J.get("fx", []), "off": J.get("off", []), "st": st_, "big": big}
+    for k in ("jp_top", "jp_hot", "kr_top", "kr_hot", "kr_th", "ai"):   # 日韓熱族群、成交值、Gemini 總結
+        if J.get(k):
+            out[k] = J[k]
+    if J.get("news"):
+        out["news"] = [{"t": x["t"], "u": x["u"], "ts": x["ts"]} for x in J["news"][:12]]
+    try:                                               # 日韓法人金流（scripts/jk_flow.py 產生）
+        FL = json.load(open(f"{R}/data/jk-flow.json", encoding="utf-8"))
+        if FL.get("d") == d:
+            fl = {k: v for k, v in FL.items() if k != "d" and v}
+            if fl:
+                out["flow"] = fl
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print("[提醒] 日韓金流讀取失敗：", e)
+    return out
+
+
 def main():
     out = {"d": None}
     try:
@@ -183,9 +217,20 @@ def main():
     except Exception as e:
         print("[提醒] 新主流浮現失敗：", e)
     try:
-        out["turn"] = turn_part()
+        jk = jk_part(out.get("d"))
+        if jk:
+            out["jk"] = jk
     except Exception as e:
-        print("[提醒] 轉折檢核失敗：", e)
+        print("[提醒] 日韓對照失敗：", e)
+    try:                                               # 戰情室收盤結果：先跑 war_digest.js（需要 node，GitHub 主機內建）；失敗就用已存的
+        subprocess.run(["node", f"{R}/scripts/war_digest.js"], timeout=420, check=False)
+    except Exception as e:
+        print("[提醒] 戰情室收盤結果沒有更新：", e)
+    try:
+        if out.get("d") and os.path.exists(f"{R}/data/intraday/war/{out['d']}.json"):
+            out["war"] = json.load(open(f"{R}/data/intraday/war/{out['d']}.json", encoding="utf-8"))
+    except Exception as e:
+        print("[提醒] 戰情室收盤結果失敗：", e)
     try:
         if out.get("d") and os.path.exists(f"{R}/data/intraday/{out['d']}.json"):
             out["pan"] = intraday_part(out["d"])
