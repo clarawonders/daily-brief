@@ -1,0 +1,357 @@
+<!doctype html><html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>族群指數（新版樣稿）｜觀訊閣</title>
+<meta name="description" content="族群輪動象限、強弱排行與相對加權走勢。">
+<link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<script>try{const m=localStorage.getItem('brief-theme-v2');if(m)document.documentElement.dataset.t=m;else if(matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.dataset.t='dark'}catch(e){}</script>
+<style>
+/* 族群指數新版：一頁只回答三個問題 → 今天結論、族群處在哪個狀態（象限）、細節驗證（排行＋走勢）。
+   配色沿用現有網站（藍色系、紅漲綠跌），之後要換晨報風格只改 :root 變數。 */
+:root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--ln2:#cfd6e6;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--up:#d92d45;--dn:#07875f;
+ --q1:#d92d45;--q2:#0e9fc4;--q3:#07875f;--q4:#e8730c;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07)}
+:root[data-t=dark]{--bg:#080c17;--pn:#111728;--alt:#161e33;--ln:#232d49;--ln2:#334066;--tx:#e8ecf8;--mu:#9aa4c2;--ac:#6d83ff;--up:#ff6678;--dn:#3ddc9f;
+ --q1:#ff6678;--q2:#35d0f0;--q3:#3ddc9f;--q4:#ffa24d;--sh:0 1px 2px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.35)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.65 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1120px;margin:0 auto;padding:14px max(16px,env(safe-area-inset-left)) 48px}
+a{color:var(--ac)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px}
+.top a{text-decoration:none}
+.top button{background:var(--pn);border:1px solid var(--ln);border-radius:999px;padding:3px 14px;font-size:13px}
+h1{font-size:26px;margin:10px 0 2px;letter-spacing:.02em}
+.lede{color:var(--mu);margin:0 0 14px;font-size:14px}
+.u{color:var(--up)}.d{color:var(--dn)}.z{color:var(--mu)}
+
+/* 固定在頂端的分類切換：整頁只有這一組 */
+.bar{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:8px 0;margin:0 0 6px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:none;border-radius:7px;padding:5px 14px;font-size:14px;color:var(--mu);font-weight:500}
+.seg button[aria-pressed=true]{background:var(--ac);color:#fff;font-weight:700}
+.bar .asof{font-size:12.5px;color:var(--mu);margin-left:auto}
+
+.card{background:var(--pn);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--sh);padding:18px 20px;margin:0 0 14px}
+.card>h2{font-size:17px;margin:0 0 2px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card>h2 small{font-size:12.5px;color:var(--mu);font-weight:400}
+.hint{font-size:12.5px;color:var(--mu);margin:2px 0 0}
+
+/* 1 今日結論 */
+.sum p{margin:6px 0 0;font-size:16.5px;line-height:1.8}
+.sum b{font-weight:700}
+
+/* 2 輪動象限 */
+.qwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start;margin-top:10px}
+.qsvg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}
+.qsvg .ax{stroke:var(--ln2);stroke-width:1}
+.qsvg .zero{stroke:var(--mu);stroke-width:1;stroke-dasharray:3 3}
+.qsvg .ql{font-size:13px;font-weight:700}
+.qsvg .tk{font-size:11px;fill:var(--mu)}
+.qsvg .pt{cursor:pointer}
+.qsvg .lb{font-size:11.5px;fill:var(--tx);paint-order:stroke;stroke:var(--pn);stroke-width:3px;stroke-linejoin:round;pointer-events:none}.qsvg .lb.dim{opacity:.45}.qsvg .lb.on{font-weight:700;font-size:12.5px}
+.qsvg .pt.dim{opacity:.35}
+.qlist{display:grid;gap:10px}
+.qg{border-left:3px solid var(--c);padding:4px 0 4px 12px}
+.qg h3{margin:0;font-size:14.5px;color:var(--c);display:flex;gap:8px;align-items:baseline}
+.qg h3 small{color:var(--mu);font-weight:400;font-size:12.5px}
+.qg .nm{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.qg .nm button{background:none;border:1px solid var(--ln);border-radius:999px;padding:1px 10px;font-size:13.5px}
+.qg .nm button[aria-pressed=true]{border-color:var(--tx);font-weight:700}
+.qg .nm .none{color:var(--mu);font-size:13px}
+
+/* 3 排行 */
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 8px}
+.chip{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:3px 12px;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--c,var(--mu))}
+.chip[aria-pressed=true]{border-color:var(--tx);font-weight:700}
+.tools .more{margin-left:auto;font-size:13px;background:none;border:0;color:var(--ac);padding:3px 0}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:12.5px;color:var(--mu);font-weight:500;text-align:right;padding:6px 8px;border-bottom:1px solid var(--ln2);white-space:nowrap}
+.tbl th:first-child{text-align:left}
+.tbl th button{background:none;border:0;padding:0;color:inherit;font:inherit}
+.tbl th[aria-sort] button{color:var(--tx);font-weight:700}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap;font-size:14.5px}
+.tbl td:first-child{text-align:left;white-space:normal}
+.tbl tr.r{cursor:pointer}
+.tbl tr.r:hover td{background:var(--alt)}
+.tbl tr.r.sel td:first-child{box-shadow:inset 3px 0 0 var(--sc,var(--ac))}
+.nmc{display:flex;align-items:baseline;gap:2px 8px;flex-wrap:wrap}.nmc .n{white-space:nowrap}
+.nmc b{font-weight:700}
+.nmc .n{font-size:12px;color:var(--mu)}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--c)}
+.st i{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.rb{display:inline-grid;grid-template-columns:64px 52px;align-items:center;gap:8px;justify-items:end}
+.rb s{display:block;width:64px;height:6px;background:var(--alt);border-radius:3px;position:relative;text-decoration:none}
+.rb s u{position:absolute;top:0;bottom:0;border-radius:3px;text-decoration:none}
+.x{display:none}.wide .x{display:table-cell}
+tr.dt td{background:var(--alt);padding:12px 14px 14px;text-align:left;white-space:normal}
+.dtg{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px 24px;font-size:14px}
+.dtg h4{margin:0 0 4px;font-size:13px;color:var(--mu);font-weight:500}
+.dtg ol{margin:0;padding-left:20px}
+.dtg li{padding:1px 0}
+.dtg .kv{display:grid;grid-template-columns:auto auto;justify-content:start;gap:2px 14px}
+.dtg .kv span{color:var(--mu)}
+.dta{margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px}
+
+/* 4 走勢 */
+.chart{width:100%;height:auto;display:block}
+.chart .g{stroke:var(--ln)}
+.chart .base{stroke:var(--mu);stroke-dasharray:4 4}
+.chart .ghost{stroke:var(--ln2);fill:none;stroke-width:1}
+.chart .ln{fill:none;stroke-width:2.2;stroke-linejoin:round}
+.chart text{font-size:11.5px;fill:var(--mu)}
+.chart .lab{font-size:12.5px;font-weight:700;paint-order:stroke;stroke:var(--pn);stroke-width:3px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13.5px;margin-top:6px}
+.lg span{display:inline-flex;gap:6px;align-items:center}
+.lg i{width:14px;height:3px;border-radius:2px;background:var(--c)}
+
+details.more-sec{margin-top:4px}
+details.more-sec>summary{cursor:pointer;font-weight:700;font-size:16px;list-style:none;display:flex;justify-content:space-between;align-items:baseline}
+details.more-sec>summary::-webkit-details-marker{display:none}
+details.more-sec>summary small{color:var(--ac);font-weight:500;font-size:13px}
+.rd{display:grid;gap:10px;margin-top:12px}
+.rd>div{border-top:1px solid var(--ln);padding-top:10px;font-size:14px}
+.rd b{font-weight:700}
+.gl dt{font-weight:700;margin-top:10px}.gl dd{margin:2px 0 0;color:var(--mu);font-size:14px}
+footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
+
+@media(max-width:760px){
+ h1{font-size:23px}
+ .card{padding:16px 14px;border-radius:14px}
+ .qwrap{grid-template-columns:1fr;gap:14px}
+ .bar .asof{width:100%;margin:0}
+ .seg button{padding:5px 12px}
+ /* 手機：表格改成一行一個族群的清單 */
+ .tbl thead{display:none}
+ .tbl,.tbl tbody{display:block}
+ .tbl tr.r{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;row-gap:3px;padding:10px 2px;border-bottom:1px solid var(--ln)}
+ .tbl tr.r td{border:0;padding:0;display:none;font-size:14px}
+ .tbl tr.r td.c-nm{display:block;grid-column:1}
+ .tbl tr.r td.c-e20{display:block;grid-column:2;grid-row:1 / span 2;align-self:center}
+ .tbl tr.r td.c-st{display:block;grid-column:1;text-align:left}
+ .tbl tr.r td.c-st .m1{color:var(--mu);font-size:12.5px;margin-left:8px}
+ .tbl tr.r.sel{box-shadow:inset 3px 0 0 var(--sc,var(--ac));padding-left:10px}
+ .tbl tr.r.sel td:first-child{box-shadow:none}
+ .tbl tr.dt{display:block}.tbl tr.dt td{display:block}
+ .rb{grid-template-columns:56px 50px}.rb s{width:56px}
+ .tools .more{display:none}
+}
+@media(min-width:761px){.c-st .m1{display:none}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head><body><main>
+<div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
+<h1>族群指數</h1>
+<p class="lede">每個族群的成分股做成等權重指數，跟加權指數比強弱。新版樣稿，完整功能仍在<a href="sector.html">舊版頁面</a>。</p>
+
+<div class="bar" role="toolbar" aria-label="族群分類">
+ <div class="seg" id="typ"><button type="button" data-t="大類" aria-pressed="true">類股</button><button type="button" data-t="產業" aria-pressed="false">細產業</button><button type="button" data-t="主題" aria-pressed="false">概念股</button></div>
+ <span class="asof" id="asof"></span>
+</div>
+
+<section class="card sum" aria-labelledby="h-sum"><h2 id="h-sum">今天的結論</h2><p id="sum">載入中…</p></section>
+
+<section class="card" aria-labelledby="h-q">
+ <h2 id="h-q">族群輪動 <small>橫軸：近 20 日比加權強多少　縱軸：近 5 日比加權強多少</small></h2>
+ <div class="qwrap"><div><svg class="qsvg" id="q" viewBox="0 0 520 440" role="img" aria-label="族群輪動象限圖"></svg><p class="hint">點一下族群，下方排行與走勢會一起標出來。線尾＝過去 5 個交易日的移動軌跡。</p></div>
+ <div class="qlist" id="ql"></div></div>
+</section>
+
+<section class="card" aria-labelledby="h-t">
+ <h2 id="h-t">強弱排行 <small>點欄位名稱排序，點一列看成分股</small></h2>
+ <div class="tools" id="flt"></div>
+ <table class="tbl" id="tb"></table>
+</section>
+
+<section class="card" aria-labelledby="h-c">
+ <h2 id="h-c">相對加權走勢 <small>起點＝100，線往上＝跑贏加權</small></h2>
+ <div class="tools"><div class="seg" id="rng"><button type="button" data-n="21" aria-pressed="false">1 個月</button><button type="button" data-n="63" aria-pressed="true">3 個月</button><button type="button" data-n="126" aria-pressed="false">半年</button><button type="button" data-n="249" aria-pressed="false">1 年</button></div></div>
+ <svg class="chart" id="ch" viewBox="0 0 900 340" role="img" aria-label="族群相對加權走勢"></svg>
+ <div class="lg" id="lg"></div>
+ <p class="hint" id="chn"></p>
+</section>
+
+<section class="card"><details class="more-sec" id="rdr"><summary>新主流觀察 <small>展開</small></summary><div class="rd" id="rdl"></div></details></section>
+
+<section class="card"><details class="more-sec"><summary>指標說明 <small>展開</small></summary>
+<dl class="gl">
+<dt>族群指數</dt><dd>成分股每日漲跌幅的平均（等權重，單檔限 ±11%），起點為 100。</dd>
+<dt>相對加權</dt><dd>族群報酬減加權指數同期報酬，單位是百分點。正數＝跑贏大盤。</dd>
+<dt>四個象限</dt><dd>領先＝中期強、最近還在跑贏；轉弱＝中期強、但最近 5 日落後大盤；轉強＝中期弱、但最近 5 日跑贏大盤；落後＝中期弱、最近也弱。族群通常依「轉強 → 領先 → 轉弱 → 落後」順時針輪動。</dd>
+<dt>廣度</dt><dd>成分股裡近 20 日跑贏加權的比例。低於 40% 代表漲勢可能只靠少數股票。</dd>
+<dt>量能</dt><dd>今日成交值 ÷ 近 20 日平均成交值，大於 1.5 代表資金明顯湧入。</dd>
+<dt>一年新高</dt><dd>今天收盤價創過去 250 個交易日新高的成分股家數。</dd>
+</dl><p class="hint">資料來自本站每日收盤整理，僅供觀察，不構成投資建議。</p></details></section>
+
+<footer>觀訊閣</footer>
+</main>
+<script src="sector-index.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),R=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* 深淺色（與全站共用設定） */
+const th=$('th'),lab=()=>th.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
+th.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab();drawAll()};
+if(!window.SI){$('sum').textContent='族群資料載入失敗，請重新整理。';return}
+
+const SI=window.SI,G=SI.g,TW=SI.tw,N=SI.dates.length,LBL={'大類':'類股','產業':'細產業','主題':'概念股'};
+const retAt=(a,n,o=0)=>{const e=a.length-1-o;return e-n<0?null:(a[e]/a[e-n]-1)*100};
+const fmt=(v,d=1)=>v==null||isNaN(v)?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(d);
+const cls=v=>v>0?'u':v<0?'d':'z';
+const Q={lead:['領先','var(--q1)','中期強，最近還在跑贏'],weak:['轉弱','var(--q2)','中期強，最近開始落後'],turn:['轉強','var(--q4)','中期弱，最近開始跑贏'],lag:['落後','var(--q3)','中期弱，最近也弱']};
+const quad=(x,y)=>x>=0?(y>=0?'lead':'weak'):(y>=0?'turn':'lag');
+const tw20=retAt(TW,20);
+
+/* 每個族群的指標 */
+const M={};
+for(const k in G){const g=G[k];if(!g.x||g.x.length<61)continue;const x=g.x;
+ const o={k,t:g.t,n:g.n,p:g.p||null,r1:retAt(x,1),r5:retAt(x,5),r20:retAt(x,20),r60:retAt(x,60)};
+ o.e1=o.r1-retAt(TW,1);o.e5=o.r5-retAt(TW,5);o.e20=o.r20-tw20;o.e60=o.r60-retAt(TW,60);
+ o.tail=[];for(let i=5;i>=0;i--){const a=retAt(x,20,i),b=retAt(TW,20,i),c=retAt(x,5,i),d=retAt(TW,5,i);if(a!=null&&c!=null)o.tail.push([a-b,c-d])}
+ const m=(g.m||[]).filter(z=>z[2]!=null);o.br=m.length?Math.round(m.filter(z=>z[2]>tw20).length/m.length*100):null;o.mem=g.m||[];
+ o.tv=g.tv==null?null:g.tv;const hv=SI.tvh&&SI.tvh.g&&SI.tvh.g[k];o.tvx=null;
+ if(hv&&g.tv){const pr=hv.slice(0,-1).filter(v=>v!=null&&v>0).slice(-20);if(pr.length>=5)o.tvx=g.tv/(pr.reduce((a,b)=>a+b,0)/pr.length)}
+ o.nh=g.nh&&g.nh.y?g.nh.y[g.nh.y.length-1]:null;
+ o.q=quad(o.e20,o.e5);M[k]=o}
+
+/* 狀態 */
+let typ='大類',filt='',sortK='e20',sortD=-1,wide=false,rng=63,open=null;
+try{const s=JSON.parse(localStorage.getItem('sector-new')||'{}');if(LBL[s.typ])typ=s.typ;if(s.rng)rng=s.rng}catch(e){}
+let sel=[];
+const PAL=['#3b5bfd','#8b5cf6','#b45309','#c026d3','#64748b'];
+const list=()=>Object.values(M).filter(o=>o.t===typ);
+const colorOf=k=>{const i=sel.indexOf(k);return i<0?null:PAL[i%PAL.length]};
+function defaultSel(){const L=list().slice().sort((a,b)=>b.e20-a.e20);const s=L.slice(0,3).map(o=>o.k);const w=L[L.length-1];if(w&&!s.includes(w.k))s.push(w.k);
+ const tu=L.filter(o=>o.q==='turn').sort((a,b)=>b.e5-a.e5)[0];if(tu&&!s.includes(tu.k))s.push(tu.k);return s.slice(0,5)}
+function toggle(k){const i=sel.indexOf(k);if(i>=0)sel.splice(i,1);else{if(sel.length>=5)sel.shift();sel.push(k)}drawAll()}
+function save(){try{localStorage.setItem('sector-new',JSON.stringify({typ,rng}))}catch(e){}}
+
+/* 1 今日結論：從象限與排行自動組句 */
+function drawSum(){const L=list();if(!L.length){$('sum').textContent='這個分類目前沒有資料。';return}
+ const by=q=>L.filter(o=>o.q===q),top=(a,f,n)=>a.slice().sort(f).slice(0,n).map(o=>'<b>'+esc(o.k)+'</b>');
+ const lead=by('lead').sort((a,b)=>b.e20-a.e20),turn=by('turn').sort((a,b)=>b.e5-a.e5),weak=by('weak').sort((a,b)=>a.e5-b.e5);
+ const d1=L.slice().sort((a,b)=>b.r1-a.r1),tr=retAt(TW,1);
+ let s='加權今日 <span class="'+cls(tr)+'">'+fmt(tr,2)+'%</span>，近 20 日 <span class="'+cls(tw20)+'">'+fmt(tw20)+'%</span>。';
+ s+=lead.length?LBL[typ]+'中 '+lead.slice(0,3).map(o=>'<b>'+esc(o.k)+'</b>').join('、')+' 處於領先，中期強勢還在延續':LBL[typ]+'中沒有同時中期與短期都跑贏大盤的族群';
+ s+=turn.length?'；'+turn.slice(0,3).map(o=>'<b>'+esc(o.k)+'</b>').join('、')+' 從落後轉強，值得留意':'';
+ s+=weak.length?'；'+weak.slice(0,2).map(o=>'<b>'+esc(o.k)+'</b>').join('、')+' 雖然中期仍強，但最近開始落後':'';
+ s+='。今日漲最多的是 <b>'+esc(d1[0].k)+'</b>（<span class="'+cls(d1[0].r1)+'">'+fmt(d1[0].r1)+'%</span>），跌最多的是 <b>'+esc(d1[d1.length-1].k)+'</b>（<span class="'+cls(d1[d1.length-1].r1)+'">'+fmt(d1[d1.length-1].r1)+'%</span>）。';
+ $('sum').innerHTML=s}
+
+/* 2 輪動象限圖 */
+function drawQ(){const L=list(),svg=$('q'),W=Math.round(Math.min(520,Math.max(300,svg.parentNode.clientWidth||520))),H=Math.round(W*(W<420?.95:.85)),P={l:W<420?32:40,r:10,t:18,b:34};svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const xs=L.flatMap(o=>[o.e20,...(sel.includes(o.k)?o.tail.map(t=>t[0]):[])]),ys=L.flatMap(o=>[o.e5,...(sel.includes(o.k)?o.tail.map(t=>t[1]):[])]);
+ const mx=Math.max(4,...xs.map(Math.abs))*1.12,my=Math.max(2,...ys.map(Math.abs))*1.15;
+ const X=v=>P.l+(v+mx)/(2*mx)*(W-P.l-P.r),Y=v=>P.t+(my-v)/(2*my)*(H-P.t-P.b);
+ const cs=getComputedStyle(R),cv=n=>cs.getPropertyValue(n).trim();
+ let h='';
+ /* 象限底色與名稱 */
+ [['turn',P.l,P.t,'start'],['lead',W-P.r,P.t,'end'],['lag',P.l,H-P.b,'start'],['weak',W-P.r,H-P.b,'end']].forEach(([q,x,y,a])=>{
+  const c=cv('--'+{lead:'q1',weak:'q2',turn:'q4',lag:'q3'}[q]);
+  const x0=q==='turn'||q==='lag'?P.l:X(0),y0=q==='turn'||q==='lead'?P.t:Y(0),w=q==='turn'||q==='lag'?X(0)-P.l:W-P.r-X(0),hh=q==='turn'||q==='lead'?Y(0)-P.t:H-P.b-Y(0);
+  h+='<rect x="'+x0+'" y="'+y0+'" width="'+w+'" height="'+hh+'" fill="'+c+'" opacity=".06"/>';
+  h+='<text class="ql" x="'+(a==='start'?x+8:x-8)+'" y="'+(y===P.t?y+18:y-8)+'" text-anchor="'+a+'" fill="'+c+'">'+Q[q][0]+'</text>'});
+ h+='<line class="zero" x1="'+X(0)+'" x2="'+X(0)+'" y1="'+P.t+'" y2="'+(H-P.b)+'"/><line class="zero" x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(0)+'" y2="'+Y(0)+'"/>';
+ const tk=(m)=>{const s=m>20?10:m>8?5:m>4?2:1,a=[];for(let v=-Math.floor(m/s)*s;v<=m;v+=s)a.push(v);return a};
+ tk(mx).forEach(v=>{if(v)h+='<text class="tk" x="'+X(v)+'" y="'+(H-P.b+16)+'" text-anchor="middle">'+(v>0?'+':'')+v+'</text>'});
+ tk(my).forEach(v=>{if(v)h+='<text class="tk" x="'+(P.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v+'</text>'});
+ h+='<text class="tk" x="'+(W-P.r)+'" y="'+(H-4)+'" text-anchor="end">近 20 日相對加權 →</text>';
+ h+='<text class="tk" x="'+(P.l-30)+'" y="'+(P.t-4)+'">↑ 近 5 日</text>';
+ /* 點：未選的先畫，選中的最後畫在上層 */
+ const many=L.length>24,lbl=new Set(sel);
+ if(many){[...L].sort((a,b)=>b.e20-a.e20).slice(0,3).forEach(o=>lbl.add(o.k));[...L].sort((a,b)=>b.e5-a.e5).slice(0,2).forEach(o=>lbl.add(o.k))}
+ const ord=[...L].sort((a,b)=>sel.includes(a.k)-sel.includes(b.k)),LB=[];
+ ord.forEach(o=>{const c=colorOf(o.k),on=!!c,qc=cv('--'+{lead:'q1',weak:'q2',turn:'q4',lag:'q3'}[o.q]),fill=c||qc;
+  let g='<g class="pt'+(on?' on':sel.length?' dim':'')+'" data-k="'+esc(o.k)+'" tabindex="0" role="button" aria-label="'+esc(o.k)+'，'+Q[o.q][0]+'，20 日相對 '+fmt(o.e20)+'，5 日相對 '+fmt(o.e5)+'">';
+  if(on&&o.tail.length>1){g+='<polyline fill="none" stroke="'+c+'" stroke-width="1.6" stroke-opacity=".7" points="'+o.tail.map(t=>X(t[0]).toFixed(1)+','+Y(t[1]).toFixed(1)).join(' ')+'"/>';
+   o.tail.slice(0,-1).forEach(t=>g+='<circle cx="'+X(t[0]).toFixed(1)+'" cy="'+Y(t[1]).toFixed(1)+'" r="2" fill="'+c+'" opacity=".6"/>')}
+  const r=many?4:5.5;g+='<circle cx="'+X(o.e20).toFixed(1)+'" cy="'+Y(o.e5).toFixed(1)+'" r="'+(on?7:r)+'" fill="'+fill+'" stroke="var(--pn)" stroke-width="1.5"/>';
+  g+='<circle cx="'+X(o.e20).toFixed(1)+'" cy="'+Y(o.e5).toFixed(1)+'" r="14" fill="transparent"/>';
+  LB.push({o,on,x:X(o.e20),y:Y(o.e5)});
+  h+=g+'<title>'+esc(o.k)+'：20 日相對 '+fmt(o.e20)+'、5 日相對 '+fmt(o.e5)+'</title></g>'});
+ /* 標籤：選中的優先，其次離中心越遠越優先；會重疊的就不標（滑過或點選才看得到） */
+ const boxes=LB.map(b=>({cx:b.x,cy:b.y,r:7}));const placed=[];const hit=(a)=>placed.some(p=>a.x1<p.x2&&a.x2>p.x1&&a.y1<p.y2&&a.y2>p.y1)||boxes.some(c=>c.cx>a.x1-2&&c.cx<a.x2+2&&c.cy>a.y1-2&&c.cy<a.y2+2&&!(Math.abs(c.cx-a.px)<1&&Math.abs(c.cy-a.py)<1));
+ LB.sort((a,b)=>(b.on-a.on)||((Math.abs(b.o.e20)/mx+Math.abs(b.o.e5)/my)-(Math.abs(a.o.e20)/mx+Math.abs(a.o.e5)/my)));
+ let tx='';LB.forEach(b=>{if(!b.on&&sel.length&&many)return;const nm=b.o.k.replace(/（.*?）/g,''),w=nm.length*12+4;
+  const cand=[[10,4,'start'],[-10,4,'end'],[0,-12,'middle'],[0,18,'middle']];
+  for(const [dx,dy,an] of cand){const x1=an==='start'?b.x+dx:an==='end'?b.x+dx-w:b.x-w/2,y1=b.y+dy-11,bx={x1,x2:x1+w,y1,y2:y1+14,px:b.x,py:b.y};
+   if(x1<P.l||x1+w>W-2||y1<P.t)continue;if(!hit(bx)||b.on){placed.push(bx);tx+='<text class="'+(b.on?'lb on':'lb'+(sel.length?' dim':''))+'" x="'+(b.x+dx).toFixed(1)+'" y="'+(b.y+dy).toFixed(1)+'" text-anchor="'+an+'">'+esc(nm)+'</text>';break}}});
+ h+='<g class="lbs">'+tx+'</g>';
+ svg.innerHTML=h;
+ svg.querySelectorAll('.pt').forEach(p=>{p.onclick=()=>toggle(p.dataset.k);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle(p.dataset.k)}}});
+ /* 右側四象限清單（也是圖的文字版） */
+ $('ql').innerHTML=['lead','turn','weak','lag'].map(q=>{const a=L.filter(o=>o.q===q).sort((x,y)=>q==='turn'||q==='weak'?Math.abs(y.e5)-Math.abs(x.e5):y.e20-x.e20);
+  return '<div class="qg" style="--c:'+Q[q][1]+'"><h3>'+Q[q][0]+' <small>'+Q[q][2]+'・'+a.length+' 個</small></h3><div class="nm">'+(a.length?a.slice(0,many?8:12).map(o=>'<button type="button" data-k="'+esc(o.k)+'" aria-pressed="'+sel.includes(o.k)+'">'+esc(o.k.replace(/（.*?）/g,''))+'</button>').join('')+(a.length>(many?8:12)?'<span class="none">等 '+a.length+' 個</span>':''):'<span class="none">目前沒有</span>')+'</div></div>'}).join('');
+ $('ql').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>toggle(b.dataset.k))}
+
+/* 3 排行 */
+const COLS=[['k','族群',0],['st','狀態',0],['r1','今日',0],['e20','20 日相對',0],['br','廣度',0],['tvx','量能',0],['r5','5 日',1],['r20','20 日',1],['r60','60 日',1],['e60','60 日相對',1],['tv','成交值（億）',1],['nh','一年新高',1]];
+function drawT(){const L=list().filter(o=>!filt||o.q===filt);
+ $('flt').innerHTML='<button type="button" class="chip" data-f="" aria-pressed="'+(!filt)+'">全部 '+list().length+'</button>'+['lead','turn','weak','lag'].map(q=>'<button type="button" class="chip" style="--c:'+Q[q][1]+'" data-f="'+q+'" aria-pressed="'+(filt===q)+'"><i></i>'+Q[q][0]+' '+list().filter(o=>o.q===q).length+'</button>').join('')+'<button type="button" class="more" id="wd">'+(wide?'收起欄位':'更多欄位')+'</button>';
+ $('flt').querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;drawT()});$('wd').onclick=()=>{wide=!wide;drawT()};
+ const sv=(o,k)=>k==='k'?o.k:k==='st'?['lead','turn','weak','lag'].indexOf(o.q):o[k]==null?-1e9:o[k];
+ L.sort((a,b)=>{const x=sv(a,sortK),y=sv(b,sortK);return typeof x==='string'?sortD*x.localeCompare(y,'zh-Hant'):sortD*(x-y)});
+ const E=Math.max(5,...list().map(o=>Math.abs(o.e20)));
+ let h='<thead><tr>'+COLS.map(([k,t,x])=>'<th class="'+(x?'x':'')+'"'+(sortK===k?' aria-sort="'+(sortD<0?'descending':'ascending')+'"':'')+'><button type="button" data-s="'+k+'">'+t+(sortK===k?(sortD<0?' ▼':' ▲'):'')+'</button></th>').join('')+'</tr></thead><tbody>';
+ L.forEach(o=>{const c=colorOf(o.k),w=Math.min(50,Math.abs(o.e20)/E*50);
+  h+='<tr class="r'+(c?' sel':'')+'" data-k="'+esc(o.k)+'" tabindex="0" aria-expanded="'+(open===o.k)+'"'+(c?' style="--sc:'+c+'"':'')+'>'+
+  '<td class="c-nm"><div class="nmc"><b>'+esc(o.k)+'</b><span class="n">'+o.n+' 檔</span></div></td>'+
+  '<td class="c-st"><span class="st" style="--c:'+Q[o.q][1]+'"><i></i>'+Q[o.q][0]+'</span><span class="m1">今日 <span class="'+cls(o.r1)+'">'+fmt(o.r1)+'%</span>'+(o.br!=null?'・廣度 '+o.br+'%':'')+(o.tvx!=null&&o.tvx>=1.5?'・量增 ×'+o.tvx.toFixed(1):'')+'</span></td>'+
+  '<td class="'+cls(o.r1)+'">'+fmt(o.r1)+'</td>'+
+  '<td class="c-e20"><span class="rb"><s><u style="'+(o.e20>=0?'left:50%':'right:50%')+';width:'+w.toFixed(1)+'%;background:var(--'+(o.e20>=0?'up':'dn')+')"></u></s><span class="'+cls(o.e20)+'">'+fmt(o.e20)+'</span></span></td>'+
+  '<td>'+(o.br==null?'—':o.br+'%')+'</td>'+
+  '<td'+(o.tvx!=null&&o.tvx>=1.5?' style="color:var(--up);font-weight:700"':'')+'>'+(o.tvx==null?'—':'×'+o.tvx.toFixed(2))+'</td>'+
+  '<td class="x '+cls(o.r5)+'">'+fmt(o.r5)+'</td><td class="x '+cls(o.r20)+'">'+fmt(o.r20)+'</td><td class="x '+cls(o.r60)+'">'+fmt(o.r60)+'</td><td class="x '+cls(o.e60)+'">'+fmt(o.e60)+'</td>'+
+  '<td class="x">'+(o.tv==null?'—':o.tv.toLocaleString(undefined,{maximumFractionDigits:0}))+'</td><td class="x">'+(o.nh==null?'—':o.nh)+'</td></tr>';
+  if(open===o.k)h+='<tr class="dt"><td colspan="12">'+detail(o)+'</td></tr>'});
+ $('tb').className='tbl'+(wide?' wide':'');$('tb').innerHTML=h+'</tbody>';
+ $('tb').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.s;if(sortK===k)sortD=-sortD;else{sortK=k;sortD=k==='k'||k==='st'?1:-1}drawT()});
+ $('tb').querySelectorAll('tr.r').forEach(r=>{const go=()=>{open=open===r.dataset.k?null:r.dataset.k;drawT()};r.onclick=e=>{if(e.target.closest('a,button'))return;go()};r.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}}});
+ $('tb').querySelectorAll('[data-add]').forEach(b=>b.onclick=e=>{e.stopPropagation();toggle(b.dataset.add)})}
+function detail(o){const m=o.mem.filter(z=>z[2]!=null).slice().sort((a,b)=>b[2]-a[2]),top=m.slice(0,5),bot=m.slice(-3).reverse();
+ const kids=Object.values(M).filter(x=>x.p===o.k).sort((a,b)=>b.e20-a.e20);
+ const li=z=>'<li><a href="chips.html#'+esc(z[0])+'">'+esc(z[1])+'</a> '+esc(z[0])+'　<span class="'+cls(z[2])+'">'+fmt(z[2])+'%</span></li>';
+ return '<div class="dtg"><div><h4>近 20 日最強成分股</h4><ol>'+top.map(li).join('')+'</ol></div>'+
+  (m.length>5?'<div><h4>近 20 日最弱成分股</h4><ol>'+bot.map(li).join('')+'</ol></div>':'')+
+  (kids.length?'<div><h4>底下的細產業／概念股（20 日相對）</h4><ol>'+kids.slice(0,6).map(x=>'<li>'+esc(x.k)+'　<span class="'+cls(x.e20)+'">'+fmt(x.e20)+'</span></li>').join('')+'</ol></div>':'')+
+  '<div><h4>數字</h4><div class="kv"><span>5 日</span><b class="'+cls(o.r5)+'">'+fmt(o.r5)+'%</b><span>20 日</span><b class="'+cls(o.r20)+'">'+fmt(o.r20)+'%</b><span>60 日相對</span><b class="'+cls(o.e60)+'">'+fmt(o.e60)+'</b><span>成交值</span><b>'+(o.tv==null?'—':o.tv.toFixed(0)+' 億')+'</b><span>一年新高</span><b>'+(o.nh==null?'—':o.nh+' 家')+'</b></div></div></div>'+
+  '<div class="dta"><button type="button" class="chip" data-add="'+esc(o.k)+'">'+(sel.includes(o.k)?'從走勢圖移除':'加入走勢圖比較')+'</button><a href="sector.html">在舊版看成分股走勢</a></div>'}
+
+/* 4 走勢：只畫選中的族群，其他當淡灰背景 */
+function drawC(){const svg=$('ch'),W=Math.round(Math.min(900,Math.max(300,svg.parentNode.clientWidth||900))),sm=W<600,H=sm?270:340,P={l:sm?34:44,r:sm?96:150,t:14,b:28},n=Math.min(rng,N-1),s0=N-1-n;
+ const rs=k=>{const x=G[k].x;return x.slice(s0).map((v,i)=>v/x[s0]/(TW[s0+i]/TW[s0])*100)};
+ const L=list(),ghost=L.map(o=>rs(o.k)),lines=sel.filter(k=>M[k]).map(k=>({k,c:colorOf(k),v:rs(k)}));
+ const all=lines.flatMap(l=>l.v).concat(ghost.flat());let lo=Math.min(...all,100),hi=Math.max(...all,100);const pad=(hi-lo)*.06;lo-=pad;hi+=pad;
+ const X=i=>P.l+i/n*(W-P.l-P.r),Y=v=>P.t+(hi-v)/(hi-lo)*(H-P.t-P.b);
+ let h='';const st=(hi-lo)>40?10:(hi-lo)>16?5:2;for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st)h+='<line class="g" x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(P.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';
+ h+='<line class="base" x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(100)+'" y2="'+Y(100)+'"/>';
+ const D=SI.dates;[0,Math.round(n/2),n].forEach(i=>h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(i?i===n?'end':'middle':'start')+'">'+D[s0+i].slice(5)+'</text>');
+ const pth=v=>'M'+v.map((y,i)=>X(i).toFixed(1)+','+Y(y).toFixed(1)).join('L');
+ ghost.forEach(v=>h+='<path class="ghost" d="'+pth(v)+'"/>');
+ /* 右側標籤避免重疊 */
+ const ends=lines.map(l=>({l,y:Y(l.v[l.v.length-1])})).sort((a,b)=>a.y-b.y);for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<15)ends[i].y=ends[i-1].y+15;
+ lines.forEach(l=>h+='<path class="ln" stroke="'+l.c+'" d="'+pth(l.v)+'"/><circle cx="'+X(n)+'" cy="'+Y(l.v[n])+'" r="3.5" fill="'+l.c+'"/>');
+ ends.forEach(({l,y})=>h+='<text class="lab" x="'+(X(n)+8)+'" y="'+(y+4)+'" fill="'+l.c+'">'+esc(l.k.replace(/（.*?）/g,'').split('／')[0].slice(0,sm?4:9))+' '+(l.v[n]-100>=0?'+':'')+(l.v[n]-100).toFixed(1)+'</text>');
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=h;
+ $('lg').innerHTML=lines.map(l=>'<span style="--c:'+l.c+'"><i></i>'+esc(l.k)+'</span>').join('')||'<span>在象限圖或排行點選族群，就會畫在這裡</span>';
+ $('chn').textContent='彩色線＝你選的族群（最多 5 個，預設為 20 日最強 3 個、最弱 1 個與轉強最明顯的 1 個）；淡灰線＝同分類的其他族群；虛線＝與加權持平。'}
+
+function drawAll(){drawSum();drawQ();drawT();drawC()}
+$('typ').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.t===typ);b.onclick=()=>{typ=b.dataset.t;filt='';open=null;sel=defaultSel();
+ $('typ').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawAll()}});
+$('rng').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.n===rng);b.onclick=()=>{rng=+b.dataset.n;$('rng').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));save();drawC()}});
+$('asof').textContent='資料日 '+SI.dates[N-1].replace(/-/g,'/')+'（收盤）';
+
+/* 5 新主流觀察：沿用雷達候選 */
+const RD=SI.radar;
+if(RD&&RD.g&&RD.g.length){$('rdl').innerHTML=RD.g.slice(0,8).map(r=>'<div><b>'+esc((r.ind||[]).join('、')||'跨產業')+'</b>　'+r.n+' 檔同步走強（5 日 <span class="u">'+fmt(r.r5)+'%</span>、20 日 <span class="u">'+fmt(r.r20)+'%</span>）'+(r.days?'，已持續 '+r.days+' 天':'')+'<br>'+(r.m||[]).slice(0,5).map(z=>'<a href="chips.html#'+esc(z[0])+'">'+esc(z[1])+'</a>').join('、')+'</div>').join('')+'<p class="hint">還沒有對應概念股的一群股票同步走強，可能是新題材的雛形。</p>'}
+else $('rdl').innerHTML='<p class="hint">目前沒有新題材候選。</p>';
+
+sel=defaultSel();drawAll();
+let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lw)>20){lw=innerWidth;drawQ();drawC()}},150)});
+})();
+</script>
+<script src="site-footer.js" defer></script>
+</body></html>
