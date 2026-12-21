@@ -361,7 +361,7 @@ a.hxv:hover{border-color:var(--ac)}
 </style></head><body><div class="w">
 <div class="ab"><a class="bk" href="index.html">← 觀訊閣首頁</a><h1>亞股盤後</h1><select id="ds" aria-label="選擇日期"></select><button id="th" type="button">深色</button></div>
 <div id="jkc"><p class="sub">載入中…</p></div>
-<footer>日本、韓國、中國指數與指標股為收盤漲跌；台股欄為對應族群當日漲跌。紅漲綠跌。</footer></div>
+<footer>保留最近 7 個交易日。日本、韓國、中國指數與指標股為收盤漲跌；台股欄為對應族群當日漲跌。紅漲綠跌。</footer></div>
 <script>
 function renderJK(H,full){const el=document.getElementById('jkc');const jk=H&&H.jk;if(!jk||(!(jk.idx||[]).length&&!(jk.st||[]).length)){el.hidden=true;el.innerHTML='';return}
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
@@ -437,6 +437,6 @@ function lab(){btn.textContent=dark()?'淺色':'深色'}try{const m=localStorage
 btn.onclick=()=>{R.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()};
 const box=document.getElementById('jkc'),msg=t=>{box.hidden=false;box.innerHTML='<p class="sub">'+t+'</p>'};
 async function load(d){try{const H=await (await fetch('digest/'+d+'.json',{cache:'no-store'})).json();if(!H||!H.jk){msg(d.slice(5).replace('-','/')+' 沒有亞股資料（可能休市或當天還沒產生）。');return}renderJK(H,true);history.replaceState(null,'','?d='+d)}catch(e){msg('讀取失敗，請稍後再試。')}}
-fetch('digest/index.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{const q=new URLSearchParams(location.search).get('d'),cur=q&&L.includes(q)?q:L[0];
+fetch('digest/asia-index.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>fetch('digest/index.json',{cache:'no-store'}).then(r=>r.json())).then(L=>{const q=new URLSearchParams(location.search).get('d'),cur=q&&L.includes(q)?q:L[0];
  ds.innerHTML=L.map(d=>'<option value="'+d+'"'+(d===cur?' selected':'')+'>'+d.slice(5).replace('-','/')+(d===L[0]?'（最新）':'')+'</option>').join('');ds.onchange=()=>load(ds.value);if(cur)load(cur);else msg('目前沒有資料。')}).catch(()=>msg('讀取失敗，請稍後再試。'));
 </script></body></html>

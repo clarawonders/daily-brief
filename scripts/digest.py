@@ -259,6 +259,21 @@ def main():
         json.dump(out, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         ds = sorted((f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f)), reverse=True)
         json.dump(ds, open(f"{R}/digest/index.json", "w", encoding="utf-8"))
+        try:                                           # 亞股（jk）只保留最近 7 份，更早的拿掉 jk、台股部分不動
+            keep = []
+            for d in ds:
+                fp = f"{R}/digest/{d}.json"
+                o = json.load(open(fp, encoding="utf-8"))
+                if "jk" not in o:
+                    continue
+                if len(keep) < 7:
+                    keep.append(d)
+                else:
+                    o.pop("jk")
+                    json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            json.dump(keep, open(f"{R}/digest/asia-index.json", "w", encoding="utf-8"))
+        except Exception as e:
+            print("[提醒] 亞股舊資料清理失敗：", e)
     print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
 
 
