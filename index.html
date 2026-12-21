@@ -40,7 +40,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kpi{background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:11px 14px 10px;box-shadow:var(--sh);display:grid;gap:1px;min-width:0;position:relative}
 a.kpi:hover{border-color:var(--ac)}
 .kpi small{font-size:12.5px;color:var(--mu)}
-.kpi b{font-size:22px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi b{font-size:clamp(17px,1.85vw,22px);font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi>span{font-size:12.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi.al{border-color:var(--wn);box-shadow:inset 0 0 0 1px var(--wn)}
 .asof{font-size:12px;color:var(--mu);margin:-6px 0 14px}
@@ -167,7 +167,7 @@ footer{margin-top:20px;font-size:12.5px;color:var(--mu);text-align:center}
 <p class="sec-t">工具</p>
 <nav class="tools" id="tools" aria-label="功能頁"></nav>
 
-<section class="card" aria-labelledby="h-hist"><div class="ch"><h2 id="h-hist">歷史速覽</h2><a href="index.html#t3">全部</a></div><ul class="rk hist" id="hist"></ul></section>
+<section class="card" aria-labelledby="h-hist"><div class="ch"><h2 id="h-hist">歷史速覽</h2><a href="history.html">全部與搜尋</a></div><ul class="rk hist" id="hist"></ul></section>
 
 <footer>觀訊閣｜公開資訊整理，非投資建議</footer>
 </div>
@@ -205,7 +205,7 @@ tick();setInterval(tick,30000);
  K.push(['加權',W.tw!=null?'<span class="'+cls(W.tw)+'">'+fmt(W.tw,2)+'%</span>':'—','櫃買 <span class="'+cls(W.ot)+'">'+fmt(W.ot,2)+'%</span>','live.html']);
  K.push(['漲／跌家數',W.up!=null?'<span class="u">'+W.up+'</span><span class="mu"> / </span><span class="d">'+W.dn+'</span>':'—',W.pt&&W.pt.nm?'走勢：'+esc(W.pt.nm):'','live.html']);
  K.push(['外資現貨',sp?'<span class="'+cls(sp.f)+'">'+fmt(sp.f,0)+' 億</span>':'—',sp?'投信 '+fmt(sp.t,0)+'・自營 '+fmt(sp.dl,0):'','market.html']);
- K.push(['外資台指期',fu?'淨'+(fu.n<0?'空':'多')+' '+(Math.abs(fu.n)/1e4).toFixed(1)+' 萬口':'—',fu&&fu.chg?(fu.n<0?(fu.chg<0?'空單增 ':'空單減 '):(fu.chg>0?'多單增 ':'多單減 '))+N0(fu.chg)+' 口':'','market.html']);
+ K.push(['外資台指期（口）',fu?'淨'+(fu.n<0?'空':'多')+' '+(Math.abs(fu.n)/1e4).toFixed(1)+' 萬':'—',fu&&fu.chg?(fu.n<0?(fu.chg<0?'空單增 ':'空單減 '):(fu.chg>0?'多單增 ':'多單減 '))+N0(fu.chg)+' 口':'','market.html']);
  K.push(['融資維持率',mg?mg.r.toFixed(1)+'%':'—',mg?'餘額 '+N0(mg.loan)+' 億（'+fmt(mg.chg,0)+'）':'','market.html']);
  K.push(['轉折檢核',tn?tn.n+'／6　'+(tn.n>=4?'警戒':tn.n>=3?'留意':'平靜'):'—',tn?'加權距高點 '+fmt(tn.dh,0)+'%':'','market.html',tn&&tn.n>=3]);
  $('kpis').innerHTML=K.map(k=>'<a class="kpi'+(k[4]?' al':'')+'" href="'+k[3]+'"><small>'+k[0]+'</small><b>'+k[1]+'</b><span>'+k[2]+'</span></a>').join('');
