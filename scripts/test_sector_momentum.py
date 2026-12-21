@@ -150,7 +150,7 @@ th,td{{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:right}}th:fi
 「強勢股」＝該組內過去 {LB} 日漲幅前 {int(TOPQ * 100)}% 的個股（等權重）。「多賺」＝這組股票之後的平均報酬減去<b>全市場個股中位數</b>。
 族群成員用現在的名單往回推（已下市的不在內），未計交易成本，單檔報酬超過 +300%／−70% 視為資料跳動排除。</div>
 {"".join(html_sec)}
-<footer>產生時間 {time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600))}（台北）・回測結果不代表未來表現，非投資建議<br>觀訊閣・克拉拉 記</footer></main></body></html>'''
+<footer>產生時間 {time.strftime("%Y-%m-%d %H:%M", time.gmtime(time.time() + 8 * 3600))}（台北）・回測結果不代表未來表現，非投資建議<br>觀訊閣</footer></main></body></html>'''
 open(OUT, "w", encoding="utf8").write(page)
 sp = os.environ.get("GITHUB_STEP_SUMMARY")
 if sp:
