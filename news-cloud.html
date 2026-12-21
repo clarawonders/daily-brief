@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新聞風向文字雲｜觀訊閣</title><meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#08090d;color:#8a909c;font:15px/1.7 "Noto Sans TC",system-ui,sans-serif}a{color:#d4a24c}
+@media(prefers-color-scheme:light){body{background:#f0f1f4;color:#5d6470}a{color:#9a6d14}}</style></head>
+<body><p id="m">正在打開最新的新聞風向文字雲…</p>
+<script>
+/* 入口頁：讀 news-cloud-index.json，直接打開最新一份（清單最前面那筆） */
+fetch('news-cloud-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(L=>{
+  const f=Array.isArray(L)&&L[0]&&L[0].f;
+  if(f&&/^[\w.-]+\.html$/.test(f)){location.replace(f);return}
+  throw 0;
+}).catch(()=>{document.getElementById('m').innerHTML='還沒有新聞風向文字雲。<a href="./">回首頁</a>'});
+</script></body></html>

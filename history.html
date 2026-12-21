@@ -602,6 +602,14 @@ document.body.classList.toggle('lwe',!!(rows[0]&&WE(rows[0].w)));
 renderHero(PRE,hero,rows[0]===PRE?null:'上一期');renderHero(WKD,document.getElementById('we'),rows[0]===WKD?null:'上週末');renderList(rows.slice(1));if(window.TABS)TABS.sync()}
 
 renderAll();
+/* ---- 文字雲入口（同首頁）：新聞風向雲＝同一天；X 風向雲＝同一天「早」或前一天「晚」 ---- */
+(function(){const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+ const ok=f=>/^[\w.-]+\.html$/.test(f||''),prev=d=>{const t=new Date(d+'T12:00:00+08:00');t.setDate(t.getDate()-1);return t.toISOString().slice(0,10)};
+ Promise.all([get('news-cloud-index.json'),get('x-index.json')]).then(([N,X])=>{let add=0;
+  rows.forEach(r=>{const ex=r.extra||(r.extra=[]),put=(t,u)=>{if(ok(u)&&!ex.some(l=>l.u===u)){ex.push({t,u});add++}};
+   const n=(N||[]).find(x=>x&&x.d===r.d);if(n)put('☁️ 新聞風向雲',n.f);
+   const x=(X||[]).find(z=>z&&((z.d===r.d&&z.s!=='晚')||(z.d===prev(r.d)&&z.s==='晚')));if(x)put('☁️ X 風向雲',x.f)});
+  if(add)try{renderAll()}catch(e){}})})();
 
 /* ---- 搜尋與篩選 ---- */
 (function(){const q=document.getElementById('q'),qc=document.getElementById('qc'),fl=document.getElementById('fl'),res=document.getElementById('res'),t3=document.getElementById('t3');

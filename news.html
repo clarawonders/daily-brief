@@ -90,6 +90,8 @@ const WD='日一二三四五六',VO=['川普','馬斯克','黃仁勳'];
 const KD=['財報・法說','訂單・擴產','價格・供需','政策・管制','行情・總經','其他產業'],SH=['財報','訂單','價格','政策','行情','其他'];
 const kd=x=>{const i=KD.indexOf(x.y);return i<0?5:i};
 let D=null,PV=null,OLD=null,DAYS=[],TAB='top',G='',FX=null,BR=new Set(),seq=0;
+let NC=new Map();   /* 新聞風向雲：日期 → 檔名（news-cloud-index.json） */
+const ncLink=d=>NC.has(d)?'<a href="'+esc(NC.get(d))+'">☁️ 新聞風向雲</a>':'';
 /* 已讀、收藏：只存在這台裝置 */
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
 const RD=new Set(ls('news-read')||[]);let SV=ls('news-save')||[];
@@ -164,7 +166,7 @@ const get=d=>fetch('news/'+d+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw
 async function load(d){const me=++seq;$('dd').value=d;const i=DAYS.indexOf(d);$('pv').disabled=i>=DAYS.length-1;$('nx').disabled=i<=0;
  let j;try{j=await get(d)}catch(e){if(me===seq){D=null;$('tb').innerHTML='';$('at').textContent='';$('out').innerHTML='<div class="no">'+d+' 的新聞讀不到。換一天，或重新整理頁面。</div>'}return}
  if(me!==seq)return;D=j;PV=OLD=FX=null;LIM=40;
- $('at').innerHTML=esc(D.at)+' 整理，'+D.items.length+' 則'+(BR.has(d)?'<a href="brief.html?d='+d+'">AI 盤前速覽</a>':'');
+ $('at').innerHTML=esc(D.at)+' 整理，'+D.items.length+' 則'+(BR.has(d)?'<a href="brief.html?d='+d+'">AI 盤前速覽</a>':'')+ncLink(d);
  let sv=null;try{sv=localStorage.getItem('pat-pw')}catch(e){}
  draw();
  /* 前一天的資料在背景讀，用來比較題材熱度、標出昨天已出現的 */
@@ -173,6 +175,7 @@ async function load(d){const me=++seq;$('dd').value=d;const i=DAYS.indexOf(d);$(
 $('q').oninput=()=>{LIM=40;draw()};$('nw').onchange=draw;$('dd').onchange=()=>load($('dd').value);
 $('pv').onclick=()=>load(DAYS[DAYS.indexOf($('dd').value)+1]);$('nx').onclick=()=>load(DAYS[DAYS.indexOf($('dd').value)-1]);
 fetch('brief/index.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{BR=new Set(L.map(x=>x.d));if(D&&BR.has(D.d)&&!$('at').querySelector('a'))$('at').insertAdjacentHTML('beforeend','<a href="brief.html?d='+D.d+'">AI 盤前速覽</a>')}).catch(()=>{});
+fetch('news-cloud-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{(L||[]).forEach(x=>{if(x&&x.d&&/^[\w.-]+\.html$/.test(x.f||'')&&!NC.has(x.d))NC.set(x.d,x.f)});if(D&&NC.has(D.d)&&!$('at').querySelector('a[href="'+NC.get(D.d)+'"]'))$('at').insertAdjacentHTML('beforeend',ncLink(D.d))}).catch(()=>{});
 fetch('news/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{DAYS=j.days||[];const q=new URLSearchParams(location.search).get('d'),d0=DAYS.includes(q)?q:DAYS[0];
  $('dd').innerHTML=DAYS.map(d=>'<option value="'+d+'">'+d.slice(5).replace('-','/')+'（'+WD[new Date(d+'T12:00:00+08:00').getUTCDay()]+'）</option>').join('');if(d0)load(d0);else throw 0}).catch(()=>{$('out').innerHTML='<div class="no">還沒有新聞。到 Actions 執行一次「盤前新聞清單」。</div>'});
 })();
