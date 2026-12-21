@@ -231,6 +231,16 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 .tool span em{font-family:var(--num);color:var(--ac)}
 .sec-t{font-size:12.5px;letter-spacing:.14em;margin:6px 2px 10px}
 
+
+/* 頂端功能按鈕 */
+.qnav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.qnav a{position:relative;display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:8px 6px;border:1px solid var(--ln);border-radius:10px;background:linear-gradient(180deg,var(--pn),var(--pn2));box-shadow:var(--sh);font:700 14.5px var(--body);letter-spacing:.04em;text-align:center}
+.qnav a:hover{border-color:var(--ac);color:var(--ac)}
+.qnav a:first-child{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln));color:var(--ac)}
+.qnav .lvdot{width:7px;height:7px;border-radius:50%;background:var(--up);animation:pl 1.6s infinite}
+@media(max-width:980px){.qnav{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.qnav{gap:6px}.qnav a{min-height:44px;font-size:14px;letter-spacing:.02em}}
+@media (prefers-reduced-motion:reduce){.qnav .lvdot{animation:none}}
 @media(max-width:980px){.hero{grid-template-columns:1fr;gap:14px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.hero{padding:18px 16px 14px}.hc svg{height:150px}.kpi{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "v" "s" "n"}.kpi svg{width:100%;height:30px;margin:4px 0 2px}.hd .motto{display:none}.hd{gap:8px}.hd .clk{font-size:12px;margin-left:auto}.hd h1{font-size:19px}.hd h1::before{width:26px;height:26px;font-size:14px}.hx dl{grid-template-columns:auto 1fr}.hc .ft{gap:4px 12px}}
 @media (prefers-reduced-motion:reduce){.tape div{animation:none}}
@@ -238,6 +248,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
 
 <header class="hd"><h1>觀訊閣</h1><span class="motto">收羅市場線索，以眼，不斷言</span><span class="clk" id="clk"></span><span class="ph" id="ph"><i></i><span></span></span><button id="th" type="button">深色</button></header>
 
+<nav class="qnav" aria-label="功能頁"><a href="live.html" id="qlive">戰情室<i class="lvdot" hidden></i></a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">X 熱詞雲</a><a href="calendar.html">事件日曆</a><a href="market.html">大盤籌碼</a><a href="sector-new.html">族群指數</a><a href="screen.html">綜合選股</a><a href="pattern.html">型態篩選</a></nav>
 <section class="card hero" aria-label="大盤觀測"><div class="hx" id="hx"></div><div class="hc"><div class="rg"><span class="lg3" id="hlg"></span><span class="seg" id="hrg"><button type="button" data-n="60">3M</button><button type="button" data-n="120" aria-pressed="true">6M</button><button type="button" data-n="250">1Y</button></span></div><svg id="hsv" viewBox="0 0 600 190" preserveAspectRatio="none" role="img" aria-label="加權指數走勢"></svg><div class="ft" id="hft"></div></div></section>
 <section aria-label="大盤指標"><div class="kpis" id="kpis"></div><p class="asof" id="kasof"></p></section>
 
@@ -259,7 +270,7 @@ body{font-family:var(--body);font-size:16px;background:var(--glow),var(--bg);bac
  <section class="card" aria-labelledby="h-cal"><div class="ch"><h2 id="h-cal">接下來要追蹤</h2><a href="calendar.html">事件日曆</a></div><ul class="rk cal" id="cal"></ul></section>
 </div>
 
-<p class="sec-t">工具</p>
+<p class="sec-t">更多工具</p>
 <nav class="tools" id="tools" aria-label="功能頁"></nav>
 
 <section class="card" aria-labelledby="h-hist"><div class="ch"><h2 id="h-hist">歷史速覽</h2><a href="history.html">全部與搜尋</a></div><ul class="rk hist" id="hist"></ul></section>
@@ -293,7 +304,7 @@ function phase(){const t=tpe(),wkd=t.wd>0&&t.wd<6;
  /* 收盤後：當天的盤後整理出來前，先看盤前（今天的速覽）*/
  return{k:H.d===t.d?'post':'pre',lb:'盤後',c:'var(--ac2)'}}
 function tick(){const t=tpe();$('clk').textContent=md(t.d)+' '+wk(t.d)+' '+t.s;const p=phase(),ph=$('ph');ph.style.setProperty('--c',p.c);ph.lastChild.textContent=p.lb;ph.classList.toggle('live',!!p.live)}
-tick();setInterval(tick,30000);
+tick();setInterval(tick,30000);{const d=document.querySelector('#qlive .lvdot');if(d)d.hidden=phase().k!=='live'}
 
 /* 1 大盤觀測＋指標列（收盤資料；盤中請看戰情室）*/
 const cssv=n=>getComputedStyle(R).getPropertyValue(n).trim();
@@ -408,16 +419,16 @@ if(window.SI)drawQ();else addEventListener('DOMContentLoaded',()=>setTimeout(dra
 
 /* 4 工具入口：每格帶一個數字 */
 (function(){const W=H.war||{},fu=(H.mkt||{}).fut,br=(H.mkt||{}).br,p=phase();
- const T=[['live.html','戰情室',p.k==='live'?'<em>盤中</em>・每分鐘更新':'上一盤：'+esc(W.pt&&W.pt.nm||'—')],
- ['market.html','大盤籌碼',fu?'外資期貨淨'+(fu.n<0?'空':'多')+' <em>'+(Math.abs(fu.n)/1e4).toFixed(1)+' 萬口</em>':'法人、期貨、融資'],
- ['sector-new.html','族群指數','<em id="t-sec">—</em> 個類股領先'],
- ['screen.html','綜合選股','多條件篩選個股'],
- ['pattern.html','型態篩選','週線大底名單（需密碼）'],
- ['stock.html','股價創高',br?'一年新高 <em>'+br.h1+'</em> 家':'創新高個股整理'],
+ const T=[['stock.html','股價創高',br?'一年新高 <em>'+br.h1+'</em> 家':'創新高個股整理'],
  ['revenue.html','月營收轉折','營收轉折與創高'],
+ ['top100.html','前 100 名','成交值前 100 名'],
  ['highprice.html','高價股','高價股法人動向'],
  ['chips.html','個股籌碼','單一個股法人進出'],
- ['calendar.html','事件日曆','待追蹤事件與結果']];
+ ['sector-new.html','族群輪動','<em id="t-sec">—</em> 個類股領先'],
+ ['live.html','上一盤盤勢',esc(W.pt&&W.pt.nm||'—')],
+ ['market.html','期貨部位',fu?'外資淨'+(fu.n<0?'空':'多')+' <em>'+(Math.abs(fu.n)/1e4).toFixed(1)+' 萬口</em>':'法人、期貨、融資'],
+ ['history.html','歷史速覽','全部日期與搜尋'],
+ ['wordcloud.html','關鍵字文字雲','每日熱門關鍵字']];
  $('tools').innerHTML=T.map(t=>'<a class="tool" href="'+t[0]+'"><b>'+t[1]+'</b><span>'+t[2]+'</span></a>').join('')})();
 const fillSec=()=>{const SI=window.SI,el=$('t-sec');if(!SI||!el)return;const TW=SI.tw,ret=(a,n)=>(a[a.length-1]/a[a.length-1-n]-1)*100,t20=ret(TW,20),t5=ret(TW,5);
  el.textContent=Object.values(SI.g).filter(g=>g.t==='大類'&&g.x&&g.x.length>21&&ret(g.x,20)>t20&&ret(g.x,5)>t5).length};
