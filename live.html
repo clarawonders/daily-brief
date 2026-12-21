@@ -494,7 +494,7 @@ a.hxv:hover{border-color:var(--ac)}
 #lv[data-tab=mn] .gm>a.gr>.bx .spk{height:26px!important;margin:0!important}
 #lv[data-tab=mn] .gm>a.gr .lu{font-size:11px!important;padding:0 4px!important;margin-left:4px!important}
 #lv[data-tab=mn] .gm>a.gr .lu.br{display:none!important}
-#lv[data-tab=mn] .gm>.evm{display:none!important}
+#lv[data-tab=mn] .gm>.evm{display:none!important}#lv[data-tab=mn] .gm>a.gr.fitx{display:none!important}
 #lv[data-tab=mn] .rct{margin-top:6px!important;padding:4px 10px!important}
 #lv[data-tab=mn] .rcr{padding:4px 0!important;font-size:15px!important}
 #lv[data-tab=mn] .rcr>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -507,6 +507,19 @@ a.hxv:hover{border-color:var(--ac)}
 #lv[data-tab=mn] .mcl a span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lv[data-tab=mn] .mco{font-size:12px!important;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
 }
+
+/* 手機主流頁：今日主流／近期主流左右兩頁（左右滑），高度自動收到一個畫面內 */
+@media(max-width:700px){
+#lv[data-tab=mn] .gm:has(>.rct){display:grid!important;grid-template-columns:100% 100%;column-gap:20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;align-content:start}
+#lv[data-tab=mn] .gm:has(>.rct)::-webkit-scrollbar{display:none}
+#lv[data-tab=mn] .gm:has(>.rct)>*{grid-column:1;min-width:0}
+#lv[data-tab=mn] .gm:has(>.rct)>.cdx{scroll-snap-align:start}
+#lv[data-tab=mn] .gm:has(>.rct)>.rct{grid-column:2;grid-row:1/span 30;align-self:start;margin-top:0!important;scroll-snap-align:start}
+#lv[data-tab=mn] .rct>p::after{content:'　← 左滑回今日主流';color:var(--ac)}#lv[data-tab=mn] .gm.mcvon>.cdx{display:none!important}#lv[data-tab=mn] .mcl a{line-height:1.35!important;padding:1px 0!important}#lv[data-tab=mn] .mcl a .mtg{font-size:10.5px!important}#lv[data-tab=mn] .gm:has(>.rct){column-gap:28px}
+#lv[data-tab=mn] .gwm h3 small::after{content:''}
+#lv[data-tab=mn] .swh{display:block;margin:4px 0 0;font-size:12.5px;color:var(--ac);text-align:right}
+}
+@media(min-width:701px){.swh{display:none}}
 </style><style id="tbs" media="not all">
 /* 平板：總覽＋一頁一件事。總覽把警報、主流、重挫放大，大盤縮小 */
 @media (min-width:701px) and (max-width:1400px){.w{max-width:1280px;padding-top:12px!important}.top{margin-bottom:8px}.top .lsl{display:none}.top .lsb,.top #th{font-size:15px;min-height:42px;padding:6px 16px}.top .bk{font-size:15.5px;padding:8px 6px}
@@ -1086,7 +1099,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
     +'<div class="mcl">'+(S.length>=2?'<span class="ml"><i style="background:var(--tx);height:5px"></i><span>族群平均</span><b class="'+c(g0.r)+'">'+f(g0.r)+'%</b></span>':'')+L.map(o=>'<span class="ml"><i style="background:'+o.c+'"></i><span>'+(NMQ[o.x]||o.x)+(IX.has(o.x)?' <em class="gix">指標</em>':'')+'</span><b class="'+c(D.chg[o.x])+'">'+f(D.chg[o.x])+'%</b></span>').join('')+(TW.length>=2&&D.tw!=null?'<span class="ml tw"><i></i><span>加權</span><b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></span>':'')+'</div></div>'};
   const g0=g;
   return{h:sn(k)+'<small> '+ok.length+' 檔</small>',w:'<p class="gdh"><b class="'+c(g.r)+'">'+f(g.r)+'%</b><span>平均漲跌</span><span>上漲 '+up+'／'+ok.length+' 檔'+(lu?'・漲停 '+lu:'')+'</span>'+(D.tw!=null?'<span>加權 '+f(D.tw,2)+'%</span>':'')+'</p>'
-   +OVL(S,pick.slice(0,6))
+   +(S.length>=2?(()=>{const [glo,ghi]=rg(S);return '<div class="gda"><p>族群平均走勢</p>'+SPK(S,glo,ghi,0,80)+AX+'</div>'})():'')
    +'<div class="gdg">'+pick.map(card).join('')+'</div>'+(ok.length>pick.length?'<p class="ldk">其餘 '+(ok.length-pick.length)+' 檔成交值較小，略過。</p>':'')
    +'<a class="gdl" href="sector.html#cg='+encodeURIComponent(k)+'">到族群指數看全部成分股 →</a>'}};
  /* 主流疊圖：前 5 個主流族群的盤中走勢（等權平均漲跌）畫在同一張圖，虛線＝加權 */
@@ -1116,7 +1129,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
  /* 主流列表／疊圖只放今天的主流；近期主流固定在下面，一個一行（名稱、漲跌、狀態），列表和疊圖模式都看得到，點了開族群視窗 */
  const MLS=alS.concat(WKS),VIS=alS.slice(0,NR);
  const RCT=WKS.length?'<div class="rct"><p>近期主流・今天未達標</p>'+WKS.slice().sort((a,b)=>G[b].r-G[a].r).map(k=>'<a class="rcr" data-gk="'+k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(k)+'"><span>'+sn(k)+WT[k].h+'</span><b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b></a>').join('')+'</div>':'';
- const GMN='<div class="gw gwm"><div class="gm'+(MCV&&MLS.length?' mcvon':'')+'">'+CDH+'<h3>主流在哪 <small>贏加權 2 點、成交 20 億以上'+(alS.length?'・'+alS.length+' 個':'')+(WKS.length?'＋近期 '+WKS.length:'')+'</small>'+(MLS.length?'<button type="button" class="mcv" aria-pressed="'+MCV+'">'+(MCV?'看列表':'疊圖')+'</button>':'')+'</h3>'+(MLS.length?(MCV?(()=>{try{const WA=CDV&&CDV.A?CDV.A.map(z=>z.k).filter(k=>G[k]):[];return WA.length?MCH(WA,[]):MCH(alS)}catch(e){return '<p class="sub mch" style="margin:0">疊圖暫時畫不出來，請切回列表。</p>'}})():'')+VIS.map(k=>gr(k,0)).join('')+mr(alS.length)+(MCV?'':RCT):'<p class="sub" style="margin:0">目前沒有明顯的主流族群。</p>')+(fade.length?'<div class="evo">已回落：'+fade.slice(0,12).map(k=>'<a href="sector.html#cg='+encodeURIComponent(k)+'">'+sn(k)+(t1(k)?'<small>'+t1(k)+'</small>':'')+'</a>').join('、')+'</div>':'')+'</div>'
+ const GMN='<div class="gw gwm"><div class="gm'+(MCV&&MLS.length?' mcvon':'')+'">'+CDH+'<h3>主流在哪 <small>贏加權 2 點、成交 20 億以上'+(alS.length?'・'+alS.length+' 個':'')+(WKS.length?'＋近期 '+WKS.length:'')+'</small>'+(MLS.length?'<button type="button" class="mcv" aria-pressed="'+MCV+'">'+(MCV?'看列表':'疊圖')+'</button>':'')+'</h3>'+(MLS.length?(MCV?(()=>{try{const WA=CDV&&CDV.A?CDV.A.map(z=>z.k).filter(k=>G[k]):[];return WA.length?MCH(WA,[]):MCH(alS)}catch(e){return '<p class="sub mch" style="margin:0">疊圖暫時畫不出來，請切回列表。</p>'}})():'')+VIS.map(k=>gr(k,0)).join('')+mr(alS.length)+(MCV?'':RCT+(RCT?'<p class="swh">近期主流 '+WKS.length+' 個 → 往左滑</p>':'')):'<p class="sub" style="margin:0">目前沒有明顯的主流族群。</p>')+(fade.length?'<div class="evo">已回落：'+fade.slice(0,12).map(k=>'<a href="sector.html#cg='+encodeURIComponent(k)+'">'+sn(k)+(t1(k)?'<small>'+t1(k)+'</small>':'')+'</a>').join('、')+'</div>':'')+'</div>'
   +'<div class="gm"><h3>誰在重挫 <small>平均跌 2% 以上'+(wkS.length?'・'+wkS.length+' 個':'')+'</small></h3>'+(wkS.length?wkS.slice(0,NR).map(k=>gr(k,1)).join('')+mr(wkS.length):'<p class="sub" style="margin:0">目前沒有族群重挫。</p>')+(()=>{const o=[...KLS].filter(k=>!wkS.includes(k)).sort((a,b)=>G[b].dp-G[a].dp).slice(0,3);return o.length?'<p class="gk">跌不多但爆量：'+o.map(sn).join('、')+'</p>':''})()+'</div></div>';
  FLS.nw=null;const N1=NEW100(D);
  /* 手機「總覽」頁：每一項只留結論，點了進到那一頁 */
@@ -1236,6 +1249,10 @@ b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().cat
  /* 平板（觸控、701～1400px）：大盤和強弱放同一頁 */
  const TB=matchMedia('(min-width:701px) and (max-width:1400px)'),TC=navigator.maxTouchPoints>0;const go=k=>{K=TC&&TB.matches&&k==='st'?'mk':k;try{sessionStorage.setItem('lv-tab',K)}catch(x){}sync();scrollTo({top:0,behavior:'instant'})};
  N.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.k)});B.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
- new MutationObserver(sync).observe(B,{childList:true});sync()})();
+ /* 手機主流頁不上下滑：超出畫面就從下面藏掉族群列（至少留 2 個），疊圖則把圖縮矮 */
+ const FIT=()=>{const ph=matchMedia('(max-width:700px)').matches,g=B.querySelector('.gwm>.gm');if(!g)return;const rows=[...g.querySelectorAll(':scope>a.gr')],sv=g.querySelector('.mch svg');rows.forEach(a=>a.classList.remove('fitx'));if(sv)sv.style.maxHeight='';if(!ph||B.dataset.tab!=='mn')return;
+  const over=()=>document.documentElement.scrollHeight-innerHeight;if(sv&&over()>0){const h=sv.getBoundingClientRect().height;sv.style.maxHeight=Math.max(110,h-over()-4)+'px'}
+  const vis=rows.filter(a=>getComputedStyle(a).display!=='none');for(let i=vis.length-1;i>=2&&over()>0;i--)vis[i].classList.add('fitx')};
+ const sync0=sync;new MutationObserver(()=>{sync0();requestAnimationFrame(FIT)}).observe(B,{childList:true});addEventListener('resize',()=>requestAnimationFrame(FIT));N.addEventListener('click',()=>requestAnimationFrame(FIT));sync0();requestAnimationFrame(FIT)})();
 </script>
 </body></html>
