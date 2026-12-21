@@ -2,8 +2,8 @@
 """每日更新「最近一個交易日」的成交值、成交量、收盤價，並累積收盤價歷史、算出股價創新高。
 
 資料來源（官方開放資料，免金鑰）：
-  上市：證交所  https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL
-  上櫃：櫃買中心 https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes
+  上市：證交所  https://openapi.twse.com.tw/v1/exchangeReport/STOCK_DAY_ALL（備援：證交所官網 MI_INDEX）
+  上櫃：櫃買中心 https://www.tpex.org.tw/openapi/v1/tpex_mainboard_daily_close_quotes（備援：櫃買官網）
 輸出：
   revenue-trade.js  →  var TR={d,n,w,v:{'2330':[成交值(億),成交量(張),收盤價,創高旗標,名稱,漲跌幅%,產業],...}};
   data/prices.json  →  每天收盤價歷史（最多保留 250 個交易日）
@@ -43,22 +43,23 @@ def keep(code):
     """只留一般股票（4 位數代號，另含 91 開頭的 TDR）；排除權證、ETF、債券等，檔案才不會暴增"""
     return bool(re.fullmatch(r"\d{4}|91\d{4}", code))
 
-def load(url, local_env):
+def load(url, local_env, tries=5):
     p = os.environ.get(local_env)
     if p:
         with open(p, encoding="utf-8") as f:
             return json.load(f)
-    # 證交所／櫃買中心偶爾很慢或逾時：最多試 5 次，每次多等一點，不要一次失敗就整個流程停掉
+    # 證交所／櫃買中心偶爾很慢或逾時：最多試 tries 次，每次多等一點，不要一次失敗就整個流程停掉
     err = None
-    for k in range(5):
+    for k in range(tries):
         try:
             r = requests.get(url, timeout=(20, 120), headers=HDR)
             r.raise_for_status()
             return r.json()
         except Exception as e:
             err = e
-            print(f"[重試 {k+1}/5] {url.split('/')[2]} 讀取失敗：{e}", flush=True)
-            time.sleep(30 * (k + 1))
+            print(f"[重試 {k+1}/{tries}] {url.split('/')[2]} 讀取失敗：{e}", flush=True)
+            if k < tries - 1:
+                time.sleep(30 * (k + 1))
     raise err
 
 def pick(row, names):
@@ -361,10 +362,59 @@ def load_twse(today):
         print(f"[提醒] 官網 MI_INDEX 讀取失敗（{e}），改用開放資料介面")
     return load(TWSE, "TWSE_FILE")
 
+def tpex_official(d):
+    """櫃買官網「每日收盤行情」：openapi 掛掉時的備援。回傳跟 openapi 同樣欄位名稱的 dict 列表；當天還沒有就回傳 []。"""
+    r = requests.get("https://www.tpex.org.tw/www/zh-tw/afterTrading/otc",
+                     params=dict(date=f"{d:%Y/%m/%d}", type="EW", response="json"),
+                     timeout=(15, 60), headers={**HDR, "Referer": "https://www.tpex.org.tw/"})
+    r.raise_for_status()
+    j = r.json()
+    ds = str(j.get("date") or f"{d:%Y%m%d}")
+    rows = []
+    for t in j.get("tables") or []:
+        fl = [re.sub(r"<[^>]*>", "", str(x)).strip() for x in (t.get("fields") or [])]
+
+        def ix(*names):
+            for i, f in enumerate(fl):
+                if any(f.startswith(n) for n in names):
+                    return i
+            return None
+
+        ic, inm, ip, idf, iv, ia = ix("代號"), ix("名稱"), ix("收盤"), ix("漲跌"), ix("成交股數"), ix("成交金額")
+        if None in (ic, ip, iv, ia):
+            continue
+        for row in t.get("data") or []:
+            rows.append({"SecuritiesCompanyCode": row[ic], "CompanyName": row[inm] if inm is not None else "",
+                         "Date": ds, "TradingShares": row[iv], "TransactionAmount": row[ia],
+                         "Close": row[ip], "Change": row[idf] if idf is not None else ""})
+        break
+    return rows
+
+def load_tpex(today):
+    if os.environ.get("TPEX_FILE"):
+        return load(TPEX, "TPEX_FILE")
+    try:
+        return load(TPEX, "TPEX_FILE", tries=2)          # openapi 只試 2 次，不行就換官網，不要空等
+    except Exception as e:
+        print(f"[提醒] 櫃買 openapi 讀取失敗（{e}），改用官網介面")
+    rows = []
+    for k in range(3):
+        try:
+            rows = tpex_official(today)
+            break
+        except Exception as e:
+            print(f"[重試 {k+1}/3] 櫃買官網讀取失敗：{e}", flush=True)
+            if k < 2:
+                time.sleep(20 * (k + 1))
+    if not rows:
+        sys.exit("[錯誤] 櫃買兩個來源都沒有資料，不覆蓋舊檔")
+    print("上櫃資料來源：櫃買官網")
+    return rows
+
 def main():
     today = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=8)).date()
     a, da = parse(load_twse(today), "上市")
-    b, db = parse(load(TPEX, "TPEX_FILE"), "上櫃")
+    b, db = parse(load_tpex(today), "上櫃")
     if len(a) < 700 or len(b) < 450:   # 過濾後：上市約 1000、上櫃約 800
         sys.exit(f"[錯誤] 檔數太少（上市 {len(a)}、上櫃 {len(b)}），不覆蓋舊檔")
     if da and db and da != db:
