@@ -22,9 +22,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pykrx
+      - run: pip install requests pykrx
       - name: 抓韓國法人金流
         run: python scripts/jk_flow.py ${{ inputs.day }}
+        env:                       # 沒設 Secrets 也能跑（先用 Naver）
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
       - name: 看結果
         run: cat data/jk-flow.json || echo "沒有產生 data/jk-flow.json（抓取失敗，看上一步的錯誤訊息）"
       - name: 更新首頁
