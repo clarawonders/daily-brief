@@ -46,10 +46,11 @@ jobs:
           git add data/oi-total.json oi-total.js || true
           git add data/vix.json vix.js || true
           git add home-digest.js digest || true
+          git add data/intraday || true                    # digest.py 會順便跑 war_digest.js 更新戰情室收盤結果
           git diff --cached --quiet && echo "沒有變動" && exit 0
           git commit -m "更新大盤籌碼"
           for i in 1 2 3; do
-            if git pull --rebase -X theirs -q && git push; then exit 0; fi
+            if (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs -q && git push; then exit 0; fi
             git rebase --abort || true
             sleep 8
           done

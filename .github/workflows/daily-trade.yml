@@ -91,4 +91,4 @@ jobs:
           git add data/intraday || true
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
-          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && git pull --rebase -X theirs && git push)
+          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)

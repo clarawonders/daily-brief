@@ -58,4 +58,5 @@ jobs:
           git add data/chip-history.json hp-data.js data/hp-chips-hist.json screener-data.js || true
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
-          git diff --cached --quiet || (git commit -m "更新大盤融資" && git pull --rebase -X theirs && git push)
+          git add data/intraday || true                    # digest.py 會順便跑 war_digest.js 更新戰情室收盤結果
+          git diff --cached --quiet || (git commit -m "更新大盤融資" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)
