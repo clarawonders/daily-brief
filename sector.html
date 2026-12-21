@@ -96,6 +96,72 @@ tbody td{padding-top:4px;padding-bottom:4px}
 <div style="text-align:right;margin:4px 0 8px"><button type="button" id="lsin" style="font:inherit;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);cursor:pointer;margin-right:6px">🔊 在這裡聽主流</button><a href="listen.html?go=1" style="display:inline-block;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);text-decoration:none">🎧 聽主流</a></div>
 <section class="card sm" id="alr" hidden></section>
 <section class="card sm" id="sum" hidden></section>
+<section class="card rq" id="rq" aria-labelledby="rq-h"><div class="rqh"><h2 id="rq-h">族群輪動<small>橫軸：近 20 日比加權強多少　縱軸：近 5 日比加權強多少</small></h2><div class="seg rqt" id="rqt"><button data-t="大類" class="on">類股</button><button data-t="產業">細產業</button><button data-t="主題">概念股</button></div></div>
+<div class="rqw"><div><svg id="rqs" viewBox="0 0 520 440" role="img" aria-label="族群輪動象限圖"></svg><p class="rqn">點圓點：加入下方走勢圖比較。線尾＝最強、最弱幾個族群過去 5 個交易日的移動軌跡。</p></div><div class="rql" id="rql"></div></div></section>
+<style>
+.rq{--q1:#d92d45;--q2:#0e9fc4;--q3:#07875f;--q4:#e8730c}
+:root[data-t=dark] .rq{--q1:#ff6678;--q2:#35d0f0;--q3:#3ddc9f;--q4:#ffa24d}
+.rqh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.rqh h2{margin:0;font-size:16px}.rqh h2 small{font-weight:400;font-size:12.5px;color:var(--mu);margin-left:10px}
+.rqw{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start;margin-top:8px}
+#rqs{width:100%;height:auto;display:block;user-select:none}
+#rqs .pt{cursor:pointer}#rqs .pt:hover circle:first-of-type{stroke:var(--tx);stroke-width:2}
+#rqs .lb{font-size:11.5px;fill:var(--tx);paint-order:stroke;stroke:var(--pn);stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+#rqs .tk{font-size:11px;fill:var(--mu)}
+.rqn{font-size:12px;color:var(--mu);margin:4px 0 0}
+.rql{display:grid;gap:10px}
+.rqg{border-left:3px solid var(--c);padding:3px 0 3px 11px}
+.rqg b{color:var(--c);font-size:14px}.rqg b small{color:var(--mu);font-weight:400;font-size:12px;margin-left:6px}
+.rqg div{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:4px}
+.rqg button{background:none;border:1px solid var(--ln);border-radius:999px;padding:1px 10px;font-size:13px;color:var(--tx);cursor:pointer}
+.rqg button:hover{border-color:var(--ac)}
+.rqg .no{font-size:12.5px;color:var(--mu)}
+@media(max-width:760px){.rqw{grid-template-columns:1fr}.rqh h2 small{display:block;margin:2px 0 0}}
+</style>
+<script>
+addEventListener('DOMContentLoaded',function(){if(!window.SI)return;const G=SI.g,TW=SI.tw,$=id=>document.getElementById(id),R=document.documentElement;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const retAt=(a,n,o=0)=>{const e=a.length-1-o;return e-n<0?null:(a[e]/a[e-n]-1)*100},fmt=v=>v==null?'—':(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1);
+const Q={lead:['領先','--q1','中期強，最近還在跑贏'],turn:['轉強','--q4','中期弱，最近開始跑贏'],weak:['轉弱','--q2','中期強，最近開始落後'],lag:['落後','--q3','中期弱，最近也弱']};
+const quad=(x,y)=>x>=0?(y>=0?'lead':'weak'):(y>=0?'turn':'lag');
+let T='大類';try{const v=localStorage.getItem('sector-rq');if(v&&['大類','產業','主題'].includes(v))T=v}catch(e){}
+function data(){return Object.entries(G).filter(([k,g])=>g.t===T&&g.x&&g.x.length>26).map(([k,g])=>{const tail=[];for(let i=5;i>=0;i--){const a=retAt(g.x,20,i),b=retAt(TW,20,i),c=retAt(g.x,5,i),d=retAt(TW,5,i);if(a!=null&&c!=null)tail.push([a-b,c-d])}
+ const t=tail[tail.length-1];return{k,x:t[0],y:t[1],tail,q:quad(t[0],t[1])}})}
+/* 點一下：切到同類別的排行，點那一列（原本的「點一列加入圖表」），再捲到走勢圖 */
+function addToChart(k){const want=T==='產業'?'':T,ty=$('typ'),cur=ty&&ty.querySelector('button.on');
+ if(ty&&cur&&cur.dataset.t!==want){const b=[...ty.querySelectorAll('button')].find(b=>b.dataset.t===want);if(b)b.click()}
+ setTimeout(()=>{const r=[...document.querySelectorAll('tr.row')].find(r=>r.dataset.k===k);if(r){if(!r.classList.contains('sel'))r.click();const c=$('mode');if(c)(c.closest('.card')||c).scrollIntoView({behavior:'smooth',block:'start'})}},60)}
+function draw(){const L=data(),svg=$('rqs'),W=Math.round(Math.min(520,Math.max(300,svg.parentNode.clientWidth||520))),H=Math.round(W*(W<420?.95:.85)),P={l:W<420?32:40,r:10,t:18,b:34};svg.setAttribute('viewBox','0 0 '+W+' '+H);
+ const cs=getComputedStyle($('rq')),cv=n=>cs.getPropertyValue(n).trim();
+ const sorted=[...L].sort((a,b)=>b.x-a.x),trail=new Set(sorted.slice(0,2).concat(sorted.slice(-1)).concat([...L].filter(o=>o.q==='turn').sort((a,b)=>b.y-a.y).slice(0,1)).map(o=>o.k));
+ const xs=L.flatMap(o=>[o.x,...(trail.has(o.k)?o.tail.map(t=>t[0]):[])]),ys=L.flatMap(o=>[o.y,...(trail.has(o.k)?o.tail.map(t=>t[1]):[])]);
+ const mx=Math.max(4,...xs.map(Math.abs))*1.12,my=Math.max(2,...ys.map(Math.abs))*1.15,X=v=>P.l+(v+mx)/(2*mx)*(W-P.l-P.r),Y=v=>P.t+(my-v)/(2*my)*(H-P.t-P.b);
+ let h='';[['turn',P.l,P.t],['lead',X(0),P.t],['lag',P.l,Y(0)],['weak',X(0),Y(0)]].forEach(([q,x,y])=>{const w=q==='turn'||q==='lag'?X(0)-P.l:W-P.r-X(0),hh=q==='turn'||q==='lead'?Y(0)-P.t:H-P.b-Y(0),c=cv(Q[q][1]),right=q==='lead'||q==='weak',top=q==='turn'||q==='lead';
+  h+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" fill="'+c+'" opacity=".07"/><text x="'+(right?W-P.r-8:P.l+8)+'" y="'+(top?P.t+18:H-P.b-8)+'" text-anchor="'+(right?'end':'start')+'" fill="'+c+'" font-size="13" font-weight="700">'+Q[q][0]+'</text>'});
+ h+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+P.t+'" y2="'+(H-P.b)+'" stroke="var(--mu)" stroke-dasharray="3 3"/><line x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--mu)" stroke-dasharray="3 3"/>';
+ const tk=m=>{const s=m>20?10:m>8?5:m>4?2:1,a=[];for(let v=-Math.floor(m/s)*s;v<=m;v+=s)if(v)a.push(v);return a};
+ tk(mx).forEach(v=>h+='<text class="tk" x="'+X(v)+'" y="'+(H-P.b+16)+'" text-anchor="middle">'+(v>0?'+':'')+v+'</text>');
+ tk(my).forEach(v=>h+='<text class="tk" x="'+(P.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+(v>0?'+':'')+v+'</text>');
+ h+='<text class="tk" x="'+(W-P.r)+'" y="'+(H-4)+'" text-anchor="end">近 20 日相對加權 →</text><text class="tk" x="'+(P.l-28)+'" y="'+(P.t-4)+'">↑ 近 5 日</text>';
+ const many=L.length>24,LB=[];
+ L.forEach(o=>{const c=cv(Q[o.q][1]);let g='<g class="pt" data-k="'+esc(o.k)+'" tabindex="0" role="button" aria-label="'+esc(o.k)+'，'+Q[o.q][0]+'，加入走勢圖">';
+  if(trail.has(o.k)&&o.tail.length>1){g+='<polyline fill="none" stroke="'+c+'" stroke-width="1.5" stroke-opacity=".7" points="'+o.tail.map(t=>X(t[0]).toFixed(1)+','+Y(t[1]).toFixed(1)).join(' ')+'"/>';o.tail.slice(0,-1).forEach(t=>g+='<circle cx="'+X(t[0]).toFixed(1)+'" cy="'+Y(t[1]).toFixed(1)+'" r="2" fill="'+c+'" opacity=".6"/>')}
+  g+='<circle cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.y).toFixed(1)+'" r="'+(many?4.5:6)+'" fill="'+c+'" stroke="var(--pn)" stroke-width="1.5"/><circle cx="'+X(o.x).toFixed(1)+'" cy="'+Y(o.y).toFixed(1)+'" r="13" fill="transparent"/><title>'+esc(o.k)+'：20 日相對 '+fmt(o.x)+'、5 日相對 '+fmt(o.y)+'（點一下加入走勢圖）</title></g>';h+=g;LB.push({o,x:X(o.x),y:Y(o.y),tr:trail.has(o.k)})});
+ /* 標籤避開重疊 */
+ const placed=[],hit=a=>placed.some(p=>a.x1<p.x2&&a.x2>p.x1&&a.y1<p.y2&&a.y2>p.y1)||LB.some(b=>b.x>a.x1-2&&b.x<a.x2+2&&b.y>a.y1-2&&b.y<a.y2+2&&!(b.x===a.px&&b.y===a.py));
+ LB.sort((a,b)=>(b.tr-a.tr)||((Math.abs(b.o.x)/mx+Math.abs(b.o.y)/my)-(Math.abs(a.o.x)/mx+Math.abs(a.o.y)/my)));
+ LB.forEach(b=>{const nm=b.o.k.replace(/（.*?）/g,''),w=nm.length*12+4;for(const [dx,dy,an] of [[10,4,'start'],[-10,4,'end'],[0,-12,'middle'],[0,18,'middle']]){const x1=an==='start'?b.x+dx:an==='end'?b.x+dx-w:b.x-w/2,bx={x1,x2:x1+w,y1:b.y+dy-11,y2:b.y+dy+3,px:b.x,py:b.y};if(x1<P.l||x1+w>W-2||bx.y1<P.t)continue;if(!hit(bx)||b.tr){placed.push(bx);h+='<text class="lb" x="'+(b.x+dx).toFixed(1)+'" y="'+(b.y+dy).toFixed(1)+'" text-anchor="'+an+'">'+esc(nm)+'</text>';break}}});
+ svg.innerHTML=h;
+ svg.querySelectorAll('.pt').forEach(p=>{p.onclick=()=>addToChart(p.dataset.k);p.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();addToChart(p.dataset.k)}}});
+ $('rql').innerHTML=['lead','turn','weak','lag'].map(q=>{const a=L.filter(o=>o.q===q).sort((m,n)=>q==='turn'||q==='weak'?Math.abs(n.y)-Math.abs(m.y):n.x-m.x);
+  return '<div class="rqg" style="--c:var('+Q[q][1]+')"><b>'+Q[q][0]+'<small>'+Q[q][2]+'・'+a.length+' 個</small></b><div>'+(a.length?a.slice(0,10).map(o=>'<button type="button" data-k="'+esc(o.k)+'" title="加入走勢圖">'+esc(o.k.replace(/（.*?）/g,''))+'</button>').join('')+(a.length>10?'<span class="no">等 '+a.length+' 個</span>':''):'<span class="no">目前沒有</span>')+'</div></div>'}).join('');
+ $('rql').querySelectorAll('button[data-k]').forEach(b=>b.onclick=()=>addToChart(b.dataset.k))}
+$('rqt').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t===T);b.onclick=()=>{T=b.dataset.t;$('rqt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));try{localStorage.setItem('sector-rq',T)}catch(e){}draw()}});
+draw();let rz,lw=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(Math.abs(innerWidth-lw)>20){lw=innerWidth;draw()}},200)});
+new MutationObserver(()=>draw()).observe(R,{attributes:true,attributeFilter:['data-t']});
+});
+</script>
+
 <section class="card" id="nhc" hidden></section>
 <section class="card" id="rdr" hidden></section>
 <section class="card nm" id="nm" hidden></section>
