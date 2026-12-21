@@ -1,4 +1,6 @@
-<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!doctype html><html lang="zh-Hant" data-theme="light"><head>
+<script>/* 2026-12-21：盤中忽略「時間比現在還晚」的報價時間（前一天殘留的 13:xx），避免早上時間卡在昨天收盤、走勢點全被當成 13:30 */window.TOKT=t=>{const d=new Date(Date.now()+8*3600e3),hm=d.getUTCHours()*60+d.getUTCMinutes();return hm<8*60||hm>13*60+40||t<=new Date(Date.now()+8*3600e3+60e3).toISOString().slice(11,19)};</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>聽主流｜觀訊閣</title><meta name="description" content="盤中用聽的：概念股主流前 3 名、領頭股與類股前 3。">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f2a44">
 <style>
@@ -58,7 +60,7 @@ let busy=false,LASTFULL=0,BIGD=null;const NM={};
 async function fetchQ(codes,full){let mk={};try{mk=JSON.parse(LS(KM)||'{}')}catch(e){}
  const chg={},val={},pxm={};let tm='',qd='',ok=0,dn=0;const eat=m=>{if(!m.c)return;mk[m.c]=m.ex==='otc'?'otc':'tse';if(m.n)NM[m.c]=m.n;
      let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);
-     const y=parseFloat(m.y);if(v>0)pxm[m.c]=v;if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));const vol=parseFloat(m.v);if(v>0&&vol>0)val[m.c]=vol*v/1e5;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d};
+     const y=parseFloat(m.y);if(v>0)pxm[m.c]=v;if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));const vol=parseFloat(m.v);if(v>0&&vol>0)val[m.c]=vol*v/1e5;if(m.t&&m.t>tm&&TOKT(m.t))tm=m.t;if(m.d&&m.d>qd)qd=m.d};
  const q=[];codes.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
  const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
 
@@ -77,7 +79,7 @@ const DEFS='https://twse-snap.rainwords29.workers.dev',SNAPW=()=>(LS('live-snap-
 async function snapQ(){try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(SNAPW()+'/snap',{cache:'no-store',signal:ac.signal});clearTimeout(to);const j=await r.json();
  if(!j||!j.msgArray||j.msgArray.length<LC.length*.5||(inMkt()&&Date.now()-j.ts>5*60e3))return null;
  const chg={},val={},pxm={};let tm='',qd='';j.msgArray.forEach(m=>{if(!m.c)return;if(m.n)NM[m.c]=m.n;let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);
-  const y=parseFloat(m.y);if(v>0)pxm[m.c]=v;if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));const vol=parseFloat(m.v);if(v>0&&vol>0)val[m.c]=vol*v/1e5;if(m.t&&m.t>tm)tm=m.t;if(m.d&&m.d>qd)qd=m.d});
+  const y=parseFloat(m.y);if(v>0)pxm[m.c]=v;if(v>0&&y>0)chg[m.c]=Math.max(-10.5,Math.min(10.5,(v/y-1)*100));const vol=parseFloat(m.v);if(v>0&&vol>0)val[m.c]=vol*v/1e5;if(m.t&&m.t>tm&&TOKT(m.t))tm=m.t;if(m.d&&m.d>qd)qd=m.d});
  return{chg,val,px:pxm,tm,qd,ok:1}}catch(e){return null}}
 /* 爆量殺低：族群成交佔比比平常明顯拉高（+成交佔比 ≥1.2 倍）但盤中平均下跌＝有人在出貨（同戰情室規則） */
 const XOI=new Set(LM.x||[]);
