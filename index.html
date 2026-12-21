@@ -325,6 +325,12 @@ a.hxv:hover{border-color:var(--ac)}
 .t3 .st:empty{display:none}@media(min-width:721px){.xnav{display:grid!important;grid-template-columns:repeat(4,1fr)!important}}
 .hr .u{color:var(--up)}.hr .d{color:var(--dn)}#hero .hr .heat,#hd .hr .heat{gap:11px}#hero .hr .hb,#hd .hr .hb{grid-template-columns:minmax(0,1fr) 124px 62px;font-size:14.5px}#hero .hr .hb b,#hd .hr .hb b{font-size:14px}@media(max-width:480px){#hero .hr .hb,#hd .hr .hb{grid-template-columns:minmax(108px,1fr) minmax(0,112px) 62px}}
 .jkx{display:block;margin-top:16px}.jkx .hero{--ac2:#d98a14;--dk:#c2410c}.jkx .evr .q{font:700 13px var(--mono);white-space:nowrap}.jkx .jkm{color:var(--mu);font-weight:500;font-size:12.5px}.jkx .jkw{color:var(--tx);font-weight:400;font-size:12.5px;opacity:.85}.jkx .jkb{grid-template-columns:minmax(0,1fr) auto!important}.jkx .jkb small{color:var(--mu);font-size:11.5px;margin-left:6px}.jkx .jfx{font-size:12.5px;color:var(--mu)}
+.hxq{display:grid;gap:6px}.hq{display:grid;grid-template-columns:150px 62px minmax(0,1fr) 16px;align-items:center;gap:12px;padding:10px 16px;background:var(--pn);border:1px solid var(--ln);border-radius:12px;text-decoration:none;color:inherit;transition:border-color .15s}
+.hq:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--ln))}.hqd{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.hqd b{font:700 17px/1 var(--mono);color:var(--sd)}.hqd i{font-style:normal;font-size:12.5px;color:var(--mu)}
+.hqg{display:flex;gap:3px}.hqg i{width:9px;height:9px;border-radius:50%}.hqt{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hqa{color:var(--mu)}
+.hq.we{background:transparent}.hq.we .hqd b{color:var(--mu)}.hq.we .hqt{color:var(--mu)}
+.hqm{justify-self:end;margin-top:4px;font-size:13.5px;font-weight:700;color:var(--ac);text-decoration:none}.hqm:hover{text-decoration:underline}
+@media(max-width:600px){.hq{grid-template-columns:auto minmax(0,1fr) 12px;gap:4px 10px;padding:10px 12px}.hqg{grid-column:2;justify-self:end}.hqt{grid-column:1/3;white-space:normal;font-size:14px}.hqa{grid-row:1/3;grid-column:3}}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -386,6 +392,14 @@ a.appendChild(Rt);
 const fc=x.focus||[];if(fc.length){const f=el('div','fc');f.appendChild(el('h4','','焦點個股'));fc.forEach(z=>{const p=String(z).split(' '),cd=p.pop();const t=el('span','tk',p.join(' '));t.appendChild(el('i','',cd));f.appendChild(t)});a.appendChild(f)}
 hero.appendChild(a);
 }
+/* 首頁歷史速覽：只留最近 5 天，一天一行；完整歷史在 history.html */
+function renderBrief(rows){ar.textContent='';ar.className='list hxq';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
+rows.slice(0,5).forEach(x=>{const ok=okUrl(x.url),we=WE(x.w),evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id===id)).filter(Boolean):evs)[0];
+ const r=el(ok?'a':'div','hq'+(we?' we':''));if(ok)r.href=x.url;
+ const d=el('span','hqd');d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')+(we?'・休市':'')));r.appendChild(d);
+ const g=el('span','hqg');(x.groups||[]).slice(0,5).forEach(z=>{const i=el('i');i.style.background=z.s>0?'var(--up)':z.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(z.s)/3);i.title=z.n+' '+z.s;g.appendChild(i)});r.appendChild(g);
+ r.appendChild(el('span','hqt',top?top.t:(we?'週末整理':(x.summary||'').slice(0,40))));r.appendChild(el('span','hqa','→'));ar.appendChild(r)});
+const m=el('a','hqm','查看全部歷史（'+rows.length+' 天）→');m.href='history.html#t3';ar.appendChild(m)}
 function renderList(rows){ar.textContent='';ar.className='list hxl';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 const SC={查證:'var(--ok)',修正:'var(--fx)',待查:'var(--pd)'};
 rows.forEach(x=>{const url=x.url,ok=okUrl(url),we=WE(x.w),cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;
@@ -572,7 +586,7 @@ rm.forEach(x=>L.appendChild(el('span','swp',lbl(x))));add.forEach(x=>R.appendChi
 fl_.appendChild(L);fl_.appendChild(el('div','swa','➜'));fl_.appendChild(R);if(rm.length||add.length)c3.appendChild(fl_);
 box.appendChild(el('p','fn','延續事件依主題編碼比對，天數以速覽期數計；族群依主題歸併。'));box.hidden=false}
 function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5','xh','ins'].forEach(id=>document.getElementById(id).textContent=tr(id));
-lab();tick();renderHero(rows[0]);renderList(rows.slice(1))}
+lab();tick();renderHero(rows[0]);renderBrief(rows.slice(1))}
 
 renderAll();
 
