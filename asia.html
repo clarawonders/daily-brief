@@ -337,6 +337,9 @@ a.hxv:hover{border-color:var(--ac)}
 .jkx .dt2{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-sizing:border-box}.jkx .dt2.tw{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--ac);box-shadow:0 0 0 2px var(--pn)}.jkx .dt2.as{border:2.5px solid var(--ac2);background:var(--pn)}
 .jkx .lg3{display:flex;align-items:center;gap:4px;white-space:nowrap}.jkx .lg3 .dt2{position:static;margin:0;width:10px;height:10px;display:inline-block}
 @media(max-width:640px){.jkx .gr{grid-template-columns:minmax(0,1fr) 52px 52px}.jkx .gr .db{grid-column:1/-1}.jkx .gr.ghd .lg3{grid-column:1/-1;order:-1;margin-bottom:4px}}
+.aib{font-size:11px;font-weight:700;color:var(--mu);border:1px dashed color-mix(in srgb,var(--mu) 60%,transparent);border-radius:6px;padding:0 7px;align-self:center;white-space:nowrap;cursor:help}
+.hdx .aip{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}.hdx .aip li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:14px;line-height:1.65}.hdx .aip i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ac2);border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);border-radius:6px;padding:0 6px}
+.hdx .aiw{margin-top:12px;padding:9px 12px;border-radius:10px;border:1px dashed var(--ln);font-size:13.5px;line-height:1.7;display:grid;gap:2px}.hdx .aiw b{font-size:12px;color:var(--mu)}.hdx .aiw span::before{content:"・";color:var(--ac2)}
 #jkc .hr .heat{gap:9px}#jkc .hr .hb{grid-template-columns:minmax(0,1fr) 110px 62px;font-size:14px}#jkc .hr .hb b{font-size:13.5px}#jkc .hr .hb span small{color:var(--mu);font:400 11.5px var(--mono);margin-left:6px}#jkc .hr .hb span .mkb{margin-right:6px}
 .jkx .mkb{display:inline-block;font-size:10.5px;font-weight:700;font-style:normal;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff;background:var(--c);vertical-align:1px;line-height:1.5}
 .jkx .t3 li{align-items:start}.jkx .t3 .n{margin-top:1px}.jkx .t3 small.jkm{font-weight:500}.jkx .t3 li small .u,.jkx .t3 li small .d{font-weight:600}.jkx .jkna{color:var(--mu);font-weight:500;font-size:13px}.jkx .jfx{margin-top:2px}
@@ -398,7 +401,7 @@ if(GQ.length){const b=GQ[0];it.push('對照台股 <b>'+same+'</b> 同向、<b>'+
 const FL=jk.flow||{},FK=['kr','kq','jp'].filter(k=>FL[k]),fs=(v)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v)),fw=k=>{const x=FL[k];return '<b>'+esc(x.lbl||k)+'</b> 外資 <span class="'+c(x.f)+'">'+fs(x.f)+'</span>、機構 <span class="'+c(x.i)+'">'+fs(x.i)+'</span>、個人 <span class="'+c(x.p)+'">'+fs(x.p)+'</span> <small class="jkm">'+esc(x.u||'')+'</small>'};
 const fl=FK.map(fw);
 if(fl.length||full){it.push(fl.length?'法人金流 '+fl.join('<br>'):'法人金流 <span class="jkna">亞股外資／機構買賣超尚未接上資料源</span>');IC.push('金')}
-let L='<div class="hl"><div class="dt"><span class="tag">亞股</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>亞股盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
+let L='<div class="hl"><div class="dt"><span class="tag">亞股</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i>'+'<span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span>'+'</div><h2>亞股盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
 L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol></div>';
 /* 右欄橫條 */
 const bar=(lab,v,mx,txt)=>{const w=Math.min(50,Math.abs(v)/mx*50);return '<div class="hb"><span>'+lab+'</span><span class="tr"><i style="left:'+(v>=0?50:50-w)+'%;width:'+w.toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+txt+'</b></div>'};

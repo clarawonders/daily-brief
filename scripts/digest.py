@@ -253,6 +253,15 @@ def main():
                           "hi": sum(1 for r in D["all"] if r.get("hi")), "nhi": [[r["c"], r["n"]] for r in new if r.get("hi")][:5], "upd": upd}
     except Exception as e:
         print("[提醒] 月營收重點失敗：", e)
+    try:                                               # 台股盤後 AI 總結（scripts/tw_ai.py，用 GEMINI_API_KEY；失敗就只顯示規則版摘要）
+        import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from tw_ai import tw_summary
+        a = tw_summary(out)
+        if a:
+            out["ai"] = a
+            print("台股 AI 總結：", a["h"])
+    except Exception as e:
+        print("[提醒] 台股 AI 總結失敗：", e)
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)

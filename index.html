@@ -337,6 +337,9 @@ a.hxv:hover{border-color:var(--ac)}
 .jkx .dt2{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-sizing:border-box}.jkx .dt2.tw{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--ac);box-shadow:0 0 0 2px var(--pn)}.jkx .dt2.as{border:2.5px solid var(--ac2);background:var(--pn)}
 .jkx .lg3{display:flex;align-items:center;gap:4px;white-space:nowrap}.jkx .lg3 .dt2{position:static;margin:0;width:10px;height:10px;display:inline-block}
 @media(max-width:640px){.jkx .gr{grid-template-columns:minmax(0,1fr) 52px 52px}.jkx .gr .db{grid-column:1/-1}.jkx .gr.ghd .lg3{grid-column:1/-1;order:-1;margin-bottom:4px}}
+.aib{font-size:11px;font-weight:700;color:var(--mu);border:1px dashed color-mix(in srgb,var(--mu) 60%,transparent);border-radius:6px;padding:0 7px;align-self:center;white-space:nowrap;cursor:help}
+.hdx .aip{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}.hdx .aip li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:14px;line-height:1.65}.hdx .aip i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ac2);border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);border-radius:6px;padding:0 6px}
+.hdx .aiw{margin-top:12px;padding:9px 12px;border-radius:10px;border:1px dashed var(--ln);font-size:13.5px;line-height:1.7;display:grid;gap:2px}.hdx .aiw b{font-size:12px;color:var(--mu)}.hdx .aiw span::before{content:"・";color:var(--ac2)}
 #jkc .hr .heat{gap:9px}#jkc .hr .hb{grid-template-columns:minmax(0,1fr) 110px 62px;font-size:14px}#jkc .hr .hb b{font-size:13.5px}#jkc .hr .hb span small{color:var(--mu);font:400 11.5px var(--mono);margin-left:6px}#jkc .hr .hb span .mkb{margin-right:6px}
 .jkx .mkb{display:inline-block;font-size:10.5px;font-weight:700;font-style:normal;border-radius:4px;padding:0 4px;margin-right:4px;color:#fff;background:var(--c);vertical-align:1px;line-height:1.5}
 .jkx .t3 li{align-items:start}.jkx .t3 .n{margin-top:1px}.jkx .t3 small.jkm{font-weight:500}.jkx .t3 li small .u,.jkx .t3 li small .d{font-weight:600}.jkx .jkna{color:var(--mu);font-weight:500;font-size:13px}.jkx .jfx{margin-top:2px}
@@ -402,7 +405,7 @@ const WE=w=>/週[六日]/.test(w||'');
 function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6);return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
 function renderHero(x){hero.textContent='';renderMk(x);if(!x){hero.appendChild(el('p','sub',tr('none')));return}
 const url=x.url,ok=okUrl(url);const a=el('div','hero');
-const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
+const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
 const we=WE(x.w);L.appendChild(el('h2','',we?'週末整理':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
@@ -713,7 +716,7 @@ if(GQ.length){const b=GQ[0];it.push('對照台股 <b>'+same+'</b> 同向、<b>'+
 const FL=jk.flow||{},FK=['kr','kq','jp'].filter(k=>FL[k]),fs=(v)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v)),fw=k=>{const x=FL[k];return '<b>'+esc(x.lbl||k)+'</b> 外資 <span class="'+c(x.f)+'">'+fs(x.f)+'</span>、機構 <span class="'+c(x.i)+'">'+fs(x.i)+'</span>、個人 <span class="'+c(x.p)+'">'+fs(x.p)+'</span> <small class="jkm">'+esc(x.u||'')+'</small>'};
 const fl=FK.map(fw);
 if(fl.length||full){it.push(fl.length?'法人金流 '+fl.join('<br>'):'法人金流 <span class="jkna">亞股外資／機構買賣超尚未接上資料源</span>');IC.push('金')}
-let L='<div class="hl"><div class="dt"><span class="tag">亞股</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>亞股盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
+let L='<div class="hl"><div class="dt"><span class="tag">亞股</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i>'+'<span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span>'+'</div><h2>亞股盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
 L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol></div>';
 /* 右欄橫條 */
 const bar=(lab,v,mx,txt)=>{const w=Math.min(50,Math.abs(v)/mx*50);return '<div class="hb"><span>'+lab+'</span><span class="tr"><i style="left:'+(v>=0?50:50-w)+'%;width:'+w.toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+txt+'</b></div>'};
@@ -751,8 +754,10 @@ const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.
 const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
 const M=H.mkt||{},sp=M.spot,fu=M.fut,mg=M.mg,br=M.br,N=v=>Math.abs(v).toLocaleString();
 const dd=new Date(H.d+'T00:00:00+08:00'),WK='日一二三四五六';
-let L='<div class="hl"><div class="dt"><span class="tag">盤後</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>盤後整理</h2>';
-if(H.sec)L+='<p class="sm">'+H.sec+'</p>';
+let L='<div class="hl"><div class="dt"><span class="tag">盤後</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i>'+'<span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span>'+'</div>';
+const A=H.ai,ae=t=>String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+if(A&&A.h){L+='<h2>'+ae(A.h)+'</h2><p class="sm">'+ae(A.s)+'</p>';if((A.pts||[]).length)L+='<ul class="aip">'+A.pts.map(p=>'<li><i>'+ae(p.k)+'</i><span>'+ae(p.t)+'</span></li>').join('')+'</ul>'}
+else{L+='<h2>盤後整理</h2>';if(H.sec)L+='<p class="sm">'+H.sec+'</p>'}
 const it=[];if(fu)it.push('外資台指期淨'+(fu.n<0?'空':'多')+' '+N(fu.n)+' 口'+(fu.chg?'（'+(fu.n<0?(fu.chg>0?'空單減 ':'空單增 '):(fu.chg>0?'多單增 ':'多單減 '))+N(fu.chg)+'）':''));
 if(mg)it.push('融資 '+Math.round(mg.loan).toLocaleString()+' 億（'+f(mg.chg,0)+'），維持率 '+mg.r.toFixed(1)+'%（'+f(mg.rc,1)+' 點）'+(mg.d&&mg.d!==H.d?' <small style="color:var(--mu);font-weight:500">'+mg.d.slice(5).replace('-','/')+' 資料・當日融資約 21:30 後更新</small>':''));
 if(br)it.push('一年新高 '+br.h1+' 家、新低 '+br.l1+' 家；站上月線 '+br.m20+'%');
@@ -762,6 +767,7 @@ const pn=null;if(pn){const sk=k=>k.split('（')[0],fp=v=>v==null?'':' <small cla
  s+='</a><br><small style="color:var(--mu)">上漲家數 盤中最高 '+Math.round(pn.up.hi)+'%（'+pn.up.ht+'）、最低 '+Math.round(pn.up.lo)+'%（'+pn.up.lt+'）→ 收 '+Math.round(pn.up.cl)+'%'+(pn.tail?'；尾盤'+{拉:'拉高',殺:'殺低',平:'持平'}[pn.tail]+'（13:00 後上漲家數 '+f(pn.dup,0)+' 點）':'')+'</small>';it.push(s)}
 const IC=[];if(fu)IC.push('期');if(mg)IC.push('資');if(br)IC.push('高');if(nmx)IC.push('主');if(pn)IC.push('盤');
 if(it.length)L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol>';
+if(A&&(A.watch||[]).length)L+='<div class="aiw"><b>明日觀察</b>'+A.watch.map(w=>'<span>'+ae(w)+'</span>').join('')+'</div>';
 L+='</div>';
 const bar=(lab,v,mx,txt)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+(v>0?'u':v<0?'d':'z')+'">'+txt+'</b></div>';
 const pbar=(lab,p,txt,col)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="left:0;width:'+Math.min(100,p)+'%;background:var(--'+col+')"></i></span><b class="z">'+txt+'</b></div>';
