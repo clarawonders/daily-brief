@@ -181,6 +181,16 @@ def jk_part(d):
             out[k] = J[k]
     if J.get("news"):
         out["news"] = [{"t": x["t"], "u": x["u"], "ts": x["ts"]} for x in J["news"][:12]]
+    try:                                               # 日韓法人金流（scripts/jk_flow.py 產生）
+        FL = json.load(open(f"{R}/data/jk-flow.json", encoding="utf-8"))
+        if FL.get("d") == d:
+            fl = {k: v for k, v in FL.items() if k != "d" and v}
+            if fl:
+                out["flow"] = fl
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print("[提醒] 日韓金流讀取失敗：", e)
     return out
 
 
