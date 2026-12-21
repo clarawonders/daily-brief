@@ -286,7 +286,7 @@ a.hxv:hover{border-color:var(--ac)}
 .hdx .t3 li{background:transparent!important;border:0!important;border-left:3px solid var(--ac2)!important;border-radius:0 10px 10px 0!important;background:color-mix(in srgb,var(--ac2) 7%,transparent)!important;font-weight:600!important}
 .hdx .t3 .n{background:transparent!important;border:1.5px solid var(--ac2);color:var(--ac2)!important;border-radius:50%!important;font-family:inherit!important;font-size:12.5px!important}
 .hdx .hr h4{color:var(--ac2)}
-.hdx{--or2:#e8730c;--rs2:#8b5cf6}.hdx .evx{grid-column:1/-1;padding:14px 24px 10px;border-top:1px solid var(--ln)}.hdx .evx h4{margin:0 0 8px;font-size:12.5px;color:var(--mu);letter-spacing:.04em}.hdx .evx h4 small{font-weight:400;margin-left:8px}
+.hdx{--or2:#e8730c;--rs2:#8b5cf6;--cn2:#0e9fc4}.hdx .evx{grid-column:1/-1;padding:14px 24px 10px;border-top:1px solid var(--ln)}.hdx .evx h4{margin:0 0 8px;font-size:12.5px;color:var(--mu);letter-spacing:.04em}.hdx .evx h4 small{font-weight:400;margin-left:8px}
 .hdx .evl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 18px}.hdx .evr{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.55;min-width:0}.hdx .evr a,.hdx .evr b{font-weight:700;color:var(--tx);text-decoration:none;white-space:nowrap}.hdx .evt{color:var(--mu);overflow:hidden;text-overflow:ellipsis}
 .hdx .ekb{flex:none;font-size:11px;font-weight:700;color:#fff;background:var(--c);border-radius:6px;padding:1px 6px}
 @media(max-width:720px){.hdx .evx{padding:12px 16px 8px}.hdx .evl{grid-template-columns:1fr}.hdx .evt{white-space:normal}}
@@ -669,11 +669,12 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
 function renderJK(H){const el=document.getElementById('jkc');const jk=H&&H.jk;if(!jk||(!(jk.idx||[]).length&&!(jk.st||[]).length)){el.hidden=true;el.innerHTML='';return}
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const f=(v,d=1)=>(v>0?'+':v<0?'−':'')+Math.abs(Number(v)).toFixed(d),c=v=>v>0?'u':v<0?'d':'z',pc=(v,d=1)=>'<span class="'+c(v)+'">'+f(v,d)+'%</span>',sk=g=>String(g).split('（')[0],nf=(v,d=0)=>Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
-const OFF=new Set(jk.off||[]),dd=new Date(H.d+'T00:00:00+08:00'),WK='日一二三四五六';
-const MB=m=>'<i class="mkb" style="--c:var(--'+(m==='kr'?'rs2':'or2')+')">'+(m==='kr'?'韓':'日')+'</i>';
-/* 個股：[名稱, 代號, 漲跌%, 對應台股族群, 台股族群漲跌%]；.KS／.KQ＝韓國 */
-const ST=(jk.st||[]).map(([n,t,p,g,q])=>({n,m:/\.(KS|KQ)$|^\d{6}$/i.test(String(t||''))?'kr':'jp',p:+p,g,q:q==null?null:+q})).filter(x=>isFinite(x.p));
-const IDX=(jk.idx||[]).map(([n,v,p])=>({n,v:typeof v==='number'&&v>100?v:null,p:+p,m:/KOS|韓/.test(n)?'kr':'jp'}));
+const MK={jp:{n:'日本',s:'日股',b:'日',c:'or2'},kr:{n:'韓國',s:'韓股',b:'韓',c:'rs2'},cn:{n:'中國',s:'陸股',b:'中',c:'cn2'}},OFF=new Set(jk.off||[]),dd=new Date(H.d+'T00:00:00+08:00'),WK='日一二三四五六';
+const MB=m=>'<i class="mkb" style="--c:var(--'+MK[m].c+')">'+MK[m].b+'</i>';
+/* 市場：.KS／.KQ＝韓國，.SS／.SZ／.SH／.HK＝中國（含港股），其餘＝日本 */
+const mkOf=t=>{t=String(t||'');return /\.(KS|KQ)$|^\d{6}$/i.test(t)?'kr':/\.(SS|SZ|SH|HK)$/i.test(t)?'cn':'jp'};
+const ST=(jk.st||[]).map(([n,t,p,g,q])=>({n,m:mkOf(t),p:+p,g,q:q==null?null:+q})).filter(x=>isFinite(x.p));
+const IDX=(jk.idx||[]).map(([n,v,p])=>({n,v:typeof v==='number'&&v>100?v:null,p:+p,m:/KOS|韓/.test(n)?'kr':/上證|深證|深成|創業板|科創|滬深|恒生|恒指|HSI|CSI|中國/.test(n)?'cn':'jp'}));
 const nm=x=>esc(x.n)+' '+pc(x.p);
 /* 族群：日韓同業平均 vs 台股 */
 const GM={},G=[];ST.forEach(x=>{if(!x.g)return;if(!GM[x.g]){GM[x.g]={g:x.g,q:x.q,s:[]};G.push(GM[x.g])}GM[x.g].s.push(x);if(GM[x.g].q==null&&x.q!=null)GM[x.g].q=x.q});
@@ -681,9 +682,10 @@ G.forEach(r=>{r.s.sort((a,b)=>b.p-a.p);r.a=r.s.reduce((t,x)=>t+x.p,0)/r.s.length
 const GA=[...G].sort((a,b)=>b.a-a.a),GQ=G.filter(r=>r.q!=null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)),same=GQ.filter(r=>(r.a>=0)===(r.q>=0)).length;
 const vd=(p,q)=>p>0&&q<=0?'台股沒跟上':p<0&&q>=0?'台股逆勢強':p>q?(q>0?'台股漲得少':'台股跌得多'):(q>0?'台股漲得多':'台股跌得少');
 /* 一句話摘要（由數據組成） */
-const jpI=IDX.find(x=>x.m==='jp'),krI=IDX.find(x=>x.m==='kr');let sm='';
-if(jpI&&krI&&!OFF.size){sm=(jpI.p>0&&krI.p>0?'日韓同步收高':jpI.p<0&&krI.p<0?'日韓同步收低':'日韓走勢分歧')+'（'+esc(jpI.n)+' '+pc(jpI.p,2)+'、'+esc(krI.n)+' '+pc(krI.p,2)+'），'+(Math.abs(krI.p-jpI.p)<0.3?'兩地強弱相當':krI.p>jpI.p?'韓股較強':'日股較強')}
-else if(OFF.size){const o=[...OFF].map(m=>m==='jp'?'日本':'韓國').join('、');const on=IDX.filter(x=>!OFF.has(x.m));sm=o+'休市'+(on.length?'，'+on.map(x=>esc(x.n)+' '+pc(x.p,2)).join('、'):'')}
+const MS=['jp','kr','cn'].filter(m=>IDX.some(x=>x.m===m)||ST.some(x=>x.m===m)||OFF.has(m)),mi=MS.filter(m=>!OFF.has(m)).map(m=>IDX.find(x=>x.m===m)).filter(Boolean);let sm='';
+if(mi.length){const ups=mi.filter(x=>x.p>0).length,hd=mi.length===1?MK[mi[0].m].s+(mi[0].p>=0?'收高':'收低'):ups===mi.length?'亞股同步收高':ups===0?'亞股同步收低':'亞股漲跌互見';sm=hd+'（'+mi.map(x=>esc(x.n)+' '+pc(x.p,2)).join('、')+'）';
+ if(mi.length>1){const s2=[...mi].sort((a,b)=>b.p-a.p);sm+='，'+(s2[0].p-s2[1].p<0.3?MK[s2[0].m].s+'、'+MK[s2[1].m].s+'較強':MK[s2[0].m].s+'最強')+(mi.length>2&&s2[2].p<s2[1].p-0.3?'、'+MK[s2[2].m].s+'落後':'')}}
+if(OFF.size)sm+=(sm?'；':'')+[...OFF].map(m=>MK[m].n).join('、')+'休市';
 if(GA.length){const t=GA[0],b=GA[GA.length-1];sm+=(sm?'；':'')+'同業以 <b>'+esc(sk(t.g))+'</b>（'+nm(t.s[0])+'）最強'+(b!==t&&b.a<0?'、<b>'+esc(sk(b.g))+'</b>（'+nm(b.s[b.s.length-1])+'）最弱':'')}
 if(sm)sm+='。';
 /* 左欄重點 */
@@ -691,20 +693,20 @@ const mline=(m,lab)=>{if(OFF.has(m))return '<b>'+lab+'</b> <span class="jkna">�
  let s=IDX.filter(x=>x.m===m).map(x=>'<b>'+esc(x.n)+'</b>'+(x.v?' <span class="jkm">'+nf(x.v,2)+'</span>':'')+' '+pc(x.p,2)).join('、')||'<b>'+lab+'</b>';
  const hot=(m==='jp'?jk.jp_hot:jk.kr_hot)||[];if(hot[0])s+='<br><small class="jkm">成交最集中 </small><b>'+esc(hot[0].g)+'</b> '+pc(hot[0].p)+' <small class="jkm">（占 '+Number(hot[0].sh).toFixed(0)+'%）</small>';
  const sub=[];if(up.length)sub.push('領漲 '+up.map(nm).join('、'));if(dn.length)sub.push('領跌 '+dn.map(nm).join('、'));if(sub.length)s+='<br><small class="jkm">'+sub.join('；')+'</small>';return s};
-const it=[],IC=[];it.push(mline('jp','日本'));IC.push('日');it.push(mline('kr','韓國'));IC.push('韓');
+const it=[],IC=[];MS.forEach(m=>{it.push(mline(m,MK[m].n));IC.push(MK[m].b)});
 if(GA.length){const up=GA.filter(r=>r.a>0).slice(0,3),dn=GA.filter(r=>r.a<0).slice(-2).reverse(),g=r=>'<b>'+esc(sk(r.g))+'</b> '+pc(r.a);
  it.push('主線 '+(up.length?up.map(g).join('、'):'<span class="jkna">無明顯強勢族群</span>')+(dn.length?'<br><small class="jkm">轉弱：</small>'+dn.map(g).join('、'):''));IC.push('主')}
-if(GQ.length){const b=GQ[0];it.push('對照台股 <b>'+same+'</b> 同向、<b>'+(GQ.length-same)+'</b> 背離<br><small class="jkm">落差最大 </small><b>'+esc(sk(b.g))+'</b><small class="jkm">：台股 </small>'+pc(b.q)+'<small class="jkm"> vs 日韓同業 </small>'+pc(b.a)+' → <b class="'+(b.gap>=0?'u':'d')+'">'+vd(b.a,b.q)+'</b>');IC.push('台')}
+if(GQ.length){const b=GQ[0];it.push('對照台股 <b>'+same+'</b> 同向、<b>'+(GQ.length-same)+'</b> 背離<br><small class="jkm">落差最大 </small><b>'+esc(sk(b.g))+'</b><small class="jkm">：台股 </small>'+pc(b.q)+'<small class="jkm"> vs 亞股同業 </small>'+pc(b.a)+' → <b class="'+(b.gap>=0?'u':'d')+'">'+vd(b.a,b.q)+'</b>');IC.push('台')}
 /* 金流：jk.flow = {kr:{f,i,p,u,lbl}, kq:{…}, jp:{…}}（scripts/jk_flow.py）；f 外資、i 機構、p 個人 */
 const FL=jk.flow||{},FK=['kr','kq','jp'].filter(k=>FL[k]),fs=(v)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v)),fw=k=>{const x=FL[k];return '<b>'+esc(x.lbl||k)+'</b> 外資 <span class="'+c(x.f)+'">'+fs(x.f)+'</span>、機構 <span class="'+c(x.i)+'">'+fs(x.i)+'</span>、個人 <span class="'+c(x.p)+'">'+fs(x.p)+'</span> <small class="jkm">'+esc(x.u||'')+'</small>'};
 const fl=FK.map(fw);
-it.push(fl.length?'法人金流 '+fl.join('<br>'):'法人金流 <span class="jkna">日韓外資／機構買賣超尚未接上資料源</span>');IC.push('金');
-let L='<div class="hl"><div class="dt"><span class="tag">日韓</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>日韓盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
+it.push(fl.length?'法人金流 '+fl.join('<br>'):'法人金流 <span class="jkna">亞股外資／機構買賣超尚未接上資料源</span>');IC.push('金');
+let L='<div class="hl"><div class="dt"><span class="tag">亞股</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i></div><h2>亞股盤後</h2>'+(sm?'<p class="sm">'+sm+'</p>':'');
 L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol></div>';
 /* 右欄橫條 */
 const bar=(lab,v,mx,txt)=>{const w=Math.min(50,Math.abs(v)/mx*50);return '<div class="hb"><span>'+lab+'</span><span class="tr"><i style="left:'+(v>=0?50:50-w)+'%;width:'+w.toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+c(v)+'">'+txt+'</b></div>'};
 let R='<div class="hr">';
-if(IDX.length){const mx=Math.max(1,...IDX.map(x=>Math.abs(x.p)));R+='<div><h4>日韓指數</h4><div class="heat">'+IDX.map(x=>bar(esc(x.n)+(x.v?'<small>'+nf(x.v,0)+'</small>':''),x.p,mx,f(x.p,2)+'%')).join('')+'</div></div>'}
+if(IDX.length){const mx=Math.max(1,...IDX.map(x=>Math.abs(x.p)));R+='<div><h4>亞股指數</h4><div class="heat">'+IDX.map(x=>bar(esc(x.n)+(x.v?'<small>'+nf(x.v,0)+'</small>':''),x.p,mx,f(x.p,2)+'%')).join('')+'</div></div>'}
 FK.forEach(k=>{const x=FL[k],mx=Math.max(1,Math.abs(x.f),Math.abs(x.i),Math.abs(x.p));R+='<div><h4>'+esc(x.lbl||k)+' 法人（'+esc(x.u||'')+'）</h4><div class="heat">'+bar('外資',x.f,mx,fs(x.f))+bar('機構',x.i,mx,fs(x.i))+bar('個人',x.p,mx,fs(x.p))+'</div></div>'});
 if(ST.length){const a=[...ST].sort((x,y)=>Math.abs(y.p)-Math.abs(x.p)).slice(0,8).sort((x,y)=>y.p-x.p),mx=Math.max(2,...a.map(x=>Math.abs(x.p)));R+='<div><h4>指標股漲跌</h4><div class="heat">'+a.map(x=>bar(MB(x.m)+esc(x.n),x.p,mx,f(x.p)+'%')).join('')+'</div></div>'}
 if((jk.fx||[]).length)R+='<div class="jfx">'+jk.fx.map(([n,v,p])=>esc(n)+' '+v+'（'+(p>0?'貶':p<0?'升':'平')+' '+Math.abs(p).toFixed(1)+'%）').join('　')+'</div>';
@@ -712,10 +714,10 @@ R+='</div>';
 /* 對照台股族群表 */
 let E='';if(G.length){const GX=Math.max(1,...GQ.map(r=>Math.abs(r.gap))),rows=GQ.concat(G.filter(r=>r.q==null));
  const row=r=>{const w=r.gap==null?0:Math.min(50,Math.abs(r.gap)/GX*50),cl=r.gap>=0?'up':'dn';return '<div class="cpr"><a href="sector.html">'+esc(sk(r.g))+'</a><span class="cq">'+(r.q==null?'<span class="z">—</span>':pc(r.q))+'</span><span class="ca">'+pc(r.a)+'</span><span class="cpb">'+(r.gap==null?'':'<i style="left:'+(r.gap>=0?50:50-w)+'%;width:'+w.toFixed(1)+'%;background:var(--'+cl+')"></i>')+'</span>'+(r.gap==null?'<span></span>':'<span class="jv" style="--c:var(--'+cl+')">'+vd(r.a,r.q)+'</span>')+'<span class="cpp">'+r.s.map(x=>MB(x.m)+esc(x.n)+' '+pc(x.p)).join('　')+'</span></div>'};
- E='<div class="evx"><h4>對照台股族群<small>依落差排序・日韓同業取平均・落差＝台股 − 日韓</small></h4><div class="cpr cph"><span>台股族群</span><span>台股</span><span>日韓同業</span><span>落差</span><span>判讀</span></div>'+rows.slice(0,6).map(row).join('')+(rows.length>6?'<details class="cpm"><summary>其餘 '+(rows.length-6)+' 個族群 ▾</summary>'+rows.slice(6).map(row).join('')+'</details>':'')+'</div>'}
+ E='<div class="evx"><h4>對照台股族群<small>依落差排序・日韓陸同業取平均・落差＝台股 − 同業</small></h4><div class="cpr cph"><span>台股族群</span><span>台股</span><span>亞股同業</span><span>落差</span><span>判讀</span></div>'+rows.slice(0,6).map(row).join('')+(rows.length>6?'<details class="cpm"><summary>其餘 '+(rows.length-6)+' 個族群 ▾</summary>'+rows.slice(6).map(row).join('')+'</details>':'')+'</div>'}
 /* 新聞 */
-let NW='';if((jk.news||[]).length){const tm=t=>{const d=new Date((t+8*3600)*1000);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')},nk=t=>/韓|KOSPI|KOSDAQ|三星|SK海力士|SK 海力士|現代/.test(t)?'kr':/日股|日經(?!亞洲)|日本|東京|日圓|円|軟銀|豐田|東證/.test(t)?'jp':'';
- NW='<div class="evx nwx"><h4>日韓新聞<small>最近 20 小時・來源 富途</small></h4><div class="nwl">'+jk.news.slice(0,8).map(x=>{const m=nk(x.t);return '<a class="nwr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nwt">'+tm(x.ts)+'</span><span class="nwh">'+(m?MB(m):'')+esc(x.t)+'</span></a>'}).join('')+'</div></div>'}
+let NW='';if((jk.news||[]).length){const tm=t=>{const d=new Date((t+8*3600)*1000);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')},nk=t=>/韓|KOSPI|KOSDAQ|三星|SK海力士|SK 海力士|現代/.test(t)?'kr':/日股|日經(?!亞洲)|日本|東京|日圓|円|軟銀|豐田|東證/.test(t)?'jp':/A股|陸股|滬|深市|深成|上證|創業板|科創|恒生|恒指|港股|人民幣|中芯|華為/.test(t)?'cn':'';
+ NW='<div class="evx nwx"><h4>亞股新聞<small>最近 20 小時・來源 富途</small></h4><div class="nwl">'+jk.news.slice(0,8).map(x=>{const m=nk(x.t);return '<a class="nwr" href="'+esc(x.u)+'" target="_blank" rel="noopener"><span class="nwt">'+tm(x.ts)+'</span><span class="nwh">'+(m?MB(m):'')+esc(x.t)+'</span></a>'}).join('')+'</div></div>'}
 let F='';if((jk.kr_th||[]).length)F='<div class="fc"><h4>韓國熱門主題</h4>'+jk.kr_th.slice(0,6).map(t=>'<span class="tk" title="'+esc(t.kn)+((t.lead||[]).length?'・'+t.lead.join('、'):'')+'">'+esc(t.n||t.kn)+'<i class="'+c(t.p)+'">'+f(t.p)+'%</i></span>').join('')+'</div>';
 el.className='hdx jkx';el.innerHTML='<div class="hero">'+L+R+E+NW+F+'</div>';el.hidden=false}
 function renderHD(H){const el=document.getElementById('hd');if(!H||!H.d)return;
