@@ -492,7 +492,9 @@ a.hxv:hover{border-color:var(--ac)}
 #lv .gwm h3 .mcv{grid-column:2;grid-row:1;float:none;margin:0}
 #lv .gwm h3 small{grid-column:1/-1;grid-row:2;margin-left:0}
 }
-/* 疊圖：相對加權切換；圖例名稱和標籤可以換行 */
+/* 疊圖：相對加權切換；圖例分組 */
+.mlh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:12px 0 4px;padding-bottom:3px;border-bottom:1px solid var(--ln);font-size:12.5px;font-weight:700;color:var(--mu);letter-spacing:.04em}.mtw{font-weight:500;letter-spacing:0;white-space:nowrap}.mtw i{display:inline-block;width:14px;height:2px;background:var(--mu);vertical-align:middle;margin-right:6px}.mtw b{font-family:var(--mono)}
+.mst{font-size:12px;font-weight:600;margin-left:6px;white-space:nowrap;cursor:help}.mst.u{color:var(--up)}.mst.z{color:var(--mu)}
 .mcl a>span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}.mcl a>span .mtg,.mcl a>span i.lu{white-space:nowrap;display:inline-block}.mcl a{align-items:flex-start}.mcl a>i{margin-top:.6em}.mcl a>b{white-space:nowrap}
 .mct{display:flex;justify-content:flex-end;margin:0 0 2px}.mcr{font:inherit;font-size:12.5px;font-weight:600;padding:2px 11px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--mu);cursor:pointer}.mcr:hover{border-color:var(--ac);color:var(--ac)}
 </style><style id="tbs" media="not all">
@@ -1117,8 +1119,12 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   const rl=MCR&&D.tw!=null,val=k=>rl?'<b class="'+c(G[k].r-D.tw)+'">'+f(G[k].r-D.tw)+' 點</b>':'<b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b>';
   return '<div class="mch"><div class="mct"><button type="button" class="mcr">'+(MCR?'看漲跌幅':'看相對加權')+'</button></div><svg viewBox="0 0 '+W+' '+(H+2)+'" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="觀察族群與主流盤中走勢疊圖'+(MCR?'（相對加權）':'')+'">'+g+(!MCR&&TW.length>=2?pl(TW,'var(--mu)',1.3):'')+L.filter(o=>o.x).map(o=>pl(o.S,o.c,1.6,o.d)).join('')+L.filter(o=>!o.x).map(o=>pl(o.S,o.c,2)).join('')+L.map(o=>dot(o.S,o.c)).join('')+L.map(mk).join('')+'</svg>'
    +'<div class="gax" style="margin-right:34px"><span>9:00</span><span>11:15</span><span>13:30</span></div>'
-   +'<div class="mcl">'+L.map(o=>'<a data-gk="'+o.k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(o.k)+'"'+(o.x?' class="mx"':'')+'><i style="'+(o.x?'color:'+o.c+';background:repeating-linear-gradient(90deg,'+o.c+' '+o.g+')':'background:'+o.c)+'"></i><span>'+sn(o.k)+' '+tg(o)+'</span>'+val(o.k)+'</a>').join('')+(!MCR&&TW.length>=2&&D.tw!=null?'<a class="tw"><i></i><span>加權</span><b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></a>':'')+'</div>'
-   +'<p class="mco">▲ 確認進主流、✕ 出主流（贏加權 2 點進、1.5 點以下出，都要連續 2 次；9:30 前只標小點）'+(MCR?'；數字＝比加權多幾個百分點':'')+'</p>'
+   +(()=>{/* 圖例分兩組：今天的主流／觀察族群今天沒達標，不再每列掛標籤；低檔轉強、回檔中改成小字，細節放滑鼠提示 */
+    const st=k=>{const h=WT[k]&&WT[k].h||'',t=h.replace(/<[^>]+>/g,'').trim();return t?'<small class="mst '+(/lw/.test(h)?'u':'z')+'" title="'+t+'">'+t.split(' ')[0]+'</small>':''},
+     li=o=>'<a data-gk="'+o.k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(o.k)+'"'+(o.x?' class="mx"':'')+'><i style="'+(o.x?'color:'+o.c+';background:repeating-linear-gradient(90deg,'+o.c+' '+o.g+')':'background:'+o.c)+'"></i><span>'+sn(o.k)+(o.x||alS.includes(o.k)?'':st(o.k))+'</span>'+val(o.k)+'</a>',
+     IN=L.filter(o=>o.x||alS.includes(o.k)),OUT=L.filter(o=>!o.x&&!alS.includes(o.k)),tw=!MCR&&D.tw!=null?'<span class="mtw"><i></i>加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></span>':'';
+    return (IN.length?'<div class="mlh"><span>今日主流</span>'+tw+'</div><div class="mcl">'+IN.map(li).join('')+'</div>':'')+(OUT.length?'<div class="mlh"><span>觀察族群・今天未達標</span>'+(IN.length?'':tw)+'</div><div class="mcl">'+OUT.map(li).join('')+'</div>':'')})()
+   +'<p class="mco" title="進：贏加權 2 點以上、6 成成員上漲，連續 2 次；出：掉到 1.5 點以下，連續 2 次">▲ 進主流・✕ 出主流・虛線＝不在觀察名單・9:30 前只標小點'+(MCR?'・數字＝比加權多幾點':'')+'</p>'
    +(()=>{const o=alS.filter(k=>!ks.includes(k)&&!ex.slice(0,3).includes(k));return ks.length&&o.length?'<p class="mco">其他今日主流（圖上沒畫）：'+o.map(k=>sn(k)+' <b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b>').join('、')+'</p>':''})()+'</div>'};
  const mr=n=>n>5?'<button type="button" class="evm">'+(EVX?'收合，只看前 5 個':'展開全部 '+n+' 個')+'</button>':'';
  /* 候選燈號算錯也不能拖累報價更新 */
