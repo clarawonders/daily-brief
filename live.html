@@ -482,6 +482,19 @@ a.hxv:hover{border-color:var(--ac)}
 #isl[hidden]{display:none}#isl>i{flex:none;width:12px;height:12px;border-radius:50%;background:#9aa3b8}#isl.u>i{background:#ff5a6e}#isl.d>i{background:#2fd08c}#isl>span{min-width:0}#isl small{display:block;font-size:12px;color:#aab2c8}
 @keyframes isl{from{opacity:0;width:120px;transform:translate(-50%,-12px) scale(.9)}}
 @media(prefers-reduced-motion:reduce){#isl{animation:none}}
+/* 手機觀察族群：三欄，有時間的標籤在名稱和時間之間淡入淡出（名稱 2.5 秒、時間 1.5 秒） */
+#lv .cdx u{text-decoration:none}.cdx em.t{font:inherit;color:inherit}
+@media(max-width:700px){
+#lv .cdx{display:grid;grid-template-columns:2.2em repeat(3,minmax(0,1fr))}
+#lv .cdx>b{grid-column:1;grid-row:1/span 2;align-self:center;text-align:center;line-height:1.3}
+#lv .cdx>span{justify-content:center;min-height:38px;padding:2px 1px}
+#lv .cdx>span>u,#lv .cdx>span>em.t{grid-area:1/2;text-align:center}
+#lv .cdx>span{display:grid;grid-template-columns:auto auto;align-content:center;align-items:center}
+#lv .cdx>span:has(em.t)>u{animation:cdn 4s infinite}.cdx>span>em.t{animation:cdt 4s infinite}
+}
+@keyframes cdn{0%,58%{opacity:1}63%,95%{opacity:0}100%{opacity:1}}
+@keyframes cdt{0%,58%{opacity:0}63%,95%{opacity:1}100%{opacity:0}}
+@media(max-width:700px) and (prefers-reduced-motion:reduce){#lv .cdx>span>u,#lv .cdx>span>em.t{animation:none!important}#lv .cdx>span>em.t{grid-area:2/1/3/-1}}
 </style><style id="tbs" media="not all">
 /* 平板：總覽＋一頁一件事。總覽把警報、主流、重挫放大，大盤縮小 */
 @media (min-width:701px) and (max-width:1400px){.w{max-width:1280px;padding-top:12px!important}.top{margin-bottom:8px}.top .lsl{display:none}.top .lsb,.top #th{font-size:15px;min-height:42px;padding:6px 16px}.top .bk{font-size:15.5px;padding:8px 6px}
@@ -796,7 +809,7 @@ function CAND(D){const K=LM0.cand||{d:{}},ds=Object.keys(K.d).sort(),day=VD?VD.d
   const br=BEAR(k,day,nx),rg=rs&&rs.g[k],c=CDQ(now,k),h=fst(CDT.hit),e=w?fst(CDT.pre):null,st=nx?'':h?(ok(c,CDT.hit)?'h':'p'):e&&ok(c,CDT.pre)?'e':'';
   return{k,br,rg,ld:z[6],bk:h&&!nx?fall(h):null,fd:z[4]||[],dd:z[5]||[],av:!!h&&ag(h),rk:z[1],yr:z[2],dy:z[3],w,c,h,e,st,cat:((K.cat||{})[k]||[]).filter(q=>q.d<=day&&(new Date(day)-new Date(q.d))/864e5<=45).sort((a,b)=>b.d.localeCompare(a.d))}});
  A.forEach(z=>{z.own=!HT.has(z.k)});return{A,nx,key,day,rs,D,bull}}
-function CDS(o){return '<button type="button" class="cdx" aria-haspopup="dialog"><b>'+(o.nx?'下個交易日觀察':'觀察族群')+'</b>'+(o.A.length?o.A.map(z=>'<span class="'+z.st+'"><i></i>'+(z.w?'★':'')+csn(z.k)+(z.h&&!o.nx?' '+z.h:z.st==='e'?' 轉強':'')+'</span>').join(''):'目前沒有，點這裡可以加關注')+'</button>'}
+function CDS(o){return '<button type="button" class="cdx" aria-haspopup="dialog"><b>'+(o.nx?'下個交易日觀察':'觀察族群')+'</b>'+(o.A.length?o.A.map(z=>'<span class="'+z.st+'"><i></i>'+(z.w?'★':'')+(t=>'<u>'+csn(z.k)+'</u>'+(t?' <em class="t">'+t+'</em>':''))(z.h&&!o.nx?z.h:z.st==='e'?'轉強':'')+'</span>').join(''):'目前沒有，點這裡可以加關注')+'</button>'}
 let CDK='c',CDO=null;
 const cn=v=>(v>0?'+':'')+Math.round(v)+'%',ci=v=>v==null?'<i>—</i>':'<i class="'+c(v)+'">'+cn(v)+'</i>',cl=A=>'<p class="rs">'+A.join('')+'</p>',cf=(t,h)=>'<div><details data-d="'+t.replace(/ \d+ [檔個]$/,'')+'"><summary>'+t+'</summary>'+h+'</details></div>';
 const cw=(r,md)=>'加權整段 '+md(r.h)+'→'+md(r.b)+' '+cn(r.wh)+'，最後一波 '+md(r.a)+'→'+md(r.b)+' '+cn(r.wa);
