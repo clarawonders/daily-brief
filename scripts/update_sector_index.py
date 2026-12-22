@@ -320,6 +320,20 @@ try:
         print("候選族群", dates[-1], [z[0] for z in LM["cand"]["d"].get(dates[-1], [])])
     except Exception as e:
         print("候選族群略過：", e)
+    # 資金四象限（戰情室「資金」頁）：算失敗就沿用上一次的，不影響其他資料
+    try:
+        from flow import compute as flow
+        LM["fl"] = flow(dates, C, {k: g["codes"] for k, g in groups.items() if g["t"] == "主題"}, TVD, TV)
+        print("資金四象限", LM["fl"]["d"], len(LM["fl"]["g"]), "個族群")
+    except Exception as e:
+        print("資金四象限略過：", e)
+        try:
+            _o = open(f"{R}/live-meta.js", encoding="utf8").read()
+            _o = json.JSONDecoder().raw_decode(_o[_o.index("LM=") + 3:])[0].get("fl")
+            if _o:
+                LM["fl"] = _o
+        except Exception:
+            pass
     open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
 except Exception as e:
     print("live-meta 失敗：", e)
