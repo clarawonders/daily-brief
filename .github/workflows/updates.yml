@@ -1,0 +1,27 @@
+name: 首頁更新標示
+on:
+  push:                            # 你在網頁上傳檔案就會跑；每天的自動更新不會觸發
+    paths:
+      - "*.html"
+      - "watch.js"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: updates
+  cancel-in-progress: true         # 連續上傳時只跑最後一次
+jobs:
+  updates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - run: python3 scripts/updates.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add updates.json
+          git diff --cached --quiet || bash scripts/push_retry.sh "首頁更新標示" theirs
