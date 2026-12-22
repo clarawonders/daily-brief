@@ -567,6 +567,10 @@ a.hxv:hover{border-color:var(--ac)}
 .lvx .t2b{position:relative}.lvx .t2b .xo{position:absolute;top:0;bottom:0;width:0;border-left:1.5px solid var(--mu);text-decoration:none;pointer-events:none}.lvx .xo span{position:absolute;top:1px;left:4px;font-size:12px;line-height:1.3;font-weight:800;white-space:nowrap;padding:0 3px;border-radius:4px;background:color-mix(in srgb,var(--alt) 82%,transparent)}.lvx .xo.r span{left:auto;right:4px}.lvx .xo.d{color:var(--dn);border-color:var(--dn)}.lvx .xo.d span{top:1px}.lvx .xo.u{color:var(--up);border-color:var(--up)}.lvx .xo.u span{top:auto;bottom:1px}
 .af{font-style:normal;font-size:12.5px;font-weight:700;color:var(--mu);white-space:nowrap;padding:0 7px;border-radius:999px;background:var(--alt);margin-left:4px}.af.u{color:var(--up)}.af.d{color:var(--dn)}
 .lvx .st0 .stg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}.lvx .st0 .n em{font-style:normal;font-size:12px;font-weight:700;margin-left:6px;padding:1px 8px;border-radius:999px;background:var(--alt);color:var(--mu)}.lvx .st0 .n em.on{background:var(--up);color:#fff}.lvx .st0 .ld{font-size:13.5px;color:var(--mu);display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lvx .st0 .ld b{color:var(--tx);font-size:14.5px}.lvx .st0 i{font-style:normal}.lvx .st0 i.u{color:var(--up)}.lvx .st0 i.d{color:var(--dn)}.lvx .stx{margin:10px 0 0;font-size:13.5px;line-height:1.7;color:var(--mu)}.lvx .stx b{color:var(--tx)}@media(max-width:700px){.lvx .st0 .stg{grid-template-columns:minmax(0,1fr)}}
+/* 族群視窗：圖縮小，寬螢幕圖例放右邊 */
+#gdb .gdh .gdl{margin:0 0 0 auto!important;padding:0!important;border:0!important;background:none!important;width:auto!important;display:inline!important;font-size:14px;font-weight:700;color:var(--ac);text-decoration:none;white-space:nowrap}
+@media(min-width:640px){#gdb .gda{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:0 20px;align-items:center;max-width:none}#gdb .gda .mcl{grid-template-columns:minmax(0,1fr);margin:0;gap:7px}}
+@media(max-width:639px){#gdb .gda .mcl{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 14px;margin-top:5px}#gdb .gda .ml{font-size:13px;gap:5px}#gdb .gdh{column-gap:9px}}
 /* 資金標籤 */
 #lv .fqt{font-style:normal;font-size:12px;font-weight:700;line-height:1.5;margin-left:6px;padding:0 6px;border-radius:6px;white-space:nowrap;display:inline-block;border:1px solid currentColor;cursor:help;background:none}#lv .fqt.a{color:var(--up)}#lv .fqt.b{color:#c2660c}#lv .fqt.e{color:var(--dn)}
 @media(max-width:700px){#lv .fqt~.lu.wt{display:none}}
@@ -1130,27 +1134,29 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   let sum;if(g.r>0){const L=ld(1);sum=up/ok.length>=.7?'多數成員一起漲（<b>'+up+'／'+ok.length+'</b> 檔上漲）':'漲幅集中在 <b>'+(L.length?L.join('、'):'少數幾檔')+'</b>（只有 '+up+'／'+ok.length+' 檔上漲）'}
   else{const L=ld(-1);sum=dn/ok.length>=.7?'多數成員一起跌（<b>'+dn+'／'+ok.length+'</b> 檔下跌）':'跌幅集中在 <b>'+(L.length?L.join('、'):'少數幾檔')+'</b>（'+dn+'／'+ok.length+' 檔下跌）'}
   const vx=idx3.map(x=>({x,q:vq(x),v:D.chg[x]})).filter(z=>z.q!=null&&z.q>=2&&z.v!=null&&Math.abs(z.v)>=.5);
-  if(vx.length)sum+='；指標股 '+vx.map(z=>'<b class="'+c(z.v)+'">'+nm(z.x)+(z.v>0?' 放量上漲':' 爆量下跌')+'</b>（量 '+z.q.toFixed(1)+' 倍）').join('、');
+  /* 衝高回落、低檔拉回要先講：收盤還是紅的，不代表一路強（12/22 低軌衛星最高 +6.4%，收 +1.6%） */
+  if(S.length>=4){const n=S[S.length-1],h=S.reduce((a,b)=>b.v>a.v?b:a),l=S.reduce((a,b)=>b.v<a.v?b:a),dn_=h.v-n.v,up_=n.v-l.v;
+   if(dn_>=2&&dn_>=Math.abs(h.v)*.4&&dn_>=up_&&mi5(n.t)-mi5(h.t)>=15)sum='<b class="d">衝高回落</b>：'+h.t+' 最高 '+f(h.v)+'%，'+(VD||PV?'收盤':'現在')+' '+f(n.v)+'%；'+sum;
+   else if(up_>=2&&dn_<=up_*.4&&mi5(n.t)-mi5(l.t)>=15)sum=mi5(l.t)<=555&&l.v>-1?'<b class="u">開盤後越走越強</b>；'+sum:'<b class="u">從低點拉回</b>：'+l.t+' 最低 '+f(l.v)+'%，'+(VD||PV?'收盤':'現在')+' '+f(n.v)+'%；'+sum}
+  if(vx.length)sum+='；指標股 '+vx.map(z=>{const m=Math.max(-99,...SP[z.x].map(p=>p.v)),fb=z.v>0&&m-z.v>=3&&m-z.v>=m*.4;return '<b class="'+(fb?'d':c(z.v))+'">'+nm(z.x)+(fb?' 放量但衝高回落':z.v>0?' 放量上漲':' 爆量下跌')+'</b>（量 '+z.q.toFixed(1)+' 倍）'}).join('、');
   /* 族群整體圖：粗線＝族群平均、灰虛線＝加權、淡色帶＝成員中間一半（第 25～75 百分位）的漲跌幅、細線＝指標股 */
   const BND=()=>{const TW=ser0(q=>q.tw),qt=(a,p)=>{const i=(a.length-1)*p,l=Math.floor(i);return a[l]+(a[Math.min(l+1,a.length-1)]-a[l])*(i-l)},
     B=DF.map(q=>{const a=ok.map(x=>q.chg[x]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v))).sort((p,r)=>p-r);return a.length>=4?{t:q.t,a:qt(a,.25),b:qt(a,.75)}:null}).filter(Boolean),
     PC=['#3b5bfd','#f59e0b','#a855f7'],IL=idx3.map((x,i)=>({x,c:PC[i],S:SP[x]||ser0(q=>q.chg[x])})).filter(o=>o.S.length>=2);
    if(S.length<2&&B.length<2)return '<p class="ldk">盤中走勢累積中。</p>';
    const all=S.map(p=>p.v).concat(TW.map(p=>p.v),B.flatMap(p=>[p.a,p.b]),IL.flatMap(o=>o.S.map(p=>p.v)),[0]);let lo=Math.min(...all),hi=Math.max(...all);const pd=Math.max(.3,(hi-lo)*.06);lo-=pd;hi+=pd;
-   const TB=innerWidth>=640,W=TB?640:300,H=TB?363:170,CW=W-(TB?50:34),X=t=>(Math.max(0,Math.min(270,mi5(t)-540))/270*CW).toFixed(1),Y=v=>((hi-v)/(hi-lo)*H).toFixed(1),st=[.5,1,2,5,10].find(z=>(hi-lo)/z<=6)||10;
+   const TB=innerWidth>=640,W=TB?640:300,H=TB?215:128,CW=W-(TB?50:34),X=t=>(Math.max(0,Math.min(270,mi5(t)-540))/270*CW).toFixed(1),Y=v=>((hi-v)/(hi-lo)*H).toFixed(1),st=[.5,1,2,5,10].find(z=>(hi-lo)/z<=6)||10;
    let gr='';for(let v=Math.ceil(lo/st)*st;v<=hi;v+=st){const y=Y(v);gr+='<line x1="0" x2="'+CW+'" y1="'+y+'" y2="'+y+'" stroke="var(--ln)"'+(Math.abs(v)<1e-9?' stroke-width="1.4"':' stroke-dasharray="2 3"')+'/><text x="'+(CW+4)+'" y="'+(+y+3.5)+'" font-size="'+(TB?14:10)+'" fill="var(--mu)">'+(v>0?'+':'')+(+v.toFixed(1))+'%</text>'}
    const pl=(Q,col,w,d)=>'<polyline fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="4 3"':'')+' stroke-linejoin="round" points="'+Q.map(p=>X(p.t)+','+Y(p.v)).join(' ')+'"/>',
     dot=(Q,col)=>{const p=Q[Q.length-1];return '<circle cx="'+X(p.t)+'" cy="'+Y(p.v)+'" r="2.8" fill="'+col+'"/>'},
     band=B.length>=2?'<polygon points="'+B.map(p=>X(p.t)+','+Y(p.b)).join(' ')+' '+B.slice().reverse().map(p=>X(p.t)+','+Y(p.a)).join(' ')+'" fill="var(--ac)" opacity=".13"/>':'';
-   return '<div class="gda mch"><svg viewBox="0 0 '+W+' '+(H+2)+'" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="族群平均、加權與成員分布">'+gr+band+(TW.length>=2?pl(TW,'var(--mu)',1.2,1):'')+IL.map(o=>pl(o.S,o.c,1.3)).join('')+(S.length>=2?pl(S,'var(--tx)',TB?2.6:3):'')+IL.map(o=>dot(o.S,o.c)).join('')+(S.length>=2?dot(S,'var(--tx)'):'')+'</svg>'
-    +'<div class="gax" style="margin-right:'+((1-CW/W)*100).toFixed(1)+'%"><span>9:00</span><span>11:15</span><span>13:30</span></div>'
-    +'<div class="mcl">'+(S.length>=2?'<span class="ml"><i style="background:var(--tx);height:5px"></i><span>族群平均</span><b class="'+c(g.r)+'">'+f(g.r)+'%</b></span>':'')+(TW.length>=2&&D.tw!=null?'<span class="ml tw"><i></i><span>加權</span><b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></span>':'')+(B.length>=2?'<span class="ml"><i class="gbi"></i><span>成員中間一半</span></span>':'')+IL.map(o=>'<span class="ml"><i style="background:'+o.c+'"></i><span>'+nm(o.x)+' <em class="gix">指標</em></span><b class="'+c(D.chg[o.x])+'">'+f(D.chg[o.x])+'%</b></span>').join('')+'</div>'
-    +'<p class="mco">淡色帶越寬＝族群內部分歧越大；帶子整條在加權之上，才是整個族群一起強。</p></div>'};
-  return{h:sn(k)+'<small> '+ok.length+' 檔</small>',w:'<p class="gdh"><b class="'+c(g.r)+'">'+f(g.r)+'%</b><span>平均漲跌</span><span>上漲 '+up+'／'+ok.length+' 檔'+(lu?'・漲停 '+lu:'')+'</span>'+(D.tw!=null?'<span>加權 '+f(D.tw,2)+'%</span>':'')+'</p>'
+   return '<div class="gda mch"><div><svg viewBox="0 0 '+W+' '+(H+2)+'" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="族群平均、加權與成員分布">'+gr+band+(TW.length>=2?pl(TW,'var(--mu)',1.2,1):'')+IL.map(o=>pl(o.S,o.c,1.3)).join('')+(S.length>=2?pl(S,'var(--tx)',TB?2.6:3):'')+IL.map(o=>dot(o.S,o.c)).join('')+(S.length>=2?dot(S,'var(--tx)'):'')+'</svg>'
+    +'<div class="gax" style="margin-right:'+((1-CW/W)*100).toFixed(1)+'%"><span>9:00</span><span>11:15</span><span>13:30</span></div></div>'
+    +'<div class="mcl">'+(S.length>=2?'<span class="ml"><i style="background:var(--tx);height:5px"></i><span>族群平均</span><b class="'+c(g.r)+'">'+f(g.r)+'%</b></span>':'')+(TW.length>=2&&D.tw!=null?'<span class="ml tw"><i></i><span>加權</span><b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></span>':'')+(B.length>=2?'<span class="ml" title="淡色帶越寬＝族群內部分歧越大；整條在加權之上，才是整個族群一起強"><i class="gbi"></i><span>成員中間一半</span></span>':'')+IL.map(o=>'<span class="ml"><i style="background:'+o.c+'"></i><span>'+nm(o.x)+' <em class="gix">指標</em></span><b class="'+c(D.chg[o.x])+'">'+f(D.chg[o.x])+'%</b></span>').join('')+'</div>'+'</div>'};
+  return{h:sn(k)+'<small> '+ok.length+' 檔</small>',w:'<p class="gdh"><b class="'+c(g.r)+'">'+f(g.r)+'%</b><span>平均漲跌</span><span>上漲 '+up+'／'+ok.length+' 檔'+(lu?'・漲停 '+lu:'')+'</span>'+(D.tw!=null?'<span>加權 '+f(D.tw,2)+'%</span>':'')+'<a class="gdl" href="sector.html#cg='+encodeURIComponent(k)+'">看中期走勢 →</a></p>'
    +'<p class="gsm">'+sum+'。</p>'
    +BND()
-   +'<div class="gdg">'+pick.map(card).join('')+'</div>'+(ok.length>pick.length?'<p class="ldk">其餘 '+(ok.length-pick.length)+' 檔成交值較小，略過。</p>':'')+'<p class="ldk">個股小圖都用同一個刻度（'+f(Math.round(glo))+'%～'+f(Math.round(ghi))+'%），量＝預估全日成交值 ÷ 近 5 日均量，2 倍以上標橘色。</p>'
-   +'<a class="gdl" href="sector.html#cg='+encodeURIComponent(k)+'">到族群指數看全部成分股 →</a>'}};
+   +'<div class="gdg">'+pick.map(card).join('')+'</div>'+(ok.length>pick.length?'<p class="ldk">其餘 '+(ok.length-pick.length)+' 檔成交值較小，略過。</p>':'')+'<p class="ldk">個股小圖都用同一個刻度（'+f(Math.round(glo))+'%～'+f(Math.round(ghi))+'%），量＝預估全日成交值 ÷ 近 5 日均量，2 倍以上標橘色。</p>'}};
  /* 族群訊號（2026-12-22）：只用 5 分鐘整點的紀錄，時間才不會跟著跳；同一族群同一種 30 分鐘內只記一次。
     急拉＝15 分鐘（10～20 分鐘）漲 1.5 點以上、比加權多漲 1 點以上、預估全日成交 20 億以上；up＝離近 30 分鐘低點幾點、n＝同一時間另外幾個族群也在急拉。
     領頭先動＝近 5 日均成交最大的 3 檔裡，有 2 檔 10 分鐘漲 1 點以上，而族群離近 30 分鐘低點還不到 1 點、當天漲幅還不到 4%（試算：4% 以上才出現的 10 次，沒有一次再漲 1 點以上）。
