@@ -41,6 +41,13 @@
 - **主流的定義**（py 看資金流主要看主流族群）：主流雷達放在族群指數頁（`sector.html`），★／○ 以族群指數走勢圖自己的定義（`sector-marks.js`）為準，需 ≥2 檔創一年新高；另有「轉強觀察」△；預設看概念股分類。主流的其他觀察角度：成交值排行新進、大盤回測時抗跌；成交值歷史要回補到 2018 供回測。
 - **PTT**：評估後決定不抓（邊際價值低）。
 
+## 事件日曆 calendar.html（12/22 改版）
+
+- 資料兩份合併：`watch.js`（手動清單，可照舊加事件）＋`calendar-auto.js`（程式產生，不要手改）。
+- `scripts/calendar_build.py`：收 `brief/*.json` 的 cal、`news/*.json` 的法說會公告、`data/calendar-fixed.json` 固定日程，去重複，並算事件後加權／族群／個股「當天、5 日」漲跌。累積紀錄在 `data/calendar-auto.json`，不要刪。
+- 固定日程（FOMC、CPI、非農、台指期結算、月營收截止、休市）已填到 2027 年底，每年 12 月補下一年。
+- `.github/workflows/calendar.yml`：盤前新聞、盤後資料更新完接著跑；同時跑 `scripts/site_alerts.py`，repo 超過 500／800 MB 或授權快到期就開 Issue，並在日曆頁頂端顯示。門檻與日期在 `data/reminders.json`。
+
 ## 每日自動流程（.github/workflows/news.yml，台北 06:30 左右）
 
 1. `news_collect.py`：盤前新聞清單 → `news/日期.json`
@@ -51,3 +58,4 @@
 ## 變更紀錄
 
 - 2026-12-21～22：新增 X 風向雲、新聞風向雲（含互相對照、結論、5 點重點、手機精簡版）；首頁導覽改圖示卡片、盤前卡片改成與盤後同款、加風向雲入口；news.html、history.html 加風向雲入口；news.yml 加自動新聞風向雲；新增本說明與 skill。決定不抓 PTT（邊際價值低）。
+- 2026-12-22：事件日曆改版（自動更新、未來 7 天、事後漲跌、事件統計、長期追蹤收合）；新增容量與 gh-cron 授權到期提醒。

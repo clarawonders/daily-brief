@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>事件日曆｜觀訊閣</title><meta property="og:type" content="website"><meta property="og:site_name" content="觀訊閣"><meta property="og:title" content="事件日曆｜觀訊閣"><meta property="og:description" content="盤前速覽提到的未來日期：偏多、偏空、看結果。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/calendar.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="事件日曆｜觀訊閣"><meta name="twitter:description" content="盤前速覽提到的未來日期：偏多、偏空、看結果。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta name="description" content="盤前速覽提到的未來日期：偏多、偏空、看結果。">
+<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>事件日曆｜觀訊閣</title><meta property="og:type" content="website"><meta property="og:site_name" content="觀訊閣"><meta property="og:title" content="事件日曆｜觀訊閣"><meta property="og:description" content="未來 7 天要注意的事件，以及事件後加權和相關族群的漲跌。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/calendar.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="事件日曆｜觀訊閣"><meta name="twitter:description" content="未來 7 天要注意的事件，以及事件後加權和相關族群的漲跌。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta name="description" content="未來 7 天要注意的事件，以及事件後加權和相關族群的漲跌。">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#3b5bfd">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
@@ -65,12 +65,29 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ac2);outline-offset
 .yr{font:700 13px var(--mono);color:var(--ac);margin:14px 0 0;letter-spacing:.04em}
 .empty{color:var(--mu);font-size:13.5px;padding:6px 0}
 .foot{color:var(--mu);font-size:12.5px;margin-top:22px;line-height:1.7}
+button.fx{padding:4px 14px;margin-top:10px}
+.al{border:1px solid color-mix(in srgb,var(--fx) 55%,transparent);background:color-mix(in srgb,var(--fx) 12%,var(--pn));border-radius:12px;padding:8px 14px;font-size:13.5px;margin-bottom:12px}
+.nx{display:grid;grid-template-columns:104px minmax(0,1fr);gap:2px 12px;padding:9px 0;border-top:1px solid var(--ln)}
+.nx:first-child{border-top:0;padding-top:0}
+.nx time{font:700 14px var(--mono);white-space:nowrap}.nx time small{display:block;font:500 12px var(--mono);color:var(--mu)}
+.nx b{font-size:15.5px;line-height:1.5}.nx.off b{font-weight:500;color:var(--mu)}
+.nx .gs{display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
+.g{font-size:12.5px;border-radius:6px;padding:0 8px;text-decoration:none;color:var(--ac);background:color-mix(in srgb,var(--ac) 10%,transparent)}
+.lt{font-size:12.5px;color:var(--mu);margin:12px 0 8px;padding-top:10px;border-top:1px dashed var(--ln)}
+.rx{padding-left:72px;font-size:13px;display:grid;gap:1px}
+.rx div{display:grid;grid-template-columns:minmax(0,150px) 92px 92px;gap:4px 10px}
+.rx .h{color:var(--mu);font-size:12px}.rx span:nth-child(n+2){text-align:right;font-family:var(--mono)}
+.pu{color:var(--up)}.pd{color:var(--dn)}.pm{color:var(--mu)}
+.st{width:100%;border-collapse:collapse;font-size:14px}.st th{font-weight:500;color:var(--mu);font-size:12.5px;text-align:right;padding:0 0 6px 8px}.st td{text-align:right;padding:7px 0 7px 8px;border-top:1px solid var(--ln);font-family:var(--mono)}.st th:first-child,.st td:first-child{text-align:left;padding-left:0;font-family:inherit}
+.hint{color:var(--mu);font-size:12.5px;margin:8px 0 0}
+details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summary small{font-weight:500;color:var(--mu);font-size:12.5px;margin-left:6px}details.pn[open]>summary{margin-bottom:10px}
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
-@media(max-width:480px){.cell{min-height:44px;padding:3px}.cell .num{font-size:11.5px}.dot{width:7px;height:7px}.chips,.meta,.note{padding-left:0}.res{margin-left:0}.ev .hd{flex-direction:column;gap:0}.top h1{font-size:21px}.pn{padding:14px 12px}}
+@media(max-width:480px){.cell{min-height:44px;padding:3px}.cell .num{font-size:11.5px}.dot{width:7px;height:7px}.chips,.meta,.note,.rx{padding-left:0}.nx{grid-template-columns:82px minmax(0,1fr)}.rx div{grid-template-columns:minmax(0,1fr) 68px 68px}.st{font-size:13px}.res{margin-left:0}.ev .hd{flex-direction:column;gap:0}.top h1{font-size:21px}.pn{padding:14px 12px}}
 </style></head><body><div class="w">
 <div class="top"><h1>事件日曆</h1><a class="home" href="index.html">← 首頁</a><button id="th" type="button">深色</button></div>
-<p class="sub">盤前速覽裡提到的未來日期。顏色是<strong>來源的說法</strong>（原文觀點、X 說法或新聞），不是本站判斷，也不是買賣建議。</p>
-<div class="lg"><span><i class="dot u"></i>偏多</span><span><i class="dot d"></i>偏空</span><span><i class="dot n"></i>看結果（方向未定）</span><span>查證／修正／待查＝這則說法的查核狀態</span></div>
+<p class="sub">接下來有什麼事，以及事後市場怎麼走。</p>
+<div id="al"></div>
+<section class="pn" style="margin-bottom:16px"><h2>未來 7 天要注意什麼 <small id="r7"></small></h2><div id="n7"></div><div id="n30"></div></section>
 <div class="flt" id="flt" role="group" aria-label="篩選方向"></div>
 <div class="grid2">
  <section class="pn"><div class="mh"><b id="mt"></b><button id="pv" type="button" aria-label="上個月">‹</button><button id="tdy" type="button">本月</button><button id="nx" type="button" aria-label="下個月">›</button></div>
@@ -78,12 +95,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ac2);outline-offset
   <div class="per" id="per"></div></section>
  <section class="pn" id="dayp"><h2 id="dh"></h2><div id="dl"></div></section>
 </div>
-<section class="pn sec"><h2>接下來 14 天 <small id="r14"></small></h2><div id="nl"></div></section>
-<section class="pn sec"><h2>長期追蹤 <small>月、季、年等級的時程</small></h2><div id="ll"></div></section>
-<section class="pn sec"><h2>已過日期 <small>結果對照</small></h2><div id="pl"></div></section>
-<p class="foot">資料來自每天的盤前速覽日程區，新日期在做速覽時加入；日期過了會補上結果，沒補的顯示「結果待補」。「出現於」列出這件事出現過的速覽日期，多天表示延續題材。點「看速覽」可回到原本那則事件。</p>
+<section class="pn sec" id="sts" hidden><h2>這類事件後，加權怎麼走 <small id="stn"></small></h2><div id="stb"></div></section>
+<section class="pn sec"><h2>已過日期 <small>事後漲跌</small></h2><div id="pl"></div><button class="fx" id="pmore" type="button" hidden>看更早的</button></section>
+<details class="pn sec"><summary>長期追蹤<small id="ln"></small></summary><div id="ll"></div></details>
+<p class="foot">偏多、偏空是來源的說法，不是本站判斷；查證／修正／待查是那則說法的查核狀態。「當天」和「5 日」都從事件前最後一個收盤算起；台股收盤後才發生的事，從下一個交易日算。漲跌未還原除權息，也會受同時發生的其他事影響。「AI 擷取」的日程來自盤前速覽，日期請以官方公告為準。</p>
 <p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">觀訊閣</p></div>
 <script src="watch.js"></script>
+<script src="calendar-auto.js"></script>
 <script>
 const R=document.documentElement,tb=document.getElementById('th');
 function paint(){tb.textContent=R.dataset.theme==='dark'?'淺色':'深色'}
@@ -93,32 +111,40 @@ tb.onclick=()=>{R.dataset.theme=R.dataset.theme==='dark'?'light':'dark';try{loca
 const $=id=>document.getElementById(id);
 const tpe=()=>new Date(Date.now()+8*3600e3).toISOString().slice(0,10);
 const TODAY=tpe();
-const VN={u:'偏多',d:'偏空',n:'看結果'},SN={'原文':'原文觀點','X':'X 說法','新聞':'新聞'},CN={'查證':'c1','修正':'c2','待查':'c3'};
+const VN={u:'偏多',d:'偏空',n:'看結果'},SN={'原文':'原文觀點','X':'X 說法','新聞':'新聞','固定':'固定日程','速覽':'AI 擷取','公告':'公司公告'},CN={'查證':'c1','修正':'c2','待查':'c3'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C=window.CAL||{e:[],k:{},r:{},st:null,site:{}},id=e=>e.d+'|'+e.t;
 let F='all';
-const on=e=>F==='all'||e.v===F;
+const on=e=>F==='all'||(e.v||'n')===F;
 const md=d=>{const [y,m,dd]=d.split('-');return (+m)+'/'+(+dd)};
 const wk='日一二三四五六';
-function when(e){if(e.label)return e.label;if(e.p==='d'){const dt=new Date(e.d+'T00:00:00Z');return md(e.d)+'（'+wk[dt.getUTCDay()]+'）'}return e.d}
+function when(e){if(e.label)return e.label;if(e.e)return md(e.d)+'–'+md(e.e);if(e.p==='d'){const dt=new Date(e.d+'T00:00:00Z');return md(e.d)+'（'+wk[dt.getUTCDay()]+'）'}return e.d}
 function endOf(e){ // last day this item could fall on, for past/future split
- if(e.p==='d')return e.d;
+ if(e.p==='d')return e.e||e.d;
+ const L=e.label||'',Y=e.d.slice(0,4);if(/1H|上半/.test(L))return Y+'-06-30';if(/2H|下半/.test(L))return Y+'-12-31';const q=L.match(/^([1-4])Q/);if(q)return Y+'-'+['03-31','06-30','09-30','12-31'][q[1]-1];
  if(e.p==='w'){const t=new Date(e.d+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+6);return t.toISOString().slice(0,10)}
  if(e.p==='m'){const [y,m]=e.d.split('-').map(Number);return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
  return e.d+'-12-31'}
-function card(e,showRes){
- const past=endOf(e)<TODAY;
- let h='<div class="ev"><div class="hd"><span class="when">'+esc(when(e))+'</span><span class="tt">'+esc(e.t)+'</span></div>';
- h+='<div class="chips"><span class="chip v'+e.v+'">'+VN[e.v]+'</span><span class="chip">'+(SN[e.s]||esc(e.s))+'</span><span class="chip '+(CN[e.c]||'')+'">'+esc(e.c)+'</span>'+(e.g?'<span class="chip">'+esc(e.g)+'</span>':'')+'</div>';
+const pc=v=>v==null?'<span class="pm">未滿</span>':'<span class="'+(v>0?'pu':v<0?'pd':'pm')+'">'+(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%</span>';
+const gl=n=>'<a class="g" href="sector.html#cg='+encodeURIComponent(n)+'">'+esc(n)+'</a>';
+function rx(e){const r=C.r[id(e)];if(!r)return '';
+ const row=(n,a,b)=>'<div><span>'+esc(n)+'</span>'+pc(a)+pc(b)+'</div>';
+ return '<div class="rx"><div class="h"><span>'+md(r.t0)+' 起</span><span>當天</span><span>5 日</span></div>'+row('加權',r.i[0],r.i[1])+(r.g||[]).map(x=>row(...x)).join('')+(r.s?row(...r.s):'')+'</div>'}
+function card(e){
+ const past=endOf(e)<TODAY,x=past?rx(e):'';
+ let h='<div class="ev"><div class="hd"><span class="when">'+esc(when(e))+'</span><span class="tt">'+esc(e.t)+(e.tm?' <small style="font-weight:500;color:var(--mu)">台北 '+esc(e.tm)+'</small>':'')+'</span></div>';
+ h+='<div class="chips">'+(e.v?'<span class="chip v'+e.v+'">'+VN[e.v]+'</span>':'')+'<span class="chip">'+(SN[e.s]||esc(e.s))+'</span>'+(e.c?'<span class="chip '+(CN[e.c]||'')+'">'+esc(e.c)+'</span>':'')+(e.g?'<span class="chip">'+esc(e.g)+'</span>':'')+'</div>';
  if(e.note)h+='<div class="note">⚠ '+esc(e.note)+'</div>';
- h+='<div class="meta">出現於 '+esc(e.from)+(e.from.includes('、')?'（延續）':'')+(e.ref?'　<a href="'+esc(e.ref)+'">看速覽 ↗</a>':'')+'</div>';
+ if(e.from)h+='<div class="meta">出現於 '+esc(e.from)+(e.from.includes('、')?'（延續）':'')+(e.ref?'　<a href="'+esc(e.ref)+'">'+(e.s==='公告'?'公開資訊觀測站':'看速覽')+' ↗</a>':'')+'</div>';
  if(e.res)h+='<div class="res">結果：'+esc(e.res)+'</div>';
- else if(past||showRes)h+='<div class="res none">結果待補</div>';
+ h+=x;
+ if(past&&!e.res&&!x&&e.p==='d'&&e.k!=='休市'&&e.k!=='月營收')h+='<div class="res none">漲跌等下一個交易日收盤後補上</div>';
  return h+'</div>'}
-const list=(arr,el,empty,showRes)=>{$(el).innerHTML=arr.length?arr.map(e=>card(e,showRes)).join(''):'<div class="empty">'+empty+'</div>'};
+const list=(arr,el,empty)=>{$(el).innerHTML=arr.length?arr.map(card).join(''):'<div class="empty">'+empty+'</div>'};
 
-const sk=e=>e.p==='y'?e.d+'-13':e.d;const W=WATCH.slice().sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
+const sk=e=>e.p==='y'?e.d+'-13':e.d;const W=WATCH.map(e=>({...e,k:C.k[id(e)]||'其他'})).concat(C.e.map(e=>({p:'d',...e}))).sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
 let ym=TODAY.slice(0,7),sel=TODAY;
-const dayItems=d=>W.filter(e=>on(e)&&((e.p==='d'&&e.d===d)));
+const dayItems=d=>W.filter(e=>on(e)&&e.p==='d'&&e.d<=d&&d<=(e.e||e.d));
 function drawCal(){
  const [y,m]=ym.split('-').map(Number);$('mt').textContent=y+' / '+String(m).padStart(2,'0');
  const first=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -126,28 +152,40 @@ function drawCal(){
  for(let i=0;i<first;i++)h+='<div class="cell out"></div>';
  for(let d=1;d<=n;d++){const k=ym+'-'+String(d).padStart(2,'0'),it=dayItems(k);
   const cls=['cell'];if(it.length)cls.push('has');if(k<TODAY)cls.push('past');if(k===TODAY)cls.push('today');if(k===sel)cls.push('sel');
-  h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+k+'" aria-label="'+md(k)+(it.length?'，'+it.length+' 件':'')+'"><span class="num">'+d+'</span><span class="ds">'+it.map(e=>'<i class="dot '+e.v+'"></i>').join('')+'</span></button>'}
+  h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+k+'" aria-label="'+md(k)+(it.length?'，'+it.length+' 件':'')+'"><span class="num">'+d+'</span><span class="ds">'+it.map(e=>'<i class="dot '+(e.v||'n')+'"></i>').join('')+'</span></button>'}
  $('cal').innerHTML=h;
  $('cal').querySelectorAll('.cell[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;drawCal();drawDay()});
  const per=W.filter(e=>on(e)&&(e.p==='m'||e.p==='w')&&e.d.slice(0,7)===ym);
- $('per').innerHTML=per.length?'<div style="font-size:12.5px;color:var(--mu)">本月但沒有確切日期</div>'+per.map(e=>'<div class="pi"><i class="dot '+e.v+'"></i><em>'+esc(when(e))+'</em><span>'+esc(e.t)+'</span></div>').join(''):'';
+ $('per').innerHTML=per.length?'<div style="font-size:12.5px;color:var(--mu)">本月但沒有確切日期</div>'+per.map(e=>'<div class="pi"><i class="dot '+(e.v||'n')+'"></i><em>'+esc(when(e))+'</em><span>'+esc(e.t)+'</span></div>').join(''):'';
 }
 function drawDay(){
  $('dh').innerHTML=md(sel)+'（'+wk[new Date(sel+'T00:00:00Z').getUTCDay()]+'）'+(sel===TODAY?' <small>今天</small>':'');
- const it=dayItems(sel);list(it,'dl','這天沒有記錄的事件。點有圓點的日期查看。',false)}
+ const it=dayItems(sel);list(it,'dl','這天沒有記錄的事件。點有圓點的日期查看。')}
+const plus=n=>{const t=new Date(TODAY+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10)};
+function nx(e){const g=e.gs||[],d=e.d<TODAY?TODAY:e.d,n=Math.round((Date.parse(d)-Date.parse(TODAY))/864e5);
+ const lb=e.label||(e.e?md(e.d)+'–'+md(e.e):md(e.d)+'（'+wk[new Date(e.d+'T00:00:00Z').getUTCDay()]+'）');
+ return '<div class="nx'+(e.k==='休市'?' off':'')+'"><time>'+esc(lb)+'<small>'+(n===0?'今天':n===1?'明天':n+' 天後')+(e.tm?' '+esc(e.tm):'')+'</small></time><div><b>'+esc(e.t)+'</b>'+(g.length?'<div class="gs">'+g.map(gl).join('')+'</div>':'')+'</div></div>'}
+function drawNext(){const l7=plus(7),l30=plus(30),D=W.filter(e=>(e.p==='d'||e.p==='w')&&endOf(e)>=TODAY),a=D.filter(e=>e.d<=l7),b=D.filter(e=>e.d>l7&&e.d<=l30&&e.k!=='休市').slice(0,5);
+ $('r7').textContent=md(TODAY)+'–'+md(l7);
+ $('n7').innerHTML=a.map(nx).join('')||'<div class="empty">未來 7 天沒有已知的事件。</div>';
+ $('n30').innerHTML=b.length?'<div class="lt">再往後</div>'+b.map(nx).join(''):'';
+ const al=(C.site&&C.site.alerts)||[];$('al').innerHTML=al.map(t=>'<div class="al">⏰ '+esc(t)+'</div>').join('');
+ const S=C.st;if(S&&S.rows.length){$('sts').hidden=false;$('stn').textContent=md(S.from)+' 起';
+  $('stb').innerHTML='<table class="st"><tr><th>事件</th><th>當天平均漲跌</th><th>當天上漲</th><th>5 日上漲</th><th>5 日平均</th></tr>'+S.rows.map(x=>'<tr><td>'+esc(x.k)+'</td><td>'+x.abs.toFixed(1)+'%</td><td>'+x.up+'／'+x.n+'</td><td>'+x.up5+'／'+x.n5+'</td><td>'+pc(x.avg5)+'</td></tr>').join('')+'</table><p class="hint">平常一天平均漲跌 '+S.base.toFixed(1)+'%。以上「平均漲跌」不分方向。次數還少，只能參考。</p>'}}
+let PN=6;
 function drawLists(){
- const t=new Date(TODAY+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+14);const lim=t.toISOString().slice(0,10);
- $('r14').textContent=md(TODAY)+'–'+md(lim);
- list(W.filter(e=>on(e)&&(e.p==='d'||e.p==='w')&&e.d>=TODAY&&e.d<=lim),'nl','14 天內沒有確切日期的事件。');
  const long=W.filter(e=>on(e)&&(e.p==='m'||e.p==='y')&&endOf(e)>=TODAY);
  let h='',cy='';long.forEach(e=>{const y=e.d.slice(0,4);if(y!==cy){h+='<div class="yr">'+y+'</div>';cy=y}h+=card(e)});
+ $('ln').textContent=long.length+' 件，月、季、年等級的時程';
  $('ll').innerHTML=h||'<div class="empty">沒有符合的項目。</div>';
- list(W.filter(e=>on(e)&&endOf(e)<TODAY).reverse(),'pl','還沒有已過的日期。',true)}
+ const P=W.filter(e=>on(e)&&endOf(e)<TODAY&&e.k!=='休市').reverse();
+ list(P.slice(0,PN),'pl','還沒有已過的日期。');$('pmore').hidden=P.length<=PN}
+$('pmore').onclick=()=>{PN+=15;drawLists()};
 const FL=[['all','全部'],['u','偏多'],['d','偏空'],['n','看結果']];
 $('flt').innerHTML=FL.map(([k,l])=>'<button type="button" data-f="'+k+'" aria-pressed="'+(k===F)+'">'+(k==='all'?'':'<i class="dot '+k+'" style="margin-right:5px"></i>')+l+'</button>').join('');
 $('flt').querySelectorAll('button').forEach(b=>b.onclick=()=>{F=b.dataset.f;$('flt').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all()});
 function shift(n){let [y,m]=ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+String(m).padStart(2,'0');drawCal()}
 $('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('tdy').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;drawCal();drawDay()};
-function all(){drawCal();drawDay();drawLists()}all();
+function all(){drawNext();drawCal();drawDay();drawLists()}all();
 </script><script src="site-footer.js" defer></script>
 </body></html>

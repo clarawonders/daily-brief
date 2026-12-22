@@ -1,0 +1,8 @@
+{
+ "_說明": "到期提醒。d＝到期日，before＝提前幾天開始提醒，t＝標題，how＝要怎麼處理。日期改這裡就好。",
+ "repo_mb": [500, 800],
+ "items": [
+  {"d": "2027-03-14", "before": 14, "t": "Cloudflare 自動排程（gh-cron）的 GitHub 授權快到期", "how": "到 GitHub → Settings → Developer settings → Personal access tokens 重新產生，再貼回 Cloudflare 的 gh-cron。到期後 06:30 的準時觸發會停，只剩 GitHub 自己的備援排程，盤前新聞可能會晚到。這個日期是估的，請以 GitHub 頁面上的到期日為準。"},
+  {"d": "2027-12-20", "before": 14, "t": "補 2028 年的事件日曆固定日程", "how": "請 Claude 更新 data/calendar-fixed.json。"}
+ ]
+}
