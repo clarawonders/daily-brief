@@ -23,6 +23,7 @@ def jsobj(path, start="="):
 
 
 MIN_TV = 1.0          # 現成名單只收近 5 日平均成交值 1 億以上
+NEAR = 5.0            # 「主流強勢股」：離一年高點幾 % 以內
 FALL = -8.0           # 加權近 60 日從高點跌超過這個幅度，才有「抗跌」名單
 LISTS = ["hi", "main", "hold", "pull", "trust", "rev"]     # 順序＝R[31] 的位元順序，要和 screen.html 一致
 
@@ -172,8 +173,8 @@ def main():
         rs = (z[d1] / z[d0] - 1) * 100 if d0 and z.get(d0) and z.get(d1) else None
         f5, t5, ts = s[4] or 0, s[7] or 0, s[10] or 0
         # 上市未滿一年的用原始價：掛牌初期沒有漲跌幅限制，還原會失真
-        top = a[-1] >= max(a[-250:]) * .9999 if len(px) >= 250 else cl >= max(px)
-        flag = {"hi": bool(mt) and top, "main": bool(mt),
+        top = (a[-1] / max(a[-250:]) if len(px) >= 250 else cl / max(px)) * 100 - 100      # 離一年高點 %
+        flag = {"hi": bool(mt) and top >= -NEAR, "main": bool(mt),
                 "hold": fall <= FALL and rs is not None and rs >= fall / 4 and dist > 0,
                 "pull": any(star.get(k, (0, 0))[1] for k in gs) and 0 <= dist <= 5 and m60 > m60p,
                 "trust": ts >= 3 and a[-1] > m20, "rev": bool(rh) and f5 + t5 > 0 and a[-1] > m20}
@@ -184,12 +185,12 @@ def main():
         # R：[名稱, 收盤, 20日%, 60日新高, 站上20日線, 站上60日線, 營收年增%, 前月年增%, 營收13月新高, 3個月動能(1加速/-1減速),
         #     年增連續月數, 年增轉正, 大類族群, [概念族群], 所屬族群最強百分位, 外資1日億, 投信1日億, 外資5日億, 投信5日億, 投本比20日%, 外資連續, 投信連續, 外本比20日%, 近 21 日走勢（相對起點 %，畫迷你線用）,
         #     一年新高, 一年新低, 60日新低, 站上年線, 融資5日%, 千張大戶週增減(百分點), 所屬族群最弱百分位,
-        #     現成名單位元, 距季線%, 5日均成交值億, 大盤回檔期間個股漲跌%, 主流概念族群]
+        #     現成名單位元, 距季線%, 5日均成交值億, 大盤回檔期間個股漲跌%, 主流概念族群, 離一年高點%]
         out[c] = [s[0], cl, r20, hi60, int(cl > ma20), int(cl > ma60), yoy, yp, rh, mo, st, turn, big, th, gbest,
                   s[3], s[6], s[4], s[7], s[19] if len(s) > 19 else None, s[9], s[10], s[17] if len(s) > 17 else None,
                   [round((v / px[-21] - 1) * 100) for v in px[-21:]],
                   hi250, lo250, lo60, int(cl > ma240), s[11] if len(s) > 11 else None, s[14] if len(s) > 14 else None, gworst,
-                  bits, round(dist, 1), round(tv, 1), None if rs is None else round(rs, 1), mt]
+                  bits, round(dist, 1), round(tv, 1), None if rs is None else round(rs, 1), mt, round(top, 1) + 0.0]
     used = {k for r in out.values() for k in ([r[12]] + r[13]) if k}
     try:
         old = jsobj("screener-data.js")
