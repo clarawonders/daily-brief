@@ -386,6 +386,13 @@ a.hxv:hover{border-color:var(--ac)}
 :root[data-theme=dark] .nb .ic{background:color-mix(in srgb,var(--h) 20%,var(--pn));color:color-mix(in srgb,var(--h) 70%,#fff)}
 @media(max-width:860px){.xnav.nv2{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:480px){.xnav.nv2{gap:8px}.nb{gap:9px;padding:9px 10px;border-radius:12px}.nb .ic{width:34px;height:34px;border-radius:10px}.nb svg{width:18px;height:18px}.nb .tx b{font-size:14px}.nb .tx small{font-size:11px}}
+
+/* 12/22：盤前／週末卡片對齊盤後整理的樣式（主色藍） */
+#hero .t3 li{background:color-mix(in srgb,var(--ac) 6%,transparent);border:0;border-left:3px solid var(--ac);border-radius:0 10px 10px 0;font-weight:600}
+#hero .t3 .n{background:transparent;border:1.5px solid var(--ac);color:var(--ac);border-radius:50%;font-family:inherit;font-size:12.5px;width:26px;height:26px}
+#hero .hr h4{color:var(--ac);letter-spacing:.06em}
+#hero .hl .sm{color:var(--mu)}
+#hero .nx{color:var(--ac)}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">觀訊閣</h1><span id="ck"></span><div class="ud" id="ud"></div><button id="ins" type="button" hidden>加到主畫面</button><button id="th" type="button">深色</button></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -433,7 +440,7 @@ const WE=w=>/週[六日]/.test(w||'');
 function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6);return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
 function renderHero(x){hero.textContent='';renderMk(x);if(!x){hero.appendChild(el('p','sub',tr('none')));return}
 const url=x.url,ok=okUrl(url);const a=el('div','hero');
-const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',tr('latest')));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
+const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',WE(x.w)?'週末':'盤前'));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
 const we=WE(x.w);L.appendChild(el('h2','',we?'週末整理':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
