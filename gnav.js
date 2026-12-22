@@ -2,7 +2,7 @@
 (function () {
   var G = [
     { k: "mkt", t: "🧭 看大盤方向", p: [["live.html", "戰情室"], ["market.html", "大盤籌碼"], ["top-signal.html", "頭部警報"], ["highprice.html", "高價股"], ["sector.html", "族群指數"]] },
-    { k: "pick", t: "🎯 選股", p: [["screen.html", "綜合選股"], ["stock.html", "股價創高"], ["top100.html", "前 100 名"], ["pattern.html", "型態篩選"], ["revenue.html", "月營收轉折"], ["chips.html", "個股總覽"]] }
+    { k: "pick", t: "🎯 選股", p: [["screen.html", "綜合選股"], ["stock.html", "股價創高"], ["top100.html", "前 100 名"], ["pattern.html", "型態篩選"], ["revenue.html", "月營收轉折"], ["chips.html", "個股總覽"], ["chiprank.html", "法人排行"]] }
   ];
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase();
   var grp = null;

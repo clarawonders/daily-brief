@@ -12,7 +12,7 @@ CARDS = {
     "calendar.html": [(r"calendar\.html", ""), (r"watch\.js", "新事件")],
     "market.html": [(r"market\.html", ""), (r"top-signal\.html", "頭部警報"), (r"highprice\.html", "高價股")],
     "sector.html": [(r"sector\.html", "")],
-    "screen.html": [(r"screen\.html", ""), (r"chips\.html", "個股總覽"), (r"revenue\.html", "月營收"), (r"stock\.html", "股價創高"), (r"top100\.html", "前 100 名")],
+    "screen.html": [(r"screen\.html", ""), (r"chips\.html", "個股總覽"), (r"revenue\.html", "月營收"), (r"chiprank\.html", "法人排行"), (r"stock\.html", "股價創高"), (r"top100\.html", "前 100 名")],
     "pattern.html": [(r"pattern\.html", "")],
 }
 
