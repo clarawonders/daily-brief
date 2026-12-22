@@ -1,0 +1,41 @@
+name: 補歷史開高低價（漲停打開回測用，手動跑）
+on:
+  workflow_dispatch:
+    inputs:
+      years:
+        description: "年份（逗號分開，不用改）"
+        default: "2026,2025,2024,2020,2019,2018"
+permissions:
+  contents: write
+concurrency:
+  group: backfill-hist
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 取回上次抓到一半的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/ohl
+          key: ohl-prices-${{ github.run_id }}
+          restore-keys: ohl-prices-
+      - name: 抓資料（每抓完一年就存檔）
+        env:
+          OHL_YEARS: ${{ inputs.years }}
+          OHL_PUSH: "1"
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          python -u scripts/backfill_ohl.py
+      - name: 存下抓到一半的資料（失敗也存，下次接續）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/ohl
+          key: ohl-prices-${{ github.run_id }}
