@@ -460,12 +460,17 @@ a.hxv:hover{border-color:var(--ac)}
 /* 最上面一排（2026-12-22）：返回＋標題在左，紀錄／提示音／深淺色收成右邊一組，和首頁同一個樣子 */
 .wtb{display:flex;align-items:center;gap:11px;margin:0 0 12px}.wtb h1{margin:0 auto 0 0!important;font-size:25px;font-weight:900;letter-spacing:.04em;line-height:1.2;white-space:nowrap}
 .wbk{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);box-shadow:0 8px 20px -14px rgba(38,51,107,.5)}.wbk:hover{border-color:var(--ac)}.wbk svg{margin-left:-2px}
-.wtk{flex:none;display:flex;gap:2px;padding:4px;border-radius:15px;border:1px solid var(--ln);background:var(--pn);box-shadow:0 8px 20px -14px rgba(38,51,107,.5)}
+.wtk{position:relative;flex:none;display:flex;gap:2px;padding:4px;border-radius:15px;border:1px solid var(--ln);background:var(--pn);box-shadow:0 8px 20px -14px rgba(38,51,107,.5)}
 .wtk button#bell,.wtk button#dng,.wtk button#th{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:7px;width:auto!important;min-width:40px!important;height:36px;min-height:0;margin:0;padding:0 13px;border:0!important;border-radius:11px;background:none;color:var(--mu);font:700 14px/1 inherit;font-family:inherit;white-space:nowrap;box-shadow:none;cursor:pointer;transition:background .15s,color .15s}
 .wtk button#th{padding:0;width:40px!important}.wtk button:hover,.wtk button#dng.on{background:color-mix(in srgb,var(--ac) 12%,transparent)!important;color:var(--ac)!important}
 .wtk svg{width:20px;height:20px;flex:none}.wtk #bell[hidden]{display:none!important}.wtk #bell i{top:-1px;right:0;background:#e5343f;min-width:17px;line-height:17px;font-size:11px;box-shadow:0 0 0 2px var(--pn)}
 .wtk .wsu,:root[data-theme=dark] .wtk .wmo{display:none}:root[data-theme=dark] .wtk .wsu{display:inline}.wtb :focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 @media(max-width:700px){.wtb{gap:9px;margin:0 0 9px}.wtb h1{font-size:22px}.wbk{width:38px;height:38px}.wtk button span{display:none!important}.wtk button#bell,.wtk button#dng,.wtk button#th{padding:0;width:42px!important}}
+#dngp{position:absolute;right:0;top:calc(100% + 9px);z-index:55;width:min(350px,calc(100vw - 28px));padding:14px 16px 8px;border:1px solid var(--ln);border-radius:18px;background:var(--pn);box-shadow:0 22px 48px -16px rgba(20,28,60,.45)}#dngp[hidden]{display:none}
+#dngp p{margin:0 0 6px;font-size:16px;font-weight:800;color:var(--tx)}#dngp p small{margin-left:9px;font-size:12.5px;font-weight:400;color:var(--mu)}#dngp div{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}
+.wtk #dngp span{display:block!important;min-width:0;line-height:1.4}#dngp b{display:block;font-size:15px;color:var(--tx)}#dngp span small{display:block;font-size:12.5px;color:var(--mu)}
+#dngp [role=switch]{width:46px;height:27px;padding:3px;border:0;border-radius:999px;background:color-mix(in srgb,var(--mu) 32%,transparent)!important;cursor:pointer;transition:background .15s}#dngp [role=switch] i{display:block;width:21px;height:21px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}#dngp [aria-checked=true]{background:var(--ac)!important}#dngp [aria-checked=true] i{transform:translateX(19px)}
+#dngp .try{padding:6px 12px;border:1px solid var(--ln);border-radius:9px;background:var(--alt);color:var(--ac);font:700 13px/1.4 inherit;font-family:inherit;cursor:pointer}@media(prefers-reduced-motion:reduce){#dngp *{transition:none!important}}
 /* 七個燈：快燈 3 個一列、慢燈 4 個（手機 2×2），輔助訊號 2 個 */
 .lvx .flg.k3{grid-template-columns:repeat(3,minmax(0,1fr))!important}.lvx .flg.k4{grid-template-columns:repeat(4,minmax(0,1fr))!important}.lvx .flx{grid-template-columns:repeat(2,minmax(0,1fr))!important}@media(max-width:640px){.lvx .flg.k4{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 .lvx .flg.k3 div{padding:10px 12px!important}.lvx .flg.k3 b{font-size:18px;font-family:var(--mono);letter-spacing:-.03em}
@@ -558,7 +563,7 @@ a.hxv:hover{border-color:var(--ac)}
 #lv[data-tab=ov]{row-gap:8px}#lv[data-tab=ov]>*{margin-bottom:0!important}#lv[data-tab=ov]>.gl{padding:5px 16px}#lv[data-tab=ov]>.fl{padding:8px 14px}#lv[data-tab=ov] .flg div{padding:3px 10px}#lv[data-tab=ov]>.gwm .gm{padding:8px 16px}#lv[data-tab=ov]>.gwm .gr{padding:4px 0 3px}#lv[data-tab=ov] .ov .or{min-height:38px}}
 </style><script>/* 有觸控螢幕的裝置才套用平板版面，電腦不受影響 */if(navigator.maxTouchPoints>0)document.getElementById("tbs").media="all"</script>
 </head><body><div class="w">
-<div class="wtb"><a class="wbk" href="index.html" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></a><h1>戰情室</h1><div class="wtk"><button type="button" id="bell" aria-label="當日紀錄" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>當日紀錄</span><i hidden></i></button><button type="button" id="dng" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="sl" d="M3.5 3.5l17 17"/></svg><span>提示音</span></button><button id="th" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="wmo" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/><g class="wsu"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg></button></div></div><button type="button" id="isl" aria-live="polite" hidden></button><dialog id="dlog" aria-labelledby="dlt"><div class="dlh"><h2 id="dlt">當日紀錄</h2><button type="button" id="dlx" aria-label="關閉">✕</button></div><div id="dlb"></div></dialog><dialog id="gdlg" aria-labelledby="gdt"><div class="dlh"><h2 id="gdt"></h2><button type="button" id="gdx" aria-label="關閉">✕</button></div><div id="gdb" class="lvx"></div></dialog><dialog id="ldlg" aria-labelledby="ldt"><div class="dlh"><h2 id="ldt"></h2><button type="button" id="ldx" aria-label="關閉">✕</button></div><div id="ldb" class="lvx"></div></dialog>
+<div class="wtb"><a class="wbk" href="index.html" aria-label="回首頁" title="回首頁"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></a><h1>戰情室</h1><div class="wtk"><button type="button" id="bell" aria-label="當日紀錄" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span>當日紀錄</span><i hidden></i></button><button type="button" id="dng" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5.5l10-2V16"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/><path class="sl" d="M3.5 3.5l17 17"/></svg><span>提示音</span></button><button id="th" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="wmo" d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/><g class="wsu"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg></button><div id="dngp" role="group" aria-label="提示音設定" hidden></div></div></div><button type="button" id="isl" aria-live="polite" hidden></button><dialog id="dlog" aria-labelledby="dlt"><div class="dlh"><h2 id="dlt">當日紀錄</h2><button type="button" id="dlx" aria-label="關閉">✕</button></div><div id="dlb"></div></dialog><dialog id="gdlg" aria-labelledby="gdt"><div class="dlh"><h2 id="gdt"></h2><button type="button" id="gdx" aria-label="關閉">✕</button></div><div id="gdb" class="lvx"></div></dialog><dialog id="ldlg" aria-labelledby="ldt"><div class="dlh"><h2 id="ldt"></h2><button type="button" id="ldx" aria-label="關閉">✕</button></div><div id="ldb" class="lvx"></div></dialog>
 <nav id="jmp" aria-label="選一項來看" hidden><button type="button" data-k="ov" data-q=".ov">總覽</button><button type="button" data-k="mk" data-q=".gl">大盤</button><button type="button" data-k="st" data-q=".gl">強弱</button><button type="button" data-k="fl" data-q=".fl">警報</button><button type="button" data-k="mn" data-q=".gwm">主流</button><button type="button" data-k="bd" data-q=".gwm">重挫</button><button type="button" data-k="nw" data-q=".nwx">進榜</button></nav><div class="hdx lvx" id="lv"><p class="sub">載入報價中…</p></div>
 
 <footer class="lft"><p><span>交易日 9:00～13:30 每 1 分鐘更新</span><span>觀訊閣</span><span>僅供參考，不構成投資建議</span></p><details><summary>資料來源與免責聲明</summary></details></footer></div>
@@ -605,30 +610,50 @@ a.hxv:hover{border-color:var(--ac)}
 </style>
 <dialog id="cdlg" aria-labelledby="cdt"><div class="cdh"><span id="cdt">觀察族群</span><button type="button" id="cdl" hidden></button><button type="button" id="cdc">關閉</button></div><div class="cdl" id="cdb"></div></dialog>
 <script>
-/* ---- 新主流提示音 ----
-   「主流在哪」出現新的主題族群、連續站穩 4 分鐘就響一聲，9:15 後才開始；同一族群一天只響一次。
-   剛打開頁面時已經在名單上的不響。盤中沒有 ★（★ 收盤後才算），這是盤中最接近的條件。
-   聲音用程式產生，不用音檔。預設關閉，開關記在這台裝置（lv-ding）。 */
-window.LVDING=(function(){const KEEP=4,FROM=555,b=document.getElementById('dng');let on=false,ac=null,S=null,tm=0;
-const st=()=>{try{on=localStorage.getItem('lv-ding')==='1'}catch(e){}},save=()=>{try{localStorage.setItem('lv-ding',on?'1':'0');}catch(e){}};
-function ui(){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);const x='新主流提示音：'+(on?'開':'關');b.title=x;b.setAttribute('aria-label',x)}
-function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
-function tone(a,f,t,v){[[1,v,1.3],[2.76,v*.28,.5],[5.4,v*.1,.22]].forEach(p=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*p[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[1],t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+p[2]);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+p[2]+.05)})}
-function ring(){const a=ctx();if(!a||a.state!=='running')return false;const t=a.currentTime+.03;tone(a,1318.5,t,.22);tone(a,1975.5,t+.13,.2);return true}
-function note(x,h){const el=document.getElementById('isl');if(document.getElementById('dlog').open)return;el.dataset.n=h?'':'1';el.className=h?'u':'';el.innerHTML='<i></i><span><small></small><span></span></span>';el.querySelector('small').textContent=h||'提示音';el.querySelector('span span').textContent=x;el.hidden=false;clearTimeout(tm);tm=setTimeout(()=>el.hidden=true,6000)}
+/* ---- 提示音 ----
+   三種可以分開開關（lv-snd，只存在這台裝置，預設全關）：
+   m 新主流：「主流在哪」出現新的主題族群、站穩 4 分鐘，9:15 後，同族群一天一次。盤中沒有 ★（★ 收盤後才算）。
+   a 轉向警報：預警兩個音、確認三個音；往下＝翻空，往上＝翻多。
+   d 大盤急跌：15 分鐘內從高點跌 0.6 個百分點以上，30 分鐘內只響一次（9:15 後）。
+   剛打開頁面時已經發生的不響。聲音用程式產生，不用音檔。 */
+window.LVDING=(function(){const KEEP=4,FROM=555,b=document.getElementById('dng'),P=document.getElementById('dngp');let C={m:0,a:0,d:0},ac=null,S=null,V=null,tm=0,q0=0;
+try{const v=JSON.parse(localStorage.getItem('lv-snd')||'null');if(v)C=Object.assign(C,v);else if(localStorage.getItem('lv-ding')==='1')C={m:1,a:1,d:1}}catch(e){}
+const any=()=>!!(C.m||C.a||C.d),save=()=>{try{localStorage.setItem('lv-snd',JSON.stringify(C))}catch(e){}};
+const NM={m:['新主流','清脆的叮咚，有新族群站上主流'],a:['轉向警報','預警兩聲、確認三聲；往下翻空、往上翻多'],d:['大盤急跌','低沉急促，15 分鐘跌 0.6% 以上']};
+function ui(){b.classList.toggle('on',any());b.setAttribute('aria-label','提示音設定，'+(any()?Object.keys(NM).filter(k=>C[k]).map(k=>NM[k][0]).join('、')+'開著':'目前全關'));b.title='提示音設定';
+ P.innerHTML='<p>提示音<small>只在盤中、戰情室開著時響</small></p>'+Object.keys(NM).map(k=>'<div><button type="button" role="switch" aria-checked="'+!!C[k]+'" data-s="'+k+'" aria-label="'+NM[k][0]+'"><i></i></button><span><b>'+NM[k][0]+'</b><small>'+NM[k][1]+'</small></span><button type="button" class="try" data-t="'+k+'">試聽</button></div>').join('')}
+function ctx(){if(!ac){const X=window.AudioContext||window.webkitAudioContext;if(X)ac=new X()}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
+function o1(a,ty,f,t,v,len){const o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+len+.05)}
+const bell=(a,f,t,v)=>[[1,v,1.3],[2.76,v*.28,.5],[5.4,v*.1,.22]].forEach(p=>o1(a,'sine',f*p[0],t,p[1],p[2])),soft=(a,f,t)=>{o1(a,'triangle',f,t,.3,.55);o1(a,'sine',f*2,t,.07,.3)};
+/* 每種聲音：[播放, 長度秒] */
+const K={m:[(a,t)=>{bell(a,1318.5,t,.22);bell(a,1975.5,t+.13,.2)},1.1],
+ ad1:[(a,t)=>[659,494].forEach((f,i)=>soft(a,f,t+i*.26)),1],ad2:[(a,t)=>[659,523,392].forEach((f,i)=>soft(a,f,t+i*.24)),1.2],
+ au1:[(a,t)=>[523,698].forEach((f,i)=>soft(a,f,t+i*.26)),1],au2:[(a,t)=>[523,659,784].forEach((f,i)=>soft(a,f,t+i*.24)),1.2],
+ d:[(a,t)=>[0,.17,.34,.7,.87,1.04].forEach(x=>{o1(a,'triangle',330,t+x,.34,.15);o1(a,'square',165,t+x,.07,.13)}),1.5]};
+/* 同時發生就排隊，一個接一個 */
+function ring(k){const a=ctx();if(!a||a.state!=='running')return false;const t=Math.max(a.currentTime+.03,q0);K[k][0](a,t);q0=t+K[k][1];return true}
+function note(x,h,c){const el=document.getElementById('isl');if(document.getElementById('dlog').open)return;el.dataset.n=h?'':'1';el.className=c||'';el.innerHTML='<i></i><span><small></small><span></span></span>';el.querySelector('small').textContent=h||'提示音';el.querySelector('span span').textContent=x;el.hidden=false;clearTimeout(tm);tm=setTimeout(()=>el.hidden=true,6000)}
+const hh=m=>String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
 /* d 日期、m 報價時間（分）、A 目前的主題主流 */
 function see(d,m,A){if(!S||S.d!==d){let o=null;try{o=JSON.parse(localStorage.getItem('lv-ding-seen')||'null')}catch(e){}S={d,k:new Set(o&&o.d===d?o.k:[]),t:o&&o.d===d&&o.t||{},f:{}};if(m>=FROM)A.forEach(k=>S.k.add(k))}
  const now=new Set(A);Object.keys(S.f).forEach(k=>{if(!now.has(k))delete S.f[k]});A.forEach(k=>{if(S.f[k]==null)S.f[k]=m});
  const N=m>=FROM?A.filter(k=>!S.k.has(k)&&m-S.f[k]>=KEEP):[];N.forEach(k=>{S.k.add(k);S.t[k]=m});try{localStorage.setItem('lv-ding-seen',JSON.stringify({d,k:[...S.k],t:S.t}))}catch(e){}
- if(N.length&&on){ring();setTimeout(()=>note('新主流：'+N.slice(0,3).join('、')+(N.length>3?' 等 '+N.length+' 個':''),String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')),60)}}
-b.onclick=()=>{on=!on;save();ui();if(on){const a=ctx();if(a)a.resume().then(ring).catch(()=>{});note('已開啟，有新主流會響這一聲')}else note('已關閉')};
-st();ui();
-/* 瀏覽器規定：重新開頁後要先點一下畫面才能出聲 */
-/* 只在盤中提醒，一天一次 */
-if(on){const a=ctx();setTimeout(()=>{if(!on||!a||a.state==='running')return;const d=new Date(Date.now()+8*3600e3),w=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes(),k=d.toISOString().slice(0,10);if(w<1||w>5||m<535||m>815)return;try{if(localStorage.getItem('lv-ding-tip')===k)return;localStorage.setItem('lv-ding-tip',k)}catch(e){}note('點一下畫面，提示音才會響')},1500)}
-['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{if(on&&(!ac||ac.state!=='running'))ctx()},true));
-document.addEventListener('visibilitychange',()=>{if(on&&ac&&ac.state!=='running')ctx()});
-return{see,at:k=>S?S.t[k]:null,on:()=>on,ac:()=>ac}})();
+ if(N.length&&C.m){ring('m');setTimeout(()=>note('新主流：'+N.slice(0,3).join('、')+(N.length>3?' 等 '+N.length+' 個':''),hh(m),'u'),60)}}
+/* 警報：E＝[{k 代號, m 發生時間（分）, s 聲音, x 文字, c 顏色}]，10 分鐘內發生、還沒響過的才響；急跌先響 */
+function alert(d,m,E){if(!V||V.d!==d){let o=null;try{o=JSON.parse(localStorage.getItem('lv-snd-seen')||'null')}catch(e){}V={d,k:new Set(o&&o.d===d?o.k:[])}}
+ const N=E.filter(e=>!V.k.has(e.k));if(!N.length)return;N.forEach(e=>V.k.add(e.k));try{localStorage.setItem('lv-snd-seen',JSON.stringify({d,k:[...V.k]}))}catch(e){}
+ const L=N.filter(e=>m-e.m<=10&&(e.s==='d'?C.d:C.a)).sort((a,b)=>(b.s==='d')-(a.s==='d'));L.forEach(e=>ring(e.s));if(L.length)setTimeout(()=>note(L.map(e=>e.x).join('；'),hh(L[0].m),L[0].c),80)}
+const open=v=>{P.hidden=!v;b.setAttribute('aria-expanded',v)};
+b.onclick=e=>{e.stopPropagation();ctx();open(P.hidden)};
+P.onclick=e=>{e.stopPropagation();const w=e.target.closest('[data-s]'),t=e.target.closest('[data-t]');const play=k=>{const a=ctx();if(!a)return;q0=0;a.resume().then(()=>k==='a'?(ring('ad1'),ring('ad2')):ring(k)).catch(()=>{})};
+ if(w){const k=w.dataset.s;C[k]=C[k]?0:1;save();ui();const n=P.querySelector('[data-s="'+k+'"]');if(n)n.focus();if(C[k])play(k)}else if(t)play(t.dataset.t)};
+document.addEventListener('click',()=>open(false));document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!P.hidden){open(false);b.focus()}});
+ui();
+/* 瀏覽器規定：重新開頁後要先點一下畫面才能出聲。只在盤中提醒，一天一次 */
+if(any()){const a=ctx();setTimeout(()=>{if(!any()||!a||a.state==='running')return;const d=new Date(Date.now()+8*3600e3),w=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes(),k=d.toISOString().slice(0,10);if(w<1||w>5||m<535||m>815)return;try{if(localStorage.getItem('lv-ding-tip')===k)return;localStorage.setItem('lv-ding-tip',k)}catch(e){}note('點一下畫面，提示音才會響')},1500)}
+['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{if(any()&&(!ac||ac.state!=='running'))ctx()},true));
+document.addEventListener('visibilitychange',()=>{if(any()&&ac&&ac.state!=='running')ctx()});
+return{see,alert,at:k=>S?S.t[k]:null,on:any,ac:()=>ac}})();
 </script>
 <script src="live-meta.js"></script><script src="top100-data.js"></script><script src="home-digest.js"></script>
 <script>
@@ -821,7 +846,7 @@ let FLT=0,T1M=null;
 /* 鈴鐺有新紀錄時，從畫面上方跳出通知（像動態島）。剛開頁面時只記下已有的，不跳舊的 */
 /* 只跳「盤中、10 分鐘內發生、這台裝置今天還沒跳過」的；盤後和補載入的舊紀錄只記下來，不跳 */
 let ISK=null,ISD='',IST=0;
-function TOAST(E,day,old){if(old)return;const key=q=>q.n+'|'+q.s+'|'+q.t;
+function TOAST(E,day,old){if(old)return;const key=q=>/^(al|dp)/.test(q.k||'')?q.k:q.n+'|'+q.s+'|'+q.t;
  if(ISD!==day||!ISK){let o=null;try{o=JSON.parse(localStorage.getItem('lv-isl')||'null')}catch(e){}ISD=day;ISK=new Set(o&&o.d===day?o.k:[])}
  const live=inMkt0()&&day===tpe().d,nm=tpe().hm,N=E.filter(q=>!ISK.has(key(q))&&live&&nm-mi5(q.t)<=10);E.forEach(q=>ISK.add(key(q)));try{localStorage.setItem('lv-isl',JSON.stringify({d:day,k:[...ISK]}))}catch(e){}
  if(!N.length||document.getElementById('dlog').open)return;
@@ -834,7 +859,7 @@ let BLS=null;function BELL(E,day,old){TOAST(E,day,old);const b=document.getEleme
  document.getElementById('dlt').innerHTML='當日紀錄<small>'+day.slice(5).replace('-','/')+'・附當時大盤</small>';const T=[...new Set(E.map(q=>q.t))];
  document.getElementById('dlb').innerHTML=T.length?T.map(t=>'<div class="dlr"><time>'+t+(m=>m==null?'':'<small class="'+(m>0?'u':m<0?'d':'')+'">'+(m>0?'+':'')+m.toFixed(1)+'%</small>')(E.find(q=>q.t===t).m)+'</time><div>'+E.filter(q=>q.t===t).map(q=>'<p class="'+(q.s>0?'u':q.s<0?'d':'')+'">'+q.x+'</p>').join('')+'</div></div>').join(''):'<p class="dle">'+(old?'這天沒有盤中紀錄。':'目前沒有紀錄，9:20 後開始。')+'</p>'}
 /* 用種類＋方向＋時間認同一筆；數字會跳動，不拿來比 */
-const bk_=q=>q.n+'|'+q.s+'|'+q.t,bellSeen=()=>{if(BLS&&!BLS.old)try{localStorage.setItem('lv-log',JSON.stringify({d:BLS.day,k:BLS.E.map(bk_)}))}catch(e){}};
+const bk_=q=>/^(al|dp)/.test(q.k||'')?q.k:q.n+'|'+q.s+'|'+q.t,bellSeen=()=>{if(BLS&&!BLS.old)try{localStorage.setItem('lv-log',JSON.stringify({d:BLS.day,k:BLS.E.map(bk_)}))}catch(e){}};
 {const b=document.getElementById('bell'),dg=document.getElementById('dlog');b.onclick=()=>{bellSeen();b.querySelector('i').hidden=true;dg.showModal();document.getElementById('dlb').scrollTop=0};document.getElementById('dlx').onclick=()=>dg.close();dg.addEventListener('click',e=>{if(e.target===dg)dg.close()})}
 {const el=document.getElementById('isl');el.onclick=()=>{el.hidden=true;if(!el.dataset.n)document.getElementById('bell').click()}}
 /* 個股大轉折：成交值前 100 裡，盤中漲過 4% 又翻黑（跌 0.5% 以下），或跌過 4% 又翻紅（漲 0.5% 以上） */
@@ -1278,6 +1303,11 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
    +(()=>{const o=NF(alS.filter(k=>!ks.includes(k)&&!ex.slice(0,3).includes(k)));return ks.length&&o.length?'<p class="mco">其他今日主流（圖上沒畫）：'+o.map(k=>sn(k)+NB(k)+' <b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b>').join('、')+'</p>':''})()+'</div></div>'};
  const mr=n=>n>5?'<button type="button" class="evm">'+(EVX?'收合，只看前 5 個':'展開全部 '+n+' 個')+'</button>':'';
  /* 候選燈號算錯也不能拖累報價更新 */
+ /* 大盤急跌：15 分鐘內從高點跌 0.6 個百分點以上，9:15 後，30 分鐘內只算一次。5 天比對：一天 0～2 次 */
+ FLS.dp=[];{const Q=DF.filter(q=>q.tw!=null&&mi5(q.t)>=545);let ls=-99;Q.forEach(q=>{const m=mi5(q.t);if(m<555||m-ls<30)return;const h=Math.max(...Q.filter(x=>{const y=mi5(x.t);return y<=m&&y>=m-15}).map(x=>x.tw)),v=h-q.tw;if(v>=.6){ls=m;FLS.dp.push({t:q.t,v,tw:q.tw})}})}
+ if(!RE&&!RP&&!VD&&!D.cache&&inMkt()&&window.LVDING)try{const m=mi5(hh),E=FLS.dp.map((q,i)=>({k:'d'+i,m:mi5(q.t),s:'d',c:'d',x:'大盤急跌：15 分鐘跌 '+q.v.toFixed(1)+'%，現在 '+f(D.tw,1)+'%'}));
+  if(FLS.ew)[[1,'d','翻空'],[-1,'u','翻多']].forEach(z=>FLS.ew[z[0]].forEach((q,i)=>E.push({k:'w'+z[0]+'_'+i,m:mi5(q.t),s:'a'+z[1]+'1',c:z[1],x:(z[0]<0&&!(q.ih<=-.8)?'買盤強':z[2]+'預警')+'：三個快燈全亮'})));
+  [[FLS.fd,'d','翻空'],[FLS.fu,'u','翻多']].forEach(z=>{if(z[0])E.push({k:'c'+z[1],m:mi5(z[0].t),s:'a'+z[1]+'2',c:z[1],x:z[2]+'確認：7 燈亮 '+z[0].n+' 個'})});LVDING.alert(t.d,m,E)}catch(e){}
  NEWM={};if(inMkt()&&!D.cache&&!RP){const A=alS.filter(k=>G[k].t==='主'),m=mi5(hh);if(!RE&&window.LVDING)try{LVDING.see(t.d,m,A.map(sn))}catch(e){}
   A.forEach(k=>{try{const e=ROTS(k).find(e=>e.s>0),a=e&&mi5(e.t)>=555?mi5(e.t):null,b=window.LVDING?LVDING.at(sn(k)):null,z=[a,b].filter(x=>x!=null).sort((x,y)=>x-y)[0];if(z!=null&&m-z<=NWT&&m>=z)NEWM[k]=String(z/60|0).padStart(2,'0')+':'+String(z%60).padStart(2,'0')}catch(e){}})}
  box.dataset.nw=Object.keys(NEWM).length;
@@ -1311,6 +1341,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   AVQ.E.forEach(q=>ad(q.t,q.s,'熱門股站上均價比例'+(q.s>0?'升到':'降到')+' <b>'+q.v+'%</b>',2));
   if(!VD&&VLG&&D.qd===VLG.d.replace(/-/g,''))VLG.E.forEach(q=>E.push({t:q.t,s:0,n:7,m:q.tw,x:'<b>'+VLN[q.g]+'</b>：預估 '+VWN(q.est)+'，比近 5 日均量 +'+q.dv+'%'}));
   if(PT){PT.X.forEach(q=>ad(q.t,q.s,'加權'+(q.s>0?'站上':'跌破')+'當天均價線',3));PT.C.forEach(q=>ad(q.t,q.c,'走勢：<b>'+q.nm+'</b>',4))}
+  FLS.dp.forEach((q,i)=>ad(q.t,-1,'<b>大盤急跌</b>：15 分鐘跌 '+q.v.toFixed(1)+'%'+AF(q.t,z=>z.tw,'加權'),1,'dp:'+i));
   /* 預警代號用 al 開頭，Telegram 會一起送 */
   if(FLS.ew)[[1,-1,'翻空'],[-1,1,'翻多']].forEach(z=>FLS.ew[z[0]].forEach((q,i)=>ad(q.t,z[1],'<b>'+(z[0]<0&&!(q.ih<=-.8)?'買盤強':z[2]+'預警')+'</b>：均價線、熱門股、'+(z[0]>0?'破底':'創高')+' 3 個快燈全亮'+AF(q.t,y=>y.tw,'加權'),1,'alw'+z[1]+(i?':'+i:''))));
   [[FLS.fd,-1,'翻空'],[FLS.fu,1,'翻多']].forEach(z=>{if(z[0])ad(z[0].t,z[1],'<b>'+z[2]+'確認</b>：7 燈亮 '+z[0].n+' 個',1,'al'+z[1])});
