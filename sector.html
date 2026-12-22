@@ -367,7 +367,8 @@ if(hi.length)L.push('相對強弱線創 60 日新高：<b>'+hi.map(sn).join('、
 const th=names.filter(k=>G[k]&&G[k].t==='主題'&&FL[k]&&FL[k].some(f=>f[0]==='領先')).sort((a,b)=>(M[b].e20??0)-(M[a].e20??0)).slice(0,3);
 if(th.length)L.push('概念股領先：'+th.map(k=>'<b>'+k+'</b> '+fmt(M[k].e20)+'%').join('、')+'。');
 const bw=dn>=n*.8?'普跌':up>=n*.8?'普漲':'漲跌互見',hd=sd[0],tl=sd[sd.length-1];
-let one='大盤'+bw+'（加權 '+cu(t0)+'）'+(dn>=n*.8?'，<b>'+sn(tl[0])+'</b>跌最重':up>=n*.8?'，<b>'+sn(hd[0])+'</b>漲最多':'，<b>'+sn(hd[0])+'</b>最強、<b>'+sn(tl[0])+'</b>最弱');
+const twd=Math.abs(t0)<.1?'持平':(t0<0?(t0<=-3?'重挫':t0<=-1.5?'大跌':'下跌'):(t0>=3?'飆漲':t0>=1.5?'大漲':'上漲'))+' <span class="'+(t0>0?'u':'d')+'">'+Math.abs(t0).toFixed(1)+'%</span>';
+let one='加權'+twd+'、類股'+bw+(dn>=n*.8?'，<b>'+sn(tl[0])+'</b>跌最重':up>=n*.8?'，<b>'+sn(hd[0])+'</b>漲最多':'，<b>'+sn(hd[0])+'</b>最強、<b>'+sn(tl[0])+'</b>最弱');
 if(ld.length)one+='；中期'+(ld.length===1?'只有':'由')+' <b>'+ld.slice(0,2).map(sn).join('、')+'</b> 領先';
 if(ts.length)one+='，近 5 日轉強的是 <b>'+ts.slice(0,3).map(sn).join('、')+'</b>'+(ts.length>3?' 等':'');
 one+='。';

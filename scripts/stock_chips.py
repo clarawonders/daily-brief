@@ -284,6 +284,17 @@ def build():
             return None
         return round((a[-1] / a[-1 - n] - 1) * 100, 1)
 
+    # 個股總覽用：更早的收盤（讓均線從頭就有值、可看一年）與近 12 個月營收年增
+    early = [d for d in P["dates"] if d < dates[0]][-120:]
+    REV, rm = {}, None
+    try:
+        t = open(f"{R}/revenue-data.js", encoding="utf-8").read()
+        dec = json.JSONDecoder()
+        for r in dec.raw_decode(t.split("const D=", 1)[1])[0]["all"]:
+            REV[r["c"]] = r["y"]
+        rm = dec.raw_decode(t.split("const MS=", 1)[1])[0]
+    except Exception as e:
+        print("[提醒] 月營收讀取失敗：", e)
     S, shards = {}, {}
     for c in codes:
         cl, fo, it, mg, sh, tw = series(c)
@@ -301,7 +312,8 @@ def build():
                 streak(fo), streak(it), chg(mg, 5), chg(sh, 5), tw[-1][1] if tw else None, dd, hp,
                 ratio(c, 0, 5), ratio(c, 0, 20), ratio(c, 1, 5), ratio(c, 1, 20),
                 lots(c, 0, 1), lots(c, 0, 5), lots(c, 0, 20), lots(c, 1, 1), lots(c, 1, 5), lots(c, 1, 20)]
-        shards.setdefault(c[:2], {})[c] = {"c": cl, "f": fo, "i": it, "m": mg, "s": sh, "w": tw}
+        shards.setdefault(c[:2], {})[c] = {"c": cl, "f": fo, "i": it, "m": mg, "s": sh, "w": tw,
+                                          "e": [P["c"][c][pidx[d]] if pidx[d] < len(P["c"][c]) else None for d in early], "y": REV.get(c)}
     try:
         T = jsobj(f"{R}/top100-data.js")
         top100 = [r["c"] for r in T["rows"] if r.get("c") in S]
@@ -310,7 +322,7 @@ def build():
     hp100 = sorted((c for c in S if S[c][1]), key=lambda c: -S[c][1])[:100]
     os.makedirs(f"{R}/chips", exist_ok=True)
     for k, v in shards.items():
-        save(f"{R}/chips/{k}.json", {"d": dates, "s": v})
+        save(f"{R}/chips/{k}.json", {"d": dates, "de": early, "rm": rm, "s": v})
     try:                                               # 加權指數收盤（個股圖疊加對照用）
         t = open(f"{R}/market-chips.js", encoding="utf-8").read()
         IX = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0].get("idx", {})

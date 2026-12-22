@@ -447,7 +447,7 @@ const GN={'代工／ASIC／封測':'Foundry / ASIC / OSAT','ASIC／先進封裝'
 const SN={'2330':'TSMC','8996':'Kaori','4906':'Gemtek','2317':'Hon Hai','8299':'Phison','3661':'Alchip','3131':'Grand Process','2454':'MediaTek','3711':'ASE','1815':'Fulltech','2383':'EMC','6223':'MPI'};
 const E=x=>LANG==='en'&&x.en?x.en:{};
 const gname=n=>LANG==='en'?(GN[n]||n):n;
-const code=s=>String(s).split(' ').pop();
+const code=s=>{const a=String(s).split(' ').pop();if(/^\d{4,6}$/.test(a))return a;return SNM[a]||(Object.entries(SNM).find(([n])=>n.length>2&&a.startsWith(n))||[])[1]||a},SNM={};const tkHit=(s,tk)=>!tk||(s||'').includes(tk)||Object.keys(SNM).some(n=>SNM[n]===tk&&(s||'').includes(n));
 function sname(s){if(LANG!=='en')return s;const c=code(s);for(const d of DAYS){const f=(d.en&&d.en.focus)||[];const m=f.find(z=>code(z)===c);if(m)return m}return SN[c]?SN[c]+' '+c:s}
 function wk(w){return LANG==='en'?(WK[w]||w):w}
 function cnt(e){const o={查證:0,修正:0,待查:0};(e||[]).forEach(x=>o[x.c]=(o[x.c]||0)+1);return o}
@@ -695,12 +695,12 @@ const norm=x=>String(x||'').toLowerCase().replace(/\s+/g,' ').trim();
 /* 主題：出現 2 天以上，標籤取最近一次的事件名 */
 const KM={};rows.forEach(r=>(r.events||[]).forEach(e=>{if(!e.k)return;const m=KM[e.k]||(KM[e.k]={days:new Set(),t:e.t});m.days.add(r.d)}));
 const topics=Object.entries(KM).filter(([,m])=>m.days.size>1).sort((a,b)=>b[1].days.size-a[1].days.size).slice(0,10);
-const TM={};rows.forEach(r=>(r.focus||[]).forEach(z=>{const c=code(z);(TM[c]||(TM[c]={n:z,days:0})).days++}));
+rows.forEach(r=>(r.focus||[]).forEach(z=>{const p=String(z).split(' ');if(p.length>1&&/^\d{4,6}$/.test(p[p.length-1]))SNM[p[0]]=p[p.length-1]}));const TM={};rows.forEach(r=>(r.focus||[]).forEach(z=>{const c=code(z);(TM[c]||(TM[c]={n:z,days:0})).days++}));
 const ticks=Object.entries(TM).filter(([,m])=>m.days>1).sort((a,b)=>b[1].days-a[1].days).slice(0,10);
 function row(lab,items){if(!items.length)return;const r=el('div','fr');r.appendChild(el('small','',lab));const w=el('div');items.forEach(b=>w.appendChild(b));r.appendChild(w);fl.appendChild(r)}
 function fb(txt,n,on,fn,cls){const b=el('button','fb'+(cls?' '+cls:''),txt);b.type='button';if(n!=null)b.appendChild(el('em','',String(n)));b.setAttribute('aria-pressed',on?'true':'false');b.onclick=fn;return b}
 function evTxt(e){return norm(e.t+' '+e.k+' '+e.id+' '+(e.s||''))}
-function chipsRender(){fl.textContent='';const all=rows.flatMap(r=>(r.events||[]).filter(e=>(!S.q||evTxt(e).includes(S.q))&&(!S.k||e.k===S.k)&&(!S.tk||(e.s||'').includes(S.tk)))),sc=cnt(all);
+function chipsRender(){fl.textContent='';const all=rows.flatMap(r=>(r.events||[]).filter(e=>(!S.q||evTxt(e).includes(S.q))&&(!S.k||e.k===S.k)&&tkHit(e.s,S.tk))),sc=cnt(all);
 row('查核',['查證','修正','待查'].map(c=>{const b=fb(c,sc[c],S.st.has(c),()=>{S.st.has(c)?S.st.delete(c):S.st.add(c);go()},'s');b.style.setProperty('--c',STC[c]);return b}));
 const TX=Math.max(1,...topics.map(([,m])=>m.days.size));row('延續主題',topics.map(([k,m])=>{const b=fb(m.t,m.days.size+' 天',S.k===k,()=>{S.k=S.k===k?'':k;go()},'tp');b.style.setProperty('--w',m.days.size/TX);return b}));
 row('常見個股',ticks.map(([c,m])=>fb(m.n,m.days+' 天',S.tk===c,()=>{S.tk=S.tk===c?'':c;go()})));
@@ -714,7 +714,7 @@ const on=active();res.hidden=!on;res.textContent='';if(!on)return;
 const evOnly=S.st.size||S.k;let nd=0,ne=0;const out=[];
 rows.forEach(r=>{if(S.tk&&!(r.focus||[]).some(z=>code(z)===S.tk))return;
 const dayTxt=norm([r.summary,r.title,(r.focus||[]).join(' '),(r.groups||[]).map(g=>g.n).join(' ')].join(' '));
-const evs=(r.events||[]).filter(e=>(!S.st.size||S.st.has(e.c))&&(!S.k||e.k===S.k)&&(!S.q||evTxt(e).includes(S.q))&&(!S.tk||(e.s||'').includes(S.tk)));
+const evs=(r.events||[]).filter(e=>(!S.st.size||S.st.has(e.c))&&(!S.k||e.k===S.k)&&(!S.q||evTxt(e).includes(S.q))&&tkHit(e.s,S.tk));
 const dayHit=!S.q||dayTxt.includes(S.q);
 if(evs.length||(dayHit&&!evOnly)){nd++;ne+=evs.length;out.push({r,evs,dayHit:S.q&&dayTxt.includes(S.q)})}});
 const h=el('div','rh');const l=el('span');l.appendChild(document.createTextNode('找到 '));l.appendChild(el('b','',String(nd)));l.appendChild(document.createTextNode(' 天・'));l.appendChild(el('b','',String(ne)));l.appendChild(document.createTextNode(' 則事件'));h.appendChild(l);

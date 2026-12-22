@@ -36,12 +36,14 @@ def sector_line():
     th = max(4, round(n * .35))
     turn = sorted((k for k in ks if r1[k] - r0[k] >= th), key=lambda k: r0[k])
     srt = sorted(ks, key=lambda k: -d[k])
+    # 大盤用加權的漲跌幅說，類股家數另外講，避免「加權跌 2% 卻寫漲跌互見」
+    tw_ = ("加權持平" if abs(t0) < .1 else "加權" + (("重挫" if t0 <= -3 else "大跌" if t0 <= -1.5 else "下跌") if t0 < 0 else ("飆漲" if t0 >= 3 else "大漲" if t0 >= 1.5 else "上漲")) + f" {abs(t0):.1f}%")
     if dn >= n * .8:
-        s = f"大盤普跌（加權 {t0:+.1f}%），{short(srt[-1])}跌最重"
+        s = f"{tw_}、類股普跌，{short(srt[-1])}跌最重"
     elif up >= n * .8:
-        s = f"大盤普漲（加權 {t0:+.1f}%），{short(srt[0])}漲最多"
+        s = f"{tw_}、類股普漲，{short(srt[0])}漲最多"
     else:
-        s = f"大盤漲跌互見（加權 {t0:+.1f}%），{short(srt[0])}最強、{short(srt[-1])}最弱"
+        s = f"{tw_}、類股漲跌互見，{short(srt[0])}最強、{short(srt[-1])}最弱"
     if lead:
         s += "；中期" + ("只有" if len(lead) == 1 else "由") + "、".join(short(k) for k in lead[:2]) + "領先"
     if turn:
