@@ -50,7 +50,15 @@
   "supply chain",
   "Taiwan",
   "Foxconn",
-  "Alchip"
+  "Alchip",
+  "post-quantum",
+  "PQC",
+  "Cisco",
+  "Arista",
+  "networking",
+  "Wi-Fi 8",
+  "Starlink",
+  "MLCC"
  ],
  "kw_kr": [
   "반도체",
@@ -85,7 +93,10 @@
   "구글",
   "인텔",
   "AMD",
-  "퀄컴"
+  "퀄컴",
+  "양자내성",
+  "PQC",
+  "MLCC"
  ],
  "feeds": [
   {
