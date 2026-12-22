@@ -36,6 +36,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;b
 footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 
 /* ── 12/22 個股總覽 ── */
+.qp{display:grid;gap:6px;margin-top:10px}.qp:empty{display:none}.qp div{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}.qp div::-webkit-scrollbar{display:none}.qp small{flex:none;width:64px;color:var(--mu);font-size:12.5px}.qp button{flex:none;border:1px solid var(--ln);background:var(--alt);border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}.qp button:hover{border-color:var(--ac)}.qp button.on{background:var(--ac);border-color:var(--ac);color:#fff}:root[data-t=dark] .qp button.on{color:#0b1020}
 [hidden]{display:none!important}
 :root{--mono:"JetBrains Mono",ui-monospace,monospace}
 .card{border-radius:20px;padding:20px}
@@ -60,7 +61,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <nav id="gn"></nav><script src="gnav.js"></script>
 <h1>個股總覽</h1><div class="sub" id="sub">外資・投信買賣超、融資融券、集保大戶持股</div>
 
-<section class="card" style="padding:14px"><div class="bar" style="margin:0"><div class="srch"><input id="q" placeholder="輸入代號或名稱，例如 2330 或 台積電" autocomplete="off"><div class="sug" id="sug" hidden></div></div></div></section>
+<section class="card" style="padding:14px"><div class="bar" style="margin:0"><div class="srch"><input id="q" placeholder="輸入代號或名稱，例如 2330 或 台積電" autocomplete="off"><div class="sug" id="sug" hidden></div></div></div><div class="qp" id="qp"></div></section>
 <div id="det"></div>
 <section class="card" id="hlc"><h2>今日籌碼重點<small id="hld"></small></h2><p class="hl1" id="hl1"></p><div class="tiles" id="tiles"></div></section>
 <section class="card"><h2>籌碼排行榜<small id="rkd"></small></h2>
@@ -101,7 +102,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S[h]&&h!==c
 /* 個股明細 */
 const SH={};let cur=null,DT=null;
 async function shard(c){const k=c.slice(0,2);if(!SH[k]){const r=await fetch('chips/'+k+'.json?v='+(CK.d||''));SH[k]=await r.json()}return SH[k]}
-async function show(c){const s=S[c];if(!s)return;$('det').innerHTML='<section class="card empty">載入中…</section>';
+async function show(c,auto){const s=S[c];if(!s)return;$('det').innerHTML='<section class="card empty">載入中…</section>';
 let j;try{j=await shard(c)}catch(e){$('det').innerHTML='<section class="card empty">明細載入失敗，請稍後再試。</section>';return}
 cur=c;DT=j.s[c];DT.d=j.d;DT.de=j.de||[];DT.rm=j.rm||[];document.title=s[0]+' '+c+'｜觀訊閣';
 const inMy=my.includes(c),stk=(v,t)=>v?(v>0?'連買 ':'連賣 ')+Math.abs(v)+' 天':'—';
@@ -116,9 +117,9 @@ $('det').innerHTML=over(c,s,inMy)+'<section class="card"><h2>籌碼<small>'+(CK.
 '<div class="ct">融資融券餘額<small>單位：張</small></div><div class="chart"><svg id="c2"></svg><div class="tip" id="t2" hidden></div></div><div class="lg"><span><i style="background:var(--or)"></i>融資餘額</span><span><i style="background:var(--mg)"></i>融券餘額（右軸）</span></div>'+
 '<div class="ct">集保大戶持股<small>每週</small></div><div class="chart"><svg id="c3"></svg><div class="tip" id="t3" hidden></div></div><div class="lg"><span><i style="background:var(--ac)"></i>千張大戶 %</span><span><i style="background:var(--ac2)"></i>400 張以上 %</span><span><i style="background:var(--mu)"></i>股東人數（右軸）</span></div></section>';
 news(c,s);$('rng').querySelectorAll('button').forEach(b=>b.onclick=()=>{RG=+b.dataset.r;$('rng').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));drawPx()});
-$('addmy').onclick=()=>{my=my.includes(c)?my.filter(x=>x!==c):my.concat(c);saveMy(my);$('addmy').textContent=my.includes(c)?'✓ 已在自選':'＋ 加入自選';if(LS==='my')rank()};
+$('addmy').onclick=()=>{my=my.includes(c)?my.filter(x=>x!==c):my.concat(c);saveMy(my);$('addmy').textContent=my.includes(c)?'✓ 已在自選':'＋ 加入自選';if(LS==='my')rank();quick()};
 $('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('who').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));WHO=b.dataset.w;drawAll()});
-drawAll()}
+drawAll();if(!auto)try{localStorage.setItem(RK,JSON.stringify([c].concat(rec().filter(x=>x!==c)).slice(0,8)))}catch(e){}quick()}
 let WHO='f',RG=125;
 /* ── 總覽 ── */
 const SCR=(window.SC||{}).R||{},SG=(window.SC||{}).G||{},LNM=['主流強勢股','全部主流股','大盤跌它不跌','主流拉回季線','投信連買','營收創高＋法人買'];
@@ -239,6 +240,11 @@ r=best(s=>s[19]);if(r)t.push(tl('投本比 20 日最高',r[0],'<b class="u">'+fm
 r=best(s=>s[17]);if(r)t.push(tl('外本比 20 日最高',r[0],'<b class="u">'+fmt(r[1][17],2)+'%</b>','am'));
 $('tiles').innerHTML=t.join('');$('tiles').querySelectorAll('.tile').forEach(x=>x.onclick=()=>pick(x.dataset.c))})();
 rank();
-const h=location.hash.slice(1);if(S[h])show(h);
+/* 快選：最近看過、自選、今天的主流強勢股；沒指定股票時先開最近看的，沒有就開主流強勢股成交值最大的 */
+const RK='chips-recent',rec=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]').filter(c=>S[c])}catch(e){return[]}};
+const HOT=Object.keys(SCR).filter(c=>S[c]&&(SCR[c][31]||0)&1).sort((a,b)=>SCR[b][33]-SCR[a][33]);
+function quick(){$('qp').innerHTML=[['最近看過',rec().slice(0,8)],['我的自選',my.filter(c=>S[c]).slice(0,20)],['主流強勢',HOT.slice(0,20)]].filter(x=>x[1].length).map(([t,a])=>'<div><small>'+t+'</small>'+a.map(c=>'<button type="button" data-c="'+c+'"'+(c===cur?' class="on"':'')+'>'+S[c][0]+'</button>').join('')+'</div>').join('');
+$('qp').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.c);try{history.replaceState(null,'','#'+b.dataset.c)}catch(e){}})}
+const h=location.hash.slice(1),h0=S[h]?h:rec()[0]||HOT[0]||'2330';show(h0,!S[h]);quick();
 </script><script src="site-footer.js" defer></script>
 </body></html>
