@@ -5,6 +5,7 @@ import json, os, re, sys, time, datetime as dt
 import requests
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import news_mops                    # 公司公告（證交所、櫃買中心重大訊息）
+import news_watch                   # 追蹤的字：文字雲、X 風向雲裡新冒出來的題材，連續搜尋找新出現的公司
 import news_filter                  # 篩選規則：scripts/news_filter.py＋data/news-filter.json
 
 API = "https://ai-news-search.futunn.com/news_search"
@@ -86,17 +87,17 @@ def rss(url, kst=False):
                     kids = {c.tag.split("}")[-1]: c for c in it}
                     txt = lambda n: (kids[n].text or "").strip() if n in kids and kids[n] is not None else ""
                     link = txt("link") or (kids["link"].get("href", "") if "link" in kids else "")
-                    raw.append((txt("title"), link, txt("pubDate") or txt("date") or txt("published") or txt("updated"), txt("source")))
+                    raw.append((txt("title"), link, txt("pubDate") or txt("date") or txt("published") or txt("updated"), txt("source"), clean(txt("description") or txt("summary"))[:600]))
             except ET.ParseError:
                 raw = _items_regex(text)       # 格式有小錯（例如 &nbsp;）：改用備援方式讀
             out = []
-            for title, link, d, src in raw:
+            for title, link, d, src, *de in raw:
                 t = when(d) if d else None
                 if t is None:
                     continue
                 if kst and t > time.time() + 600:      # 韓國網站把韓國時間標成國際時間：往回調 9 小時
                     t -= 9 * 3600
-                out.append({"title": title, "url": link, "ts": t, "src": src})
+                out.append({"title": title, "url": link, "ts": t, "src": src, "de": de[0] if de else ""})
             return out
         except Exception as e:
             print(f"   RSS 第 {k+1} 次失敗：{str(e)[:120]}", flush=True)
@@ -239,6 +240,9 @@ def main():
     mf = digest_kw(focus)
     mkw = [x["n"] for x in (mf["g"] + mf["s"])] if mf else []
     groups = [("重點追蹤", focus), ("昨日主流", mkw), ("川普・馬斯克・黃仁勳", [w for ws in voices.values() for w in ws])] + list(K["search"].items())
+    wst, watch = news_watch.words(dt.datetime.now(TPE).strftime("%Y-%m-%d"))
+    print("追蹤的字：", [w for w, _ in watch], flush=True)
+    groups.append(("追蹤的字", [q for _, qs in watch for q in qs]))
     tags = sorted(set(K.get("tag_only", [])), key=len, reverse=True)
     jobs = [(g, kw) for g, kws in groups for kw in kws]
     now = time.time(); cut = now - HOURS * 3600
@@ -281,6 +285,8 @@ def main():
                 continue
             key = it["url"] or title
             x = items.setdefault(key, {"t": title, "u": it["url"], "ts": int(it["ts"]), "g": [], "k": [], "src": f["name"]})
+            if it.get("de"):
+                x["de"] = it["de"]                      # 摘要只拿來找公司名，存檔前拿掉
             for g, kw in hit + [(f.get("group", "台灣財經"), w) for w in fk[:2]] or [(f.get("group", "台灣財經"), f["name"])]:
                 if g not in x["g"]: x["g"].append(g)
                 if kw not in x["k"]: x["k"].append(kw)
@@ -316,6 +322,16 @@ def main():
         x["p"] = [name for name, ws in voices.items() if any(w.lower() in x["t"].lower() for w in ws)]   # 標題提到的特別人物
         x["sc"] = (5 if x["f"] else 0) + (4 if x["p"] else 0) + (3 if "昨日主流" in x["g"] else 0) + 2 * len(x["s"]) + len(x["k"])  # 排序分數
     day = dt.datetime.now(TPE).strftime("%Y-%m-%d")
+    ww = []
+    if watch:
+        try:
+            ww = news_watch.match(day, wst, watch, out, focus)
+            for w in ww:
+                print(f"   {w['w']}（{w['f']} 起）：{w['k']} 則，新出現 {[r[1] + ('（舊題材）' if r[5] else '') for r in w['n']]}", flush=True)
+        except Exception as e:
+            print(f"追蹤的字比對失敗（不影響新聞）：{type(e).__name__} {e}", flush=True)
+    for x in out:
+        x.pop("de", None)
     if len(jobs) and fail > len(jobs) * 0.6:
         sys.exit(f"[錯誤] {fail}/{len(jobs)} 個關鍵字都抓不到，今天先不覆蓋")
     os.makedirs("news", exist_ok=True)
@@ -351,6 +367,8 @@ def main():
         print(f"   {x['top']}. [{x.get('im') or '其他'}] {x['t'][:60]}", flush=True)
     fx = mf_ + fx                                  # 重點追蹤公司的公告排最前面
     body = {"d": day, "v": 2, "raw": raw, "at": dt.datetime.now(TPE).strftime("%H:%M"), "h": HOURS, "n": len(pub), "items": pub, "mo": mo, "pick": "ai" if order else "rule"}
+    if ww:
+        body["ww"] = ww                     # 追蹤的字今天新出現的公司
     if mf:
         body["mf"] = mf                     # 昨日主流族群與個股（盤前速覽用）
     pwd = os.environ.get("PAGE_PASSWORD", "")
@@ -358,6 +376,8 @@ def main():
         body["fx"] = encrypt_secret(fx, pwd)
         body["fn"] = len(fx)
     json.dump(body, open(f"news/{day}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    if wst:
+        news_watch.save(wst)
     days = sorted(f[:-5] for f in os.listdir("news") if re.fullmatch(r"\d{4}-\d{2}-\d{2}\.json", f))
     for d in days[:-1]:                             # 以前存的舊檔也套用新規則一次（已處理過的有 v=2，會跳過）
         o = json.load(open(f"news/{d}.json", encoding="utf-8"))
