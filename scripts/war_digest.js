@@ -64,7 +64,7 @@ function build(day, F, D, ex) {
   if (!I.length) I.push({ t: '13:30', px: E.px, chg: E.chg, tw: E.tw, ot: E.ot });
   const av = T100 && T100.d === day && T100.m ? T100.m.avup : null, cur = D ? { hi: D.hi, lo: D.lo, px: D.px, ih: ex && ex.h, il: ex && ex.l, av } : null;
   const A = W.FLIP(I, S, cur, 1), B = W.FLIP(I, S, cur, -1), P = I.length >= 3 || (ex && ex.h != null) ? W.PTH(I.map(q => ({ t: q.t, v: q.tw })), ex, A.length ? A.map(q => q.a3) : null) : null;
-  const hold = Z => { for (let i = 3; i < Z.length; i++) if (Z[i].n >= 3 && Z[i - 1].n >= 3) return Z[i].t; return null }, za = A[A.length - 1], zb = B[B.length - 1];
+  const hold = Z => { for (let i = 3; i < Z.length; i++) if (Z[i].n >= 4 && Z[i - 1].n >= 4) return Z[i].t; return null }, za = A[A.length - 1], zb = B[B.length - 1];
   const beat = L => { let w = 0, n = 0; L.forEach(x => { if (E.chg[x] != null) { n++; if (E.chg[x] >= E.tw) w++ } }); return n ? [w, n] : null };
   /* 主流／重挫：同戰情室（贏加權 2 點、六成以上上漲、成交 20 億以上；平均跌 2% 以上、六成以上下跌） */
   const G = Object.entries(LM.g).map(([k, v]) => { const cs = v[1].map(i => LC[i]).filter(x => E.chg[x] != null); if (!cs.length) return null; const c = cs.map(x => Math.max(-11, Math.min(11, E.chg[x]))); return { k: k.split('（')[0], cs, r: c.reduce((a, b) => a + b, 0) / c.length, up: c.filter(x => x > 0).length / c.length, dn: c.filter(x => x < 0).length / c.length, v: cs.reduce((a, x) => a + (E.val[x] || 0), 0) } }).filter(Boolean);
