@@ -1,11 +1,30 @@
-/* 觀訊閣・頁面分組標籤（大盤方向／選股）。要調整分組只改這個檔。 */
+/* 觀訊閣・全站共用的頁面切換列（每日情報／看大盤／選股）。
+   要增減頁面、改名稱、圖示、顏色，只改這個檔的 G。頁面放 <nav id="gn"></nav><script src="gnav.js"></script> 就會出現。 */
 (function () {
+  var I = {
+    news: '<path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h4v8a2 2 0 0 1-2 2h-2"/><path d="M7 9h6M7 12.5h6M7 16h4"/>',
+    cloud: '<path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.3 4.4 4.4 0 0 0 7 18z"/>',
+    cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 2.6 3 14.4 0 17M12 3.5c-3 2.6-3 14.4 0 17"/>',
+    live: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/>',
+    bars: '<path d="M4 20h16"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',
+    gem: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 9l3 11 3-11"/>',
+    layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/>',
+    funnel: '<path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4z"/>',
+    up: '<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>',
+    list: '<path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 5l1.5-1v4M4 11h2.2L4 14h2.4M4 17h2.2l-1.2 1.4c1 0 1.4.4 1.4 1s-.6 1.1-1.4 1.1c-.6 0-1-.2-1.2-.6"/>',
+    wave: '<path d="M3 15l4-6 4 4 4-7 6 8"/><path d="M3 20h18"/>',
+    coin: '<ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5"/><path d="M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"/>',
+    card: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7 15l3-4 2.5 2.5L17 8.5"/>',
+    podium: '<path d="M9 20V8h6v12M3 20v-7h6M15 20v-9h6v9M2.5 20h19"/>'
+  };
   var G = [
-    { k: "mkt", t: "🧭 看大盤方向", p: [["live.html", "戰情室"], ["market.html", "大盤籌碼"], ["top-signal.html", "頭部警報"], ["highprice.html", "高價股"], ["sector.html", "族群指數"]] },
-    { k: "pick", t: "🎯 選股", p: [["screen.html", "綜合選股"], ["stock.html", "股價創高"], ["top100.html", "前 100 名"], ["pattern.html", "型態篩選"], ["revenue.html", "月營收轉折"], ["chips.html", "個股總覽"], ["chiprank.html", "法人排行"]] }
+    { t: "每日情報", p: [["news.html", "盤前新聞", "news", "#3b5bfd"], ["x-cloud.html", "X 風向雲", "cloud", "#0e9fc4"], ["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
+    { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["sector.html", "族群指數", "layers", "#b7821a"]] },
+    { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "前 100 名", "list", "#0e8fb0"], ["revenue.html", "月營收", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];
-  var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase();
-  var grp = null;
+  var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
   var host = document.getElementById("gn");
   if (!host || !grp) return;
@@ -13,22 +32,39 @@
     var st = document.createElement("style");
     st.id = "gn-css";
     st.textContent =
-      ".gn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:4px 0 14px}" +
-      ".gn .gt{font-size:12.5px;color:var(--mu);margin-right:2px;white-space:nowrap}" +
-      ".gn .gs{font-size:12px;color:var(--mu);text-decoration:none;margin-left:auto;white-space:nowrap}" +
-      ".gn .gs:hover{color:var(--ac)}" +
-      ".gn a.gp{display:inline-block;padding:5px 13px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);text-decoration:none;font-size:13.5px;white-space:nowrap}" +
-      ".gn a.gp:hover{border-color:var(--ac)}" +
-      ".gn a.gp.on{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}" +
-      "@media(max-width:560px){.gn{gap:6px}.gn .gt{width:100%}.gn a.gp{padding:4px 11px;font-size:13px}.gn .gs{display:none}}";
+      ".gv{margin:12px 0 18px;background:var(--pn);border:1px solid var(--ln);border-radius:18px;box-shadow:0 14px 34px -24px rgba(38,51,107,.45);overflow:hidden}" +
+      ".gv-t{display:flex;gap:4px;padding:6px;overflow-x:auto;scrollbar-width:none}.gv-t::-webkit-scrollbar{display:none}" +
+      ".gv-t a{--c:color-mix(in srgb,var(--k) 78%,var(--tx));position:relative;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;padding:7px 12px 9px;border-radius:13px;color:var(--tx);text-decoration:none;font-size:14.5px;font-weight:600;line-height:1.3;white-space:nowrap;transition:background .15s}" +
+      ".gv-t i{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--k) 13%,transparent);transition:background .15s,color .15s}" +
+      ".gv-t svg{width:18px!important;height:18px!important;display:block;margin:0;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}" +
+      ".gv-t a:hover{background:color-mix(in srgb,var(--k) 8%,transparent)}" +
+      ".gv-t a.on{color:var(--c);font-weight:800;background:color-mix(in srgb,var(--k) 12%,transparent)}" +
+      ".gv-t a.on i{background:var(--k);color:#fff}" +
+      ".gv-t a.on::after{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:3px;border-radius:3px;background:var(--k)}" +
+      ".gv-t a:focus-visible,.gv-g a:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}" +
+      ".gv-g{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--mu) 13%,transparent)}" +
+      ".gv-g a.gv-s{padding:4px 15px;border-radius:9px;color:var(--mu);text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.5;white-space:nowrap}" +
+      ".gv-g a.gv-s:hover{color:var(--tx)}.gv-g a.gv-s.on{background:var(--pn);color:var(--tx);box-shadow:0 1px 4px rgba(20,26,46,.16)}" +
+      ".gv>.gv-g{margin:8px 8px 0}" +
+      "@media(max-width:1000px){.gv-t a{flex-direction:column;gap:4px;padding:7px 8px 10px;font-size:13px}}" +
+      "@media(max-width:640px){.gv{margin:10px 0 14px;border-radius:15px}.gv-t{padding:5px;gap:2px}.gv-t a{flex:1 0 67px;padding:6px 3px 9px;font-size:12.5px}.gv-t.m a{flex-basis:78px}.gv-g a.gv-s{padding:4px 10px;font-size:12.5px}}" +
+      "@media(prefers-reduced-motion:reduce){.gv-t a,.gv-t i{transition:none}}";
     document.head.appendChild(st);
   }
-  var other = G.filter(function (g) { return g !== grp; })[0];
-  var h = '<span class="gt">' + grp.t + "</span>";
-  grp.p.forEach(function (p) {
-    h += '<a class="gp' + (p[0] === cur ? ' on" aria-current="page' : "") + '" href="' + p[0] + '">' + p[1] + "</a>";
-  });
-  if (other) h += '<a class="gs" href="' + other.p[0][0] + '">切到 ' + other.t + " →</a>";
-  host.className = "gn";
-  host.innerHTML = h;
+  var sw = document.createElement("div");
+  sw.className = "gv-g";
+  sw.innerHTML = G.map(function (g) {
+    return '<a class="gv-s' + (g === grp ? ' on" aria-current="true' : "") + '" href="' + (g === grp ? cur : g.p[0][0]) + '">' + g.t + "</a>";
+  }).join("");
+  host.className = "gv";
+  host.setAttribute("aria-label", "頁面切換");
+  host.innerHTML = '<div class="gv-t' + (grp.p.length > 5 ? " m" : "") + '">' + grp.p.map(function (p) {
+    return '<a href="' + p[0] + '" style="--k:' + p[3] + '"' + (p[0] === cur ? ' class="on" aria-current="page"' : "") + '><i><svg viewBox="0 0 24 24" aria-hidden="true">' + I[p[2]] + "</svg></i>" + p[1] + "</a>";
+  }).join("") + "</div>";
+  /* 分組切換放進最上面那列（回首頁和深色中間），不多佔一行；那列有大標題的頁面就放在切換列裡 */
+  var top = host.previousElementSibling;
+  if (top && top.classList.contains("top") && !top.querySelector("h1")) top.insertBefore(sw, top.lastElementChild);
+  else host.insertBefore(sw, host.firstChild);
+  var bar = host.querySelector(".gv-t"), on = bar.querySelector(".on");
+  if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
 })();
