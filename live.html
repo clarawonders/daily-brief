@@ -482,6 +482,9 @@ a.hxv:hover{border-color:var(--ac)}
 #isl{position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:min(440px,calc(100vw - 20px));padding:11px 18px;border:0;border-radius:32px;background:#0b0d14;color:#fff;font:inherit;font-size:15px;line-height:1.45;text-align:left;box-shadow:0 12px 32px rgba(0,0,0,.35);cursor:pointer;animation:isl .45s cubic-bezier(.2,1.3,.4,1)}
 #isl[hidden]{display:none}#isl>i{flex:none;width:12px;height:12px;border-radius:50%;background:#9aa3b8}#isl.u>i{background:#ff5a6e}#isl.d>i{background:#2fd08c}#isl>span{min-width:0}#isl small{display:block;font-size:12px;color:#aab2c8}
 @keyframes isl{from{opacity:0;width:120px;transform:translate(-50%,-12px) scale(.9)}}
+/* 手機：貼齊頂端、和狀態列同色（theme-color #1f2a44），看起來像從狀態列長出來。網頁畫不到狀態列上面，這是最高的位置 */
+@media(max-width:700px){#isl{top:0;width:max-content;min-width:170px;max-width:calc(100vw - 76px);padding:calc(env(safe-area-inset-top,0px) + 3px) 18px 10px;gap:10px;border-radius:0 0 22px 22px;background:#1f2a44;font-size:14px;line-height:1.35;box-shadow:0 10px 22px -8px rgba(8,12,24,.5);transform-origin:50% 0;animation-name:isl2}#isl::before,#isl::after{content:"";position:absolute;top:0;width:14px;height:14px}#isl::before{left:-14px;background:radial-gradient(circle at 0 100%,transparent 13.5px,#1f2a44 14px)}#isl::after{right:-14px;background:radial-gradient(circle at 100% 100%,transparent 13.5px,#1f2a44 14px)}#isl>i{width:9px;height:9px}#isl small{font-size:11.5px;color:#b6bfd6}}
+@keyframes isl2{from{transform:translate(-50%,-100%) scaleX(.6)}}
 @media(prefers-reduced-motion:reduce){#isl{animation:none}}
 /* 手機觀察族群：三欄，只放名稱，按點火先後排列；時間點開彈出視窗看 */
 @media(max-width:700px){
@@ -588,7 +591,7 @@ function ui(){b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);cons
 function ctx(){if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(C)ac=new C()}if(ac&&ac.state!=='running')ac.resume().catch(()=>{});return ac}
 function tone(a,f,t,v){[[1,v,1.3],[2.76,v*.28,.5],[5.4,v*.1,.22]].forEach(p=>{const o=a.createOscillator(),g=a.createGain();o.frequency.value=f*p[0];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(p[1],t+.006);g.gain.exponentialRampToValueAtTime(.0001,t+p[2]);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+p[2]+.05)})}
 function ring(){const a=ctx();if(!a||a.state!=='running')return false;const t=a.currentTime+.03;tone(a,1318.5,t,.22);tone(a,1975.5,t+.13,.2);return true}
-function note(x,h){const el=document.getElementById('isl');if(document.getElementById('dlog').open)return;el.className=h?'u':'';el.innerHTML='<i></i><span><small></small><span></span></span>';el.querySelector('small').textContent=h||'提示音';el.querySelector('span span').textContent=x;el.hidden=false;clearTimeout(tm);tm=setTimeout(()=>el.hidden=true,6000)}
+function note(x,h){const el=document.getElementById('isl');if(document.getElementById('dlog').open)return;el.dataset.n=h?'':'1';el.className=h?'u':'';el.innerHTML='<i></i><span><small></small><span></span></span>';el.querySelector('small').textContent=h||'提示音';el.querySelector('span span').textContent=x;el.hidden=false;clearTimeout(tm);tm=setTimeout(()=>el.hidden=true,6000)}
 /* d 日期、m 報價時間（分）、A 目前的主題主流 */
 function see(d,m,A){if(!S||S.d!==d){let o=null;try{o=JSON.parse(localStorage.getItem('lv-ding-seen')||'null')}catch(e){}S={d,k:new Set(o&&o.d===d?o.k:[]),f:{}};if(m>=FROM)A.forEach(k=>S.k.add(k))}
  const now=new Set(A);Object.keys(S.f).forEach(k=>{if(!now.has(k))delete S.f[k]});A.forEach(k=>{if(S.f[k]==null)S.f[k]=m});
@@ -597,7 +600,8 @@ function see(d,m,A){if(!S||S.d!==d){let o=null;try{o=JSON.parse(localStorage.get
 b.onclick=()=>{on=!on;save();ui();if(on){const a=ctx();if(a)a.resume().then(ring).catch(()=>{});note('已開啟，有新主流會響這一聲')}else note('已關閉')};
 st();ui();
 /* 瀏覽器規定：重新開頁後要先點一下畫面才能出聲 */
-if(on){const a=ctx();setTimeout(()=>{if(on&&a&&a.state!=='running')note('點一下畫面，提示音才會響')},1500)}
+/* 只在盤中提醒，一天一次 */
+if(on){const a=ctx();setTimeout(()=>{if(!on||!a||a.state==='running')return;const d=new Date(Date.now()+8*3600e3),w=d.getUTCDay(),m=d.getUTCHours()*60+d.getUTCMinutes(),k=d.toISOString().slice(0,10);if(w<1||w>5||m<535||m>815)return;try{if(localStorage.getItem('lv-ding-tip')===k)return;localStorage.setItem('lv-ding-tip',k)}catch(e){}note('點一下畫面，提示音才會響')},1500)}
 ['pointerdown','keydown'].forEach(e=>document.addEventListener(e,()=>{if(on&&(!ac||ac.state!=='running'))ctx()},true));
 document.addEventListener('visibilitychange',()=>{if(on&&ac&&ac.state!=='running')ctx()});
 return{see,on:()=>on,ac:()=>ac}})();
@@ -784,13 +788,14 @@ function PTH(P,ex,B){const n=P.length;if(!n)return null;let hi=-99,lo=99,sm=0,sw
 let FLT=0,T1M=null;
 /* 鈴鐺：數字＝還沒看過的筆數（只算最新這一天，回看舊的日子不計） */
 /* 鈴鐺有新紀錄時，從畫面上方跳出通知（像動態島）。剛開頁面時只記下已有的，不跳舊的 */
+/* 只跳「盤中、10 分鐘內發生、這台裝置今天還沒跳過」的；盤後和補載入的舊紀錄只記下來，不跳 */
 let ISK=null,ISD='',IST=0;
 function TOAST(E,day,old){if(old)return;const key=q=>q.n+'|'+q.s+'|'+q.t;
- if(ISD!==day||!ISK){ISD=day;ISK=new Set(E.map(key));return}
- const N=E.filter(q=>!ISK.has(key(q)));N.forEach(q=>ISK.add(key(q)));
+ if(ISD!==day||!ISK){let o=null;try{o=JSON.parse(localStorage.getItem('lv-isl')||'null')}catch(e){}ISD=day;ISK=new Set(o&&o.d===day?o.k:[])}
+ const live=inMkt0()&&day===tpe().d,nm=tpe().hm,N=E.filter(q=>!ISK.has(key(q))&&live&&nm-mi5(q.t)<=10);E.forEach(q=>ISK.add(key(q)));try{localStorage.setItem('lv-isl',JSON.stringify({d:day,k:[...ISK]}))}catch(e){}
  if(!N.length||document.getElementById('dlog').open)return;
  const z=N.reduce((a,b)=>b.t>=a.t?b:a),el=document.getElementById('isl');
- el.className=z.s>0?'u':z.s<0?'d':'';
+ el.dataset.n='';el.className=z.s>0?'u':z.s<0?'d':'';
  el.innerHTML='<i></i><span><small>'+z.t+(N.length>1?'・另有 '+(N.length-1)+' 則':'')+'</small><span>'+z.x+'</span></span>';
  el.hidden=false;clearTimeout(IST);IST=setTimeout(()=>el.hidden=true,6000)}
 let BLS=null;function BELL(E,day,old){TOAST(E,day,old);const b=document.getElementById('bell'),dg=document.getElementById('dlog');BLS={E,day,old};b.hidden=false;let seen={};try{seen=JSON.parse(localStorage.getItem('lv-log')||'{}')}catch(e){}
@@ -800,7 +805,7 @@ let BLS=null;function BELL(E,day,old){TOAST(E,day,old);const b=document.getEleme
 /* 用種類＋方向＋時間認同一筆；數字會跳動，不拿來比 */
 const bk_=q=>q.n+'|'+q.s+'|'+q.t,bellSeen=()=>{if(BLS&&!BLS.old)try{localStorage.setItem('lv-log',JSON.stringify({d:BLS.day,k:BLS.E.map(bk_)}))}catch(e){}};
 {const b=document.getElementById('bell'),dg=document.getElementById('dlog');b.onclick=()=>{bellSeen();b.querySelector('i').hidden=true;dg.showModal();document.getElementById('dlb').scrollTop=0};document.getElementById('dlx').onclick=()=>dg.close();dg.addEventListener('click',e=>{if(e.target===dg)dg.close()})}
-{const el=document.getElementById('isl');el.onclick=()=>{el.hidden=true;document.getElementById('bell').click()}}
+{const el=document.getElementById('isl');el.onclick=()=>{el.hidden=true;if(!el.dataset.n)document.getElementById('bell').click()}}
 /* 個股大轉折：成交值前 100 裡，盤中漲過 4% 又翻黑（跌 0.5% 以下），或跌過 4% 又翻紅（漲 0.5% 以上） */
 function STKT(F,S,cur){const R={dn:[],up:[]};if(!S||!F.length)return R;const e=F[F.length-1];S.forEach(x=>{const v=e.chg[x];if(v==null)return;let h=v,l=v;F.forEach(q=>{const a=q.chg[x];if(a!=null){if(a>h)h=a;if(a<l)l=a}});
  if(cur&&cur.px[x]>0){const k=(1+v/100)/cur.px[x];if(cur.hi[x]>0)h=Math.max(h,(k*cur.hi[x]-1)*100);if(cur.lo[x]>0)l=Math.min(l,(k*cur.lo[x]-1)*100)}
