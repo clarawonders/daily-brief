@@ -11,6 +11,13 @@ CO = r"輝達|NVIDIA|台積電|TSMC|美光|海力士|博通|AMD|超微|英特爾
 BIG = r"三星|蘋果|Apple|Meta|微軟|Google|谷歌|亞馬遜|AWS|OpenAI|Anthropic|特斯拉|SpaceX|甲骨文|Oracle|馬斯克|xAI|日本東麗|IBM|索尼"
 BIZ = r"資本支出|資本開支|營收|財報|業績|獲利|毛利|指引|展望|IPO|上市|擴|投資|訂單|收購|入股|合作|採購|漲價|降價|均價|裁員|量產|出貨|供應|產能|代工|自研|晶片|半導體|記憶體|DRAM|HBM|NAND|LPDDR|AI|資料中心|機器人|Robotaxi|無人駕駛|自動駕駛|電力|買電|天然氣|發射|星鏈|美元|升|跌|回購|份額|手機產量"
 TERM = r"半導體|晶片|晶圓|封裝|CoWoS|HBM|DRAM|D-RAM|NAND|記憶體|SSD|PCB|CCL|銅箔|基板|載板|玻纖|T-?glass|MLCC|被動元件|CPO|NPO|光模組|光通訊|矽光|共同封裝|ASIC|AI伺服器|AI 伺服器|伺服器|資料中心|液冷|散熱|固態變壓器|HVDC|800V|GPU|TPU|奈米|先進製程|低軌|銅價|稀土|出口管制|SoC|EUV|OLED|人形機器人"
+# 題材詞（2026-12-22 補）：TERM 原本只有半導體和伺服器，網通、資安、工具機、軍工等族群的新聞會被當成「跟台股無關」。
+# 12/07～12/21 的 PQC 網通換機潮，10 則真實標題有 9 則因此漏掉
+TERM2 = r"PQC|後量子|抗量子|量子安全|網通|交換器|路由器|基地台|寬頻|FWA|Wi-?Fi ?[78]|換機潮|資安(股|概念|廠|業|族群|支出|需求|商機|升級|防護|法|產業|ETF|題材|設備|晶片|標準)|工業電腦|邊緣 ?AI|工具機|機器人(?!理財)|減速機|滾珠螺桿|軍工|無人機|國防(訂單|預算|產業)|重電|變壓器|強韌電網|BBU|連接器|連接線|銅纜|機殼|滑軌|探針卡|測試介面|封測|矽晶圓|磷化銦|InP|砷化鎵|化合物半導體|電源供應器|面板(廠|價|報價)|光學鏡頭|無塵室|廠務|太陽能|矽智財"
+# 平常是雜訊，但和題材或台股公司一起出現就要留
+SOFT = {"資安", "駭客", "漏洞", "密碼學", "韌體", "工作站", "防衛事業", "彈藥", "電子戰", "無人艦", "亮燈", "投信"}
+# 兩個字的公司名容易和一般用語混在一起，只收族群名單裡的，並排除下面這些
+AMB = set("世界 全新 創意 正文 合一 新興 光環 大億 中工 資通 佳能 宏泰 恩德 南亞 合機 和大 和椿 亞力 東台 力成 力致 大綜 中航 中天 中裕 中鴻 東陽 東元 全漢 安集 家登 高鋒 精材 長榮 台聚 福裕 達明 智擎".split())
 MKT = r"電價|台股|台指|美股|費半|那斯達克|納指|道瓊|標普|KOSPI|日經|外資|投信|三大法人|融資|央行|聯準會|升息|降息|利率|通膨|CPI|非農|新台幣|台幣|匯率|美元|美債|殖利率|油價|原油|布油|布蘭特|油輪|金價|銅|營收|法說|股利|庫藏股|現增|減資|併購|國安基金|房市|信用管制|關稅|CPTPP|EFA|四巫日|牛市|熊市|AI末日|AI支出|資本支出|金管會"
 # 陸股港股小公司的寫法
 CN1 = r"[（(]\s*(?:\d{6}|0\d{4}|\d{4,5})(?:\.(?:SZ|SH|BJ|HK))?\s*[)）]"
@@ -38,6 +45,20 @@ def tw_names():
         return set()
 
 
+def tw_short():
+    """族群名單（groups.json）裡兩個字的公司名：智邦、啟碁、中磊…"""
+    try:
+        G = json.load(open(f"{R}/groups.json", encoding="utf-8"))
+        want = {c for cs in G["themes"].values() for c in cs}
+        t = open(f"{R}/chips-data.js", encoding="utf-8").read()
+        S = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0]["S"]
+        n = {c: re.sub(r"[-*].*$", "", v[0]) for c, v in S.items()}
+        n.update({c: re.sub(r"[-*].*$", "", v) for c, v in (G.get("names") or {}).items()})
+        return {n[c] for c in want if len(n.get(c, "")) == 2} - AMB | {"啓碁"}
+    except Exception:
+        return set()
+
+
 class Filter:
     def __init__(self):
         C = jload("data/news-filter.json", {})
@@ -48,6 +69,7 @@ class Filter:
         self.op = [self.norm(w) for w in C.get("opinion", [])]
         self.pol = C.get("politics_ok", [])
         self.tw = tw_names()
+        self.tw2 = tw_short()
 
     def norm(self, t):
         for a, b in self.rep.items():
@@ -64,8 +86,9 @@ class Filter:
         """回傳 None＝留；否則回傳擋掉的原因"""
         if re.search(ADR, t):
             return "ADR 價格"
+        hot = re.search(TERM2, t) or any(n in t for n in self.tw2)
         for w in self.drop:
-            if w in t:
+            if w in t and not (w in SOFT and hot):
                 return "雜訊：" + w
         for w in self.pun:
             if w in t:
@@ -75,9 +98,9 @@ class Filter:
         futu = not src or src == "富途"
         cn = any(w in t for w in self.cn)
         co = re.search(CO, t)
-        tw = any(n in t for n in self.tw)
+        tw = any(n in t for n in self.tw) or any(n in t for n in self.tw2)
         big = re.search(BIG, t)
-        term, biz, mkt = re.search(TERM, t), re.search(BIZ, t), re.search(MKT, t)
+        term, biz, mkt = re.search(TERM, t) or re.search(TERM2, t), re.search(BIZ, t), re.search(MKT, t)
         if futu:
             if re.search(r"目標價|評級|最高看至|買入|增持評|首選股", t):
                 return "券商評等"
@@ -127,6 +150,9 @@ THEME = [
     ("電力・散熱", r"液冷|散熱|電力|供電(?!路)|電價|800V|HVDC|固態變壓器|變壓器|天然氣管|發電|電網|維諦|Vertiv|伊頓|Vernova|奇鋐|雙鴻|台達電|電廠|用電"),
     ("機器人・電動車", r"機器人|Optimus|特斯拉|自動駕駛|無人駕駛|Robotaxi|FSD|比亞迪|電動車"),
     ("低軌衛星", r"SpaceX|星鏈|衛星|低軌|火箭|藍色起源"),
+    ("網通・資安", r"PQC|後量子|抗量子|量子安全|網通|交換器|路由器|基地台|寬頻|FWA|Wi-?Fi ?[78]|資安|智邦|啟碁|啓碁|中磊|智易|合勤|普萊德|神準|明泰|友訊|立端|中華資安|安碁|思科|Cisco|Arista"),
+    ("工業電腦・工具機", r"工業電腦|邊緣 ?AI|工具機|滾珠螺桿|減速機|研華|樺漢|新漢|上銀|大銀微|亞德客"),
+    ("軍工・無人機", r"軍工|無人機|國防|漢翔|雷虎|亞航|龍德|彈藥|無人艦"),
     ("手機・PC", r"手機|iPhone|蘋果|高通|驍龍|SoC|筆電|\bPC\b|AMD|Nova Lake|小米|聯想|OLED|面板|玉晶光|大立光"),
 ]
 
@@ -245,6 +271,7 @@ IMPACT = [
     ("出口管制", 10, lambda t: re.search(r"出口管制|管制.{0,4}(升級|擴大|納|放寬)|黑名單|實體清單|封殺|禁令|禁售|制裁|豁免|暫停出貨|喊卡|關稅", t) and re.search(LEAD + r"|AI|晶片|半導體|台灣|台企|台廠|台積|製程", t)),
     ("需求展望", 10, lambda t: re.search(LEAD + r"|中國三大|中國科技大廠|雲端|CSP", t) and re.search(r"指引|財測|展望|(台積電|美光|輝達|海力士|三星|博通|甲骨文|微軟|廣達|鴻海).{0,6}示警|降溫|砍單|減量|降價|下修|上修|上調|下調|延期|延後|延誤|售罄|供不應求|供過於求|長約|資本支出|資本開支|供需", t)),
     ("價格供需", 8, lambda t: re.search(KEYP, t) and re.search(r"漲價|降價|跌價|缺貨|供不應求|供過於求|轉跌|轉漲|翻倍|合約價|均價|拉長|售罄|飆漲", t)),
+    ("規範・換機", 8, lambda t: re.search(TERM2, t) and re.search(r"新規|規範|標準|強制|期限|提前.{0,6}20\d\d|淘汰|汰換|換機|上路|採購令", t)),
     ("龍頭財報", 7, lambda t: re.search(GIANT, t) and re.search(r"財報|財季|業績|營收|獲利|毛利|Q[1-4]", t)),
     ("重大投資", 6, lambda t: re.search(GIANT, t) and re.search(r"(晶圓廠|新廠|建廠|擴產|擴建|量產|入股|收購|併購)", t) and re.search(r"億|兆|奈米|HBM|量產|座", t)),
     ("龍頭事件", 6, lambda t: re.search(GIANT + r"|鴻海|鴻佰", t) and re.search(r"暴跌|重挫|腰斬|起訴|傳票|辭|復職|走私|外流|遭竊|內鬼|調查|聽證", t)),
@@ -320,7 +347,7 @@ def run(items, log=True, pick=True):
         else:
             keep.append(x)
     out = merge(keep)
-    names = [n for n in F.tw if len(n) >= 3]
+    names = [n for n in F.tw if len(n) >= 3] + list(F.tw2)
     for x in out[:]:                              # 分不出類型、也對不到任何台股題材，又只有一家報導的：不收
         if not x.get("f") and kind(x["t"] + " " + x.get("tp", "")) == "其他產業" and not themes(x["t"]) and not x.get("c") and not any(n in x["t"] for n in names):
             out.remove(x); cut.setdefault("無題材", []).append(x)
