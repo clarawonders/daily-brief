@@ -1,0 +1,45 @@
+name: 補 2023 年以前融資（頭部警報驗證用，手動跑）
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "最早年份"
+        default: "2008"
+      end:
+        description: "最晚年份"
+        default: "2023"
+permissions:
+  contents: write
+concurrency:
+  group: backfill-margin-hist
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 取回上次抓到一半的資料
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/mgh
+          key: mgh-${{ github.run_id }}
+          restore-keys: mgh-
+      - name: 抓資料（每抓完一年就存檔）
+        env:
+          MGH_START: ${{ inputs.start }}
+          MGH_END: ${{ inputs.end }}
+          MGH_PUSH: "1"
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          python -u scripts/backfill_margin_hist.py
+      - name: 存下抓到一半的資料（失敗也存，下次接續）
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/mgh
+          key: mgh-${{ github.run_id }}
