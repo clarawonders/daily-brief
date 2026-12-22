@@ -1,0 +1,49 @@
+name: 盤前新聞清單
+on:
+  schedule:
+    - cron: "5 22 * * 0-5"       # 台北時間 06:05（週一到週六，週六出「週末整理」）備援；主要由 Cloudflare gh-cron 在 06:30 準時觸發，07:00 前完成
+  workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
+permissions:
+  contents: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography tzdata
+      - run: python -u scripts/news_collect.py
+        env:
+          NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的個股（逗號分隔），存在 GitHub Secrets
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 和型態篩選同一組密碼
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # 翻譯英文、韓文標題
+      - name: 準備瀏覽器（讀新聞內文用；失敗時速覽會退回舊版）
+        continue-on-error: true
+        run: pip install playwright && python -m playwright install --with-deps chromium
+      - name: 盤前速覽（讀內文的新版；失敗會改用舊版，不影響新聞清單）
+        continue-on-error: true
+        timeout-minutes: 25
+        run: python -u scripts/brief_v2.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的新聞也交給速覽整理（不印在紀錄上）
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 用來解開加密的重點追蹤新聞
+      - name: 新聞風向雲（失敗不影響其他；當天已有 Muse 手動版就不覆蓋）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -u scripts/news_cloud.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 美股 TOP20 走勢圖（失敗不影響其他）
+        continue-on-error: true
+        run: python -u scripts/us_charts.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A news brief cloud news-cloud-index.json ':(glob)*-news-cloud.html'
+          git diff --cached --quiet || (git commit -m "盤前新聞清單＋自動速覽" && git pull --rebase -X theirs && git push)
