@@ -60,6 +60,9 @@ aside .sec{margin-bottom:26px}aside .sh h2{font-size:16px}
 .hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
 #lf{display:flex;gap:8px;padding-top:10px}#lf input{flex:1;min-width:0;border:1px solid var(--l2);border-radius:6px;background:var(--pn);padding:6px 10px;font-size:15px}#lf button{background:var(--tx);color:var(--bg);border-radius:6px;padding:0 16px;font-size:14px;font-weight:700}
 .flt{display:flex;align-items:center;gap:10px;background:var(--alt);border-radius:6px;padding:8px 12px;margin-bottom:18px;font-size:14.5px}.flt button{margin-left:auto;color:var(--ac);font-weight:700}
+/* 補充新聞（Muse） */
+.mz{padding:10px 0;border-bottom:1px solid var(--ln)}.mz .mt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.55;font-weight:600}.mz .mt:hover{color:var(--ac)}
+.mz .nt{border:1px solid var(--l2);border-radius:4px;padding:0 5px;font-size:12px;font-weight:700;color:var(--mu)}.mz .nt.ru{color:var(--wm);border-color:var(--wm)}.mz .tw{background:var(--ac);color:var(--pn);border-radius:3px;padding:0 4px;font-size:11.5px;font-weight:900}
 .sf{color:var(--mu);font-size:12.5px;line-height:1.7;border-top:1px solid var(--ln);padding-top:14px;padding-bottom:20px}
 @media(max-width:900px){.w.main{grid-template-columns:minmax(0,1fr);gap:0;padding-top:18px}.main.sub aside{display:none}
  /* 手機順序：頭條 → 題材 → 其他；側欄拆進主欄的順序 */
@@ -75,7 +78,7 @@ aside .sec{margin-bottom:26px}aside .sh h2{font-size:16px}
 <label class="sw"><input type="checkbox" id="nw">只看今天新出現的</label><span id="at"></span></div></div>
 <nav class="tabs" aria-label="新聞類型"><div class="w" id="tb"></div></nav>
 <div class="w main" id="out"><div class="no">載入中…</div></div>
-<div class="w"><div class="sf">標題來自富途公開新聞搜尋與 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS；公司公告來自證交所、櫃買中心開放資料。程式自動篩選、合併同一件事，未經查證。「今天最重要」依對盤勢展望的影響自動挑選，影響說明由 AI 依標題整理。已讀和收藏只存在這台裝置。<br>不構成投資建議</div></div>
+<div class="w"><div class="sf">標題來自富途公開新聞搜尋與 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS；公司公告來自證交所、櫃買中心開放資料。程式自動篩選、合併同一件事，未經查證。「今天最重要」依對盤勢展望的影響自動挑選，影響說明由 AI 依標題整理。已讀和收藏只存在這台裝置。「補充新聞」由 Muse AI 讀全文整理、不定時更新，未經查證。<br>不構成投資建議</div></div>
 <script>
 const R=document.documentElement,btn=document.getElementById('th');
 function theme(m){R.dataset.theme=m;btn.textContent=m==='light'?'深色':'淺色'}
@@ -94,7 +97,8 @@ const WD='日一二三四五六',VO=['川普','馬斯克','黃仁勳'];
 const KD=['財報・法說','訂單・擴產','價格・供需','政策・管制','行情・總經','其他產業'],SH=['財報','訂單','價格','政策','行情','其他'];
 const kd=x=>{const i=KD.indexOf(x.y);return i<0?5:i};
 let D=null,PV=null,OLD=null,DAYS=[],TAB='top',G='',FX=null,BR=new Set(),seq=0;
-let NC=new Map();   /* 新聞風向雲：日期 → 檔名（news-cloud-index.json） */
+let NC=new Map();
+let MZ=null,MZO=false;   /* 補充新聞：muse-news/日期.json，不限盤前，有傳才有 */   /* 新聞風向雲：日期 → 檔名（news-cloud-index.json） */
 const ncLink=d=>NC.has(d)?'<a href="'+esc(NC.get(d))+'">☁️ 新聞風向雲</a>':'';
 /* 已讀、收藏：只存在這台裝置 */
 const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
@@ -135,7 +139,8 @@ function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase
  if(!T.some(t=>t[0]===TAB))TAB=T[0][0];
  const sl=$('tb').scrollLeft;$('tb').innerHTML=T.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===TAB?' class="on" aria-current="true"':'')+'>'+t[1]+(t[2]==null?'':'<small>'+t[2]+'</small>')+'</button>').join('');$('tb').scrollLeft=sl;
  let h=G?'<div class="flt"><span>只看「'+esc(G)+'」</span><button type="button" data-c="1">取消</button></div>':'';
- if(TAB==='top'&&!on)h+=watch();
+ if(TAB==='top'&&!on)h+=mz('')+watch();
+ if(TAB==='all')h+=mz(q);
  if(TAB==='top'){const P=A.filter(x=>x.top).sort((a,b)=>a.top-b.top);
   if(P.length)h+=sec('今天最重要','<span>對盤勢展望影響最大的</span>',row(P[0],{lead:1,kind:1,top:1})+'<div class="two">'+P.slice(1).map(x=>row(x,{kind:1,top:1})).join('')+'</div>','o1');
   if(FX&&F.length)h+=sec('重點追蹤',go('fx',F.length),F.slice(0,4).map(x=>row(x,{kind:1})).join(''),'o2');
@@ -148,6 +153,11 @@ function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase
  else if(TAB==='sv')h+=SV.length?long(S,'收藏'):sec('收藏','','<div class="no">還沒有收藏。點新聞右邊的 ☆，就會留在這裡。</div>');
  else{const i=+TAB[1];h+=long(A.filter(x=>kd(x)===i),KD[i])}
  $('out').className='w main'+(TAB==='top'?'':' sub');$('out').innerHTML='<div>'+h+'</div><aside>'+side(B)+'</aside>'}
+function mzRows(q){if(!MZ||!MZ.items)return [];const U=new Set(D.items.flatMap(x=>[x.u,...(x.m||[]).map(z=>z.u)]));
+ return MZ.items.filter(x=>!U.has(x.u)&&(!q||[x.t,x.tp,x.site,x.co].some(s=>s&&s.toLowerCase().includes(q))))}
+function mz(q){const L=mzRows(q);if(!L.length)return '';const S=MZO||q?L:L.slice(0,5);
+ const r=x=>'<div class="mz"><a class="mt" href="'+href(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><div class="me"><span>'+esc(x.tm)+'</span><span>'+esc(x.site)+'</span><span>'+esc(x.tp)+'</span><span class="nt'+(x.n==='傳聞'?' ru':'')+'">'+esc(x.n)+'</span>'+(x.tw?'<span class="tw">台</span>':'')+(x.note?'<span>'+esc(x.note)+'</span>':'')+'</div></div>';
+ return sec('補充新聞','<span>不限盤前・'+(MZ.at?esc(MZ.at)+' 更新・':'')+L.length+' 則</span>',S.map(r).join('')+(L.length>S.length?'<button type="button" class="al" data-z="1">展開全部 '+L.length+' 則</button>':MZO&&!q&&L.length>5?'<button type="button" class="al" data-z="1">收起</button>':''),'o1')}
 /* 追蹤的字：文字雲裡新冒出來的題材連續搜尋，只列今天新聞裡第一次提到的公司（scripts/news_watch.py） */
 function watch(){const W=(D.ww||[]).slice(0,6);if(!W.length)return '';const dn=f=>Math.round((Date.parse(D.d)-Date.parse(f))/864e5)+1;
  return sec('題材裡新出現的公司','<span>新聞有寫到，不是推論</span>','<div class="wwl">'+W.map(w=>'<div class="ww"><button type="button" data-w="'+esc(w.w)+'" title="看相關新聞">'+esc(w.w)+'<small>第 '+dn(w.f)+' 天</small></button><p>'+w.n.map(r=>'<a href="'+href(r[3])+'" target="_blank" rel="noopener" title="'+esc(r[2])+'"'+(r[5]?' class="old"':'')+'>'+esc(r[1])+(r[5]?'<small>舊題材</small>':'')+'</a>').join('')+'</p></div>').join('')+'</div>','o1')}
@@ -159,8 +169,9 @@ function side(B){const n=(L,z)=>L.filter(x=>(x.z||[]).includes(z)).length,Z=[...
  if(D.fx&&!FX)h+=sec('重點追蹤','<span>'+(D.fn||'')+' 則</span>','<form id="lf"><input id="pw" type="password" placeholder="輸入密碼" aria-label="密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><p class="hint" id="lm">和型態篩選同一組密碼。</p>','o2');
  return h}
 const upTab=()=>{const t=document.querySelector('.tabs');if(t.getBoundingClientRect().top<=0)scrollTo(0,t.offsetTop);const b=$('tb').querySelector('.on');if(b)$('tb').scrollLeft=b.offsetLeft-$('tb').clientWidth/2+b.clientWidth/2};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-t],[data-g],[data-x],[data-s],[data-c],[data-m],[data-o],[data-r]');if(!b)return;const d=b.dataset;
- if(d.r!=null){const x=IX[d.r];RD.add(id(x));ls('news-read',[...RD].slice(-2000));b.closest('.nw').classList.add('rd')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z],[data-w],[data-t],[data-g],[data-x],[data-s],[data-c],[data-m],[data-o],[data-r]');if(!b)return;const d=b.dataset;
+ if(d.z){MZO=!MZO;draw()}
+ else if(d.r!=null){const x=IX[d.r];RD.add(id(x));ls('news-read',[...RD].slice(-2000));b.closest('.nw').classList.add('rd')}
  else if(d.w){$('q').value=d.w;LIM=40;draw();upTab()}
  else if(d.t){TAB=d.t;LIM=40;if(TAB==='top'){G='';$('q').value=''}draw();upTab()}
  else if(d.g){G=G===d.g?'':d.g;TAB=G?'all':'top';LIM=40;draw();upTab()}
@@ -174,8 +185,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-t
 const get=d=>fetch('news/'+d+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
 async function load(d){const me=++seq;$('dd').value=d;const i=DAYS.indexOf(d);$('pv').disabled=i>=DAYS.length-1;$('nx').disabled=i<=0;
  let j;try{j=await get(d)}catch(e){if(me===seq){D=null;$('tb').innerHTML='';$('at').textContent='';$('out').innerHTML='<div class="no">'+d+' 的新聞讀不到。換一天，或重新整理頁面。</div>'}return}
- if(me!==seq)return;D=j;PV=OLD=FX=null;LIM=40;
+ if(me!==seq)return;D=j;PV=OLD=FX=null;LIM=40;MZ=null;MZO=false;
  $('at').innerHTML=esc(D.at)+' 整理，'+D.items.length+' 則'+(BR.has(d)?'<a href="brief.html?d='+d+'">AI 盤前速覽</a>':'')+ncLink(d);
+ fetch('muse-news/'+d+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(me!==seq||!m)return;MZ=m;const y=scrollY;draw();scrollTo(0,y)}).catch(()=>{});
  let sv=null;try{sv=localStorage.getItem('pat-pw')}catch(e){}
  draw();
  /* 前一天的資料在背景讀，用來比較題材熱度、標出昨天已出現的 */
