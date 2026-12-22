@@ -51,29 +51,58 @@ def sector_line():
     return s + "。", {"t0": round(t0, 2), "up": up, "dn": dn, "n": n}
 
 
-def market_part():
-    """大盤籌碼頁＋股價創高頁的重點：三大法人現貨、外資台指期、融資、創高／新低、站上均線"""
+def chips_of(MC, d):
+    """指定日期 d 的三大法人現貨與外資台指期；那天還沒公布就不給，不拿別天的數字代替。"""
     o = {}
+    a = MC["spot"].get(d)
+    if a:
+        o["spot"] = {"d": d, "f": round(a["foreign"] / 1e8), "t": round(a["trust"] / 1e8),
+                     "dl": round((a.get("dealer_self", 0) + a.get("dealer_hedge", 0)) / 1e8)}
+    fd = sorted(MC["fut"])
+    if d in fd:
+        k = fd.index(d)
+        fn = lambda x: MC["fut"][x]["TX"]["foreign"]["n"]
+        o["fut"] = {"d": d, "n": fn(d), "chg": fn(d) - fn(fd[k - 1]) if k else None}
+    return o
+
+
+def fix_past():
+    """核對 digest/ 裡過去每一天的法人與期貨，和大盤籌碼對不上就改正（只動 spot、fut）。"""
+    MC = jsobj("market-chips.js")
+    for f in sorted(os.listdir(f"{R}/digest")):
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f):
+            continue
+        p = f"{R}/digest/{f}"
+        H = json.load(open(p, encoding="utf-8"))
+        m = H.setdefault("mkt", {})
+        new = chips_of(MC, f[:-5])
+        bad = [k for k in ("spot", "fut") if k in new and m.get(k) != new[k]]
+        if bad:
+            m.update({k: new[k] for k in bad})
+            json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            print("改正", f[:-5], "、".join(bad))
+
+
+def market_part(day):
+    """大盤籌碼頁＋股價創高頁的重點：三大法人現貨、外資台指期、融資、創高／新低、站上均線。day＝這份整理的日期"""
+    o = {}
+    upto = lambda x: not day or x <= day          # 只用到整理當天為止的資料
     try:
         MC = jsobj("market-chips.js")
-        sd = sorted(MC["spot"])
-        a = MC["spot"][sd[-1]]
-        o["spot"] = {"d": sd[-1], "f": round(a["foreign"] / 1e8), "t": round(a["trust"] / 1e8),
-                     "dl": round((a.get("dealer_self", 0) + a.get("dealer_hedge", 0)) / 1e8)}
-        fd = sorted(MC["fut"])
-        fn = lambda d: MC["fut"][d]["TX"]["foreign"]["n"]
-        o["fut"] = {"n": fn(fd[-1]), "chg": fn(fd[-1]) - fn(fd[-2]) if len(fd) > 1 else None}
+        o.update(chips_of(MC, day or max(MC["spot"])))
+        if "spot" not in o:
+            print("[提醒] 大盤法人還沒有", day, "的資料，先不顯示，等下一次更新補上")
     except Exception as e:
         print("[提醒] 大盤籌碼讀取失敗：", e)
     try:
-        MG = jsobj("margin-data.js")["days"]
+        MG = [r for r in jsobj("margin-data.js")["days"] if upto(r["d"])]
         x, y = MG[-1], MG[-2]
         o["mg"] = {"d": x["d"], "loan": x["loan"], "chg": round(x["loan"] - y["loan"], 1), "r": x["r"], "rc": round(x["r"] - y["r"], 1)}
     except Exception as e:
         print("[提醒] 融資讀取失敗：", e)
     try:
         BR = jsobj("revenue-breadth.js")
-        c = BR["cols"]; rows = [r for r in BR["rows"] if r[c.index("可算20日")]]
+        c = BR["cols"]; rows = [r for r in BR["rows"] if r[c.index("可算20日")] and upto(r[0])]
         r, q = rows[-1], rows[-2]
         g = lambda row, k: row[c.index(k)]
         pct = lambda row, a, b: round(g(row, a) / g(row, b) * 100) if g(row, b) else None
@@ -213,7 +242,7 @@ def main():
                        "both": sum(1 for s in S.values() if (s[3] or 0) > 0 and (s[6] or 0) > 0)}
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
-    out["mkt"] = market_part()
+    out["mkt"] = market_part(out.get("d"))
     try:
         out["nm"] = mainstream_part()
     except Exception as e:
@@ -285,6 +314,10 @@ def main():
             json.dump(keep, open(f"{R}/digest/asia-index.json", "w", encoding="utf-8"))
         except Exception as e:
             print("[提醒] 亞股舊資料清理失敗：", e)
+        try:
+            fix_past()
+        except Exception as e:
+            print("[提醒] 核對過去的盤後整理失敗：", e)
     print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
 
 
