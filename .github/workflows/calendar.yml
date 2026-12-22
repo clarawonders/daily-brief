@@ -1,0 +1,35 @@
+name: 事件日曆與網站提醒
+on:
+  workflow_run:                    # 盤前新聞、盤後資料更新完就接著跑
+    workflows: ["盤前新聞清單", "每日更新成交值與成交量"]
+    types: [completed]
+  workflow_dispatch:               # 也可以在 Actions 頁面手動按「Run workflow」
+permissions:
+  contents: write
+  issues: write                    # 開提醒用
+concurrency:
+  group: calendar
+  cancel-in-progress: false
+jobs:
+  calendar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}   # 拿剛更新完的最新資料
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 容量與到期提醒（失敗不影響日曆）
+        continue-on-error: true
+        run: python -u scripts/site_alerts.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: python -u scripts/calendar_build.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add calendar-auto.js data/calendar-auto.json
+          git add data/site-status.json || true
+          git diff --cached --quiet || bash scripts/push_retry.sh "更新事件日曆" theirs
