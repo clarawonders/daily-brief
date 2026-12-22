@@ -88,7 +88,9 @@ function kills(chg,val){let TV=0;LC.forEach((c,i)=>{if(!XOI.has(i)&&val[c])TV+=v
  Object.entries(LM.g).forEach(([k,v])=>{if(SKIPG.has(k))return;const b=v[3];if(b==null)return;const cs=v[1].map(i=>LC[i]),rs=cs.map(c=>chg[c]).filter(x=>x!=null);if(!rs.length)return;
   const sh=cs.reduce((a,c)=>a+(val[c]||0),0)/TV*100,r=rs.reduce((a,x)=>a+x,0)/rs.length;
   if((sh>=.3||b>=.3)&&sh-b>0&&sh/b>=1.2&&r<0)out.push({k,dp:sh-b,r})});return out.sort((a,b)=>b.dp-a.dp).slice(0,3)}
-async function pull(){if(busy)return null;busy=true;try{
+/* 2026-12-22：交易日 7:50～9:00 清盤，不顯示前一天的排行 */
+const PREM=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=470&&t.hm<540};
+async function pull(){if(busy)return null;if(PREM()){DATA=null;BIGD=null;PREV=null;BPREV=null;KL=[];return null}busy=true;try{
  const S=await snapQ();if(S){BIGD={rows:rank(BG,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):''};LASTFULL=Date.now();return{rows:rank(GR,S.chg,3,S.val),t:S.tm?S.tm.slice(0,5):'',qd:S.qd,bigNew:true,px:S.px,chg:S.chg,val:S.val,tw:S.tw,kl:kills(S.chg,S.val)}}
  const full=!!DATA&&(!BIGD||(inMkt()&&Date.now()-LASTFULL>=5*60e3));/* 先抓概念股秒出畫面，下一輪才抓全市場 */
  const Q=await fetchQ(full?LC:CODES,full);
@@ -141,10 +143,10 @@ async function tick(){clearTimeout(timer);const D=await pull();
    if(nmNew.length&&!T.includes('新主流浮現')){nmNew.forEach(k=>NMANN.add(k));T+='新主流浮現：'+nmNew.map(nmLine).join('；')+'。'}
    if(T){say(T);$('lt').textContent='上次播報：'+T}}
   PREV=top;if(D.bigNew&&BIGD)BPREV=BIGD.rows.slice(0,3).map(x=>x.k)}
- else if(!DATA)$('ls').innerHTML='<div class="st">'+(tpe().hm<9*60&&tpe().wd>0&&tpe().wd<6?'開盤前證交所還沒有報價，9:00 後自動開始。':'這輪報價抓不到，1 分鐘後重試。')+'</div>';
+ else if(!DATA)$('ls').innerHTML='<div class="st">'+(tpe().hm<9*60&&tpe().wd>0&&tpe().wd<6?'尚未開盤，9:00 後自動開始。':'這輪報價抓不到，1 分鐘後重試。')+'</div>';
  const t=tpe(),pre=t.wd>0&&t.wd<6&&t.hm>=8*60+25&&t.hm<9*60;
  /* 開盤前 8:25 起每分鐘檢查，並準時在 9:00:20 抓第一輪，開盤第一分鐘就念 */
- let dl=(DATA&&!BIGD)?3e3:inMkt()?60e3:pre?60e3:(DATA?600e3:60e3);
+ let dl=(DATA&&!BIGD)?3e3:inMkt()?60e3:pre?60e3:(DATA?600e3:60e3);if(t.wd>0&&t.wd<6&&t.hm<470)dl=Math.min(dl,((470-t.hm)*60-new Date().getSeconds()+1)*1e3);
  if(pre){const ms=((9*60-t.hm)*60-new Date().getSeconds())*1e3+20e3;if(ms>0&&ms<dl)dl=ms}
  timer=setTimeout(tick,dl)}
 async function wake(){try{if(ON&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
