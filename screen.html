@@ -61,7 +61,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 .ld{color:var(--mu);font-size:14px;margin:2px 0 0}
 .gb{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}.gb button{border:1px solid var(--ln);background:var(--alt);border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}.gb button b{font-family:var(--mono);color:var(--ac);margin-left:4px}.gb button.on{background:var(--ac);border-color:var(--ac);color:#fff}.gb button.on b{color:#fff}
 :root[data-t=dark] .gb button.on,:root[data-t=dark] .gb button.on b,:root[data-t=dark] .ch.on,:root[data-t=dark] .ac,:root[data-t=dark] .ac button,:root[data-t=dark] #sv button{color:#0b1020}
-.tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}.tl button{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:4px 13px;font-size:13px}.tl button:hover{border-color:var(--ac)}
+.tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}.tl button{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:4px 13px;font-size:13px}.tl .myl{border:1px solid color-mix(in srgb,var(--or) 45%,var(--ln));color:color-mix(in srgb,var(--or) 82%,var(--tx));background:color-mix(in srgb,var(--or) 9%,var(--pn));border-radius:999px;padding:4px 13px;font-size:13px;font-weight:700;text-decoration:none}.tl button:hover{border-color:var(--ac)}
 td,th{padding:11px 8px}td{vertical-align:middle}td .hc,.fb span,td .nu{font-family:var(--mono);font-size:13.5px}td b{font-size:15.5px}
 .st{border:0;background:none;font-size:17px;line-height:1;padding:4px 6px 4px 0;color:var(--mu)}.st.on{color:var(--or)}
 .tg{border-radius:6px;padding:1px 7px;font-weight:700;margin-top:4px}.tg.r{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}.tg.g{border:0;background:color-mix(in srgb,var(--ac) 12%,transparent)}.tg.o{border:0;background:color-mix(in srgb,var(--or) 14%,transparent);color:color-mix(in srgb,var(--or) 82%,var(--tx))}
@@ -74,7 +74,7 @@ details.card>summary{cursor:pointer;font-weight:800;font-size:16px}details.card>
 <nav id="gn"></nav><script src="gnav.js"></script>
 <h1>綜合選股</h1><div class="sub" id="sub"></div>
 <div class="ls" id="ls"></div>
-<section class="card"><div class="lh"><h2 id="ln"></h2><span class="k" id="lk"></span><div class="tl"><button type="button" id="cp">複製代號</button></div></div><p class="ld" id="ld"></p>
+<section class="card"><div class="lh"><h2 id="ln"></h2><span class="k" id="lk"></span><div class="tl"><a class="myl" id="myl" href="my.html"></a><button type="button" id="cp">複製代號</button></div></div><p class="ld" id="ld"></p>
 <div class="gb" id="gb"></div>
 <div class="tw"><table id="tb"></table></div><button class="more" id="more" hidden>顯示更多</button></section>
 <details class="card cnd" id="cnd"><summary>自己加條件<small id="cns"></small></summary>
@@ -148,7 +148,8 @@ const fbar=(f,t)=>{const b=(v,m)=>{const w=Math.min(50,Math.abs(v||0)/m*50);retu
 return '<div class="fb"><span class="'+cl(f)+'">外 '+fmt(f,1)+'</span>'+b(f,MXF)+'<span class="'+cl(t)+'">投 '+fmt(t,1)+'</span>'+b(t,MXF)+'</div>'};
 const spark=a=>{if(!a||a.length<3)return '';const mn=Math.min(...a),mx=Math.max(...a),w=56,h=18,X=i=>i/(a.length-1)*w,Y=v=>h-1-(v-mn)/((mx-mn)||1)*(h-2);
 return '<svg class="spk" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><path d="'+a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'" fill="none" stroke="var(--'+(a[a.length-1]>=0?'up':'dn')+')" stroke-width="1.6"/></svg>'};
-const star=(c,b)=>{let a=myList();a=a.includes(c)?a.filter(x=>x!==c):a.concat(c);try{localStorage.setItem('chips-my',JSON.stringify(a))}catch(e){}b.classList.toggle('on',a.includes(c));b.textContent=a.includes(c)?'★':'☆'};
+const star=(c,b)=>{let a=myList();a=a.includes(c)?a.filter(x=>x!==c):a.concat(c);try{localStorage.setItem('chips-my',JSON.stringify(a))}catch(e){}b.classList.toggle('on',a.includes(c));b.textContent=a.includes(c)?'★':'☆';myl()};
+const myl=()=>{const n=myList().length;$('myl').textContent='★ 我的自選'+(n?' '+n:'')};
 let NOW=[];
 function lists(){$('ls').innerHTML=LS.map(([k,t,x],i)=>{const m=BIT[k],l=LS[i],col=COLS.find(c=>c[0]===l[3]),old=WHO;if(k==='trust')WHO='t';const v=m.slice().sort((a,b)=>l[4]*((col[2](RW[a])??-1e9)-(col[2](RW[b])??-1e9)));WHO=old;
 return '<button type="button" class="lc'+(LST===k?' on':'')+'" style="--c:var(--L'+i+')" data-l="'+k+'"'+(m.length?'':' disabled')+' aria-pressed="'+(LST===k)+'"><span class="t">'+t+'</span><span class="n">'+m.length+'</span><span class="x">'+x+'</span><span class="w">'+(m.length?v.slice(0,4).map(c=>RW[c][0]).join('、'):'今天沒有')+'</span></button>'}).join('');
@@ -172,7 +173,7 @@ $('ln').textContent=L?L[1]:PI>=0&&MINE[PI]?MINE[PI].n:SCP==='my'?'我的自選':
 $('ln').parentNode.style.setProperty('--c',L?'var(--L'+LS.indexOf(L)+')':'var(--ac)');
 $('lk').innerHTML=idle?'':rows.length+'<small>檔'+(rows.length>LIM?'，先列 '+LIM+' 檔':'')+'</small>';
 $('ld').textContent=(L?L[2]:idle?'點上方任一份名單，或在下面自己加條件。':'')+(on.size?(L?'；另外加上：':'')+[...on].map(([k,p])=>lblP(k,p)).join('＋'):'')+(idle?'':'（依'+(SK==='ib'?WV[WHO][3]:col[1].replace('（億）',''))+'排序）');
-$('cp').hidden=!rows.length;if(idle)$('cnd').open=true;
+myl();$('cp').hidden=!rows.length;if(idle)$('cnd').open=true;
 $('more').hidden=rows.length<=LIM;$('more').onclick=()=>{LIM+=50;render()};
 if(idle){$('tb').innerHTML='';return}
 const hc=(v,cap,d=1,u='%')=>v==null?'<span class="mu">—</span>':'<span class="hc '+cl(v)+'" style="'+heat(v,cap)+'">'+fmt(v,d)+u+'</span>';

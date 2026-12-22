@@ -195,7 +195,7 @@ let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setT
 /* 快選：最近看過、自選、今天的主流強勢股；沒指定股票時先開最近看的，沒有就開主流強勢股成交值最大的 */
 const RK='chips-recent',rec=()=>{try{return JSON.parse(localStorage.getItem(RK)||'[]').filter(c=>S[c])}catch(e){return[]}};
 const HOT=Object.keys(SCR).filter(c=>S[c]&&(SCR[c][31]||0)&1).sort((a,b)=>SCR[b][33]-SCR[a][33]);
-function quick(){$('qp').innerHTML=[['最近看過',rec().slice(0,8)],['我的自選',my.filter(c=>S[c]).slice(0,20)],['主流強勢',HOT.slice(0,20)]].filter(x=>x[1].length).map(([t,a])=>'<div><small>'+t+'</small>'+a.map(c=>'<button type="button" data-c="'+c+'"'+(c===cur?' class="on"':'')+'>'+S[c][0]+'</button>').join('')+'</div>').join('');
+function quick(){$('qp').innerHTML=[['最近看過',rec().slice(0,8)],['我的自選',my.filter(c=>S[c]).slice(0,20)],['主流強勢',HOT.slice(0,20)]].filter(x=>x[1].length).map(([t,a])=>'<div><small>'+(t==='我的自選'?'<a href="my.html" style="color:var(--ac);text-decoration:none">'+t+'</a>':t)+'</small>'+a.map(c=>'<button type="button" data-c="'+c+'"'+(c===cur?' class="on"':'')+'>'+S[c][0]+'</button>').join('')+'</div>').join('');
 $('qp').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.c);try{history.replaceState(null,'','#'+b.dataset.c)}catch(e){}})}
 const h=location.hash.slice(1),h0=S[h]?h:rec()[0]||HOT[0]||'2330';show(h0,!S[h]);quick();
 /* 閒下來先把快選股票的資料抓好，點了就直接換 */

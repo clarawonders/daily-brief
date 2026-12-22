@@ -59,6 +59,12 @@
 - 綜合選股、月營收點股票都到這頁（`chips.html#代號`）。順序：走勢＋月線季線與現在位置 → 事件與新聞、月營收 → 籌碼圖。全市場的今日重點與排行榜在 `chiprank.html`（法人排行）。
 - 資料：`chips/XX.json`（stock_chips.py；`de`/`e` 是更早的收盤、`y`/`rm` 是營收年增）、`screener-data.js`（族群、名單）、`calendar-auto.js`＋`watch.js`（事件）、近 6 份 `news/*.json`（標題提到或公告代號相同）。
 
+## 我的自選 my.html（12/23 新增）
+
+- 清單存在瀏覽器 localStorage `chips-my`（代號陣列），綜合選股的 ☆、個股總覽的「加入自選」、法人排行的「我的自選」都是同一份。每台裝置各存各的，用「帶到別台」的連結（`my.html#add=代號,代號`）搬。
+- 資料全用現成檔案（`screener-data.js`、`chips/XX.json`、`calendar-auto.js`＋`watch.js`、`sector-marks.js` 的 ◆），沒有新程式要跑，也不碰 Cloudflare。
+- 剛轉弱＝最新收盤日跌破月線／季線或創 60 日新低；剛轉強＝當天站回或創 60 日新高；靠近季線＝±5%。
+
 ## 每日自動流程（.github/workflows/news.yml，台北 06:30 左右）
 
 1. `news_collect.py`：盤前新聞清單 → `news/日期.json`
@@ -90,3 +96,4 @@
 - 2026-12-23：◇ 抗跌也畫在主流雷達格子和走勢圖上（亮 ★ 之後仍看得到先前的 ◇）。抗跌觀察加「個股」分頁：◆ 抗跌＋法人連買（`update_sector_marks.py` 3d，欄位 sq、si，讀 `data/chip-history.json`），成分股走勢圖同樣標 ◆。例：中磊 11/17 起亮。回測和全體平均差不多，是觀察名單。
 - 2026-12-23：抗跌觀察加「題材」：`scripts/theme_news.py`（由 `update_sector_marks.py` 呼叫，結果在 `sector-marks.js` 的 tn），來源是近 14 天的速覽、風向雲、文字雲、公告、`data/catalysts.json`；關鍵字和容易認錯的股名在 `data/theme-words.json`。新聞標題清單試過，對不到族群，不用。`data/intraday/qd-log.json` 每天記錄 ◆ 名單和有沒有題材（1／0），累積約 40 個交易日後驗證「抗跌＋法人買＋題材」。
 - 2026-12-23：`groups.json` 網通設備補普萊德 6263、神準 3558（業務是網通；近 60 日走勢神準最像網通，普萊德中等）。立端、瑞祺電通不補：走勢跟的是工業電腦／邊緣 AI，且立端已在該族群；四檔全補會讓網通的 ★ 變成事後提早。
+- 2026-12-23：新增「我的自選」`my.html`；入口在首頁按鈕下方、切換列「選股」、綜合選股星號旁。首頁那一列的漲跌摘要是上次打開自選頁時存的（`my-sum`）。
