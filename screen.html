@@ -189,7 +189,7 @@ $('cp').onclick=()=>{const t=NOW.join(','),ok=()=>{$('cp').textContent='已複�
 const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();try{document.execCommand('copy');ok()}catch(e){}a.remove()};
 navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};
 /* 名單成績：BT＝回測（20 日平均差, 個股贏加權比例）；A＝上線後每天累計 */
-{const A=SC.A||{},BT={hi:[0.9,45],main:[-0.9,40],hold:[-0.6,40],pull:[-0.7,40],trust:null,rev:null},p=v=>'<span class="'+cl(v)+'">'+fmt(v)+'%</span>';
+{const A=SC.A||{},BT={hi:[1.1,44],main:[-0.4,40],hold:[-0.6,40],pull:[-0.7,40],trust:null,rev:null},p=v=>'<span class="'+cl(v)+'">'+fmt(v)+'%</span>';
 const a=(k,n)=>{const x=(A[k]||{})[n];return x&&x[0]?p(x[1]/x[0])+'<small>'+x[0]+' 天</small>':'<span class="mu">累積中</span>'};
 $('sco').innerHTML='<table class="sco"><tr><th>名單</th><th>回測 20 日</th><th class="hm">個股贏的比例</th><th>上線後 5 日</th><th>上線後 20 日</th></tr>'+LS.map(([k,t])=>'<tr><td>'+t+'</td><td>'+(BT[k]?p(BT[k][0]):'<span class="mu">沒測</span>')+'</td><td class="hm">'+(BT[k]?BT[k][1]+'%':'—')+'</td><td>'+a(k,'5')+'</td><td>'+a(k,'20')+'</td></tr>').join('')+'</table><p class="note">數字是名單平均漲跌減加權。回測為 2022/5～2026/11，沒扣交易成本；前兩份和拉回季線用證交所產業分類測，因為概念股名單是現在才整理的，拿去測過去會高估。投信、營收的歷史資料太短，等上線後累積。</p>'}
 $('clr').onclick=()=>{on.clear();PI=-1;GF='';LIM=30;render()};
