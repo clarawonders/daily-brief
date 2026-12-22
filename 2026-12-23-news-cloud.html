@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新聞風向文字雲 · 2026/12/23</title>
+<meta name="description" content="2026/12/23 新聞風向：台股相關財經科技新聞在報什麼。字的大小＝熱度，顏色＝多空。">
+<meta property="og:title" content="新聞風向文字雲 2026/12/23"><meta property="og:image" content="og-v2.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090d;--pn:#10141b;--pn2:#0d1016;--ln:#1e2430;--tx:#ece7dc;--mu:#8a909c;
+  --ac:#d4a24c;--ac2:#3fd0c9;--up:#ff5d6c;--dn:#4cc38a;--mix:#d4a24c;--neu:#8f96a3;--glow:1;
+  --head:'Space Grotesk','Noto Sans TC',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --body:'IBM Plex Sans TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#f0f1f4;--pn:#fff;--pn2:#fafbfc;--ln:#dfe2e8;--tx:#11151c;--mu:#5d6470;
+  --ac:#9a6d14;--ac2:#0d7f7a;--up:#c8283d;--dn:#0b7a55;--mix:#9a6d14;--neu:#6b7280;--glow:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{min-height:100vh;background-image:radial-gradient(ellipse 70% 40% at 50% -8%,color-mix(in srgb,var(--ac) calc(var(--glow)*9%),transparent),transparent),radial-gradient(ellipse 50% 30% at 95% 0%,color-mix(in srgb,var(--ac2) calc(var(--glow)*7%),transparent),transparent)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+/* 跑馬燈 */
+.tape{border-bottom:1px solid var(--ln);background:var(--pn2);overflow:hidden;white-space:nowrap;font:500 13px/1 var(--mono);padding:9px 0}
+.tape div{display:inline-block;animation:tape 60s linear infinite;padding-left:100%}
+.tape span{margin-right:28px}.tape b{font-weight:700}
+@keyframes tape{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.tape div{animation:none;padding-left:16px}}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 20px 40px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.nv{display:flex;align-items:center;gap:18px;font:400 13px/1 var(--mono);color:var(--mu);margin-bottom:16px}
+.nv a:hover{color:var(--tx)}.nv select{margin-left:auto;font:500 13px var(--mono);color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 6px}.nv select:not([hidden])+button{margin-left:0}.nv button{margin-left:auto;border:1px solid var(--ln);border-radius:6px;padding:5px 11px;color:var(--tx);font-size:13px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.eye{font:700 11.5px/1 var(--mono);letter-spacing:.2em;color:var(--ac)}
+h1{font:700 clamp(24px,3.2vw,36px)/1.2 var(--head);margin-top:8px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--ac)}
+.sub{color:var(--mu);font-size:14.5px;margin-top:6px}
+.kpi{display:flex;flex-wrap:wrap;gap:8px}
+.kpi div{border:1px solid var(--ln);border-radius:10px;background:linear-gradient(var(--pn),var(--pn2));padding:9px 13px;min-width:86px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 6%,transparent)}
+.kpi small{display:block;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--mu);margin-bottom:6px}
+.kpi b{font:700 20px/1 var(--mono)}
+/* 風向條 */
+.lean{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 6px;background:var(--ln)}
+.lean i{display:block;height:100%}
+.leanl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mu);margin-bottom:14px}
+.leanl b{font-family:var(--mono)}
+/* 篩選 */
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.flt .lb{font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin-right:2px}
+.chip{display:flex;align-items:center;gap:7px;font-size:13.5px;padding:6px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--k,var(--mu))}
+.chip em{font:400 12px var(--mono);color:var(--mu);font-style:normal}
+.chip:hover{border-color:var(--k,var(--ac))}.chip.on{border-color:var(--k,var(--ac));box-shadow:0 0 0 1px var(--k,var(--ac)) inset}
+.hint{font:400 12.5px/1.5 var(--mono);color:var(--mu);margin:2px 0 10px}
+/* 雲 */
+#stage{position:relative;width:100%;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(var(--pn),var(--pn2));overflow:hidden;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 5%,transparent)}
+.w{position:absolute;white-space:nowrap;line-height:1;text-align:center;cursor:pointer;color:var(--c);font-family:'Space Grotesk','Noto Sans TC',sans-serif;
+  transform:rotate(var(--r,0deg)) scale(var(--s,1));transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .25s;animation:pop .5s backwards;animation-delay:var(--d,0s);user-select:none;-webkit-tap-highlight-color:transparent}
+.w.t1{font-weight:900;text-shadow:0 0 calc(var(--glow)*18px) color-mix(in srgb,var(--c) 45%,transparent)}
+.w.t2{font-weight:700}.w.t3{font-weight:500}
+.w.tw::after{content:"台";position:absolute;top:-.55em;right:-1.05em;font:700 10px/1 var(--mono);color:var(--bg);background:var(--ac2);padding:2px 3px;border-radius:3px}
+.w.dim{opacity:.1}
+.w:hover,.w:focus-visible,.w.active{--s:1.18;z-index:5;outline:none;text-shadow:0 0 calc(var(--glow)*22px + 2px) color-mix(in srgb,var(--c) 55%,transparent)}
+.s-up{--c:var(--up)}.s-dn{--c:var(--dn)}.s-mix{--c:var(--mix)}.s-neu{--c:var(--neu)}
+@keyframes pop{from{opacity:0;transform:rotate(var(--r,0deg)) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.w{animation:none}}
+/* 面板 */
+#panel{position:fixed;z-index:50;top:50%;right:22px;width:min(440px,calc(100vw - 32px));max-height:86vh;overflow:auto;opacity:0;pointer-events:none;
+  transform:translate(28px,-50%);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--c);
+  border-radius:10px;padding:16px 18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.55)}
+#panel.left{right:auto;left:22px;transform:translate(-28px,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bd{font:700 11.5px/1 var(--mono);padding:5px 8px;border-radius:4px;color:var(--bg);background:var(--c)}
+.bd.cat{background:none;color:var(--mu);border:1px solid var(--ln)}.bd.twb{background:var(--ac2)}
+#ph{font:700 24px/1.25 var(--head);margin:4px 0 6px;color:var(--c)}
+.cnt{font:400 13px/1.5 var(--mono);color:var(--mu);margin-bottom:10px}.cnt b{color:var(--tx)}
+.bar3{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--ln);margin-bottom:12px}
+.bar3 i{display:block;height:100%}
+#psum{font-size:15.5px;line-height:1.7;margin-bottom:10px}
+#pcf{font-size:14px;line-height:1.6;border:1px dashed color-mix(in srgb,var(--mix) 60%,transparent);color:var(--tx);border-radius:6px;padding:7px 10px;margin-bottom:12px}
+#pcf::before{content:"分歧／矛盾　";font:700 11.5px var(--mono);color:var(--mix)}
+.pl h4{font:700 11.5px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin:4px 0 6px}
+.po{display:block;padding:8px 0;border-top:1px solid var(--ln);font-size:14.5px;line-height:1.55}
+.po:hover .pp{color:var(--ac)}
+.po .pm{display:flex;gap:8px;align-items:center;font:400 12.5px/1.4 var(--mono);color:var(--mu);margin-bottom:3px}
+.po .pm b{color:var(--tx)}.po .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.po .ps{font-size:12.5px;color:var(--mu);margin-top:2px}
+#close{position:absolute;top:8px;right:8px;font:700 22px/1 var(--mono);color:var(--mu);padding:4px 9px;display:none}
+/* 表格 */
+h2{font:700 18px/1.3 var(--head);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:18px;height:2px;background:var(--ac)}
+.tbl{border:1px solid var(--ln);border-radius:12px;overflow:auto;background:var(--pn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font:700 11.5px/1 var(--mono);letter-spacing:.1em;color:var(--mu);background:var(--pn2);position:sticky;top:0}
+td.n{font-family:var(--mono);text-align:right}td.sm{white-space:normal;min-width:300px;color:var(--mu);font-size:14px}
+tr{cursor:pointer}tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.sg{font:700 12.5px var(--mono);color:var(--c)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:14px;font-size:13.5px;line-height:1.75;color:var(--mu)}
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 12.5px/1.7 var(--mono);color:var(--mu)}
+@media (max-width:700px){
+  .wrap{padding:14px 14px 28px}h1{font-size:23px}.kpi div{min-width:0;flex:1 1 30%}
+  #panel,#panel.left{top:auto;bottom:0;left:0;right:0;width:100%;max-height:70vh;border-radius:14px 14px 0 0;border-left-width:1px;border-top:4px solid var(--c);transform:translateY(100%);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #panel.show,#panel.left.show{transform:translateY(0)}#close{display:block}#ph{padding-right:30px}
+  td.sm{min-width:220px}
+}
+
+.note summary{cursor:pointer;color:var(--mu);font-size:13.5px}.note p{margin-top:6px}
+.more{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--ac);font-weight:700;font-size:14px}
+tr.hid{display:none}
+@media (max-width:700px){
+  .tape{padding:7px 0;font-size:12px}
+  .nv{margin-bottom:10px;gap:12px}.nv a:nth-child(3){display:none}
+  .eye{display:none}h1{font-size:21px;margin-top:0}.sub{font-size:13px;margin-top:4px}
+  header{margin-bottom:10px;gap:8px}
+  .kpi{display:none}
+  .lean{height:7px;margin:2px 0 4px}.leanl{font-size:12.5px;gap:4px 12px;margin-bottom:8px}.lnote{display:none}
+  .flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:12.5px;padding:4px 10px}.flt .lb{flex:none}
+  .hint{font-size:11.5px;margin:2px 0 8px}
+  h2{margin:20px 0 8px;font-size:16px}
+  table{font-size:14px}th,td{padding:8px 10px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}
+  td:first-child{white-space:normal}
+}
+
+.leanl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.leanl .lb{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;padding:4px 11px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--c,var(--tx))}
+.leanl .lb b{font-weight:700}.leanl .lb.on{border-color:var(--c,var(--ac2));box-shadow:0 0 0 1px var(--c,var(--ac2)) inset}
+.leanl .lb.tw{--c:var(--ac2);color:var(--tx)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:12px}
+@media (max-width:700px){.leanl .lb{font-size:12.5px;padding:3px 9px}.leanl{gap:5px;margin-bottom:10px}}
+
+.concl{margin:2px 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--ln));border-left:4px solid var(--ac);border-radius:10px;background:color-mix(in srgb,var(--ac) 7%,var(--pn));font-size:15.5px;line-height:1.7}
+.concl b{color:var(--ac);font-weight:700}
+.pts{margin-top:18px}.pts h2{margin:0 0 10px}
+.pts ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:p}
+.pts li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:11px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:15.5px;line-height:1.7}
+.pts li::before{content:counter(p);grid-row:1/3;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--mono);color:var(--bg);background:var(--ac)}
+.pts li b{display:block;font-weight:700}
+@media (max-width:700px){.concl{font-size:14px;padding:8px 12px;margin-bottom:10px}.pts li{font-size:14.5px;padding:10px 12px}}
+
+.swb{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);margin:0 0 10px}
+.swb a{font-size:13.5px;font-weight:700;padding:4px 14px;border-radius:999px;color:var(--mu);cursor:pointer}
+.swb a.on{background:var(--ac);color:var(--bg);cursor:default}.swb a.off{opacity:.35;pointer-events:none}
+.concl .cx{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ac) 35%,transparent)}
+.w.xo{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--ac2);text-decoration-thickness:2px;text-underline-offset:.16em}
+.xom{display:inline-block;width:18px;border-bottom:2px dotted var(--ac2);vertical-align:middle}
+.leanl .lb.xo{--c:var(--ac2);color:var(--tx)}
+#pxo{border:1px solid color-mix(in srgb,var(--ac2) 45%,var(--ln));border-radius:8px;padding:8px 11px;margin-bottom:12px;font-size:14px;line-height:1.6}
+#pxo .xoh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}#pxo .xoh b{color:var(--ac2)}#pxo .xoh span{color:var(--c);font-weight:700}
+#pxo a{display:inline-block;margin-top:4px;color:var(--ac2);font-weight:700;font-size:13.5px}
+
+.ttl{margin:4px 0 0}.ttl .swb{margin:0;padding:4px}.ttl .swb a{font:700 19px/1.2 var(--head);padding:7px 18px}
+@media (max-width:700px){.ttl .swb a{font-size:16px;padding:6px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nv"><a href="./">← 回首頁</a><a href="news.html">盤前新聞</a><a href="x-cloud.html">X 風向</a><select id="xd" aria-label="切換日期" hidden></select><button id="th" type="button">淺色</button></nav>
+  <header>
+    <div>
+      <div class="eye">// NEWS SENTIMENT CLOUD · 2026/12/23</div>
+      <h1 class="ttl"><span class="swb" id="swb"><a id="swN">新聞風向</a><a id="swX">X 風向</a></span></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </header>
+  <p class="concl" id="concl"></p>
+  <div class="lean" id="lean"></div>
+  <div class="leanl" id="leanl"></div>
+  <div id="stage" role="list" aria-label="新聞風向關鍵字"></div>
+
+    <section class="pts" id="pts"><h2>重點摘要</h2><ol id="ptl"></ol></section>
+  <footer>資料來源：財經科技新聞網站公開報導 | 非投資建議，請自行DYODD.</footer>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <button id="close" type="button" aria-label="關閉">×</button>
+  <div class="pt"><span class="bd" id="pg"></span><span class="bd cat" id="pc"></span><span class="bd twb" id="ptw" hidden>台灣相關</span></div>
+  <h3 id="ph"></h3>
+  <div class="cnt" id="pn"></div>
+  <p id="psum"></p>
+  <p id="pcf" hidden></p>
+  <div id="pxo" hidden></div>
+  <div class="pl"><div id="pposts"></div></div>
+</aside>
+
+<script>
+const DATA = [{"text": "出口管制法案", "cat": "政經與政策", "s": "mix", "c": [5, 0, 1], "acc": ["自由財經", "DIGITIMES", "TechNews 科技新報", "財聯社"], "ns": 5, "tw": true, "sum": "參眾兩院全票通過待川普簽署，晶片須具流向追蹤；經濟部稱台廠將配合法遵。", "cf": "投顧稱鞏固台積電護城河；另有法人指伺服器代工廠出貨與收款時程可能拉長。", "posts": [{"a": "自由財經", "t": "05:30", "s": "評論", "p": "美國國會無異議通過晶片出口管制法案，尚待川普簽署、BIS 執行規範未定；法人稱新法限制關鍵設備對中出口並納管維修服務，將拉高中國追趕門檻、鞏固台積電技術護城河，先進製程與 CoWoS 產能持續供不應求", "src": "本站（群益投顧、大華銀投信、富蘭克林華美說法）", "note": "", "u": "https://ec.ltn.com.tw/article/paper/1783278"}, {"a": "財聯社", "t": "20:44", "s": "事實", "p": "美國國會審議通過《2026 年出口管制現代化法案》；黃仁勳年終信稱 DSX POD 與 Kyber Galaxy 將於 2027 年帶領輝達走向太空計算；ASML 仍計劃 2027 年將 DUV 浸沒式光刻設備產能提高 30%", "src": "本站", "note": "", "u": "https://www.cls.cn/detail/2569364"}, {"a": "自由財經", "t": "10:55", "s": "事實", "p": "美國《出口管制現代化法案》在參眾兩院全票通過，要求受管制晶片具備流向追蹤、盟國同步限制對中國出口先進半導體設備，違規民事罰款上限提高至 120 萬美元；法人指台灣 AI 伺服器代工廠須配合追蹤晶片流向與客戶審查，短期可能拉長出貨與收款時程", "src": "本站、富蘭克林華美", "note": "", "u": "https://ec.ltn.com.tw/article/breakingnews/5680086"}, {"a": "DIGITIMES", "t": "10:15", "s": "事實", "p": "美國參議院 12 月 20 日無異議通過《出口管制現代化法案》，眾議院 21 日以 331 票對 0 票通過，全案送交總統川普簽署，收緊 AI 晶片與半導體設備出口管制", "src": "本站", "note": "僅部分內文", "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?cnlid=1&id=0000778958_BVB8ZSV56736TQ75BR142"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "事實", "p": "美國國會通過晶片出口管制法案，要求駁回向在中國營運企業出售最先進 AI 晶片的出口許可，技術門檻涵蓋輝達 B200、B300 與超微同級晶片，並實質禁止出口至阿里巴巴、騰訊、百度、華為等列名企業的海外子公司，法案仍待川普簽署", "src": "路透", "note": "", "u": "https://technews.tw/2026/12/22/us-chip-controls-extend-overseas-impact-chinese-enterprises/"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "事實", "p": "經濟部表示晶片三法尚待美國總統簽署、執行細節待明確，台廠在高階 AI 晶片供應鏈主要提供代工、不直接參與後續銷售，將與客戶共同遵守出口管制法令，經濟部將適時提供法遵輔導", "src": "經濟部", "note": "", "u": "https://finance.technews.tw/2026/12/22/us-chip-export-control-bill-taiwan-manufacturers-comply/"}], "h": 9, "weight": 100}, {"text": "DRAM缺到2029", "cat": "半導體與製造", "s": "up", "c": [0, 5, 0], "acc": ["鉅亨網", "經濟日報", "自由財經", "投資人網"], "ns": 4, "tw": true, "sum": "鈺創董事長盧超群看 DRAM 至少缺貨到 2029 年，不會再出現過去那種劇烈跌價。", "cf": "盧超群也稱近期價格波動源於客戶暫停追價與庫存調整。", "posts": [{"a": "自由財經", "t": "05:30", "s": "預估", "p": "鈺創董事長盧超群稱美國加強 AI 晶片轉運中國管制對台灣屬短空長多，短期負面影響約半年至一年，預期 2027 年產業表現優於今年；DRAM 供給不足至少延續至 2029 年", "src": "本站", "note": "", "u": "https://ec.ltn.com.tw/article/paper/1783279"}, {"a": "經濟日報", "t": "00:31", "s": "預估", "p": "鈺創董事長盧超群預期 DRAM 至少缺貨至 2029 年、2027 年表現優於 2026 年；公司前三季 EPS 14.28 元、第三季 EPS 7.59 元，法人估 2026 年全年 EPS 逾 20 元", "src": "本站", "note": "", "u": "https://money.udn.com/money/story/11074/9956221?from=edn_maintab_cate"}, {"a": "鉅亨網", "t": "18:08", "s": "預估", "p": "鈺創董事長盧超群表示 AI SoC 與 DRAM 整合產品已導入邊緣 AI、機器人及無人機，無人機數個專案預計 2027 年量產；機器人模組化平台可縮短客戶約 40% 至 60% 開發週期", "src": "本站", "note": "", "u": "https://news.cnyes.com/news/id/6701653"}, {"a": "自由財經", "t": "15:20", "s": "預估", "p": "鈺創董事長盧超群表示 DRAM 供給不足至少延續到 2029 年，全球與台灣產能都不足以應付 AI 需求；他認為隨製程複雜度與技術價值提升，未來不會再出現過去那般劇烈的價格下跌", "src": "本站", "note": "", "u": "https://ec.ltn.com.tw/article/breakingnews/5680458"}, {"a": "投資人網", "t": "13:38", "s": "預估", "p": "鈺創董事長盧超群表示 DRAM 供給至少到 2029 年仍可能不足，近期價格波動源於客戶暫停追價與庫存調整；他認為 DRAM 定價方式正在改變，未來不太可能再出現猛烈且長期的跌價循環", "src": "本站", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220140"}], "h": 8, "weight": 90}, {"text": "中國自主化", "cat": "政經與政策", "s": "neu", "c": [2, 0, 2], "acc": ["富途", "DIGITIMES", "TechNews 科技新報"], "ns": 4, "tw": true, "sum": "MiniMax 與 4 家國產 EDA 合作；傳華為 2027 年 AI 晶片出貨目標逾 200 萬顆；發改委召集長鑫、長江盤點設備庫存（FT）。", "cf": "聯發科、聯詠仍憂缺料。", "posts": [{"a": "富途", "t": "15:36", "s": "事實", "p": "MiniMax 宣布與華大九天、概倫電子、鴻芯微納、芯和半導體 4 家國產 EDA 企業戰略合作，分工涵蓋晶片設計智能體、類比與數位晶片設計及封裝方案；其 M4 模型已在國產 EDA 完成加速器全流程驗證，宣稱能效達輝達 RTX PRO 6000 Blackwell 上 CUDA 實作的 7.86 倍", "src": "科創板日報", "note": "僅部分內文", "u": "https://news.futunn.com/post/1008005631/another-case-of-synergy-between-domestic-models-and-domestic-chips"}, {"a": "DIGITIMES", "t": "15:29", "s": "事實", "p": "MiniMax 12 月 22 日宣布與華大九天、概倫電子、鴻芯微納、芯和半導體 4 家 EDA 業者及國家集成電路設計自動化技術創新中心策略合作，將大型語言模型導入晶片設計流程，涵蓋 AI 晶片設計代理等", "src": "MiniMax 公告", "note": "僅部分內文", "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?CnlID=1&Cat=40&id=0000779099_ZMUL44NKLQ9FSL8CIZ5JL"}, {"a": "DIGITIMES", "t": "--:--", "s": "傳聞", "p": "輝達通知中國客戶暫停出貨幾款符合美國出口管制的 AI 晶片，市場盛傳華為 2027 年 AI 晶片出貨目標拉高至超過 200 萬顆、比 2026 年多 1 倍以上，聯發科與聯詠仍憂缺料", "src": "本站", "note": "僅部分內文", "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=778891"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "傳聞", "p": "英國金融時報引述兩名知情人士，中國國家發展和改革委員會上週召集長鑫存儲與長江存儲，評估美國晶片設備新一輪出口管制影響，要求上報浸潤式 DUV 光刻設備及關鍵零部件庫存，並考慮反制；路透引述該報導但稱暫未能核實；美參眾兩院 20、21 日通過收緊出口管制法案，待川普簽署", "src": "英國金融時報、路透社", "note": "", "u": "https://technews.tw/2026/12/22/ft-china-summons-chipmakers-assess-us-export-controls/"}], "h": 7, "weight": 80}, {"text": "新模型發表", "cat": "新興題材", "s": "neu", "c": [3, 1, 0], "acc": ["富途", "EE Times Taiwan", "Mashdigi"], "ns": 4, "tw": false, "sum": "Anthropic 推出 Opus 5.6，FrontierCode 2.0 由 31% 升至 56%；OpenAI 發表 GPT-Ada 與 GPT-6.2 Cyber。", "cf": "", "posts": [{"a": "富途", "t": "05:42", "s": "事實", "p": "OpenAI 金融版 ChatGPT 升級，成本驟降 70%，可查業績腳註、電話會音文同步（僅標題資訊）", "src": "華爾街見聞", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008067584/openai-s-financial-edition-of-chatgpt-receives-major-upgrade-costs"}, {"a": "Mashdigi", "t": "10:00", "s": "事實", "p": "OpenAI 啟動審查制 Voyager 先行計畫並發表 GPT-Ada 與資安特化 GPT-6.2 Cyber，首波合作含 AMD、Shopify、Epic Games 與馬自達；GPT-Ada 在 SemiAnalysis GDPx 半導體設計基準拿下 37.1 分，GPT-6.2 Cyber 在 ExploitBench Plus 成功率達 82.7%，兩款模型均不對一般 ChatGPT 用戶開放", "src": "OpenAI", "note": "", "u": "https://mashdigi.com/openai-voyager-gpt-ada-gpt-6-2-cyber/"}, {"a": "Mashdigi", "t": "09:00", "s": "事實", "p": "Anthropic 12 月 21 日推出 Claude Opus 5.6 與 Sonnet 5.6，維持 API 定價（Opus 每百萬 Token 輸入 4 美元／輸出 20 美元，Sonnet 輸入 2 美元／輸出 10 美元），FrontierCode 2.0 成績分別由 31% 升至 56%、15% 升至 47%，並推出 Claude 3D Builds Beta", "src": "Anthropic", "note": "", "u": "https://mashdigi.com/claude-opus-5-6-3d-builds-anthropic/"}, {"a": "EE Times Taiwan", "t": "--:--", "s": "預估", "p": "Counterpoint Research 指出 AI 主權競爭已從模型效能延伸至運算環境、資料控制、模型調度及 AI 代理管理，預測至 2027 年底中國來源模型仍占 OpenRouter 平台 Token 使用量三分之二以上，至少兩家主要雲端平台將於 2027 年下半年提供跨模型調度服務", "src": "Counterpoint Research", "note": "", "u": "https://www.eettaiwan.com/20261222nt21-ai-sovereignty-model-routing-ai-agent-2027-forecast/"}], "h": 7, "weight": 80}, {"text": "輝達評級調降", "cat": "巨頭與核心", "s": "dn", "c": [3, 0, 0], "acc": ["富途", "鉅亨網", "華爾街見聞"], "ns": 3, "tw": false, "sum": "標普以內控重大缺陷、高管監督不足，將輝達評級由 AA 降至 AA-、展望負面。", "cf": "標普稱治理問題預計不會實質影響經營或信用指標。", "posts": [{"a": "富途", "t": "05:44", "s": "事實", "p": "標普下調輝達長期發行人信用評級至 AA-、展望負面，稱缺乏高管層監督（僅標題資訊）", "src": "華爾街見聞", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008068982/s-p-downgraded-nvidia-s-long-term-issuer-credit-rating"}, {"a": "鉅亨網", "t": "05:31", "s": "事實", "p": "黃仁勳表示輝達首次聘用美國情報界資深人士並將擴編情報團隊、與美國政府共享資訊，另擬保留高風險 AI 系統所有權改採出租並設首位法遵長；標普將輝達長期信評由 AA 下調至 AA-、展望負面", "src": "No Priors 專訪、Business Insider、標普全球評級", "note": "", "u": "https://news.cnyes.com/news/id/6702078"}, {"a": "華爾街見聞", "t": "05:22", "s": "事實", "p": "標普全球將輝達長期發行人信用評級由 AA 下調至 AA-、展望負面，管理與治理評級調整項由中性下調至適度負面，理由為內部控制重大缺陷、高管監督不足及持續調查；標普稱治理問題預計不會對經營表現或信用指標造成實質損害", "src": "標普全球評級", "note": "", "u": "https://wallstreetcn.com/articles/3788704"}], "h": 6, "weight": 69}, {"text": "載板產能吃緊", "cat": "網通與材料", "s": "up", "c": [3, 0, 0], "acc": ["鉅亨網", "投資人網", "財聯社"], "ns": 3, "tw": true, "sum": "揖斐電稱 2035 年僅剩少量產能可接新客戶；欣興買回 3,000 張庫藏股。", "cf": "", "posts": [{"a": "財聯社", "t": "18:16", "s": "事實", "p": "揖斐電社長河島浩二表示，含 2030 年後投產的四座新廠、總投資 2 萬億日元在內，2035 年僅剩少量產能可接新客戶；客戶需求至 2030 年年複合成長率約 20%，屆時產能將翻倍但需求將增至 3.5 倍，玻璃芯基板量產仍需五年以上", "src": "本站引述揖斐電社長受訪", "note": "", "u": "https://www.cls.cn/detail/2569213"}, {"a": "鉅亨網", "t": "17:29", "s": "事實", "p": "欣興 10 個交易日買回 3000 張庫藏股、投入 17.57 億元，平均每股 585.73 元；公司 2026 年上半年 AI 產品占比逾 60%，下半年可望升至 70%", "src": "公司公布、本站", "note": "", "u": "https://news.cnyes.com/news/id/6701626"}, {"a": "投資人網", "t": "12:42", "s": "事實", "p": "揖斐電社長表示未來幾年供應美國客戶的產能已完全排滿、無空間承接新客戶；公司董事會 11 月底批准日本大野工廠新一輪資本投資，擴增 GPU 用高效能 IC 封裝載板產能", "src": "本站", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220130"}], "h": 6, "weight": 69}, {"text": "山太士平衡膜", "cat": "台股供應鏈", "s": "up", "c": [2, 1, 0], "acc": ["MoneyDJ", "DIGITIMES", "TechNews 科技新報"], "ns": 3, "tw": true, "sum": "抗翹曲平衡膜出貨日月光，第二條產線 2027 年下半年投產，月產能升至 45 萬片。", "cf": "", "posts": [{"a": "MoneyDJ", "t": "18:27", "s": "事實", "p": "山太士翹曲平衡膜已於 11 月開始對國內專業封測廠正式出貨，導入機種名列該客戶前三大；現有月產能約 20 萬片，明年下半年新線到位後合計可達 45 萬片，營收占比可望突破一成", "src": "本站", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d59e3395-7de3-48e2-b680-75b1bde9765b"}, {"a": "DIGITIMES", "t": "15:47", "s": "事實", "p": "山太士以探針清潔片及抗翹曲平衡膜切入晶圓測試、2.5D／3D 及面板級封裝，2026 年前 3 季半導體材料占整體營收比重達 84.92%，抗翹曲平衡膜第 4 季出貨日月光", "src": "本站", "note": "僅部分內文", "u": "https://process.digitimes.com.tw/tech/dt/n/shwnws.asp?id=779090"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "預估", "p": "山太士董事長吳學宗表示研發六年的抗翹曲平衡膜已於 2026 年 11 月正式出貨南部封測大廠，客戶採購機種躋身前三大；預期 2027 年營收占比拚逾 10%、毛利率優於公司平均；已向兩家面板廠、湖口基板廠、湖口 ABF 廠及 HBM 廠送樣，海外含美系客戶新加坡廠、韓國專案與日本三家客戶；第二條產線 2027 年下半年投產，月產能由約 20 萬片提升至 45 萬片", "src": "本站", "note": "", "u": "https://finance.technews.tw/2026/12/22/httpstranslate-google-comslzh-twtlentextamc%e7%9a%84%e5%b9%b3%e8%a1%a1%e8%86%9c-2027-%e5%b9%b4%e8%bf%8e%e6%94%be%e9%87%8f%e5%a5%91%e6%a9%9foptranslatetextamcs-bipolar-membr/"}], "h": 6, "weight": 69}, {"text": "AI機器人合資", "cat": "台股供應鏈", "s": "up", "c": [4, 0, 0], "acc": ["經濟日報", "投資人網", "MoneyDJ"], "ns": 3, "tw": true, "sum": "鴻海、廣宇與川崎重工在台合資 AI 機器人公司，初期聚焦半人形機器人。", "cf": "", "posts": [{"a": "經濟日報", "t": "00:37", "s": "事實", "p": "廣宇與川崎重工在台合資設立 AI 機器人公司，鴻海集團創投基金與廣宇共同取得 51% 持股；初期以標準半人形機器人切入製造及醫療場域，資本額等細節尚未公開", "src": "廣宇、本站", "note": "", "u": "https://money.udn.com/money/story/5710/9956217?from=edn_maintab_cate"}, {"a": "經濟日報", "t": "00:36", "s": "事實", "p": "鴻海與廣宇分進合擊搶攻 AI 機器人，廣宇董事長李光曜同時掌鴻海商用電動車與 C 事業群，負責精密模具、自動化系統、機器人與機構件；鴻海、廣宇與日本川崎重工在台設立合資公司；廣宇定位神經網路線束優先供應商，已投資靈巧手、關節模組、訓練場場景及物理 AI，並持續與國際大廠討論合資", "src": "本站", "note": "", "u": "https://money.udn.com/money/story/5710/9956219"}, {"a": "MoneyDJ", "t": "16:31", "s": "事實", "p": "鴻海與廣宇攜手川崎重工宣布在台合資設立 AI 機器人公司，鴻海集團創投基金與廣宇共同取得 51% 持股；初期以川崎工業及人形機器人技術為基礎，聚焦標準半人形機器人，率先導入製造及醫療領域", "src": "公司公告", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=15352db1-996b-414e-b19e-ac1f60ede93e"}, {"a": "投資人網", "t": "15:18", "s": "事實", "p": "鴻海與旗下廣宇攜手川崎重工在台合資設立 AI 機器人公司，總部落腳台灣，鴻海集團創投基金與廣宇共同取得 51% 持股；初期聚焦標準半人形機器人，先導入製造及醫療領域", "src": "公司公告", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220156"}], "h": 6, "weight": 69}, {"text": "PQC資安", "cat": "新興題材", "s": "up", "c": [3, 2, 0], "acc": ["經濟日報", "自由財經", "投資人網"], "ns": 3, "tw": true, "sum": "群聯 PQC 控制晶片量產；中華電信、中磊、大綜看好 PQC 帶動換機與資安需求。", "cf": "", "posts": [{"a": "自由財經", "t": "05:30", "s": "事實", "p": "中華電信董事長簡志誠表示將全力推進 AI 防禦，布局零信任、OTP 與生物辨識、後量子密碼（PQC）三大重點，明年徵才以資安人才為主，集團資安團隊累計數百人", "src": "本站", "note": "", "u": "https://ec.ltn.com.tw/article/paper/1783374"}, {"a": "經濟日報", "t": "00:24", "s": "預估", "p": "大綜總經理曾振順於法說會表示 AI 基建帶動資安軟體及軟硬體整合需求，看好明年營運升溫；海外據點含美國鳳凰城、日本熊本、馬來西亞檳城、德國德勒斯登，未來前進德州；後量子密碼學（PQC）本季與國外大廠合作接洽，預計 2027 年貢獻業績；自結 11 月稅後純益 1.09 億元、年增 223%，每股純益 2.51 元，法人預期 2027 年營收雙位數成長", "src": "法說會", "note": "", "u": "https://money.udn.com/money/story/11074/9956230"}, {"a": "經濟日報", "t": "00:03", "s": "預估", "p": "中華電信董事長簡志誠看好 2027 年企業換機及資安需求，重點包括零信任、OTP、生物辨識與後量子密碼；公司第三季企客資通訊營收成長 19%，其中資安服務成長 22%", "src": "本站、中華電信法說會資料", "note": "", "u": "https://money.udn.com/money/story/5710/9956222?from=edn_subcatelist_cate"}, {"a": "投資人網", "t": "11:26", "s": "事實", "p": "群聯將自主研發的 PQC 技術整合至多款 SSD 控制晶片並全面量產，已有國際大型客戶測試；E28、E37T 平台演算法取得 NIST CAVP 證書，並將以授權金與權利金模式拓展 PQC IP 國際授權", "src": "公司公告", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220115"}, {"a": "投資人網", "t": "10:02", "s": "事實", "p": "中磊前 11 月營收已超越去年全年，Cable 與 5G FWA 年成長率均超過 100%，北美營收占比接近 8 成且近期出現客戶付空運費的急單；公司看好 PQC 規範帶動 CPE 中長期換機潮", "src": "法說會", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220096"}], "h": 6, "weight": 69}, {"text": "ASML回應法案", "cat": "半導體與製造", "s": "neu", "c": [3, 0, 0], "acc": ["自由財經", "投資人網", "TechNews 科技新報"], "ns": 2, "tw": false, "sum": "ASML 稱投票不立即改變營運，2027 年 DUV 產能仍增 30%，但警告恐加劇晶片短缺。", "cf": "", "posts": [{"a": "自由財經", "t": "17:27", "s": "事實", "p": "美國眾議院以 331 票贊成、0 票反對通過出口管制法案後，ASML 警告新限制恐擾亂全球半導體供應鏈、加劇晶片短缺並削弱其在中國的服務能力；公司仍計劃 2027 年將 DUV 微影機產能提高 30%", "src": "ASML 聲明", "note": "", "u": "https://ec.ltn.com.tw/article/breakingnews/5680633"}, {"a": "投資人網", "t": "15:58", "s": "事實", "p": "ASML 表示儘管美國國會通過 MATCH Act，仍維持 2027 年將 DUV 浸潤式曝光機與 Low-NA EUV 曝光機產能各提高約 30% 的計畫，並評估 2028 年進一步擴產", "src": "ASML 聲明", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220170"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "事實", "p": "ASML 12 月 22 日發布聲明，正評估 MATCH 法案內容及對客戶影響，強調國會投票不立即改變營運、未調整擴產計畫；重申 2027 年 DUV 浸潤式微影設備產能提高 30%，評估 2028 年進一步擴產超越已公布 30%；憂心對中國設備服務與技術支援受限，恐加速中國替代技術並干擾全球設備供應鏈", "src": "ASML 官方聲明", "note": "", "u": "https://finance.technews.tw/2026/12/22/asml-reaffirms-30-duv-capacity-expansion-by-2027/"}], "h": 5, "weight": 58}, {"text": "黃仁勳專訪", "cat": "巨頭與核心", "s": "neu", "c": [2, 0, 1], "acc": ["鉅亨網", "華爾街見聞"], "ns": 3, "tw": false, "sum": "輝達設臨時營運團隊應對接班；黃仁勳主張 99% 資安工作由免費開源模型完成。", "cf": "", "posts": [{"a": "鉅亨網", "t": "05:30", "s": "事實", "p": "黃仁勳透露已與董事會制定緊急接班計畫，成立涵蓋銷售、供應鏈及財務的臨時營運主管團隊，不預先指定接班人；主張美國應維持 AI 運算市場 90% 市占率", "src": "彭博", "note": "", "u": "https://news.cnyes.com/news/id/6702006"}, {"a": "鉅亨網", "t": "05:13", "s": "評論", "p": "黃仁勳主張企業 99% 資安工作應由免費開源 AI 模型完成，以降低防禦成本；輝達開源布局涵蓋 Nemotron、Cosmos、GR00T、Alpamayo 與 BioNeMo，不追求打造最強通用模型", "src": "No Priors 專訪", "note": "", "u": "https://news.cnyes.com/news/id/6702021"}, {"a": "華爾街見聞", "t": "00:51", "s": "事實", "p": "黃仁勳在「No Priors」播客訪談表示已「100% 回歸」，輝達設立由銷售、晶片及系統供應鏈、財務等高管組成的臨時首席營運團隊應對 CEO 突發無法履職，但不提前指定繼任者；部分業務將保留資產所有權、出租計算系統，另設首席合規官向董事會匯報", "src": "「No Priors」播客訪談", "note": "", "u": "https://wallstreetcn.com/articles/3788703"}], "h": 5, "weight": 58}, {"text": "日韓憂設備管制", "cat": "政經與政策", "s": "neu", "c": [2, 0, 0], "acc": ["DIGITIMES", "TechNews 科技新報"], "ns": 2, "tw": false, "sum": "法案把管制延伸到 HBM 後段封裝設備，南韓業界關注；日本經產大臣稱可能損害各國出口管制自主權。", "cf": "", "posts": [{"a": "DIGITIMES", "t": "10:35", "s": "事實", "p": "MATCH 法案把對中國半導體設備出口管制從前段製程延伸至 HBM 製造所需的後段封裝設備，可能影響中國記憶體自主化與全球供應鏈布局，南韓記憶體業界高度關注", "src": "本站", "note": "僅部分內文", "u": "https://process.digitimes.com.tw/tech/dt/n/shwnws.asp?id=779027"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "事實", "p": "日本經濟產業大臣赤澤亮正表示，美國 MATCH 法案等新措施可能損害各國自主決定出口管制的權利；該法將限制東京威力科創、ASML 等向中國買家出售的設備種類，彭博資料顯示東京威力科創與國際電機至少 1/3 營收來自中國", "src": "彭博", "note": "", "u": "https://technews.tw/2026/12/22/us-chip-export-control-bill-japan-fears-national-autonomy/"}], "h": 4, "weight": 46}, {"text": "外銷訂單新高", "cat": "總經與市場", "s": "up", "c": [4, 0, 0], "acc": ["自由財經", "MoneyDJ", "TechNews 科技新報"], "ns": 1, "tw": true, "sum": "11 月外銷訂單 1,309.8 億美元、年增 79.4% 創單月新高，連 22 個月正成長。", "cf": "", "posts": [{"a": "自由財經", "t": "05:30", "s": "事實", "p": "經濟部統計處公布 11 月外銷訂單 1309.8 億美元、年增 79.4%、連 22 個月正成長，電子產品年增 104.9%、資訊通信年增 85.1% 皆創單月新高，全年接單挑戰 1.2 兆美元", "src": "經濟部統計處", "note": "", "u": "https://ec.ltn.com.tw/article/paper/1783280"}, {"a": "MoneyDJ", "t": "18:14", "s": "事實", "p": "經濟部公布 11 月外銷訂單 1,309.8 億美元、月增 5.8%、年增 79.4% 創歷史新高，連 22 個月正成長；統計處預估 12 月接單 1,231 億至 1,270 億美元、全年 1 兆 1,971 億至 1 兆 2,010 億美元", "src": "經濟部統計處", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=ac59d9dd-8523-4a25-b745-68b289407385"}, {"a": "自由財經", "t": "16:57", "s": "事實", "p": "經濟部公布 11 月外銷訂單 1,309.8 億美元、年增 79.4%，創歷史單月新高並連 22 個月正成長；前 11 月累計 1 兆 740 億美元，全年預估 1 兆 1,971 億至 1 兆 2,010 億美元", "src": "經濟部統計處", "note": "", "u": "https://ec.ltn.com.tw/article/breakingnews/5680597"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "事實", "p": "經濟部公布 11 月外銷訂單 1,309.8 億美元，創歷年單月新高，年增 79.4%，連 22 紅；累計前 11 月 1 兆 740 億美元、年增 60.9%，寫歷年同期新高；資訊通信及電子產品接單分別年增 85.1%、104.9%，光學器材年減 2.9%", "src": "經濟部", "note": "", "u": "https://finance.technews.tw/2026/12/22/november-export-orders-exceed-130-9-billion-dollars/"}], "h": 4, "weight": 46}, {"text": "外資賣超台幣貶", "cat": "總經與市場", "s": "dn", "c": [2, 0, 0], "acc": ["鉅亨網", "自由財經"], "ns": 2, "tw": true, "sum": "外資賣超 158.1 億元，新台幣收 33.12 元；美元指數連 8 週走升。", "cf": "", "posts": [{"a": "鉅亨網", "t": "05:30", "s": "事實", "p": "美元指數報 106.12、徘徊 21 個月高點附近且連續 8 週走升；市場靜待週三 PCE 與美國第三季 GDP 修正值，FedWatch 估聯準會 1 月升息 25 個基點機率接近 83%", "src": "本站", "note": "", "u": "https://news.cnyes.com/news/id/6701746"}, {"a": "自由財經", "t": "18:39", "s": "事實", "p": "外資轉為賣超 158.1 億元，新台幣兌美元收 33.12 元、貶值 8.8 分，成交量 20.825 億美元，盤中最低觸及 33.159 元", "src": "本站、央行", "note": "", "u": "https://ec.ltn.com.tw/article/breakingnews/5680751"}], "h": 4, "weight": 46}, {"text": "MLCC缺貨", "cat": "網通與材料", "s": "up", "c": [1, 1, 0], "acc": ["經濟日報", "投資人網"], "ns": 2, "tw": true, "sum": "摩根士丹利稱高階 MLCC 吃緊延續至 2027 年；村田稱 AI 資料中心訂單遠超產能。", "cf": "", "posts": [{"a": "經濟日報", "t": "00:39", "s": "預估", "p": "摩根士丹利訪查供應鏈後指出高階 MLCC 供應吃緊將延續至 2027 年，愈多雲端服務供應商以預付款或投資鎖定 ABF 產能，AT&S 獲大型雲端業者承諾投資逾 4 億美元及七年採購；英特爾可能洽談新增 EMIB-T 載板供應商", "src": "摩根士丹利", "note": "", "u": "https://money.udn.com/money/story/5607/9956238?from=edn_subcatelist_cate"}, {"a": "投資人網", "t": "13:32", "s": "事實", "p": "村田製作所社長表示 AI 資料中心零組件訂單已遠超產能，公司每年生產約 1.5 兆顆 MLCC、全球市占率約四成，計劃投入約 1 兆日圓，力拚 2030 會計年度 MLCC 營收較 2025 年度增加逾一倍", "src": "路透", "note": "", "u": "https://www.investor.com.tw/onlineNews/NewsContent.asp?articleNo=14202612220138"}], "h": 4, "weight": 46}, {"text": "無人機與衛星", "cat": "新興題材", "s": "up", "c": [1, 2, 0], "acc": ["鉅亨網", "經濟日報"], "ns": 2, "tw": true, "sum": "國防部近 322 億元無人機採購案招標；稜研衛星終端完成跨營運商實測。", "cf": "", "posts": [{"a": "經濟日報", "t": "02:30", "s": "事實", "p": "國防部近 322 億元無人機採購案 12/23 招標，共五種機型；法人認為國防追加預算落地與大型無人載具標案啟動，2027 年台灣無人機產業有望由政策題材邁向實質訂單及營收成長；文中另提日本研擬 2027 年度起五年防衛費 56.3 兆日圓、較現行增加約三成", "src": "本站", "note": "", "u": "https://money.udn.com/money/story/5607/9956583"}, {"a": "經濟日報", "t": "00:24", "s": "預估", "p": "稜研科技董事長張書維於證交所法說會表示深耕衛星及國防相控陣列模組，預期 2027 年進入量產關鍵期；前 11 月營收 1.2 億元、年減 4%，儀器設備業務成長 30%，模組專案遞延至明年；與美國 Comtech 合作多軌道衛星終端，11 月完成跨營運商實測，2027 年可望完成 Ku 頻段認證", "src": "法說會", "note": "", "u": "https://money.udn.com/money/story/5710/9956232"}, {"a": "鉅亨網", "t": "17:32", "s": "預估", "p": "稜研與 Comtech 合作的多軌道衛星終端 11 月完成 ST2、Eutelsat 172B 及 JCSAT 2B 跨營運商實測，2027 年拚 Ku 頻段認證與 Ka 頻段開發，2027 年目標拿下模組訂單；前三季儀器設備營收年增 30%", "src": "法說會", "note": "", "u": "https://news.cnyes.com/news/id/6701637"}], "h": 4, "weight": 46}, {"text": "液冷與UPS", "cat": "台股供應鏈", "s": "up", "c": [1, 1, 0], "acc": ["經濟日報", "MoneyDJ"], "ns": 2, "tw": true, "sum": "科際精密推出 In-Rack CDU 屏蔽泵；長園科看好 B300 至 Vera Rubin 耗電帶動 UPS。", "cf": "", "posts": [{"a": "經濟日報", "t": "00:24", "s": "預估", "p": "長園科法說會定下三大策略：深耕半導體高階 UPS 不斷電系統與鋰電池系統整合、拓展大型 UPS 儲能系統與車輛電池及 AI 算力應用、與國內外大廠洽談合作拓展東南亞及歐美市場；公司稱產品符合 AI 資料中心需求，輝達 B300 至 Vera Rubin 平台耗電量大，商機可預期，對本季及 2027 年營運樂觀", "src": "法說會", "note": "", "u": "https://money.udn.com/money/story/11074/9956227"}, {"a": "MoneyDJ", "t": "18:13", "s": "事實", "p": "科際精密推出 1.0kW 及 3.0kW In-Rack CDU 屏蔽泵，預計明年 5 月於廈門廠完成產線建置，初期資本支出約 3,000 萬元、月產能約 3,000 台；客戶明年整體需求約 2~2.5 萬顆，ASP 落在新台幣 3~8 萬元", "src": "本站", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=bee33ce4-3616-4ced-a086-d82c59822af4"}], "h": 4, "weight": 46}, {"text": "英特爾中國訂單", "cat": "巨頭與核心", "s": "neu", "c": [0, 0, 2], "acc": ["自由財經", "TechNews 科技新報"], "ns": 1, "tw": false, "sum": "路透引述知情人士，字節、阿里、騰訊承諾買逾 200 萬顆英特爾晶片，尚未正式下單。", "cf": "自由財經標題稱 200 億美元，內文估計 160 億美元。", "posts": [{"a": "自由財經", "t": "15:48", "s": "傳聞", "p": "路透引述知情人士指位元組跳動、阿里巴巴、騰訊承諾購買逾 200 萬顆英特爾 Crescent Island 晶片，尚未正式下單，定價每顆 8,000 至 11,000 美元，預計 2027 年第二季量產、年產量目標 100 萬顆", "src": "路透", "note": "標題與內文不符：標題稱採購承諾 200 億美元，內文估計金額為 160 億美元", "u": "https://ec.ltn.com.tw/article/breakingnews/5680478"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "傳聞", "p": "路透引述知情人士報導，字節跳動、阿里巴巴與騰訊據傳同意合計採購超過 200 萬顆英特爾 Crescent Island AI 晶片，依報價換算潛在價值約 160 億至 220 億美元，但仍停留在承諾階段、尚未轉為正式訂單", "src": "路透", "note": "", "u": "https://technews.tw/2026/12/22/intel-secures-2-million-ai-chip-orders-china/"}], "h": 3, "weight": 33}, {"text": "牧德設備倍增", "cat": "台股供應鏈", "s": "up", "c": [0, 2, 0], "acc": ["MoneyDJ", "TechNews 科技新報"], "ns": 1, "tw": true, "sum": "牧德看 2027 年半導體設備業績數倍成長，光模組設備在手訂單遠超過 20 億元。", "cf": "", "posts": [{"a": "MoneyDJ", "t": "17:22", "s": "預估", "p": "牧德執行長表示 2027 年半導體設備業績將呈現數倍成長，半導體及載板設備合計營收占比有望由今年個位數百分比攀升至 25~30%；部分產品已通過美系處理器大廠認證並看到潛在訂單", "src": "法說會", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=f75a1e0f-207e-496d-9cc5-6cf7e4b627cb"}, {"a": "TechNews 科技新報", "t": "--:--", "s": "預估", "p": "牧德已通過日月光集團內 AMD 相關產品檢測設備認證，執行長陳復生於法說會表示 2027 年快速成長、單月營收將很快突破 5 億元；半導體及載板營收占比今年不到 10%，明年估提升至 25% 至 30%；光模組設備在手訂單遠超過 20 億元，訂單滿載使交期由 4 至 6 個月延長至 8 個月；前三季營收 30.02 億元、年增約 19%，EPS 14.92 元", "src": "法說會", "note": "", "u": "https://technews.tw/2026/12/22/maketech-amd-equipment-certification-orders-full-delivery-8-months/"}], "h": 3, "weight": 33}, {"text": "崇越EPS創高", "cat": "台股供應鏈", "s": "up", "c": [2, 0, 0], "acc": ["鉅亨網", "MoneyDJ"], "ns": 1, "tw": true, "sum": "崇越第三季營收年增 34.9%、EPS 10.39 元創單季新高。", "cf": "", "posts": [{"a": "鉅亨網", "t": "17:37", "s": "事實", "p": "崇越第三季營收 236.7 億元、年增 34.9%，EPS 10.39 元創高，前三季封裝材料營收占比約 3.7%；公司稱多項先進封裝新品已導入量產，並串聯台、美、日、歐服務網絡", "src": "法說會", "note": "", "u": "https://news.cnyes.com/news/id/6701641"}, {"a": "MoneyDJ", "t": "17:02", "s": "事實", "p": "崇越第三季合併營收 236.7 億元、年增 34.9%，EPS 10.39 元創單季新高；前三季營收 630.3 億元、EPS 25.19 元，封裝材料占營收約 3.7%，工程能源類第三季營收 29.5 億元、季增 48%", "src": "法說會", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=2100fc32-c90c-4c2c-9569-d8062c65a980"}], "h": 3, "weight": 33}, {"text": "網通ASIC Chiplet", "cat": "網通與材料", "s": "neu", "c": [0, 2, 0], "acc": ["MoneyDJ", "TrendForce"], "ns": 1, "tw": false, "sum": "TrendForce 指交換器 ASIC 進入 102.4T 世代，Chiplet 將成重要設計方向。", "cf": "", "posts": [{"a": "MoneyDJ", "t": "18:03", "s": "預估", "p": "TrendForce 指出交換器 ASIC 交換容量已由 51.2T 進入 102.4T 世代、SerDes 提升至 200G/224G 並朝 204.8T 與 400G/lane 演進，預期 Chiplet 將逐步成為網通 ASIC 重要設計方向，2027 年競爭轉向架構、D2D 互連及先進封裝整合", "src": "TrendForce", "note": "", "u": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=06c37480-f6f6-4307-ac3e-9662237a6884"}, {"a": "TrendForce", "t": "14:24", "s": "預估", "p": "TrendForce 指出交換器 ASIC 交換容量已由 51.2T 進入 102.4T 世代、SerDes 單通道速率升至 200G/224G 並朝 204.8T 與 400G/lane 演進，預期 Chiplet 將逐步成為網通 ASIC 重要設計方向，2027 年競爭轉向架構設計、D2D 互連及先進封裝整合能力", "src": "TrendForce", "note": "", "u": "https://www.trendforce.com.tw/presscenter/news/20261222-13367.html"}], "h": 3, "weight": 33}, {"text": "實體清單台廠", "cat": "台股供應鏈", "s": "neu", "c": [1, 0, 0], "acc": ["鉅亨網"], "ns": 1, "tw": true, "sum": "BIS 新增 47 個實體，台灣 10 家企業及 2 名個人入列；智邦澄清並非列管實體。", "cf": "", "posts": [{"a": "鉅亨網", "t": "20:11", "s": "事實", "p": "美國 BIS 修訂實體清單新增 47 個列管實體，台灣有 10 家企業及 2 名個人入列，新規 12 月 18 日生效；華運別名含智邦英文名，智邦澄清並非列管實體或關係企業，已暫停相關倉儲運輸並申請更正", "src": "美國聯邦公報、BIS、公司重大訊息", "note": "", "u": "https://news.cnyes.com/news/id/6701729"}], "h": 2, "weight": 15}, {"text": "費半重挫", "cat": "總經與市場", "s": "dn", "c": [1, 0, 0], "acc": ["財聯社"], "ns": 1, "tw": true, "sum": "納指跌 1.08%，費城半導體指數跌 4.57%，輝達跌 4.6%、台積電跌 3.06%。", "cf": "", "posts": [{"a": "財聯社", "t": "06:14", "s": "事實", "p": "納指跌 1.08% 終結四連漲，費城半導體指數跌 4.57%，輝達跌 4.6%、台積電跌 3.06%；標普全球評級將輝達長期評級由 AA 下調至 AA-、展望負面，理由為內部控制重大缺陷與高管監督不足，並稱未來兩年仍可能再降", "src": "標普全球評級、本站", "note": "", "u": "https://www.cls.cn/detail/2569564"}], "h": 2, "weight": 15}, {"text": "磷化銦短缺", "cat": "網通與材料", "s": "up", "c": [0, 1, 0], "acc": ["經濟日報"], "ns": 1, "tw": true, "sum": "英特磊稱 InP 基板與磊晶僅能滿足約三分之一需求、報價續漲。", "cf": "", "posts": [{"a": "經濟日報", "t": "00:30", "s": "預估", "p": "英特磊 IET-KY 董事長高永中表示磷化銦基板與磊晶供應僅能滿足約三分之一市場需求、報價將續漲，預估 2027 年營收年增 15% 至 20%；美國晶片法案補助已核准，最快 2027 年 1 月初官宣", "src": "法說會", "note": "", "u": "https://money.udn.com/money/story/11074/9956225?from=edn_maintab_cate"}], "h": 2, "weight": 15}, {"text": "DSX POD", "cat": "巨頭與核心", "s": "up", "c": [1, 0, 0], "acc": ["The Elec"], "ns": 1, "tw": true, "sum": "輝達 DSX POD 可將建置期縮短至最短 14 天，計劃與鴻海、戴爾合作。", "cf": "", "posts": [{"a": "The Elec", "t": "16:07", "s": "事實", "p": "黃仁勳年終信表示 2027 年以 DSX POD 模組化資料中心與 Kyber Galaxy 太空計算擴大 AI 基礎設施，DSX POD 可將設備建置期由 6 個月縮短至最短 14 天，計劃與鴻海、戴爾、施耐德電機合作，2027 年初向美國與中歐客戶供應首批產品；Kyber Galaxy 與 SpaceX 共同開發，目標 2027 年發射，連結 72 顆 Rubin GPU 與 36 顆 Vera CPU", "src": "CNBC 等外媒引述輝達年終信", "note": "", "u": "https://www.thelec.kr/news/articleView.html?idxno=67235"}], "h": 2, "weight": 15}, {"text": "HBM混合鍵合", "cat": "半導體與製造", "s": "neu", "c": [0, 1, 0], "acc": ["DIGITIMES"], "ns": 1, "tw": false, "sum": "混合鍵合受良率限制、HBM 導入時程推遲，HBF 可能優先導入。", "cf": "", "posts": [{"a": "DIGITIMES", "t": "--:--", "s": "預估", "p": "記憶體業者開發混合鍵合盼突破 HBM 堆疊層數與散熱限制，但受製程良率及生產效率限制，HBM 量產導入時程持續推遲，觀察指出高層數 3D NAND 架構的 HBF 反而可能優先導入", "src": "本站", "note": "僅部分內文", "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=778910"}], "h": 2, "weight": 15}, {"text": "手機出貨衰退", "cat": "總經與市場", "s": "dn", "c": [0, 1, 0], "acc": ["DIGITIMES"], "ns": 1, "tw": false, "sum": "記憶體漲價下，2026 年全球手機出貨年減 18%，2027 年預期仍衰退（DIGITIMES 研究）。", "cf": "", "posts": [{"a": "DIGITIMES", "t": "--:--", "s": "預估", "p": "DIGITIMES 資深分析師林俊吉表示，2026 至 2031 年全球手機出貨年複合成長率預期達 3.2%，但記憶體價格持續上漲下，2026 年全球手機出貨量年減 18% 後，2027 年預期仍衰退", "src": "DIGITIMES 研究", "note": "僅部分內文", "u": "https://www.digitimes.com.tw/tech/dt/n/shwnws.asp?id=778907"}], "h": 2, "weight": 15}];
+const META = {"side": "news", "slot": "", "concl": "標普把輝達評級降到 AA-，費半重挫 4.57%、台積電跌 3.06%，出口管制法案仍待川普簽署。台灣面則是 11 月外銷訂單 1,309.8 億美元創新高，鈺創看 DRAM 缺到 2029 年，載板、MLCC、牧德、山太士等供應鏈消息偏多。", "pts": [["出口管制法案", "參眾兩院全票通過、待川普簽署，受管制晶片須具流向追蹤、罰款上限提高到 120 萬美元（自由財經）；經濟部稱台廠主要代工、將配合法遵；法人指伺服器代工廠短期可能拉長出貨與收款時程。"], ["輝達壓力", "標普以內控重大缺陷、高管監督不足，將輝達評級由 AA 降至 AA-、展望負面；費半跌 4.57%、輝達跌 4.6%（財聯社）；黃仁勳設臨時營運團隊應對接班。"], ["台灣總經", "11 月外銷訂單 1,309.8 億美元、年增 79.4% 創單月新高（經濟部）；但外資賣超 158.1 億元，新台幣收 33.12 元。"], ["供應鏈吃緊", "揖斐電稱 2035 年僅剩少量產能接新客戶；村田稱 AI 訂單遠超產能；英特磊稱 InP 僅滿足約三分之一需求；鈺創看 DRAM 缺貨至少到 2029 年。"], ["台股個別", "牧德看 2027 年半導體設備業績數倍成長、光模組設備在手訂單逾 20 億元；崇越第三季 EPS 10.39 元創高；山太士平衡膜出貨日月光；鴻海、廣宇與川崎重工合資 AI 機器人。"]], "day": "2026-12-23", "win": "12/22 06:30–12/23 06:30", "posts": 83, "acc": 14, "lean": {"up": 13, "dn": 4, "mix": 1, "neu": 9}};
+const $ = id => document.getElementById(id);
+const SL = {up:'偏多',dn:'偏空',mix:'分歧',neu:'中性'}, SA = {up:'▲',dn:'▼',mix:'◆',neu:'●'};
+const PS = {'偏多':'up','偏空':'dn','中性':'neu'};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+const okUrl = u => /^https:\/\/[\w.-]+\//.test(u||'') && !/futunn\.com\/hk\/main$/.test(u);
+
+/* 主題：和網站共用 brief-theme-v2 */
+const R = document.documentElement;
+function theme(m){ R.dataset.theme = m; $('th').textContent = m==='light' ? '深色' : '淺色'; }
+let t0 = null; try{ t0 = localStorage.getItem('brief-theme-v2'); }catch(e){}
+theme(t0 || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+$('th').onclick = () => { const m = R.dataset.theme==='light' ? 'dark' : 'light'; theme(m); try{ localStorage.setItem('brief-theme-v2', m); }catch(e){} };
+
+/* 頁首：一句說明；多空列＝篩選（點一下只看那一類，再點取消） */
+$('sub').textContent = META.win+'・'+META.acc+' 個網站、'+META.posts+' 則新聞';
+const tot = DATA.length; let fS = null, fT = false;
+if(META.concl){ $('concl').append(el('b',null,'結論　'), document.createTextNode(META.concl)); } else $('concl').remove();
+if((META.pts||[]).length){ META.pts.forEach(([k,t])=>{ const li = el('li'); li.append(el('b',null,k), document.createTextNode(t)); $('ptl').append(li); }); } else $('pts').remove();
+['up','mix','neu','dn'].forEach(k=>{ const n = META.lean[k]; if(!n) return;
+  const i = el('i','s-'+k); i.style.cssText = 'width:'+(n/tot*100)+'%;background:var(--c)'; $('lean').append(i);
+  const b = el('button','lb s-'+k); b.type='button'; b.append(el('b',null,SA[k]+' '+SL[k]+' '+n));
+  b.onclick = e => { e.stopPropagation(); fS = fS===k ? null : k; $('leanl').querySelectorAll('.lb').forEach(x=>x.classList.toggle('on', x===b && fS===k)); applyFilter(); };
+  $('leanl').append(b); });
+{ const n = DATA.filter(d=>d.tw).length; if(n){ const b = el('button','lb tw'); b.type='button'; b.append(el('span','tk','台'), document.createTextNode(' 台灣相關 '+n));
+  b.onclick = e => { e.stopPropagation(); fT = !fT; b.classList.toggle('on', fT); applyFilter(); }; $('leanl').append(b); } }
+let fX = false; { const n = DATA.filter(d=>d.xo).length; if(n){ const b = el('button','lb xo'); b.type='button'; b.append(el('span','xom'), document.createTextNode(' 兩邊都有 '+n));
+  b.onclick = e => { e.stopPropagation(); fX = !fX; b.classList.toggle('on', fX); applyFilter(); }; $('leanl').append(b); } }
+const pass = d => (!fS || d.s===fS) && (!fT || d.tw) && (!fX || d.xo);
+function applyFilter(){ $('stage').querySelectorAll('.w').forEach(e=>e.classList.toggle('dim', !pass(DATA[e.dataset.i]))); }
+
+/* 排版：螺旋嵌合（沿用原本文字雲的做法） */
+const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const ctx = document.createElement('canvas').getContext('2d');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const wCss = w => w>=70 ? 900 : w>=40 ? 700 : 500, tier = w => w>=70 ? 't1' : w>=40 ? 't2' : 't3';
+function pack(W,H,scale,maxS,minS){
+  const placed = [], cx = W/2, cy = H/2, asp = W/H, M = 14, GAP = 4;
+  for(let i=0;i<DATA.length;i++){
+    const it = DATA[i], size = (minS + Math.pow(it.weight/100,1.15)*(maxS-minS))*scale;
+    ctx.font = wCss(it.weight)+' '+size+'px '+FONT;
+    const tw = ctx.measureText(it.text).width*1.03 + 0, th = size, bh = size*.95;
+    const orients = it.weight<40 && i%4===3 ? [90,0] : [0,90];
+    let found = null;
+    for(const o of orients){
+      const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw; let a = 0;
+      for(let s=0;s<9000 && !found;s++){
+        const r = 2.2*a, x = cx + r*Math.cos(a)*asp, y = cy + r*Math.sin(a); a += 8/Math.max(r,8);
+        const l = x-bw_/2, t = y-bh_/2;
+        if(l<M || t<M || l+bw_>W-M || t+bh_>H-M) continue;
+        if(!placed.some(p=> l < p.x+p.w+GAP && l+bw_+GAP > p.x && t < p.y+p.h+GAP && t+bh_+GAP > p.y))
+          found = {x:l,y:t,w:bw_,h:bh_,cx:x,cy:y,rot:o,tw:tw-0,th,size,i};
+      }
+      if(found) break;
+    }
+    if(!found) return null;
+    placed.push(found);
+  }
+  return placed;
+}
+let lastW = 0, active = null, pinned = false;
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+function render(){
+  const stage = $('stage'), W = stage.clientWidth; lastW = W;
+  const mobile = W < 700, H = mobile ? W*1.05 : W*.5;
+  const maxS = mobile ? clamp(W*.11,30,46) : clamp(W*.07,34,96), minS = mobile ? 12 : clamp(W*.014,13,18);
+  let res = null, sc = 1;
+  while(!res && sc>.3){ res = pack(W,H,sc,maxS,minS); if(!res) sc -= .04; }
+  stage.innerHTML = ''; if(!res) return;
+  const minY = Math.min(...res.map(r=>r.y)), maxY = Math.max(...res.map(r=>r.y+r.h));
+  const minX = Math.min(...res.map(r=>r.x)), maxX = Math.max(...res.map(r=>r.x+r.w));
+  const offY = 26-minY, offX = (W-(maxX-minX))/2-minX;
+  stage.style.height = (maxY-minY+52)+'px';
+  res.forEach((r,k)=>{
+    const d = DATA[r.i], e = el('div','w '+tier(d.weight)+(d.xo?' xo':'')+' s-'+d.s, d.text);
+    e.tabIndex = 0; e.setAttribute('role','listitem'); e.dataset.i = r.i;
+    e.setAttribute('aria-label', d.text+'，'+SL[d.s]+'，'+d.acc.length+' 個網站');
+    e.style.cssText = 'left:'+(r.cx+offX-r.tw/2)+'px;top:'+(r.cy+offY-r.th/2)+'px;width:'+r.tw+'px;height:'+r.th+'px;font-size:'+r.size+'px;--r:'+(r.rot?-90:0)+'deg;--d:'+(k*.025).toFixed(3)+'s';
+    e.onclick = ev => { ev.stopPropagation(); pin(r.i, e); };
+    e.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pin(r.i, e); } };
+    if(canHover){ e.onmouseenter = () => { if(!pinned) show(r.i, e); }; e.onmouseleave = () => { if(!pinned) later(); }; }
+    stage.append(e);
+  });
+  applyFilter();
+}
+
+/* 面板 */
+const panel = $('panel'); let hideT;
+function bar3(box, c){ box.textContent=''; const t = c[0]+c[1]+c[2] || 1; [['up',c[0]],['dn',c[1]],['neu',c[2]]].forEach(([k,n])=>{ if(!n) return; const i = el('i','s-'+k); i.style.cssText='width:'+(n/t*100)+'%;background:var(--c)'; box.append(i); }); }
+function show(i, anchor){
+  clearTimeout(hideT);
+  const d = DATA[i];
+  if(active) active.classList.remove('active'); active = anchor || null; if(active) active.classList.add('active');
+  panel.className = 's-'+d.s;
+  $('pg').textContent = SA[d.s]+' '+SL[d.s]; $('pc').textContent = d.cat; $('ptw').hidden = !d.tw;
+  $('ph').textContent = d.text;
+  const pn = $('pn'); pn.textContent = '';
+  pn.append(el('b',null,d.acc.length), document.createTextNode(' 個網站・'), el('b',null,d.ns), document.createTextNode(' 個獨立出處・事實 '+d.c[0]+'／預估 '+d.c[1]+'／傳聞評論 '+d.c[2]));
+  $('psum').textContent = d.sum;
+  $('pcf').hidden = !d.cf; $('pcf').textContent = d.cf;
+  const px = $('pxo'); px.textContent = ''; px.hidden = !d.xo;
+  if(d.xo){ const o = d.xo, h = el('div','xoh'); h.append(el('b',null,o.side+'也在講：'), el('span','s-'+o.s, o.t+'（'+SL[o.s]+'）')); px.append(h, el('p',null,o.sum));
+    if(/^[\w.-]+\.html$/.test(o.f||'')){ const a = el('a',null,'看'+o.side+'風向雲 →'); a.href = o.f; px.append(a); } }
+  const box = $('pposts'); box.textContent = '';
+  d.posts.forEach(p=>{
+    const a = el(okUrl(p.u) ? 'a' : 'div','po s-'+(PS[p.s]||'neu'));
+    if(okUrl(p.u)){ a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; }
+    const m = el('div','pm'); m.append(el('span','dot'), el('b',null,p.a), el('span',null,p.t), el('span',null,p.s+(p.note?'・'+p.note:'')));
+    a.append(m, el('div','pp',p.p+(okUrl(p.u)?' ↗':'')), el('div','ps','原始出處：'+p.src));
+    box.append(a);
+  });
+  const r = anchor ? anchor.getBoundingClientRect() : null;
+  panel.classList.toggle('left', !!r && r.left + r.width/2 > innerWidth/2);
+  panel.classList.add('show');
+}
+function hide(){ panel.classList.remove('show'); pinned = false; if(active){ active.classList.remove('active'); active = null; } }
+function pin(i, anchor){ if(pinned && active===anchor){ hide(); return; } pinned = true; show(i, anchor); }
+function later(){ clearTimeout(hideT); hideT = setTimeout(()=>{ if(!pinned && !panel.matches(':hover')) hide(); }, 320); }
+panel.onmouseenter = () => clearTimeout(hideT); panel.onmouseleave = () => { if(!pinned) later(); };
+panel.onclick = e => e.stopPropagation();
+$('close').onclick = e => { e.stopPropagation(); hide(); };
+document.addEventListener('click', hide);
+document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
+
+
+/* 新聞／X 切換：新聞＝同一天；X＝同一天「早」或前一天「晚」 */
+{ const here = location.pathname.split('/').pop(), dd = META.day, sh = n => { const t = new Date(dd+'T12:00:00+08:00'); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
+  const set = (id, f, on) => { const a = $(id); if(on){ a.classList.add('on'); a.removeAttribute('href'); return; } if(f && /^[\w.-]+\.html$/.test(f)) a.href = f; else a.classList.add('off'); };
+  const get = u => fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  Promise.all([get('x-index.json'), get('news-cloud-index.json')]).then(([X,N])=>{
+    if(META.side==='news'){ const x = (X||[]).find(z=>z&&((z.d===dd&&z.s!=='晚')||(z.d===sh(-1)&&z.s==='晚'))); set('swN', here, true); set('swX', x&&x.f); }
+    else { const n = (N||[]).find(z=>z&&z.d===(META.slot==='晚'?sh(1):dd)); set('swX', here, true); set('swN', n&&n.f); } }); }
+/* 切換日期：讀 x-index.json（最新在最前面） */
+fetch('news-cloud-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
+  if(!Array.isArray(L)||!L.length) return; const sel=$('xd'), here=location.pathname.split('/').pop();
+  L.forEach((x,k)=>{ if(!x||!/^[\w.-]+\.html$/.test(x.f||'')) return; const o=el('option',null,(x.d||'').slice(5).replace('-','/')+' '+(x.s||'')+(k===0?'（最新）':'')); o.value=x.f; if(x.f===here) o.selected=true; sel.append(o); });
+  sel.onchange=()=>{ location.href=sel.value; }; sel.hidden=false;
+}).catch(()=>{});
+let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(Math.abs($('stage').clientWidth-lastW)>20) render(); }, 180); });
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+</script>
+</body>
+</html>
