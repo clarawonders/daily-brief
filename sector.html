@@ -71,9 +71,7 @@ tbody td{padding-top:4px;padding-bottom:4px}
 #c.sw{animation:swl .25s ease}#c.swr{animation:swr .25s ease}@keyframes swl{from{opacity:.2;transform:translateX(30px)}to{opacity:1;transform:none}}@keyframes swr{from{opacity:.2;transform:translateX(-30px)}to{opacity:1;transform:none}}
 @media(hover:none){.pga{opacity:.55}}
 
-#alr{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 7%,var(--pn))}#alr h2{font-size:16px;margin:0 0 6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}#alr h2 small{font-weight:400;color:var(--mu);font-size:12.5px}#alr h2 button{margin-left:auto;border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:2px 10px;font-size:12px}
-.al{display:flex;flex-wrap:wrap;gap:6px}.al span{border:1px solid #f59e0b;background:var(--pn);border-radius:10px;padding:3px 9px;font-size:13px;cursor:pointer;line-height:1.5}.al span b{color:var(--up)}.al span small{color:var(--mu);font-size:11.5px;margin-left:4px}.al span.off{border-color:var(--ln);opacity:.6}.al span.nw{animation:aln 1.2s ease 2}@keyframes aln{50%{background:color-mix(in srgb,#f59e0b 30%,var(--pn))}}
-#alr .an{font-size:12px;color:var(--mu);margin:6px 0 0;line-height:1.6}
+
 #hl{margin:10px 0 0}
 @media(max-width:560px){#pgf,#pgb2{font-size:12.5px;padding:4px 8px}.pgt button{padding:4px 11px}.pgb{gap:5px}}
 #pgb2{flex:none}#pgf{flex:1 1 auto}
@@ -130,12 +128,17 @@ section[id]{scroll-margin-top:10px}
 .mv{text-align:right;font-weight:700;font-size:15px}.mv i{display:none;font-style:normal;font-weight:400;font-size:11px;color:var(--mu);margin-left:3px}
 .mrd{margin-top:8px}.mrd summary{cursor:pointer;color:var(--mu);font-size:12.5px}.mrd p{margin:6px 0 0}
 @media(max-width:640px){.mc{flex:1 1 140px;padding:6px 9px}.mc .ls{font-size:12px}.mrt{display:none}.mrr{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"n n n" "s s s" "g g g" "c a b"}.mv{white-space:nowrap;text-align:left}.mst{min-width:0}.mrn{grid-area:n}.mst{grid-area:s}.mtg{grid-area:g;display:flex;gap:6px;align-items:center}.mtg small{margin:0}.mv.c{grid-area:c}.mv.a{grid-area:a}.mv.b{grid-area:b}.mv i{display:inline}.mst i{max-width:none}}
+#fq h2{font-size:17px;margin:0 0 8px}#fq h2 small{font-weight:500;font-size:12.5px;color:var(--mu);margin-left:8px}
+.fq4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}.fq4>div{display:grid;gap:12px}#fq .fq{color:var(--tx)}.fq{padding:8px 14px 6px;border-radius:12px;background:var(--alt);border-top:3px solid var(--mu)}.fq.a{border-color:var(--up)}.fq.b{border-color:#d97706}.fq.d{border-color:var(--ac)}.fq header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-bottom:4px}.fq header b{font-size:16px}.fq header small{font-size:13px;color:var(--mu)}
+.fqr{font:inherit;width:100%;border:0;border-top:1px solid var(--ln);background:none;color:var(--tx);text-align:left;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto 62px;gap:10px;align-items:baseline;padding:6px 0}.fqr>span{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fqr small{font-size:13px;color:var(--mu);white-space:nowrap;text-align:right}.fqr small b{color:var(--tx)}
+@media(max-width:700px){.fq4,.fq4>div{grid-template-columns:minmax(0,1fr);gap:8px}.fqr{padding:4px 0}}
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
 <div class="hd"><div><h1>族群指數</h1><div class="sub">把每個族群的成員股做成等權重指數，看誰相對加權指數最強</div></div><div class="ls"><button type="button" id="lsin">🔊 在這裡聽主流</button><a href="listen.html?go=1">🎧 聽主流</a></div></div>
-<nav class="jn" aria-label="本頁導覽"><a href="live.html"><b>盤中看戰情室 →</b></a><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#nhc">創新高家數</a><a href="#rdr">新題材雷達</a><a href="#nm">新主流</a></nav>
+<nav class="jn" aria-label="本頁導覽"><a href="live.html"><b>盤中看戰情室 →</b></a><a href="#fq">錢往哪裡搬</a><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#nhc">創新高家數</a><a href="#rdr">新題材雷達</a><a href="#nm">新主流</a></nav>
 <section class="card sm" id="sum" hidden></section>
+<section class="card" id="fq" hidden></section>
 <section class="card mr" id="mr" hidden></section>
 <section class="card" id="cht"><div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" style="visibility:hidden"></select><select id="pgb2" style="visibility:hidden" aria-label="挑選依據"><option value="mix">挑選：綜合最強</option><option value="e1">挑選：今日最強</option><option value="e5">挑選：5 日最強</option><option value="e20">挑選：20 日最強</option></select></div><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
 <div class="chart" id="cw"><button class="pga l" id="pgl" type="button" aria-label="上一頁">‹</button><button class="pga r" id="pgr" type="button" aria-label="下一頁">›</button><svg id="c" viewBox="0 0 720 300"></svg><div class="tip" id="tip" hidden></div></div><div class="zw"><button class="zt" id="zt" type="button">⇔ 自訂區間</button><div class="zb" id="zb" hidden></div></div><div class="pgd" id="pgd"></div><div class="ro" id="ro" hidden></div><div class="lg" id="lg"></div><div class="hl" id="hl" hidden></div><div class="bar" style="margin:8px 0 0"><button class="lk" id="all" type="button">全選</button><button class="lk" id="clr" type="button">清除</button><button class="lk" id="top5" type="button" hidden>改選 20 日相對最強 5 個</button><span class="note" id="selnote">類股可全選 19 個，其餘最多同時比 12 個</span></div>
@@ -192,6 +195,16 @@ const sn=k=>k.split('（')[0];
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{localStorage.removeItem('sector-alerts');localStorage.removeItem('sector-noti')}catch(e){}
 const PGL2={'大類':'類股','主題':'概念股','自訂':'自訂'};
+/* ---- 錢往哪裡搬（2026-12-22 從戰情室搬來）：LM.fl＝scripts/flow.py 收盤後算的 [前 60 日成交占比, 近 5 日占比, 20 日比主題族群平均多幾點] ----
+   六年回測（之後 20 日）：錢進＋強 +1.2～1.3%、勝率約五成；錢進＋弱 -1.4～-2.1%、勝率 35～44%。戰情室的「錢進／錢退」標籤用同一組條件 */
+function flowUI(){const box=$('fq'),F=window.LM&&LM.fl;if(!F||!F.g)return;const nm=k=>k.split('（')[0].split('：').pop().split('／')[0];
+ const A=Object.entries(F.g).filter(z=>G[z[0]]&&Math.max(z[1][0],z[1][1])>=.5).map(([k,v])=>({k,a:v[0],b:v[1],x:v[1]/Math.max(v[0],.05),r:v[2]})),by=o=>(p,q)=>q[o]-p[o],
+ Q=[['a','錢進＋強','新題材，別追價',A.filter(z=>z.x>=1.5&&z.r>=5).sort(by('b'))],['b','錢進＋弱','有量卻弱，小心',A.filter(z=>z.x>=1.5&&z.r<=-5).sort(by('b'))],['c','錢退＋弱','被冷落的舊題材',A.filter(z=>z.x<=.8&&z.r<=-5).sort(by('a'))],['d','錢退＋強','漲但量在縮，先觀察',A.filter(z=>z.x<=.8&&z.r>=5).sort(by('a'))]];
+ box.innerHTML='<h2>錢往哪裡搬<small>成交占比：前 60 日 → 近 5 日・'+F.d.slice(5).replace('-','/')+' 收盤</small></h2><div class="fq4">'+Q.map(([y,h,n,L])=>(y==='b'?'<div>':'')+'<section class="fq '+y+'"><header><b>'+h+'</b><small>'+(L.length?n:'目前沒有')+'</small></header>'+L.map(z=>'<button type="button" class="fqr" data-k="'+z.k.replace(/"/g,'&quot;')+'" title="'+z.k+'"><span>'+nm(z.k)+'</span><small>'+z.a.toFixed(1)+' → <b>'+z.b.toFixed(1)+'%</b></small><small>'+(z.r>0?'強 ':'弱 ')+Math.abs(z.r).toFixed(0)+' 點</small></button>').join('')+'</section>'+(y==='d'?'</div>':'')).join('')+'</div><p class="note" style="margin:8px 0 0">點族群可加到下面的走勢圖。強弱＝近 20 日比概念股平均多或少幾點。</p>';box.hidden=false;
+ box.querySelectorAll('.fqr').forEach(b=>b.onclick=()=>{const k=b.dataset.k,pi=PGS().indexOf(G[k].t);if(pi>=0&&pi!==PI)goPage(pi,0);if(!sel.includes(k)){if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows();$('cw').scrollIntoView({behavior:'smooth',block:'center'})})}
+/* 檔案較大，頁面先畫好再載 */
+addEventListener('load',()=>{const e=document.createElement('script');e.src='live-meta.js';e.onload=()=>{try{flowUI()}catch(x){console.error(x)}};document.body.appendChild(e)});
+
 /* ---- 新題材雷達 ---- */
 function radarUI(){const box=$('rdr'),RD=SI.radar;if(!RD){box.hidden=true;return}const gs=RD.g||[],sn2=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
  const nw=gs.filter(g=>!g.known),kn=gs.filter(g=>g.known);
@@ -207,7 +220,6 @@ function radarUI(){const box=$('rdr'),RD=SI.radar;if(!RD){box.hidden=true;return
  h+='<p class="rs" style="margin:6px 0 0">算法：候選＝近 5 日漲 8% 以上或近 10 日漲 15% 以上、且近 20 日漲 10% 以上、今日成交值 0.3 億以上；把「每日漲跌減加權漲跌」的近 30 日走勢相關係數 ≥ 0.55 的股票分成一群（至少 3 檔）。某個概念股已涵蓋六成以上成員，就標「已有概念股」並列出可能漏掉的股票。雷達只是線索：一起漲也可能是巧合或同一批資金，請自己確認是不是同一個題材；確認後告訴 Claude 名稱，就能加進正式概念股。按「建成自訂族群」可以先放進自訂頁追蹤（只存在這台裝置）。</p>';
  h+='</div>';box.innerHTML=h;box.hidden=false;{const hd=box.querySelector('.rdh'),bd=box.querySelector('.rdb'),tg=()=>{const op=bd.hidden;bd.hidden=!op;hd.querySelector('.rdt').textContent=op?'收合 ▴':'展開 ▾';try{localStorage.setItem('sector-radar-open',op?'1':'0')}catch(e){}};hd.onclick=tg;hd.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}}
  box.querySelectorAll('button[data-cs]').forEach(b=>b.onclick=async()=>{const o=loadC();o[b.dataset.nm]=b.dataset.cs.split(',');saveC(o);await applyCustom();const i=PGS().indexOf('自訂');if(i>=0)goPage(i,1);const k=b.dataset.nm;if(G[k]&&!sel.includes(k)){if(sel.length>=mx())sel.shift();sel.push(k)}draw();rows();radarUI();$('cw').scrollIntoView({behavior:'smooth',block:'center'})})}
-let ALX=false;
 let PX=null,PXP=null;const LSK='sector-custom-v1';
 const loadC=()=>{try{return JSON.parse(localStorage.getItem(LSK)||'{}')}catch(e){return{}}},saveC=o=>{try{localStorage.setItem(LSK,JSON.stringify(o))}catch(e){$('cmsg').textContent='瀏覽器無法儲存（無痕模式？）'}};
 const getPX=()=>PXP||(PXP=fetch('data/prices.json').then(r=>r.json()).then(j=>PX=j));
