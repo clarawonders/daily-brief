@@ -31,6 +31,9 @@ a{color:inherit;text-decoration:none}button,select,input{font:inherit;color:inhe
 .main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;padding-top:22px;padding-bottom:40px;align-items:start}
 .sec{margin:0 0 30px}.sh{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--tx);padding-bottom:6px}
 .sh h2{font-size:18px;font-weight:900;margin:0;margin-right:auto}.sh button{color:var(--ac);font-size:14px;font-weight:700;padding:4px 0}.sh span{font-size:13px;color:var(--mu)}
+/* 追蹤的字 */
+.ww{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--ln)}.ww button{text-align:left;font-weight:900;font-size:16px}.ww button:hover{color:var(--ac)}.ww button small{font-weight:400;font-size:12.5px;color:var(--mu);margin-left:7px}.ww p{margin:0;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:15.5px}.ww p a{font-weight:700;color:var(--ac)}.ww p a:hover{text-decoration:underline}.ww p a.old{color:var(--mu);font-weight:500}.ww p a small{font-size:12px;margin-left:4px}
+@media(max-width:640px){.ww{grid-template-columns:7.6em minmax(0,1fr);gap:8px;padding:6px 0}.ww button small{display:block;margin:0}.ww p{gap:2px 12px}}
 /* 頭條 */
 .lead{padding:16px 0 14px;border-bottom:1px solid var(--ln)}.nw.lead .tt{font-size:27px;line-height:1.4;font-weight:900;letter-spacing:.01em}
 .two{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.two .nw .tt{font-size:17.5px}
@@ -131,6 +134,7 @@ function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase
  if(!T.some(t=>t[0]===TAB))TAB=T[0][0];
  const sl=$('tb').scrollLeft;$('tb').innerHTML=T.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===TAB?' class="on" aria-current="true"':'')+'>'+t[1]+(t[2]==null?'':'<small>'+t[2]+'</small>')+'</button>').join('');$('tb').scrollLeft=sl;
  let h=G?'<div class="flt"><span>只看「'+esc(G)+'」</span><button type="button" data-c="1">取消</button></div>':'';
+ if(TAB==='top'&&!on)h+=watch();
  if(TAB==='top'){const P=A.filter(x=>x.top).sort((a,b)=>a.top-b.top);
   if(P.length)h+=sec('今天最重要','<span>對盤勢展望影響最大的</span>',row(P[0],{lead:1,kind:1,top:1})+'<div class="two">'+P.slice(1).map(x=>row(x,{kind:1,top:1})).join('')+'</div>','o1');
   if(FX&&F.length)h+=sec('重點追蹤',go('fx',F.length),F.slice(0,4).map(x=>row(x,{kind:1})).join(''),'o2');
@@ -143,6 +147,9 @@ function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase
  else if(TAB==='sv')h+=SV.length?long(S,'收藏'):sec('收藏','','<div class="no">還沒有收藏。點新聞右邊的 ☆，就會留在這裡。</div>');
  else{const i=+TAB[1];h+=long(A.filter(x=>kd(x)===i),KD[i])}
  $('out').className='w main'+(TAB==='top'?'':' sub');$('out').innerHTML='<div>'+h+'</div><aside>'+side(B)+'</aside>'}
+/* 追蹤的字：文字雲裡新冒出來的題材連續搜尋，只列今天新聞裡第一次提到的公司（scripts/news_watch.py） */
+function watch(){const W=(D.ww||[]).slice(0,6);if(!W.length)return '';const dn=f=>Math.round((Date.parse(D.d)-Date.parse(f))/864e5)+1;
+ return sec('題材裡新出現的公司','<span>新聞有寫到，不是推論</span>','<div class="wwl">'+W.map(w=>'<div class="ww"><button type="button" data-w="'+esc(w.w)+'" title="看相關新聞">'+esc(w.w)+'<small>第 '+dn(w.f)+' 天</small></button><p>'+w.n.map(r=>'<a href="'+href(r[3])+'" target="_blank" rel="noopener" title="'+esc(r[2])+'"'+(r[5]?' class="old"':'')+'>'+esc(r[1])+(r[5]?'<small>舊題材</small>':'')+'</a>').join('')+'</p></div>').join('')+'</div>','o1')}
 /* 側欄：題材熱度（和前一天比）、人物、解鎖 */
 function side(B){const n=(L,z)=>L.filter(x=>(x.z||[]).includes(z)).length,Z=[...new Set(D.items.flatMap(x=>x.z||[]))].map(z=>[z,n(B,z),PV&&PV.v>1?n(D.items,z)-n(PV.items,z):null]).filter(z=>z[1]||z[0]===G).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...Z.map(z=>z[1]));
  let h='';if(Z.length)h+=sec('題材熱度',PV&&PV.v>1?'<span>較 '+PV.d.slice(5).replace('-','/')+'</span>':'','<div class="tl" style="padding-top:6px">'+Z.map(z=>'<button type="button" class="th'+(z[0]===G?' on':'')+'" data-g="'+esc(z[0])+'"><span>'+esc(z[0])+'</span><i style="width:'+Math.max(3,z[1]/mx*100)+'%"></i><b>'+z[1]+'</b><u'+(z[2]>0?' class="p"':'')+'>'+(z[2]==null?'':z[2]>0?'+'+z[2]:z[2]<0?'−'+-z[2]:'0')+'</u></button>').join('')+'</div><p class="hint">數字是新聞則數，點一下只看那個題材。</p>','o3');
@@ -151,8 +158,9 @@ function side(B){const n=(L,z)=>L.filter(x=>(x.z||[]).includes(z)).length,Z=[...
  if(D.fx&&!FX)h+=sec('重點追蹤','<span>'+(D.fn||'')+' 則</span>','<form id="lf"><input id="pw" type="password" placeholder="輸入密碼" aria-label="密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><p class="hint" id="lm">和型態篩選同一組密碼。</p>','o2');
  return h}
 const upTab=()=>{const t=document.querySelector('.tabs');if(t.getBoundingClientRect().top<=0)scrollTo(0,t.offsetTop);const b=$('tb').querySelector('.on');if(b)$('tb').scrollLeft=b.offsetLeft-$('tb').clientWidth/2+b.clientWidth/2};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-t],[data-g],[data-x],[data-s],[data-c],[data-m],[data-o],[data-r]');if(!b)return;const d=b.dataset;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-w],[data-t],[data-g],[data-x],[data-s],[data-c],[data-m],[data-o],[data-r]');if(!b)return;const d=b.dataset;
  if(d.r!=null){const x=IX[d.r];RD.add(id(x));ls('news-read',[...RD].slice(-2000));b.closest('.nw').classList.add('rd')}
+ else if(d.w){$('q').value=d.w;LIM=40;draw();upTab()}
  else if(d.t){TAB=d.t;LIM=40;if(TAB==='top'){G='';$('q').value=''}draw();upTab()}
  else if(d.g){G=G===d.g?'':d.g;TAB=G?'all':'top';LIM=40;draw();upTab()}
  else if(d.c){G='';$('q').value='';$('nw').checked=false;draw()}
