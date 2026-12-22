@@ -96,6 +96,7 @@ $('box').innerHTML='<table><thead><tr>'+COL.map(([k,t,h])=>'<th class="'+h+(k&&k
 return '<tr class="r'+(me?'':' off')+'" data-c="'+c+'"><td><button type="button" class="st'+(me?' on':'')+'" aria-label="'+(me?'移出自選 ':'加回自選 ')+esc(NM(c))+'">'+(me?'★':'☆')+'</button><a class="nm" href="chips.html#'+c+'"><b>'+esc(NM(c))+'</b><span class="cd">'+c+'</span></a>'+(g?'<span class="g">'+((r[35]||[]).length?'<span class="u">主流</span>・':'')+esc(g.split('（')[0])+'</span>':'')+'<div class="dk">'+tags(c)+'</div></td><td><span class="px">'+p2(p&&p.L!=null?p.L:r[1])+'</span><span class="nu '+cl(p&&p.dy)+'">'+(p?fmt(p.dy,2)+(p.dy==null?'':'%'):'…')+'</span></td><td class="hm">'+spark(p&&p.sp)+'</td><td class="hm">'+pc('r20')+'</td><td>'+pc('d60')+'</td><td><span class="nu '+cl(f)+'">'+fmt(f)+'</span></td>'+(tags(c)?'<td class="mb">'+tags(c)+'</td>':'')+'</tr>'}).join('')+'</tbody></table>';
 $('box').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=-1}render()});
 $('box').querySelectorAll('tr.r').forEach(t=>t.onclick=e=>{if(e.target.classList.contains('st'))return tog(t.dataset.c);if(!e.target.closest('a'))location.href='chips.html#'+t.dataset.c});
+try{localStorage.setItem('my-nm',JSON.stringify(Object.fromEntries(my.map(c=>[c,NM(c)]))))}catch(e){}
 if(ready)try{localStorage.setItem('my-sum',JSON.stringify({d:SC.d||CK.d||'',k:my.join(),u:my.filter(c=>PX[c].dy>0).length,n:my.filter(c=>PX[c].dy<0).length,w:my.filter(weak).length,s:my.filter(strong).length}))}catch(e){}}
 
 /* 加股票：打字找一檔，或貼上多個代號 */
