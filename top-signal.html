@@ -18,7 +18,7 @@ h1{font-size:24px;line-height:1.3;margin:10px 0 10px;font-weight:800}h2{font-siz
 .seg{display:inline-flex;border:1px solid var(--ln);border-radius:999px;overflow:hidden}.seg button{border:0;background:var(--pn);color:var(--mu);font-size:13px;padding:4px 13px}.seg button[aria-pressed=true]{background:var(--ac);color:#fff}[data-t=dark] .seg button[aria-pressed=true]{color:#0b1020}
 .cap{color:var(--mu);font-size:13px;margin:8px 0 2px;display:flex;flex-wrap:wrap;gap:2px 14px}.cap i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}svg text{fill:var(--mu);font-size:12px}
-.sl{display:flex;align-items:center;gap:10px;margin-top:8px}.sl input{flex:1;min-width:0;accent-color:var(--ac);height:28px}.sl b{white-space:nowrap;font-size:14px}.tl{margin-top:2px}#o{flex:1;min-width:0;cursor:grab;touch-action:none}#o:active{cursor:grabbing}.st{flex:none;border:1px solid var(--ln);background:var(--alt);border-radius:8px;width:34px;height:32px}
+.sl{display:flex;align-items:center;gap:10px;margin-top:8px}.sl input{flex:1;min-width:0;accent-color:var(--ac);height:28px}.sl b{white-space:nowrap;font-size:14px}.zb{margin-top:8px}.zb svg{height:40px;touch-action:none;cursor:ew-resize}.zl{font-size:12.5px;color:var(--mu);margin-top:2px;text-align:center}.dl{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}.dl b{min-width:96px;text-align:center}.ch{position:relative}.tip{position:absolute;z-index:5;pointer-events:none;background:var(--pn);border:1px solid var(--ln);box-shadow:var(--sh);border-radius:8px;padding:6px 10px;font-size:13px;line-height:1.55;white-space:nowrap}.tip[hidden]{display:none}.st{flex:none;border:1px solid var(--ln);background:var(--alt);border-radius:8px;width:34px;height:32px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.two .card{margin:0 0 14px}
 .r{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--ln)}.r:first-of-type{border-top:0}.r span:last-child{white-space:nowrap}.on{color:var(--am);font-weight:700}.mu{color:var(--mu)}
 .f{display:flex;flex-wrap:wrap;gap:7px}.f a,.f span{background:var(--alt);border:1px solid var(--ln);border-radius:9px;padding:4px 10px;font-size:14px;color:var(--tx);text-decoration:none}.f em{font-style:normal;color:var(--dn);font-weight:700;margin-left:5px}
@@ -33,11 +33,11 @@ svg{display:block;width:100%;height:auto;touch-action:pan-y;cursor:crosshair}svg
 <section class="card" aria-live="polite" aria-atomic="true"><div class="hd"><span class="big" id="s"></span><span class="why" id="why"></span></div>
 <p class="memo no" id="m4"></p><p class="memo no" id="mb"></p>
 <div class="g"><div class="k" id="k1"><span>離半年高點</span><b></b><small>3% 以內才看訊號</small></div><div class="k" id="k2"><span>前 50 名倒下</span><b></b><small>25% 注意，30% 警戒</small></div><div class="k" id="k3"><span>資金變窄</span><b></b><small>符合項數</small></div></div></section>
-<section class="card"><div class="bar"><h2>選一天，看當時的訊號</h2><div class="seg" id="rg"><button type="button" data-n="250">1 年</button><button type="button" data-n="750">3 年</button><button type="button" data-n="0">全部</button></div></div>
-<div class="cap"><span>加權指數</span><span><i style="background:var(--up);opacity:.5"></i>真警報</span><span><i style="background:#f59e0b;opacity:.5"></i>注意、警戒</span></div><svg id="a" role="img" aria-label="加權指數走勢與警報日期"></svg>
+<section class="card"><div class="bar"><h2>點圖上任一天，看當時的訊號</h2><div class="seg" id="rg"><button type="button" data-n="250">1 年</button><button type="button" data-n="750">3 年</button><button type="button" data-n="0">全部</button></div></div>
+<div class="ch" id="ch"><div class="tip" id="tip" hidden></div><div class="cap"><span>加權指數</span><span><i style="background:var(--up);opacity:.5"></i>真警報</span><span><i style="background:#f59e0b;opacity:.5"></i>注意、警戒</span></div><svg id="a" role="img" aria-label="加權指數走勢與警報日期"></svg>
 <div class="cap"><span>前 50 名倒下比例</span><span><i style="background:var(--ac)"></i>指數在高檔</span><span><i style="background:var(--mu);opacity:.6"></i>不在高檔，不適用</span></div><svg id="b" role="img" aria-label="前 50 名倒下比例走勢"></svg>
-<div class="cap"><span>時間卷軸，拖動方框看更早的時間</span></div><div class="sl tl"><button class="st" id="er" type="button" aria-label="往前移半個畫面">«</button><svg id="o" role="img" aria-label="2018 年以來完整走勢與目前顯示的範圍"></svg><button class="st" id="lt" type="button" aria-label="往後移半個畫面">»</button></div>
-<div class="cap"><span>選日期</span><span id="rgx"></span></div><div class="sl" style="margin-top:2px"><button class="st" id="pv" type="button" aria-label="前一天">‹</button><input type="range" id="r" aria-label="日期"><button class="st" id="nx" type="button" aria-label="後一天">›</button><b id="dt"></b></div><div class="cap" id="af"></div></section>
+</div><div class="zb"><svg id="o" role="img" aria-label="時間軸，拖動選取範圍"></svg><div class="zl" id="rgx"></div></div>
+<div class="dl"><button class="st" id="pv" type="button" aria-label="前一天">‹</button><b id="dt"></b><button class="st" id="nx" type="button" aria-label="後一天">›</button></div><div class="cap" id="af"></div></section>
 <section class="card"><h2 id="ft">倒下的排行股</h2><div class="cap" id="fi" style="margin:0 0 8px"></div><div class="f" id="fl"></div></section>
 <section class="card"><div class="bar"><h2>歷史成績</h2><div class="seg" id="wt"><button type="button" data-w="w4">真警報</button><button type="button" data-w="w3">只看排行股</button></div></div><div class="cap" id="ws"></div><div class="tw"><table id="wl"></table></div></section>
 <details class="card"><summary>說明</summary><p>指數在高檔時，觀察資金是否集中到少數股票。指數離高點較遠時不適用。</p><p>規則是看過 2018～2026 年資料後訂的，成績會偏好看，更早年份還在驗證。2021 年資料不完整，沒有訊號。非投資建議。</p><p id="up"></p></details>
@@ -49,9 +49,9 @@ if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='
 $('th').onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.t)}catch(e){}lab()};
 const T=window.TS;if(!T){$('s').textContent='資料讀取失敗';return}
 const N=T.d.length,md=d=>d.slice(5).replace('-','/'),fd=d=>d.replace(/-/g,'/'),f0=v=>v.toLocaleString('en-US'),sg=v=>(v>0?'+':'')+v;
-let k=N-1,span=250,w='w4';const r=$('r');
+let k=N-1,span=250,w='w4';
 const NM=['不在高檔','平靜','注意','警戒','真警報'];
-const view=()=>{if(!span)return[0,N-1];let b=Math.min(N-1,Math.max(k+Math.round(span*.15),span-1));return[Math.max(0,b-span+1),b]};let vw=view();
+const view=()=>{if(!span)return[0,N-1];const z=span<0?vw[1]-vw[0]+1:span;let b=Math.min(N-1,Math.max(k+Math.round(z*.15),z-1));return[Math.max(0,b-z+1),b]};let vw=view();
 function chart(id,H,arr,lo,hi,ticks,fmt){const W=innerWidth<700?380:940,L=innerWidth<700?42:56,B=20,P=W-L-6,G=H-B-8,[s,e]=vw,n=e-s||1,X=i=>L+(i-s)*P/n,Y=v=>8+(hi-v)/(hi-lo)*G;let h='';
  if(id==='a')for(let i=s;i<=e;){const g=T.lv[i];if(g>1){let j=i;while(j<e&&(T.lv[j+1]===4)===(g===4)&&T.lv[j+1]>1)j++;const x0=X(i-.5),ww=Math.max(1.6,X(j+.5)-x0);h+='<rect x="'+x0.toFixed(1)+'" y="8" width="'+ww.toFixed(1)+'" height="'+G+'" style="fill:'+(g===4?'var(--up)':'#f59e0b')+';opacity:.38"/>';i=j+1}else i++}
  ticks.forEach(t=>{h+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+Y(t)+'" y2="'+Y(t)+'" style="stroke:var(--ln)"'+(id==='b'&&t===30?' stroke-dasharray="6 4" stroke-width="1.5" class="th"':'')+'/><text x="'+(L-6)+'" y="'+(Y(t)+4)+'" text-anchor="end">'+fmt(t)+'</text>'});
@@ -59,17 +59,20 @@ function chart(id,H,arr,lo,hi,ticks,fmt){const W=innerWidth<700?380:940,L=innerW
  for(const q in seg)h+='<path d="'+seg[q].join('')+'" fill="none" stroke-width="'+(q==='g'?1.4:2)+'" stroke-linejoin="round" style="stroke:'+(q==='g'?'var(--mu)':'var(--ac)')+(q==='g'?';opacity:.6':'')+'"/>';
  for(let q=0;q<5;q++){const i=Math.round(s+n*q/4);h+='<text x="'+X(i)+'" y="'+(H-4)+'" text-anchor="'+(q===0?'start':q===4?'end':'middle')+'">'+T.d[i].slice(2,7).replace('-','/')+'</text>'}
  h+='<line x1="'+X(k)+'" x2="'+X(k)+'" y1="8" y2="'+(8+G)+'" style="stroke:var(--tx)"/>';if(arr[k]!=null)h+='<circle cx="'+X(k)+'" cy="'+Y(arr[k])+'" r="5" style="fill:var(--ac);stroke:var(--pn)" stroke-width="2"/>';
- const S=$(id);S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h;S.onpointerdown=S.onpointermove=ev=>{if(ev.type==='pointermove'&&!ev.buttons)return;const bx=S.getBoundingClientRect();k=Math.max(s,Math.min(e,Math.round(s+((ev.clientX-bx.left)/bx.width*W-L)/P*n)));go(1)}}
-function over(){const m=innerWidth<700,W=m?270:850,H=m?50:54,G=H-16,mx=Math.max(...T.c),mn=Math.min(...T.c),X=i=>i*W/(N-1),Y=v=>3+(mx-v)/(mx-mn)*(G-6);let h='<rect x="0" y="0" width="'+W+'" height="'+G+'" rx="6" style="fill:var(--alt)"/>',p='';
- for(let i=0;i<N;i++)if(T.lv[i]===4){let j=i;while(T.lv[j+1]===4)j++;h+='<rect x="'+X(i).toFixed(1)+'" y="0" width="'+Math.max(2,X(j)-X(i)).toFixed(1)+'" height="'+G+'" style="fill:var(--up);opacity:.45"/>';i=j}
- for(let i=0;i<N;i+=m?8:4)p+=(p?'L':'M')+X(i).toFixed(1)+' '+Y(T.c[i]).toFixed(1);h+='<path d="'+p+'" fill="none" stroke-width="1.3" style="stroke:var(--mu)"/>';
- let y='';T.d.forEach((d,i)=>{const q=d.slice(0,4);if(q!==y){if(y&&(!m||q%2===0))h+='<text x="'+X(i)+'" y="'+(H-3)+'" text-anchor="middle">'+q+'</text>';y=q}});
- const a=X(vw[0]),b=X(vw[1]);h+='<rect x="'+(a+1)+'" y="1" width="'+Math.max(6,b-a-2)+'" height="'+(G-2)+'" rx="5" stroke-width="2" style="fill:var(--ac);fill-opacity:.14;stroke:var(--ac)"/>';$('o').setAttribute('viewBox','0 0 '+W+' '+H);$('o').innerHTML=h}
-function pan(s){const n=vw[1]-vw[0];s=Math.max(0,Math.min(N-1-n,Math.round(s)));vw=[s,s+n];k=Math.max(s,Math.min(s+n,k));go(1)}
-{const O=$('o');let g=null;const at=ev=>{const b=O.getBoundingClientRect();return(ev.clientX-b.left)/b.width*(N-1)};
- O.onpointerdown=ev=>{const i=at(ev),n=vw[1]-vw[0];g=i>=vw[0]&&i<=vw[1]?i-vw[0]:n/2;try{O.setPointerCapture(ev.pointerId)}catch(e){}pan(i-g)};O.onpointermove=ev=>{if(g!=null)pan(at(ev)-g)};O.onpointerup=O.onpointercancel=()=>g=null}
-$('er').onclick=()=>pan(vw[0]-(vw[1]-vw[0])/2);$('lt').onclick=()=>pan(vw[0]+(vw[1]-vw[0])/2);
-function go(keep){if(!keep||k<vw[0]||k>vw[1])vw=view();r.min=vw[0];r.max=vw[1];r.value=k;$('rgx').textContent=fd(T.d[vw[0]])+' – '+fd(T.d[vw[1]]);over();const l=T.lv[k],x=T.x[k],na=T.nar[k],[s,e]=vw;
+ const S=$(id);S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h;const at=ev=>{const bx=S.getBoundingClientRect();return Math.max(s,Math.min(e,Math.round(s+((ev.clientX-bx.left)/bx.width*W-L)/P*n)))};
+ S.onpointerdown=ev=>{$('tip').hidden=true;const i=at(ev);if(i!==k){k=i;go(1)}};S.onpointermove=ev=>{if(ev.pointerType!=='mouse'||ev.buttons){if(ev.buttons){const i=at(ev);if(i!==k){k=i;go(1)}}return}
+  const i=at(ev),t=$('tip'),c=$('ch').getBoundingClientRect();t.hidden=false;t.innerHTML='<b>'+fd(T.d[i])+'</b><br>加權 '+f0(T.c[i])+'<br>倒下 '+(T.x[i]==null?'—':T.x[i]+'%')+'<br>'+(T.lv[i]==null?'缺資料':NM[T.lv[i]]);let x=ev.clientX-c.left+14;if(x+t.offsetWidth>c.width)x-=t.offsetWidth+28;t.style.left=x+'px';t.style.top=(ev.clientY-c.top+12)+'px'};S.onpointerleave=()=>$('tip').hidden=true}
+function over(){const S=$('o'),W=S.clientWidth||600,H=40,P=9,mx=Math.max(...T.c),mn=Math.min(...T.c),X=i=>P+i*(W-2*P)/(N-1),Y=v=>4+(mx-v)/(mx-mn)*(H-8);let h='<rect x="'+P+'" y="1" width="'+(W-2*P)+'" height="'+(H-2)+'" rx="6" style="fill:var(--alt);stroke:var(--ln)"/>',p='';
+ for(let i=0;i<N;i+=5)p+=(p?'L':'M')+X(i).toFixed(1)+' '+Y(T.c[i]).toFixed(1);h+='<path d="'+p+'" fill="none" stroke-width="1.2" style="stroke:var(--mu)"/>';
+ const a=X(vw[0]),b=X(vw[1]);h+='<rect x="'+a+'" y="1" width="'+Math.max(2,b-a)+'" height="'+(H-2)+'" style="fill:var(--ac);opacity:.16"/>'+[a,b].map(x=>'<rect x="'+(x-4)+'" y="8" width="8" height="'+(H-16)+'" rx="3" style="fill:var(--ac)"/>').join('');
+ S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h;$('rgx').textContent=fd(T.d[vw[0]])+' – '+fd(T.d[vw[1]])+'　拖曳兩端調整範圍，拖曳中間平移'}
+function range(a,b){vw=[a,b];span=-1;rg();k=Math.max(a,Math.min(b,k));go(1)}
+{const O=$('o');let g=null;const at=ev=>{const b=O.getBoundingClientRect();return Math.max(0,Math.min(N-1,Math.round((ev.clientX-b.left-9)/(b.width-18)*(N-1))))};
+ O.onpointerdown=ev=>{const i=at(ev),px=(O.clientWidth-18)/(N-1),da=Math.abs(i-vw[0])*px,db=Math.abs(i-vw[1])*px,h=ev.pointerType==='touch'?16:9,w=vw[1]-vw[0];const wide=w*px>h*3;
+  g=wide&&Math.min(da,db)<=h?(da<db?{m:'a'}:{m:'b'}):{m:'p',o:i>=vw[0]&&i<=vw[1]?i-vw[0]:Math.round(w/2)};try{O.setPointerCapture(ev.pointerId)}catch(e){}O.onpointermove(ev)};
+ O.onpointermove=ev=>{if(!g)return;const i=at(ev),w=vw[1]-vw[0];if(g.m==='a')range(Math.min(i,vw[1]-40),vw[1]);else if(g.m==='b')range(vw[0],Math.max(i,vw[0]+40));else{const a=Math.max(0,Math.min(N-1-w,i-g.o));vw=[a,a+w];k=Math.max(a,Math.min(a+w,k));go(1)}};
+ O.onpointerup=O.onpointercancel=()=>g=null}
+function go(keep){if(!keep||k<vw[0]||k>vw[1])vw=view();over();const l=T.lv[k],x=T.x[k],na=T.nar[k],[s,e]=vw;
  $('s').textContent=l==null?'缺資料':NM[l];$('s').className='big l'+(l||0);
  $('why').textContent=fd(T.d[k])+(innerWidth<700?' ':'　')+(l==null?'這天沒有成交值資料':l===0?'指數離高點較遠，頭部訊號暫停':l===1?'排行股多數還撐著':l===4?'排行股倒下，資金也變窄':l===3?'排行股已倒三成，資金還沒變窄':x>=25?'排行股開始倒下':'資金變窄，排行股還撐著');
  let a=-1;for(let i=k;i>=Math.max(0,k-40);i--)if(T.lv[i]===4){a=i;break}$('m4').className='memo '+(a<0?'no':'rd');$('m4').textContent=a<0?'近 40 個交易日內沒有真警報':a===k?'這一天亮真警報':'近 40 個交易日內亮過真警報，最近一次 '+fd(T.d[a])+'（'+(k-a)+' 個交易日前）';
@@ -89,6 +92,6 @@ function tab(){[...$('wt').children].forEach(b=>b.setAttribute('aria-pressed',b.
 $('wl').onclick=ev=>{const d=ev.target.dataset&&ev.target.dataset.d;if(d){k=T.d.indexOf(d);go();$('s').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}};
 $('wt').onclick=ev=>{if(ev.target.dataset.w){w=ev.target.dataset.w;tab()}};
 const rg=()=>[...$('rg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===span));$('rg').onclick=ev=>{if(ev.target.dataset.n!=null){span=+ev.target.dataset.n;rg();go()}};
-r.oninput=()=>{k=+r.value;go(1)};$('pv').onclick=()=>{if(k>0){k--;go(1)}};$('nx').onclick=()=>{if(k<N-1){k++;go(1)}};
+$('pv').onclick=()=>{if(k>0){k--;go(1)}};$('nx').onclick=()=>{if(k<N-1){k++;go(1)}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>go(1),120)});$('up').textContent='資料更新：'+T.updated;rg();tab();go()})();
 </script><style>.th{stroke:var(--am)!important}</style></body></html>
