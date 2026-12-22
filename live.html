@@ -834,7 +834,7 @@ function hlHide(){HLT=HLK='';box.querySelectorAll('.hltip,.hlcur').forEach(x=>x.
 function hlShow(el,t){const k=el.dataset.hk,mh=k==='mh',g=mh?el:el.closest('.tg');if(HLK&&HLK!==k)hlHide();const q=mh?1:el.dataset.p.split('|').map(z=>z.split(',')).find(z=>z[0]===t);if(!q||!g||!HLS(el).includes(t))return hlHide();HLT=t;HLK=k;
  let T=g.querySelector('.hltip'),C=el.querySelector('.hlcur');if(!T){T=document.createElement('div');T.className='hltip'+(mh?' mh':'');g.append(T)}if(!C){C=document.createElement('u');C.className='hlcur';el.append(C)}
  el.classList.add('on');const e=el.getBoundingClientRect(),v=el.querySelector('svg').getBoundingClientRect(),x=HLX(v,el,t);C.style.left=(x-e.left-el.clientLeft)+'px';
- if(mh){const cl=z=>z>0?'u':z<0?'d':'z',vl=z=>z==null?'<b>—</b>':'<b class="'+cl(z)+'">'+(z>0?'+':'')+z.toFixed(1)+(MHD.rel?' 點':'%')+'</b>',ro=o=>'<p><i style="'+o.i+'"></i><span>'+o.n+'</span>'+(o.E[t]?'<em>'+(o.E[t]>0?'▲ 進':'✕ 出')+'</em>':'')+vl(o.S[t])+'</p>',L=MHD.L.slice().sort((a,b)=>(b.S[t]??-99)-(a.S[t]??-99));
+ if(mh){const cl=z=>z>0?'u':z<0?'d':'z',vl=z=>z==null?'<b>—</b>':'<b class="'+cl(z)+'">'+(z>0?'+':'')+z.toFixed(1)+(MHD.rel?' 點':'%')+'</b>',ro=o=>'<p><i style="'+o.i+'"></i><span>'+o.n+'</span>'+(o.E[t]?'<em>'+(o.E[t]>0?'● 進':'✕ 出')+'</em>':'')+(o.J[t]?'<em style="color:var(--tx)">'+o.J[t]+'</em>':'')+vl(o.S[t])+'</p>',L=MHD.L.slice().sort((a,b)=>(b.S[t]??-99)-(a.S[t]??-99));
   T.innerHTML='<strong>'+t+(MHD.rel?'<small>比加權多幾點</small>':MHD.tw[t]!=null?'<small>加權 '+vl(MHD.tw[t])+'</small>':'')+'</strong>'+L.map(ro).join('');
   const W=T.offsetWidth,rx=x-e.left,rt=rx+14+W<=e.width,lf=rx-14-W>=0;T.style.left=(rt?rx+14:lf?rx-14-W:rx<e.width/2?e.width-W:0)+'px';T.style.top='0px';return}
  const N=HLN[k];T.innerHTML='<b>'+t+'</b><span class="u">'+N[0][0]+' '+q[1]+N[0][1]+'</span><span class="d">'+N[1][0]+' '+q[2]+N[1][1]+'</span>';if(k==='hl')el.querySelectorAll('rect').forEach(z=>z.classList.toggle('hit',z.dataset.t===t));
@@ -1160,6 +1160,17 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
    +BND()
    +'<div class="gdg">'+pick.map(card).join('')+'</div>'+(ok.length>pick.length?'<p class="ldk">其餘 '+(ok.length-pick.length)+' 檔成交值較小，略過。</p>':'')+'<p class="ldk">個股小圖都用同一個刻度（'+f(Math.round(glo))+'%～'+f(Math.round(ghi))+'%），量＝預估全日成交值 ÷ 近 5 日均量，2 倍以上標橘色。</p>'
    +'<a class="gdl" href="sector.html#cg='+encodeURIComponent(k)+'">到族群指數看全部成分股 →</a>'}};
+ /* 族群訊號（2026-12-22）：只用 5 分鐘整點的紀錄，時間才不會跟著跳；同一族群同一種 30 分鐘內只記一次。
+    急拉＝15 分鐘（10～20 分鐘）漲 1.5 點以上、比加權多漲 1 點以上、預估全日成交 20 億以上；up＝離近 30 分鐘低點幾點、n＝同一時間另外幾個族群也在急拉。
+    領頭先動＝近 5 日均成交最大的 3 檔裡，有 2 檔 10 分鐘漲 1 點以上，而族群離近 30 分鐘低點還不到 1 點。
+    四天試算（12/15、16、17、21；括號內不含 12/16）：之後 30 分鐘再漲 1 點以上，領頭先動 34%（31%）、急拉 46%（26%）、任一時間 20%（12%） */
+ const SGN=(()=>{const J=[],P=[];try{const F=DF.filter(q=>mi5(q.t)%5===0&&mi5(q.t)>=540),C={},v5=x=>LM.v5&&LM.v5[LCX[x]]||0;
+   Object.keys(G).filter(BIG).forEach(k=>{const m={};gs_(G[k]).forEach(p=>m[p.t]=p.v);const V=F.map(q=>m[q.t]),T3=G[k].cs.slice().sort((a,b)=>v5(b)-v5(a)).slice(0,3),ok3=T3.length===3&&v5(T3[2])>0;let lj=-999,lp=-999;
+    for(let i=2;i<F.length;i++){const t=mi5(F[i].t),v=V[i];if(t<555||v==null)continue;const lo=Math.min(...V.filter((x,j)=>j<=i&&x!=null&&t-mi5(F[j].t)<=30)),up=v-lo;
+     let j=i-1;while(j>0&&t-mi5(F[j].t)<15)j--;const dm=t-mi5(F[j].t);
+     if(dm>=10&&dm<=20&&V[j]!=null&&F[i].tw!=null&&F[j].tw!=null){const dv=v-V[j],rel=dv-(F[i].tw-F[j].tw);if(dv>=1.5&&rel>=1){C[F[i].t]=(C[F[i].t]||0)+1;if(t-lj>=30){lj=t;J.push({k,t:F[i].t,v,tw:F[i].tw,dm,dv,rel,up})}}}
+     const b=F[i-2];if(ok3&&up<=1&&t-mi5(b.t)===10&&t-lp>=30){const M=T3.map(x=>({x,v:F[i].chg[x]!=null&&b.chg[x]!=null?F[i].chg[x]-b.chg[x]:-9})).filter(q=>q.v>=1);if(M.length>=2){lp=t;P.push({k,t:F[i].t,v,tw:F[i].tw,up,m:M.sort((x,y)=>y.v-x.v)})}}}});
+   J.forEach(z=>z.n=C[z.t]-1)}catch(e){}return{J,P}})();
  /* 主流疊圖：前 5 個主流族群的盤中走勢（等權平均漲跌）畫在同一張圖，虛線＝加權 */
  /* 疊圖：觀察族群全部畫實線（最多 6 個）；今天的主流不在觀察族群裡的，畫細虛線（最多 3 個）；灰虛線＝加權 */
  /* 主流進出時間（2026-12-22）：每 5 分鐘用跟「主流在哪」同一套條件看這個族群算不算主流。
@@ -1182,24 +1193,29 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   if(MCR){const y=Y(2);g+='<line x1="0" x2="'+CW+'" y1="'+y+'" y2="'+y+'" stroke="var(--up)" stroke-width="1.2" stroke-dasharray="5 3" opacity=".7"/><text x="3" y="'+(+y-4)+'" font-size="'+FS+'" fill="var(--up)">主流門檻 +2</text>'}
   const pl=(S,col,w,d)=>'<polyline fill="none" stroke="'+col+'" stroke-width="'+w+'"'+(d?' stroke-dasharray="'+d+'"':'')+' stroke-linejoin="round" points="'+S.map(p=>X(p.t)+','+Y(p.v)).join(' ')+'"/>';
   const dot=(S,col)=>{const p=S[S.length-1];return '<circle cx="'+X(p.t)+'" cy="'+Y(p.v)+'" r="2.8" fill="'+col+'"/>'};
-  const mk=o=>{let E=[];try{E=BIG(o.k)?ROTS(o.k):[]}catch(e){}return E.map(e=>{const z=TB?1.35:1,wr=h=>z===1?h:'<g transform="translate('+(x*(1-z)).toFixed(1)+' '+(y*(1-z)).toFixed(1)+') scale('+z+')">'+h+'</g>',x=+X(e.t),y=+Y(MCR?e.v-e.tw:e.v);if(mi5(e.t)<570)return wr('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="'+(e.s>0?o.c:'var(--pn)')+'" stroke="'+(e.s>0?'var(--pn)':o.c)+'" stroke-width="1.2"></circle>');
+  const mk=o=>{let E=[];try{E=BIG(o.k)?ROTS(o.k):[]}catch(e){}return E.map(e=>{const z=TB?1.35:1,wr=h=>z===1?h:'<g transform="translate('+(x*(1-z)).toFixed(1)+' '+(y*(1-z)).toFixed(1)+') scale('+z+')">'+h+'</g>',x=+X(e.t),y=+Y(MCR?e.v-e.tw:e.v);if(e.s>0||mi5(e.t)<570)return wr('<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="'+(mi5(e.t)<570?2.6:3.6)+'" fill="'+(e.s>0?o.c:'var(--pn)')+'" stroke="'+(e.s>0?'var(--pn)':o.c)+'" stroke-width="1.2"></circle>');
    return wr(e.s>0?'<path d="M'+x.toFixed(1)+','+(y-5.5).toFixed(1)+'l5,8.5h-10z" fill="'+o.c+'" stroke="var(--pn)" stroke-width="1.2"></path>'
     :'<g><circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="4.6" fill="var(--pn)" stroke="'+o.c+'" stroke-width="1.2"/><path d="M'+(x-2.4).toFixed(1)+','+(y-2.4).toFixed(1)+'l4.8,4.8M'+(x+2.4).toFixed(1)+','+(y-2.4).toFixed(1)+'l-4.8,4.8" stroke="'+o.c+'" stroke-width="1.6" stroke-linecap="round"/></g>')}).join('')};
-  {const E0=k=>{const o={};try{(BIG(k)?ROTS(k):[]).forEach(e=>o[e.t]=e.s)}catch(e){}return o};MHD={rel:MCR,tw:TWM,T:[...new Set(L.flatMap(o=>o.S.map(p=>p.t)))].sort(),L:L.map(o=>({n:sn(o.k),i:o.x?'color:'+o.c+';background:repeating-linear-gradient(90deg,'+o.c+' '+o.g+')':'background:'+o.c,S:Object.fromEntries(o.S.map(p=>[p.t,p.v])),E:E0(o.k)}))}}
+  {const E0=k=>{const o={};try{(BIG(k)?ROTS(k):[]).forEach(e=>o[e.t]=e.s)}catch(e){}return o};MHD={rel:MCR,tw:TWM,T:[...new Set(L.flatMap(o=>o.S.map(p=>p.t)))].sort(),L:L.map(o=>({n:sn(o.k),i:o.x?'color:'+o.c+';background:repeating-linear-gradient(90deg,'+o.c+' '+o.g+')':'background:'+o.c,S:Object.fromEntries(o.S.map(p=>[p.t,p.v])),E:E0(o.k),J:Object.fromEntries(SGN.P.filter(z=>z.k===o.k).map(z=>[z.t,'先動']).concat(SGN.J.filter(z=>z.k===o.k).map(z=>[z.t,'急拉'])))}))}}
+  /* 訊號直接寫字，每個族群只標最近一次，較早的看當日紀錄；字太擠就上下挪，挪不開只留圓圈 */
+  const sg=()=>{const PH=!PC&&!TB,fs=PC?12:TB?13:8.5,B=[],K=new Map(L.map(o=>[o.k,o]));const last=A=>[...new Map(A.map(z=>[z.k,z])).values()];let h='',c0='';const Q=[...last(SGN.J).map(z=>[z,PH?'急拉':'急拉 '+z.t,700]),...last(SGN.P).map(z=>[z,PH?'先動':'領頭先動 '+z.t,600])].filter(q=>K.has(q[0].k)),XY=Q.map(([z])=>[+X(z.t),+Y(MCR?z.v-z.tw:z.v)]);Q.forEach(([z,tx,wt])=>{const o=K.get(z.k),x=+X(z.t),y=+Y(MCR?z.v-z.tw:z.v),w=[...tx].reduce((a,ch)=>a+(ch.charCodeAt(0)>255?1:.58),0)*fs,rr=PH?3:4.4;
+    c0+='<circle cx="'+x+'" cy="'+y+'" r="'+rr+'" fill="var(--pn)" stroke="'+o.c+'" stroke-width="'+(PH?1.5:2)+'"/>';const x0=Math.max(1,Math.min(CW-w-1,x-w/2)),dy=[-rr-4,rr+fs+1,-rr-4-fs*1.15,rr+fs*2.2,-rr-4-fs*2.3,rr+fs*3.4].find(d=>{const b=y+d;return b>fs&&b<H&&!B.some(q=>x0<q[1]+3&&x0+w>q[0]-3&&Math.abs(b-q[2])<fs*1.1)&&!XY.some(q=>q[0]+rr>x0&&q[0]-rr<x0+w&&q[1]+rr>b-fs*.85&&q[1]-rr<b+1)});
+    if(dy!=null){B.push([x0,x0+w,y+dy]);h+='<text x="'+x0.toFixed(1)+'" y="'+(y+dy).toFixed(1)+'" font-size="'+fs+'" font-weight="'+wt+'" fill="'+o.c+'" stroke="var(--pn)" stroke-width="'+(PH?2.4:3.5)+'" stroke-linejoin="round" paint-order="stroke">'+tx+'</text>'}});return c0+h};
   const tg=o=>o.x?'<em class="mtg">今日主流</em>':alS.includes(o.k)?'':'<em class="mtg nm">未達標</em>'+(WT[o.k]&&WT[o.k].h?WT[o.k].h:'');
   const rl=MCR&&D.tw!=null,val=k=>rl?'<b class="'+c(G[k].r-D.tw)+'">'+f(G[k].r-D.tw)+' 點</b>':'<b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b>';
-  return '<div class="mch'+(PC?' mpc':'')+'"><div class="mcc"><div class="mct"><button type="button" class="mcr">'+(MCR?'看漲跌幅':'看相對加權')+'</button></div><div class="mhv hlt" data-hk="mh" data-w="'+(CW/W).toFixed(4)+'"><svg viewBox="0 0 '+W+' '+(H+2)+'" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="觀察族群與主流盤中走勢疊圖'+(MCR?'（相對加權）':'')+'">'+g+(!MCR&&TW.length>=2?pl(TW,'var(--mu)',1.3):'')+L.filter(o=>o.x).map(o=>pl(o.S,o.c,TB?1.5:1.6,o.d)).join('')+L.filter(o=>!o.x).map(o=>pl(o.S,o.c,LW)).join('')+L.map(o=>dot(o.S,o.c)).join('')+L.map(mk).join('')+'</svg></div>'
+  return '<div class="mch'+(PC?' mpc':'')+'"><div class="mcc"><div class="mct"><button type="button" class="mcr">'+(MCR?'看漲跌幅':'看相對加權')+'</button></div><div class="mhv hlt" data-hk="mh" data-w="'+(CW/W).toFixed(4)+'"><svg viewBox="0 0 '+W+' '+(H+2)+'" style="width:100%;height:auto;display:block;overflow:visible" role="img" aria-label="觀察族群與主流盤中走勢疊圖'+(MCR?'（相對加權）':'')+'">'+g+(!MCR&&TW.length>=2?pl(TW,'var(--mu)',1.3):'')+L.filter(o=>o.x).map(o=>pl(o.S,o.c,TB?1.5:1.6,o.d)).join('')+L.filter(o=>!o.x).map(o=>pl(o.S,o.c,LW)).join('')+L.map(o=>dot(o.S,o.c)).join('')+L.map(mk).join('')+sg()+'</svg></div>'
    +'<div class="gax" style="margin-right:'+((1-CW/W)*100).toFixed(1)+'%"><span>9:00</span><span>11:15</span><span>13:30</span></div></div><div class="mcs">'
    +(()=>{/* 圖例分兩組：今天的主流／觀察族群今天沒達標，不再每列掛標籤；低檔轉強、回檔中改成小字，細節放滑鼠提示 */
     const st=k=>{const h=WT[k]&&WT[k].h||'',t=h.replace(/<[^>]+>/g,'').trim();return t?'<small class="mst '+(/lw/.test(h)?'u':'z')+'" title="'+t+'">'+t.split(' ')[0]+'</small>':''},
      li=o=>'<a data-gk="'+o.k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(o.k)+'"'+(o.x?' class="mx"':'')+'><i style="'+(o.x?'color:'+o.c+';background:repeating-linear-gradient(90deg,'+o.c+' '+o.g+')':'background:'+o.c)+'"></i><span>'+sn(o.k)+(o.x||alS.includes(o.k)?'':st(o.k))+'</span>'+val(o.k)+'</a>',
      IN=L.filter(o=>o.x||alS.includes(o.k)),OUT=L.filter(o=>!o.x&&!alS.includes(o.k)),tw=!MCR&&D.tw!=null?'<span class="mtw"><i></i>加權 <b class="'+c(D.tw)+'">'+f(D.tw,2)+'%</b></span>':'';
     return (IN.length?'<div class="mlh"><span>今日主流</span>'+tw+'</div><div class="mcl">'+IN.map(li).join('')+'</div>':'')+(OUT.length?'<div class="mlh"><span>觀察族群・今天未達標</span>'+(IN.length?'':tw)+'</div><div class="mcl">'+OUT.map(li).join('')+'</div>':'')})()
-   +'<p class="mco" title="進：贏加權 2 點以上、6 成成員上漲，連續 2 次；出：掉到 1.5 點以下，連續 2 次">▲ 進主流・✕ 出主流・虛線＝不在觀察名單・9:30 前只標小點'+(MCR?'・數字＝比加權多幾點':'')+'</p>'
+   +'<p class="mco" title="進：贏加權 2 點以上、6 成成員上漲，連續 2 次；出：掉到 1.5 點以下，連續 2 次">● 進主流・✕ 出主流・先動＝大型股先漲・急拉＝整群拉上'+(MCR?'・數字＝比加權多幾點':'')+'</p>'
    +(()=>{const o=alS.filter(k=>!ks.includes(k)&&!ex.slice(0,3).includes(k));return ks.length&&o.length?'<p class="mco">其他今日主流（圖上沒畫）：'+o.map(k=>sn(k)+' <b class="'+c(G[k].r)+'">'+f(G[k].r)+'%</b>').join('、')+'</p>':''})()+'</div></div>'};
  const mr=n=>n>5?'<button type="button" class="evm">'+(EVX?'收合，只看前 5 個':'展開全部 '+n+' 個')+'</button>':'';
  /* 候選燈號算錯也不能拖累報價更新 */
  let CDV=null,CDH='';try{CDV=CAND(D);if(!VD&&CDV&&CDV.A)try{localStorage.setItem('lv-watch-set',JSON.stringify({d:tpe().d,ks:CDV.A.map(z=>z.k)}))}catch(e){};CDH=CDS(CDV);CDO=CDV;if(CDG.open)CDR()}catch(e){CDV=null}
+ {const W=new Set(CDV&&CDV.A?CDV.A.map(z=>z.k):[]);FLS.jr=SGN.J.filter(z=>W.has(z.k));FLS.ld=CDV&&CDV.nx?[]:SGN.P.filter(z=>W.has(z.k))}
  /* 近期主流（觀察族群）今天沒達主流標準：一樣放進主流列表，加註「近期主流」；另標「低檔轉強」（當日低點已過 10 分鐘、從低點彈 1 點以上、相對加權也變強 0.5 點以上）或「回檔中」。只陳述走勢 */
  const WKS=(()=>{try{return CDV&&CDV.A?CDV.A.map(z=>z.k).filter(k=>G[k]&&!alS.includes(k)):[]}catch(e){return []}})();
  const twm={};try{ser0(q=>q.tw).forEach(p=>twm[p.t]=p.v)}catch(e){}
@@ -1235,9 +1251,9 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   /* 主流：目前的主流族群，從什麼時候開始連續兩次贏大盤 2 點以上 */
   {const M={},B={};DF.forEach(q=>M[q.t]=q.tw);alS.forEach(k=>{const S=gs_(G[k]);for(let i=1;i<S.length;i++){const ok=z=>M[z.t]!=null&&z.v-M[z.t]>=2;if(ok(S[i])&&ok(S[i-1])){(B[S[i].t]=B[S[i].t]||[]).push(k);break}}});
    for(const k in B)ad(k,1,'主流：'+B[k].slice(0,4).map(sn).join('、')+(B[k].length>4?' 等 '+B[k].length+' 個':''),6)}
-  /* 族群急拉（只看觀察族群）：族群平均 15 分鐘（10～20 分鐘）內漲 1.5 點以上、同時比加權多漲 1 點以上、族群成交（盤中預估全日）20 億以上；同一族群 30 分鐘內只記一次。只用 5 分鐘整點的紀錄，時間才不會跟著跳 */
-  FLS.jr=[];try{const TWM={};DF.forEach(q=>TWM[q.t]=q.tw);/* 只看觀察族群（含自己關注的） */(CDV&&CDV.A?CDV.A.map(z=>z.k):[]).filter(k=>G[k]&&BIG(k)).forEach(k=>{const S=gs_(G[k]).filter(p=>mi5(p.t)%5===0);let last=-999;for(let i=1;i<S.length;i++){const m=mi5(S[i].t);if(m<555)continue;let j=i-1;while(j>0&&m-mi5(S[j].t)<15)j--;const dm=m-mi5(S[j].t);if(dm<10||dm>20)continue;const a=TWM[S[i].t],b=TWM[S[j].t];if(a==null||b==null)continue;const dv=S[i].v-S[j].v,rel=dv-(a-b);if(dv>=1.5&&rel>=1&&m-last>=30){last=m;FLS.jr.push({k,t:S[i].t,dm,dv,rel})}}})}catch(e){FLS.jr=[]}
-  FLS.jr.forEach(z=>ad(z.t,1,'急拉：<b>'+sn(z.k)+'</b> '+z.dm+' 分鐘 +'+z.dv.toFixed(1)+' 點（比加權多 '+z.rel.toFixed(1)+'）',5,'jr:'+z.k+':'+z.t));
+  /* 急拉、領頭先動：在畫疊圖前就算好（SGN），這裡只記觀察族群。領頭先動的代號 ld: 不在 Telegram 通知清單，也不播報 */
+  FLS.jr.forEach(z=>ad(z.t,1,'急拉：<b>'+sn(z.k)+'</b> 從低點已漲 '+z.up.toFixed(1)+' 點，'+z.dm+' 分鐘 +'+z.dv.toFixed(1)+'（'+(z.n?'同時另有 '+z.n+' 個族群急拉':'只有它在急拉')+'）'+(z.up>=2?'・留意追高':''),5,'jr:'+z.k+':'+z.t));
+  FLS.ld.forEach(z=>ad(z.t,1,'領頭先動：<b>'+sn(z.k)+'</b> '+z.m.map(q=>(NMQ[q.x]||q.x).replace(/-KY|\*/g,'')+' +'+q.v.toFixed(1)).join('、')+'（10 分鐘），族群離低點 '+z.up.toFixed(1)+' 點',5,'ld:'+z.k+':'+z.t));
   if(CDV&&!CDV.nx)CDV.A.forEach(z=>{if(z.h)ad(z.h,1,(z.own?'關注':'觀察')+'族群點火'+(z.av?'（逆勢）':'')+'：<b>'+sn(z.k)+'</b>',5,'g:'+z.k);if(z.bk)ad(z.bk,-1,'回落：<b>'+sn(z.k)+'</b>',8,'b:'+z.k);if(z.w&&z.e&&z.e!==z.h)ad(z.e,1,'關注族群轉強：<b>'+sn(z.k)+'</b>',5)});
   E.sort((a,b)=>mi5(b.t)-mi5(a.t)||a.n-b.n);
   /* 給 Telegram 通知程式（scripts/tg_watch.py）讀的當日紀錄，和鈴鐺同一份 */
@@ -1266,7 +1282,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
     ev.push(A.length<=3?'個股轉折，'+A.map(q=>nmx(q.x)+'從'+f(q.a,0)+'%'+z[1]+'，現在 '+f(q.v,1)+'%').join('；')+'。':'個股轉折，'+A.length+' 檔熱門股'+z[1]+'，成交最大的是'+A.slice(0,3).map(q=>nmx(q.x)).join('、')+'。')});
    cl.forEach(z=>{const A=z[2];if(FLS[z[0]>0?'su':'sd']===t.d){A.forEach(q=>tell('c'+z[0]+q[0]));return}if(!A.length||Date.now()-(TCL[z[0]]||0)<10*60e3)return;TCL[z[0]]=Date.now();A.forEach(q=>tell('c'+z[0]+q[0]));ev.push(z[1]+A.slice(0,2).map(q=>gsp(q[0])+'，'+q[1].slice(0,2).map(nmx).join('、')).join('；')+(A.length>2?'，共 '+A.length+' 個族群':'')+'。')});
    [['g','點火'],['e','轉強']].forEach(y=>{const A=cdn.filter(q=>q[0]===y[0]);if(!A.length)return;A.forEach(q=>tell(q[0]+q[1].k));const B=A.map(q=>q[1]).filter(z=>m-mi5(z.h&&y[0]==='g'?z.h:z.e)<=10&&z.st&&z.c);if(B.length)ev.push((y[0]==='e'||B.every(z=>z.own)?'關注':'觀察')+'族群'+y[1]+'，'+B.slice(0,3).map(z=>gsp(z.k)+'，比多數股票強 '+z.c.x.toFixed(1)+'%，'+Math.round(z.c.w*100)+'% 成員領先'+(y[0]==='g'&&z.av?'，大盤下跌時逆勢':'')+(y[0]==='g'&&z.fd.length?'，前十個交易日點火過 '+z.fd.length+' 次':'')).join('；')+'。')});
-   {const A=(FLS.jr||[]).filter(z=>isN('j'+z.k+z.t));A.forEach(z=>tell('j'+z.k+z.t));const B=A.filter(z=>m-mi5(z.t)<=10);if(B.length)ev.push('族群急拉，'+B.slice(0,3).map(z=>gsp(z.k)+'，'+z.dm+' 分鐘漲 '+z.dv.toFixed(1)+' 點，比加權多 '+z.rel.toFixed(1)+' 點，'+lead(z.k,2)).join('；')+'。')}
+   {const A=(FLS.jr||[]).filter(z=>isN('j'+z.k+z.t));A.forEach(z=>tell('j'+z.k+z.t));const B=A.filter(z=>m-mi5(z.t)<=10);if(B.length)ev.push('族群急拉，'+B.slice(0,3).map(z=>gsp(z.k)+'，'+z.dm+' 分鐘漲 '+z.dv.toFixed(1)+' 點，從低點已漲 '+z.up.toFixed(1)+' 點，'+lead(z.k,2)).join('；')+'。')}
    if(nw.length){nw.forEach(k=>tell('m'+k));ev.push('新主流，'+nw.slice(0,2).map(k=>gsp(k)+(bearNow(k)?'，季線下彎':'')+'，'+lead(k,2)).join('；')+'。')}
    if(ev.length)say(tx(ev.join('')));else if(Date.now()-LAST>=AU*60e3){LAST=Date.now();say(SPT)}}}
  FIRST=true}
