@@ -33,11 +33,27 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的新聞也交給速覽整理（不印在紀錄上）
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 用來解開加密的重點追蹤新聞
+      - name: 新聞風向雲（失敗不影響其他；當天已有 Muse 手動版就不覆蓋）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -u scripts/news_cloud.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - name: 美股 TOP20 走勢圖（失敗不影響其他）
         continue-on-error: true
         run: python -u scripts/us_charts.py
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A news brief
+          git add -A news brief cloud news-cloud-index.json ':(glob)*-news-cloud.html'
           git diff --cached --quiet || (git commit -m "盤前新聞清單＋自動速覽" && git pull --rebase -X theirs && git push)
+      - name: 首頁今日一句話（整合過去 24 小時全站資料；放在提交之後，才拿得到剛上傳的 X 風向雲；失敗不影響其他）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |
+          git pull --rebase --autostash -q || true
+          python -u scripts/daily_line.py
+          git add data/daily-line.json data/daily-line-log.json
+          git diff --cached --quiet || bash scripts/push_retry.sh "今日一句話" theirs
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
