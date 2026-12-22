@@ -36,6 +36,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;b
 footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 
 /* ── 12/22 個股總覽 ── */
+#det{transition:opacity .15s}#det.ld{opacity:.45;pointer-events:none}.sk{height:560px;background:linear-gradient(100deg,var(--pn) 40%,var(--alt) 50%,var(--pn) 60%) 0/200% 100%;animation:skm 1.2s linear infinite}.sk.s2{height:240px}@keyframes skm{from{background-position:120% 0}to{background-position:-80% 0}}@media(prefers-reduced-motion:reduce){.sk{animation:none}}
 .qp{display:grid;gap:6px;margin-top:10px}.qp:empty{display:none}.qp div{display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none}.qp div::-webkit-scrollbar{display:none}.qp small{flex:none;width:64px;color:var(--mu);font-size:12.5px}.qp button{flex:none;border:1px solid var(--ln);background:var(--alt);border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:700}.qp button:hover{border-color:var(--ac)}.qp button.on{background:var(--ac);border-color:var(--ac);color:#fff}:root[data-t=dark] .qp button.on{color:#0b1020}
 [hidden]{display:none!important}
 :root{--mono:"JetBrains Mono",ui-monospace,monospace}
@@ -100,11 +101,15 @@ function pick(c){sug.hidden=true;q.value='';q.blur();show(c);try{history.replace
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S[h]&&h!==cur)show(h)});
 
 /* 個股明細 */
-const SH={};let cur=null,DT=null;
-async function shard(c){const k=c.slice(0,2);if(!SH[k]){const r=await fetch('chips/'+k+'.json?v='+(CK.d||''));SH[k]=await r.json()}return SH[k]}
-async function show(c,auto){const s=S[c];if(!s)return;$('det').innerHTML='<section class="card empty">載入中…</section>';
-let j;try{j=await shard(c)}catch(e){$('det').innerHTML='<section class="card empty">明細載入失敗，請稍後再試。</section>';return}
-cur=c;DT=j.s[c];DT.d=j.d;DT.de=j.de||[];DT.rm=j.rm||[];document.title=s[0]+' '+c+'｜觀訊閣';
+let REQ=0;const SH={};let cur=null,DT=null;
+function shard(c){const k=c.slice(0,2);return SH[k]||(SH[k]=fetch('chips/'+k+'.json?v='+(CK.d||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete SH[k];throw e}))}
+async function show(c,auto){const s=S[c];if(!s)return;
+/* 換股票時保留上一檔的畫面（變淡），資料到了才一次換掉，版面不會塌掉 */
+const my0=++REQ,D0=$('det'),slow=setTimeout(()=>{if(my0===REQ)D0.classList.add('ld')},150);
+if(!D0.querySelector('.hero'))D0.innerHTML='<section class="card sk"></section><section class="card sk s2"></section>';
+document.querySelectorAll('#qp button').forEach(b=>b.classList.toggle('on',b.dataset.c===c));
+let j;try{j=await shard(c)}catch(e){clearTimeout(slow);if(my0!==REQ)return;D0.classList.remove('ld');$('det').innerHTML='<section class="card empty">明細載入失敗，請稍後再試。</section>';return}
+clearTimeout(slow);if(my0!==REQ)return;D0.classList.remove('ld');if(!j.s[c])return;cur=c;DT=j.s[c];DT.d=j.d;DT.de=j.de||[];DT.rm=j.rm||[];document.title=s[0]+' '+c+'｜觀訊閣';
 const inMy=my.includes(c),stk=(v,t)=>v?(v>0?'連買 ':'連賣 ')+Math.abs(v)+' 天':'—';
 $('det').innerHTML=over(c,s,inMy)+'<section class="card"><h2>籌碼<small>'+(CK.d||'')+'</small></h2>'+
 '<div class="kp"><div>外資 '+(CK.d||'').slice(5)+'<b class="'+cl(s[3])+'">'+fmt(s[3],2)+' 億</b></div><div>投信 '+(CK.d||'').slice(5)+'<b class="'+cl(s[6])+'">'+fmt(s[6],2)+' 億</b></div><div>外資 5 日<b class="'+cl(s[4])+'">'+fmt(s[4],2)+' 億</b><span class="mu">'+stk(s[9])+'</span></div><div>投信 5 日<b class="'+cl(s[7])+'">'+fmt(s[7],2)+' 億</b><span class="mu">'+stk(s[10])+'</span></div>'+
@@ -246,5 +251,7 @@ const HOT=Object.keys(SCR).filter(c=>S[c]&&(SCR[c][31]||0)&1).sort((a,b)=>SCR[b]
 function quick(){$('qp').innerHTML=[['最近看過',rec().slice(0,8)],['我的自選',my.filter(c=>S[c]).slice(0,20)],['主流強勢',HOT.slice(0,20)]].filter(x=>x[1].length).map(([t,a])=>'<div><small>'+t+'</small>'+a.map(c=>'<button type="button" data-c="'+c+'"'+(c===cur?' class="on"':'')+'>'+S[c][0]+'</button>').join('')+'</div>').join('');
 $('qp').querySelectorAll('button').forEach(b=>b.onclick=()=>{show(b.dataset.c);try{history.replaceState(null,'','#'+b.dataset.c)}catch(e){}})}
 const h=location.hash.slice(1),h0=S[h]?h:rec()[0]||HOT[0]||'2330';show(h0,!S[h]);quick();
+/* 閒下來先把快選股票的資料抓好，點了就直接換 */
+setTimeout(async()=>{for(const k of [...new Set(rec().concat(my,HOT.slice(0,20)).filter(c=>S[c]).map(c=>c.slice(0,2)))].slice(0,12)){try{await shard(k+'00')}catch(e){}}},1500);
 </script><script src="site-footer.js" defer></script>
 </body></html>
