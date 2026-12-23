@@ -94,11 +94,12 @@ evs(c).slice(0,1).forEach(e=>t((+e.d.slice(5,7))+'/'+(+e.d.slice(8))+' '+(e.k===
 const q=((window.SM||{}).sq||{})[c];if(q&&q.slice(-5).includes('1'))t('◆ 抗跌＋法人買','--ac');
 [[21,'投信'],[20,'外資']].forEach(([i,n])=>{if(r[i]>=3)t(n+'連買 '+r[i],'--ac');else if(r[i]<=-3)t(n+'連賣 '+-r[i],'--mu')});if(r[8])t('營收新高','--or');return o.length?'<div class="tgs">'+o.join('')+'</div>':''}
 /* ── 進場階段：突破價／停損／目標存 localStorage「my-plan」{代號:{b,s,t}}，只在這台裝置。
+   跌回突破價下＝前 5 個交易日曾收在突破價上方、現在收在下方；季線上方＝離季線超過 5%、又不符合其他階段。
    沒填突破價時用「5 天前往回 60 個交易日的最高收盤」代替。全部只看收盤價，未還原除權息。 */
 let PL={};try{PL=JSON.parse(localStorage.getItem('my-plan')||'{}')||{}}catch(e){}
-const plan=c=>PL[c]||{},NR=3,SGS=[['x','跌破停損','--dn'],['g','到目標','--up'],['b','突破','--up'],['h','已追高','--or'],['r','回測支撐','--ac'],['c','整理中','--mu'],['u','季線下方','--mu']],SGN=k=>SGS.find(z=>z[0]===k);
-function stage(c){const p=PX[c],l=plan(c);if(!p||p.L==null)return null;const v=p.a.map(x=>x[1]),n=v.length,old=n>=30?v.slice(Math.max(0,n-65),n-5):[],auto=!l.b,b=l.b||(old.length?Math.max(...old):null),lo=old.length?Math.min(...old):null,db=b?(p.L/b-1)*100:null,dl=lo?(p.L/lo-1)*100:null,q={b,auto,db,lo,dl};
-q.k=l.s&&p.L<l.s?'x':l.t&&p.L>=l.t?'g':b&&p.L>b*(1+NR/100)?'h':b&&(auto?p.L>b:p.L>=b)?'b':(p.d60!=null&&Math.abs(p.d60)<=5)||(dl!=null&&dl>=0&&dl<=NR)?'r':p.d60!=null&&p.d60<0?'u':'c';return q}
+const plan=c=>PL[c]||{},NR=3,SGS=[['x','跌破停損','--dn'],['g','到目標','--up'],['b','突破','--up'],['h','已追高','--or'],['f','跌回突破價下','--dn'],['r','回測支撐','--ac'],['c','季線上方','--mu'],['u','季線下方','--mu'],['n','資料不足','--mu']],SGN=k=>SGS.find(z=>z[0]===k);
+function stage(c){const p=PX[c],l=plan(c);if(!p||p.L==null)return null;const v=p.a.map(x=>x[1]),n=v.length,old=n>=30?v.slice(Math.max(0,n-65),n-5):[],auto=!l.b,b=l.b||(old.length?Math.max(...old):null),lo=old.length?Math.min(...old):null,db=b?(p.L/b-1)*100:null,dl=lo?(p.L/lo-1)*100:null,hi=b&&n>5?Math.max(...v.slice(n-6,n-1)):null,q={b,auto,db,lo,dl,hi};
+q.k=l.s&&p.L<l.s?'x':l.t&&p.L>=l.t?'g':b&&p.L>b*(1+NR/100)?'h':b&&(auto?p.L>b:p.L>=b)?'b':b&&hi>b?'f':(p.d60!=null&&Math.abs(p.d60)<=5)||(dl!=null&&dl>=0&&dl<=NR)?'r':p.d60==null?'n':p.d60<0?'u':'c';return q}
 /* 和上一個收盤日比，階段有沒有變（my-stage：d 資料日、c 這天、p 前一次）；自己改價位造成的不算 */
 let ST={};try{ST=JSON.parse(localStorage.getItem('my-stage')||'{}')||{}}catch(e){}
 function stSave(edit){const d=SC.d||CK.d||'';if(!d)return;if(ST.d!==d)ST={d,c:{},p:ST.c||{}};my.forEach(c=>{const g=stage(c);if(g){ST.c[c]=g.k;if(edit===c)ST.p[c]=g.k}});try{localStorage.setItem('my-stage',JSON.stringify(ST))}catch(e){}}
@@ -117,6 +118,7 @@ return '<div class="lg" data-lg>'+lgd(c,n-1)+'</div><svg viewBox="0 0 '+CW+' '+C
 function lgd(c,i){const A=PX[c].a,av=k=>i<k-1?null:A.slice(i-k+1,i+1).reduce((t,x)=>t+x[1],0)/k,it=(k,t,v)=>'<span style="--c:var('+k+')"><i></i>'+t+' <b>'+p2(v)+'</b></span>';return '<span>'+esc((A[i][0]||'').slice(5).replace('-','/'))+'</span>'+it('--tx','收盤',A[i][1])+it('--or','月線',av(20))+it('--ac','季線',av(60))}
 function psay(c){const p=PX[c],l=plan(c),g=stage(c);if(!g)return '';const o=[],P=(t,k)=>o.push('<p'+(k?' class="'+k+'"':'')+'>'+t+'</p>'),b=g.b;
 if(b)P((g.auto?'前 60 日高點 ':'突破價 ')+p2(b)+'，現在'+(g.db>=0?'高 ':'還差 ')+Math.abs(g.db).toFixed(1)+'%');
+if(g.k==='f')P('前 5 天最高收在 '+p2(g.hi)+'，現在跌回來了','wn');
 if(l.s)P(p.L<l.s?'已收在停損價下方 '+((1-p.L/l.s)*100).toFixed(1)+'%':'離停損還有 '+((1-l.s/p.L)*100).toFixed(1)+'%',p.L<l.s?'wn':'');
 if(b&&l.s){const k=(1-l.s/b)*100;if(k<=0)P('停損價要低於'+(g.auto?'前高':'突破價'),'wn');else{P((g.auto?'以前高':'在突破價')+'買，停損 '+k.toFixed(1)+'%'+(k>5?'，超過日誌的 5% 上限':''),k>5?'wn':'');if(l.t>b)P('賺賠比 '+((l.t-b)/(b-l.s)).toFixed(1)+' 比 1')}}
 if(l.t&&b&&l.t<=b)P('目標價要高於'+(g.auto?'前高':'突破價'),'wn');if(g.auto)P('沒填突破價，先用前 60 日高點代替','mu');return o.join('')}
