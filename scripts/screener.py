@@ -227,7 +227,7 @@ def main():
                   s[3], s[6], s[4], s[7], s[19] if len(s) > 19 else None, s[9], s[10], s[17] if len(s) > 17 else None,
                   [round((v / px[-21] - 1) * 100) for v in px[-21:]],
                   hi250, lo250, lo60, int(cl > ma240), s[11] if len(s) > 11 else None, s[14] if len(s) > 14 else None, gworst,
-                  bits, round(dist, 1), round(tv, 1), None if rs is None else round(rs, 1), mt, round(top, 1) + 0.0] + (h[:3] if h else [None] * 3)
+                  bits, round(dist, 1), round(tv, 3 if tv < 1 else 1), None if rs is None else round(rs, 1), mt, round(top, 1) + 0.0] + (h[:3] if h else [None] * 3)
     used = {k for r in out.values() for k in ([r[12]] + r[13]) if k}
     try:
         old = jsobj("screener-data.js")
