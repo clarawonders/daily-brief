@@ -198,16 +198,16 @@ def split_secret(obj):
 
 
 def encrypt_secret(payload, password, iters=200000):
-    """AES-256-GCM；金鑰由密碼經 PBKDF2-SHA256 產生。瀏覽器端用 WebCrypto 解開。"""
-    import base64
+    """先用 gzip 壓縮（z=1；密文沒辦法再壓，先壓才不會讓倉庫每天多長一截）再加密。AES-256-GCM；金鑰由密碼經 PBKDF2-SHA256 產生。瀏覽器端用 WebCrypto 解開。"""
+    import base64, gzip
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     salt, iv = os.urandom(16), os.urandom(12)
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=salt, iterations=iters).derive(password.encode("utf-8"))
-    ct = AESGCM(key).encrypt(iv, json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), None)
+    ct = AESGCM(key).encrypt(iv, gzip.compress(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8"), 9, mtime=0), None)
     b = lambda x: base64.b64encode(x).decode()
-    return {"v": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
+    return {"v": 2, "z": 1, "n": iters, "s": b(salt), "i": b(iv), "c": b(ct)}
 
 
 def write_secret(payload):

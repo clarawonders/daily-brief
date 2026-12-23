@@ -172,6 +172,69 @@ def sup_res(L):
     return out
 
 
+def jsobj(f):
+    s = open(f, encoding="utf-8").read(); return json.loads(s[s.index("{"):s.rindex("}") + 1])
+
+
+def group_marks(D):
+    """每檔股票屬於哪些族群、族群今天的標記。和族群指數頁同一套（sector-index.js 的名單、sector-marks.js 的標記）。
+    優先用概念股（主題）；沒有概念股才用細產業。回傳 {代號: [[族群, 標記], …]}，★ 排前面，最多 2 個。
+    標記：3 大★新主流、2 小★主流、1 ○醞釀、w △轉強觀察、q ◇抗跌、0 沒有。標記不是今天的就整批當 0，不拿舊的充數。"""
+    try:
+        G = jsobj("sector-index.js")["g"]
+    except Exception as e:
+        print("[提醒] 週線大底：族群名單讀取失敗", e); return {}
+    try:
+        S = jsobj("sector-marks.js"); S = S if S["d"] == D else {}
+    except Exception:
+        S = {}
+    if not S: print("[提醒] 週線大底：主流標記不是", D, "的，這次不標")
+    def mk(k):
+        c = S.get("g", {}).get(k, "0")[-1]
+        if c in "23": return c
+        if S.get("w", {}).get(k, "0")[-1] == "1": return "w"
+        if c == "1": return c
+        return "q" if S.get("q", {}).get(k, "0")[-1] == "1" else "0"
+    out = {}
+    for t in ("主題", "產業"):
+        add = {}
+        for k, g in G.items():
+            if g.get("t") != t: continue
+            for z in g["m"]:
+                if z[0] not in out: add.setdefault(z[0], []).append([k, mk(k)])
+        for c, L in add.items(): out[c] = sorted(L, key=lambda x: "32w1q0".index(x[1]))[:2]
+    return out
+
+
+def resilience(L, tw):
+    """大盤大跌的日子撐不撐得住。L＝每日收盤（沒還原）、tw＝同日加權。條件和族群指數頁 ◆ 的股價部分相同（不看法人）：
+    近 20 日加權跌 1% 以上的日子至少 3 天，七成以上贏加權、平均多贏 0.5% 以上，而且強弱線在 60 日新高的 2% 以內。
+    回傳 [平均多贏幾 %, 贏幾天, 共幾天, 是否抗跌]；大跌日不到 3 天回傳 None。"""
+    n = len(L)
+    if n < 61 or any(not x for x in tw[-61:]) or not L[-1]: return None
+    e = []
+    for i in range(n - 20, n):
+        m = tw[i] / tw[i - 1] - 1
+        if m <= -.01 and L[i] and L[i - 1] and abs(L[i] / L[i - 1] - 1) <= .11: e.append(L[i] / L[i - 1] - 1 - m)
+    if len(e) < 3: return None
+    win, av = sum(x > 0 for x in e), sum(e) / len(e); rs = [a / b for a, b in zip(L[-60:], tw[-60:]) if a]
+    return [round(av * 100, 1), win, len(e), int(win / len(e) >= .7 and av >= .005 and rs[-1] >= max(rs) * .98)]
+
+
+def index_line(D):
+    ix = json.load(open("data/index.json", encoding="utf-8"))["t"]; return [ix.get(d) for d in D]
+
+
+def picks(d, D, C, val):
+    """某一天的買點區名單，給篩選紀錄（pattern_log.py）用。val＝{代號: 成交值(億)}。回傳 {代號: 1 已轉強｜0 還沒轉強}"""
+    j = D.index(d); DD = D[:j + 1]; we = week_ends(DD); out = {}
+    for c, v in val.items():
+        if not re.fullmatch(r"[1-9]\d{3}", c) or not v or v < MINVAL or c not in C or not C[c][j] or C[c][j] < MINPRICE: continue
+        r = analyse(adjust(C[c][:j + 1]), we)
+        if r and r["g"] == "b": out[c] = r["up"]
+    return out
+
+
 def market(D):
     """加權指數和季線、月線的距離（%）"""
     try:
@@ -186,13 +249,18 @@ def build(TR, REV=None, CHIP=None):
     from longpx import load
     D, C = load((dt.date.fromisoformat(TR["d"]) - dt.timedelta(days=365 * 4)).isoformat())
     if TR["d"] in D: D = D[:D.index(TR["d"]) + 1]
-    n = len(D); we = week_ends(D); rows = []; hb = {}
+    n = len(D); we = week_ends(D); we1 = week_ends(D[:-1]); rows = []; hb = {}; GP = group_marks(D[-1])
+    try: tw = index_line(D)
+    except Exception as e: tw = [None] * n; print("[提醒] 週線大底：加權資料讀取失敗，這次不標抗跌", e)
     for c, x in TR["v"].items():
         if not re.fullmatch(r"[1-9]\d{3}", c) or not x[0] or x[0] < MINVAL or not x[2] or x[2] < MINPRICE or c not in C: continue
         L = adjust(C[c][:n]); h = [habit_line(L[-260:])] + sup_res(L[-500:]); hb[c] = [x[4], x[2]] + h
         r = analyse(L, we)
         if not r: continue
         r.update(c=c, n=x[4], i=x[6], val=x[0], chg=x[5], rv=(REV or {}).get(c), ch=(CHIP or {}).get(c), hb=h)
+        if r["g"] == "b":                    # 和前一個交易日比：1 今天新進買點區、2 本來就在、今天才轉強
+            p = analyse(L[:-1], we1); r["nw"] = 1 if not p or p["g"] != "b" else 2 if r["up"] and not p["up"] else 0
+        r["gp"] = GP.get(c, []); r["rs"] = resilience(C[c][:n], tw)
         if r["g"] != "f":                    # 已拉開的只列名字，不放走勢
             r["sp"] = [None if not L[i] else round(L[i], 1 if L[i] >= 100 else 2) for i in we[-(SHOW + 60):]]
         rows.append(r)
@@ -209,4 +277,4 @@ if __name__ == "__main__":
     import top100 as T
     o = build(T.jsvar(T.TRADE), T.load_rev(), T.load_chips())
     print(o["d"], o["mk"])
-    for r in o["rows"]: print(r["g"], r["up"], r["c"], r["n"], "底", r["bl"], "週 離季線", r["bq"], "% 振幅", r["rg"], "% 成交", r["val"])
+    for r in o["rows"]: print(r["g"], r["up"], {1: "新", 2: "轉"}.get(r.get("nw"), "　"), "抗跌" if r["rs"] and r["rs"][3] else "　　", r["gp"], r["rs"], r["c"], r["n"], "底", r["bl"], "週 離季線", r["bq"], "% 振幅", r["rg"], "% 成交", r["val"])

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """型態篩選紀錄：每天把篩選挑出的股票記下來，並追蹤入選後 5 日、20 日、至今的漲跌（和加權指數比）。
-條件和 pattern.html／top100.py 相同，三組：
+條件和 pattern.html／top100.py／weekly_base.py 相同，五組：
+  w 週線大底買點區・已轉強、v 週線大底買點區・還沒轉強（各自記，才看得出「已轉強」有沒有比較好）
   x 盤整後站上均線（均線差距 5% 內、近 120 日區間 25% 內、離一年高 8% 內）
   m 均線糾結後站上（均線差距 9% 內）
   l 低基期轉強（成交值前 100 名內）
@@ -14,16 +15,20 @@ from longpx import load
 
 OUT = os.environ.get("LOG_FILE", "pattern-log.js")
 GAP = 5
+WB0 = "2026-09-01"   # 週線大底往回補到這天
+STOP = 0.95          # 週線大底的停損線：收盤跌到入選價的 95% 以下
 BASE = 60      # 比近 240 日最低收盤價高超過這個 %，算「基期偏高」（只標示，不排除）
 
 
 def decrypt(path, pwd):
+    import gzip
     from cryptography.hazmat.primitives import hashes
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
     s = open(path, encoding="utf-8").read(); e = json.loads(s[s.index("{"):s.rindex("}") + 1]); b = lambda k: base64.b64decode(e[k])
     key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b("s"), iterations=e["n"]).derive(pwd.encode())
-    return json.loads(AESGCM(key).decrypt(b("i"), b("c"), None))
+    x = AESGCM(key).decrypt(b("i"), b("c"), None)
+    return json.loads(gzip.decompress(x) if e.get("z") else x)      # 12/23 以前的舊檔沒有壓縮
 
 
 def day_picks(d, j, C, top, val):
@@ -52,6 +57,24 @@ def day_picks(d, j, C, top, val):
     return {"ma": out, "low": low}
 
 
+def wbl(x):
+    """週線大底存成緊湊字串 "2609+ 1216-"（+ 已轉強、- 還沒轉強）"""
+    return [(s[:-1], "w" if s[-1] == "+" else "v") for s in x.get("wb", "").split()]
+
+
+def turnover(TV):
+    """每天的成交值（億）：data/hist 有的年份（只讀，不改）＋ data/tv-history.json"""
+    import gzip
+    out = {}
+    try:
+        y = json.load(gzip.open(f"data/hist/px-{WB0[:4]}.json.gz", "rt", encoding="utf-8"))
+        for i, d in enumerate(y["dates"]):
+            if d >= WB0: out[d] = {c: a[i] for c, a in y["v"].items() if a[i]}
+    except Exception as e:
+        print("[提醒] 沒有長期成交值，週線大底只補得到近幾天：", e)
+    out.update(TV); return out
+
+
 def entries(days, D, C, IX):
     """把每天的名單併成一筆一筆，並算入選後表現"""
     pos = {d: i for i, d in enumerate(D)}; E = []; live = {}
@@ -59,12 +82,14 @@ def entries(days, D, C, IX):
         if d not in pos:
             continue
         j = pos[d]
-        for c, k in list(days[d]["ma"].items()) + [(c, "l") for c in days[d]["low"]]:
-            key = (c, "l" if k == "l" else "a"); e = live.get(key)
+        for c, k in list(days[d].get("ma", {}).items()) + [(c, "l") for c in days[d].get("low", [])] + wbl(days[d]):
+            key = (c, k if k in "lwv" else "a"); e = live.get(key)
             if e and j - e["_l"] <= GAP:
                 e["_l"] = j; e["t"] += 1
             else:
                 e = live[key] = {"c": c, "k": k, "d": d, "t": 1, "_j": j, "_l": j}; E.append(e)
+    w0 = min((d for d in days if "wb" in days[d]), default="")
+    E = [e for e in E if not (e["k"] in "wv" and e["d"] == w0)]      # 紀錄第一天就在名單上的，不知道是哪天進來的，不算
     n = len(D) - 1
     for e in E:
         j = e.pop("_j"); l = e.pop("_l"); L = C[e["c"]]; p = L[j]; e["p"] = p; e["b"] = round((p / min(v for v in L[max(0, j - 239):j + 1] if v) - 1) * 100); e["on"] = int(l == n)
@@ -78,6 +103,10 @@ def entries(days, D, C, IX):
         e["r20"] = ret(j + 20) if j + 20 <= n else None
         e["now"] = ret(n) if n > j else None
         e["a"] = n - j
+        if e["k"] in "wv":
+            e["sl"] = next((a for a in range(1, n - j + 1) if L[j + a] and L[j + a] <= p * STOP), 0)   # 第幾天收盤碰到停損，0＝沒有
+            m = [IX.get(x) for x in D[max(0, j - 59):j + 1]]; m = [x for x in m if x]
+            e["mq"] = int(len(m) >= 54 and ix(j) is not None and ix(j) >= sum(m) / len(m))              # 入選當天大盤在不在季線上
     return sorted(E, key=lambda e: (e["d"], e["k"] != "x", -(e["now"] or [0])[0]), reverse=True)
 
 
@@ -96,13 +125,23 @@ def main():
     days, names, fs = {}, {}, {}
     if os.path.exists(OUT):
         o = decrypt(OUT, pwd); days, names = o["days"], o["n"]; fs = o.get("fs", {})
-    todo = [d for d in sorted(H) if d in D and (d not in days or d == TR["d"])]
+    todo = [d for d in sorted(H) if d in D and ("ma" not in days.get(d, {}) or d == TR["d"])]
     print(f"篩選紀錄：已有 {len(days)} 天，這次要算 {len(todo)} 天", flush=True)
     for i, d in enumerate(todo, 1):
-        days[d] = day_picks(d, D.index(d), C, H[d], TV.get(d))
+        days[d] = {**days.get(d, {}), **day_picks(d, D.index(d), C, H[d], TV.get(d))}
         print(f"[{i}/{len(todo)}] {i * 100 // len(todo)}%  {d}：均線 {len(days[d]['ma'])} 檔、低基期 {len(days[d]['low'])} 檔" + ("" if d in TV else "（只有前 100 名）"), flush=True)
+    try:                                    # 週線大底：缺的日子補上，今天的重算
+        import weekly_base as W
+        TO = turnover(TV); miss = [d for d in sorted(TO) if d >= WB0 and d in D and ("wb" not in days.get(d, {}) or d == TR["d"])]
+        if miss:
+            D4, C4 = load("2022-06-01"); print(f"週線大底紀錄：這次要算 {len(miss)} 天", flush=True)
+            for i, d in enumerate(miss, 1):
+                b = W.picks(d, D4, C4, TO[d]); days.setdefault(d, {})["wb"] = " ".join(c + "-+"[u] for c, u in sorted(b.items()))
+                if i % 10 == 0 or i == len(miss): print(f"[{i}/{len(miss)}] {i * 100 // len(miss)}%  {d}：買點區 {len(b)} 檔", flush=True)
+    except Exception as e:
+        print("[提醒] 週線大底紀錄略過：", type(e).__name__, e, flush=True)
     names.update({k: x[4] for k, x in TR["v"].items()})
-    E = entries(days, D, C, IX); used = {e["c"] for e in E}
+    E = entries(days, D, C, IX); print("各型態筆數：", {k: sum(e["k"] == k for e in E) for k in "wvxml"}, flush=True); used = {e["c"] for e in E}
     try:                                    # 入選當時最近一季有沒有虧損：第一次看到就記下來，之後不再改
         s = open("funding-data.js", encoding="utf-8").read(); F = json.loads(s[s.index("{"):s.rindex("}") + 1])
     except Exception:
@@ -115,7 +154,7 @@ def main():
             e["ls"] = fs[k]
     fs = {k: v for k, v in fs.items() if k in {e["c"] + "|" + e["d"] for e in E}}
     print(f"基期偏高 {sum(e['b'] > BASE for e in E)} 筆、入選時最近一季虧損 {sum('ls' in e for e in E)} 筆" + ("" if "ls" in F else "（這次沒有損益資料）"), flush=True)
-    body = {"fs": fs, "u": D[-1], "f": min(days), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
+    body = {"fs": fs, "u": D[-1], "f": min(d for d in days if "ma" in days[d]), "wf": min((d for d in days if "wb" in days[d]), default=None), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
     open(OUT, "w", encoding="utf-8").write("var PLOG=" + json.dumps(T.encrypt_secret(body, pwd), separators=(",", ":")) + ";\n")
     print(f"完成：{min(days)}～{D[-1]}，共 {len(E)} 筆（已加密）", flush=True)
     return body
