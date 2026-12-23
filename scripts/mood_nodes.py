@@ -95,7 +95,13 @@ def main():
             rows[q[0]] = [g5[q[0]], l5[q[0]], round(sum(v < .5 for v in w) / len(w) * 100) if len(L) >= 5 and len(w) >= len(L) * .7 else None, y5[q[0]]]
         if len(rows) >= 4:
             out[d] = [rows.get(x) for x in T]; gl[d] = [g5.get(x) for x in T5]; ll[d] = [l5.get(x) for x in T5]; yl[d] = [y5.get(x) for x in T5]
-    json.dump({"t": T, "n": len(TH), "d": out, "t5": T5, "g5": gl, "l5": ll, "y5": yl}, open(f"{R}/data/intraday/nodes.json", "w", encoding="utf-8"), separators=(",", ":"))
+    tw = {}                                            # 當天加權收盤漲跌（%），列表最後一欄用
+    for d in out:
+        try:
+            tw[d] = json.load(open(f"{R}/data/intraday/war/{d}.json", encoding="utf-8"))["tw"]
+        except (OSError, KeyError, ValueError):
+            pass
+    json.dump({"t": T, "n": len(TH), "d": out, "t5": T5, "g5": gl, "l5": ll, "y5": yl, "tw": tw}, open(f"{R}/data/intraday/nodes.json", "w", encoding="utf-8"), separators=(",", ":"))
     print("氛圍同時間資料", len(out), "天")
 
 
