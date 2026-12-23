@@ -7,7 +7,7 @@ import glob, gzip, json, math, os
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 T = ["09:30", "10:00", "10:30", "11:00", "12:00", "13:00", "13:30"]
 KEEP = 20
-T5 = [f"{m // 60:02d}:{m % 60:02d}" for m in range(545, 811, 5)]   # 每 5 分鐘的上漲族群數，畫平均線用
+T5 = [f"{m // 60:02d}:{m % 60:02d}" for m in range(545, 811, 5)]   # 每 5 分鐘一點，畫前一天的虛線用：g5 上漲族群數、l5 漲停家數、y5 昨日漲停平均漲跌
 
 
 def gz(p):
@@ -60,7 +60,7 @@ def main():
     ok = {c for i, c in enumerate(LC) if i not in set(LM.get("x") or [])}
     TH = [[LC[i] for i in v[1]] for v in LM["g"].values() if v[0] == "主"]
     days = [os.path.basename(p)[:10] for p in raw]
-    C, Y, V = closes(days); cal = sorted(C); out, gl = {}, {}
+    C, Y, V = closes(days); cal = sorted(C); out, gl, ll, yl = {}, {}, {}, {}
     for p, d in zip(raw, days):
         J = gz(p); cs, b = [z.split(",") for z in J["b"].split("|")[:2]]
         prev = max((x for x in cal if x < d), default=None); pp = max((x for x in cal if prev and x < prev), default=None)
@@ -71,7 +71,7 @@ def main():
             yy = Y.get(prev) or C.get(pp) or {}
             L = [c for c, z in C[prev].items() if c in ok and yy.get(c) and lmt(z, yy[c]) > 0]
         big = [c for c in L if (V.get(prev) or {}).get(c, 0) >= 1]
-        rows, g5 = {}, {}
+        rows, g5, l5, y5 = {}, {}, {}, {}
         for f in J["f"]:
             q = f.split("|")
             if q[0] not in T5:
@@ -86,16 +86,16 @@ def main():
                 if a:
                     g.append(sum(a) / len(a))
             g5[q[0]] = sum(v > 0 for v in g)
+            l5[q[0]] = sum(1 for c, v in px.items() if c in ok and lmt(v, base[c]) > 0)
+            z = [ch[c] for c in big if c in ch and abs(ch[c]) <= 11]
+            y5[q[0]] = round(sum(z) / len(z), 1) if len(big) >= 3 and len(z) >= len(big) * .7 else None
             if q[0] not in T:
                 continue
             w = [ch[c] for c in L if c in ch and abs(ch[c]) <= 11]
-            z = [ch[c] for c in big if c in ch and abs(ch[c]) <= 11]
-            rows[q[0]] = [sum(v > 0 for v in g), sum(1 for c, v in px.items() if c in ok and lmt(v, base[c]) > 0),
-                          round(sum(v < .5 for v in w) / len(w) * 100) if len(L) >= 5 and len(w) >= len(L) * .7 else None,
-                          round(sum(z) / len(z), 1) if len(big) >= 3 and len(z) >= len(big) * .7 else None]
+            rows[q[0]] = [g5[q[0]], l5[q[0]], round(sum(v < .5 for v in w) / len(w) * 100) if len(L) >= 5 and len(w) >= len(L) * .7 else None, y5[q[0]]]
         if len(rows) >= 4:
-            out[d] = [rows.get(x) for x in T]; gl[d] = [g5.get(x) for x in T5]
-    json.dump({"t": T, "n": len(TH), "d": out, "t5": T5, "g5": gl}, open(f"{R}/data/intraday/nodes.json", "w", encoding="utf-8"), separators=(",", ":"))
+            out[d] = [rows.get(x) for x in T]; gl[d] = [g5.get(x) for x in T5]; ll[d] = [l5.get(x) for x in T5]; yl[d] = [y5.get(x) for x in T5]
+    json.dump({"t": T, "n": len(TH), "d": out, "t5": T5, "g5": gl, "l5": ll, "y5": yl}, open(f"{R}/data/intraday/nodes.json", "w", encoding="utf-8"), separators=(",", ":"))
     print("氛圍同時間資料", len(out), "天")
 
 
