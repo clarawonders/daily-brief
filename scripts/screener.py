@@ -54,7 +54,7 @@ def holders():
             continue
         st = [y[1] - x[1] for x, y in zip(a, a[1:])]
         inst = sum(sum((CH[d].get(c) or [0, 0])[:2]) for d in ds) / cap[c] * 100
-        out[c] = [round(a[-1][1] - a[0][1], 2), round((a[-1][2] / a[0][2] - 1) * 100, 1), round(inst, 2),
+        out[c] = [round(a[-1][1] - a[0][1], 2), round((a[-1][2] / a[0][2] - 1) * 100, 3), round(inst, 2),
                   sum(x > 0 for x in st) / len(st), max(st)]
     return out, len(ws)
 
@@ -159,7 +159,7 @@ def main():
     TV[TR["d"]] = {c: v[0] for c, v in TR["v"].items() if v and v[0]}
     tvd = sorted(TV)[-5:]
     PX, lists = {}, {k: [] for k in LISTS}
-    HD, nw = holders()
+    HD, nw = holders(); loose = 0
 
     out = {}
     for c, s in S.items():
@@ -212,8 +212,10 @@ def main():
                 "trust": ts >= 3 and a[-1] > m20, "rev": bool(rh) and f5 + t5 > 0 and a[-1] > m20}
         # 大戶默默收：大戶增、股東人數減、不是法人買的、股價還沒大漲；單週跳超過 5 個百分點多半是私募、轉讓，不算
         h = HD.get(c)
-        flag["acc"] = bool(h) and h[0] >= max(.3, .15 * (nw - 1)) and h[1] < 0 and h[2] <= h[0] / 3 and h[3] >= .7 and h[4] <= 5 \
-            and r20 <= 10 and dist <= 15
+        base = bool(h) and h[1] < 0 and h[2] <= h[0] / 3 and h[4] <= 5 and r20 <= 10 and dist <= 15
+        flag["acc"] = base and h[0] >= max(.3, .15 * (nw - 1)) and h[3] >= .7              # 默默收・嚴格（留紀錄、算成績）
+        if base and h[0] >= 1.1 and h[3] >= .6 and tv >= ACC_TV:
+            loose += 1                                 # 默默收（一般），條件要和 holders.html 的 PS[0] 一致
         bits = 0
         for i, k in enumerate(LISTS):
             if tv >= (ACC_TV if k == "acc" else MIN_TV) and flag[k]:
@@ -235,7 +237,7 @@ def main():
         old = {}
     H, A = track(old, days[-1], {k: [c for _, c in sorted(v)[:60]] for k, v in lists.items()}, PX, {d: idx[d] for d in days if idx.get(d)})
     print("現成名單：" + "、".join(f"{k} {len(v)}" for k, v in lists.items()))
-    res = {"AW": nw, "fall": [round(fall, 1), d0, d1], "H": H, "A": A, "d": CK.get("d"), "rm": META.get("lbl"), "G": {k: G[k] for k in used if k in G}, "R": out,
+    res = {"AW": nw, "AC": [loose, len(lists["acc"])], "fall": [round(fall, 1), d0, d1], "H": H, "A": A, "d": CK.get("d"), "rm": META.get("lbl"), "G": {k: G[k] for k in used if k in G}, "R": out,
            "L": CK.get("L", {})}
     open(f"{R}/screener-data.js", "w", encoding="utf-8").write(
         "window.SC=" + json.dumps(res, ensure_ascii=False, separators=(",", ":")) + ";\n")

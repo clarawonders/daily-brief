@@ -63,7 +63,7 @@ body{background:radial-gradient(1000px 420px at 0 -120px,color-mix(in srgb,var(-
 <div class="sb"><input id="q" type="search" placeholder="輸入代號或名稱查個股" autocomplete="off" aria-label="查個股"><div class="sg2" id="sg" hidden></div></div>
 <div class="sg" id="w" aria-label="比較幾週"></div></div></section>
 <div id="out"></div>
-<details class="card"><summary style="cursor:pointer;font-weight:700">數字怎麼看</summary><p class="note">大戶＝持有 400 張以上的股東合計持股比例；千張＝1,000 張以上。增減是百分點，不是百分比。資料來自臺灣集中保管結算所「集保戶股權分散表」，每週公布一次，以每週最後一個營業日為準；「12 週」是最近 12 份週資料，和綜合選股的「大戶默默收」同一段；歷史週取自 tdcc-opendata-archive（政府資料開放授權條款第 1 版）。「大跳」＝單週變動超過 5 個百分點，多半是私募、增資、轉讓或換保管帳戶，不一定是買賣。大戶包含董監事、法人和外資保管帳戶，看不出是誰。族群是成員簡單平均，不看市值。內容是觀察用，不是買賣建議。</p></details>
+<details class="card"><summary style="cursor:pointer;font-weight:700">數字怎麼看</summary><p class="note">大戶＝持有 400 張以上的股東合計持股比例；千張＝1,000 張以上。增減是百分點，不是百分比。資料來自臺灣集中保管結算所「集保戶股權分散表」，每週公布一次，以每週最後一個營業日為準；「12 週」是最近 12 份週資料，綜合選股記錄「默默收・嚴格」的成績也用同一段；歷史週取自 tdcc-opendata-archive（政府資料開放授權條款第 1 版）。「大跳」＝單週變動超過 5 個百分點，多半是私募、增資、轉讓或換保管帳戶，不一定是買賣。大戶包含董監事、法人和外資保管帳戶，看不出是誰。族群是成員簡單平均，不看市值。內容是觀察用，不是買賣建議。</p></details>
 </main>
 <script src="screener-data.js"></script>
 <script>
@@ -164,7 +164,7 @@ $('q').oninput=()=>{const a=hit(),g=$('sg');g.hidden=!a.length;g.innerHTML=a.map
 $('q').onkeydown=e=>{if(e.key==='Enter'){const a=hit();if(a.length)pick(a[0])}else if(e.key==='Escape')$('sg').hidden=true};
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sb'))$('sg').hidden=true});
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(V==='one')draw()},150)});
-function hs(){const h=decodeURIComponent(location.hash.slice(1));if(/^\d{4}$/.test(h)){CODE=h;V='one'}else if(h==='grp')V='grp';else if(h==='flt')V='flt';else if(h.startsWith('g=')){GRP=h.slice(2);V='rank'}}
+function hs(){const h=decodeURIComponent(location.hash.slice(1));if(/^\d{4}$/.test(h)){CODE=h;V='one'}else if(h==='grp')V='grp';else if(/^flt(=\d)?$/.test(h)){V='flt';const z=PS[+h.slice(4)];if(h.length>3&&z){Q={...z[3]};N=Math.min(z[2],W.length-1);FS=['v',z[3].d<0?1:-1]}}else if(h.startsWith('g=')){GRP=h.slice(2);V='rank'}}
 addEventListener('hashchange',()=>{hs();go()});
 fetch('data/tdcc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{T=j;W=Object.keys(T).sort();N=Math.min(11,W.length-1);$('sub').textContent='集保每週股權分散表・最新 '+W[W.length-1].replace(/(\d{4})(\d\d)(\d\d)/,'$1/$2/$3')+'・共 '+W.length+' 週';week();hs();go()}).catch(()=>{$('sub').textContent='集保資料讀取失敗，請稍後重新整理。'});
 </script><script src="site-footer.js" defer></script></body></html>
