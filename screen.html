@@ -194,8 +194,10 @@ const fb=()=>{const a=document.createElement('textarea');a.value=t;document.body
 navigator.clipboard?navigator.clipboard.writeText(t).then(ok,fb):fb()};
 /* 名單成績：BT＝回測（20 日平均差, 個股贏加權比例）；A＝上線後每天累計 */
 {const A=SC.A||{},BT={hi:[0.7,44],main:[-0.4,40],hold:[-0.6,40],pull:[-0.7,40],trust:null,rev:null,acc:[3.2,55]},p=v=>'<span class="'+cl(v)+'">'+fmt(v)+'%</span>';
-const a=(k,n)=>{const x=(A[k]||{})[n];return x&&x[0]?p(x[1]/x[0])+'<small>'+x[0]+' 天</small>':'<span class="mu">累積中</span>'};
-$('sco').innerHTML='<table class="sco"><tr><th>名單</th><th>回測 20 日</th><th class="hm">個股贏的比例</th><th>上線後 5 日</th><th>上線後 20 日</th></tr>'+LS.concat([AC]).map(([k,t])=>'<tr><td>'+t+'</td><td>'+(BT[k]?p(BT[k][0]):'<span class="mu">沒測</span>')+'</td><td class="hm">'+(BT[k]?BT[k][1]+'%':'—')+'</td><td>'+a(k,'5')+'</td><td>'+a(k,'20')+'</td></tr>').join('')+'</table><p class="note">數字是名單平均漲跌減加權。回測為 2022/5～2026/11，沒扣交易成本；前兩份和拉回季線用證交所產業分類測，因為概念股名單是現在才整理的，拿去測過去會高估。默默收・嚴格在「大戶持股」頁，只測了 2026/9～11 共 11 個起始週、200 檔次，沒有排除成交太少的股票，期間重疊又碰上大盤急跌，樣本很少，先當參考；它比的是全市場平均。投信、營收的歷史資料太短，等上線後累積。</p>'}
+/* 上線後的贏加權比例也打折：每天名單重疊，n 天算一期，同期內相關 .15，再加 50 筆「隨便挑」基準 */
+const WB={5:.43,20:.39},shr=(x,n)=>{const m=x[3]/x[0],ne=x[0]/n*m/(1+(m-1)*.15);return Math.round((WB[n]*50+x[2]/x[3]*ne)/(50+ne)*100)},df=k=>{const d=BT[k][1]-39;return k==='acc'?'':'<small>'+(Math.abs(d)<3?'差不多':(d>0?'好 ':'差 ')+Math.abs(d)+' 點')+'</small>'};
+const a=(k,n)=>{const x=(A[k]||{})[n];return x&&x[0]?p(x[1]/x[0])+'<small>'+x[0]+' 天</small><small>贏 '+shr(x,+n)+'%</small>':'<span class="mu">累積中</span>'};
+$('sco').innerHTML='<table class="sco"><tr><th>名單</th><th>回測 20 日</th><th class="hm">個股贏的比例</th><th>上線後 5 日</th><th>上線後 20 日</th></tr><tr><td class="mu">隨便挑一檔</td><td>'+p(-1.1)+'</td><td class="hm">39%</td><td>—</td><td>—</td></tr>'+LS.concat([AC]).map(([k,t])=>'<tr><td>'+t+'</td><td>'+(BT[k]?p(BT[k][0]):'<span class="mu">沒測</span>')+'</td><td class="hm">'+(BT[k]?BT[k][1]+'%'+df(k):'—')+'</td><td>'+a(k,'5')+'</td><td>'+a(k,'20')+'</td></tr>').join('')+'</table><p class="note">數字是名單平均漲跌減加權。「隨便挑一檔」是同期間全市場的平均，用來對照：這段期間加權多由大型股帶動，多數個股本來就輸加權。上線後的「贏」是打折後的比例，天數少時會往隨便挑的比例拉回。回測為 2022/5～2026/11，沒扣交易成本；前兩份和拉回季線用證交所產業分類測，因為概念股名單是現在才整理的，拿去測過去會高估。默默收・嚴格在「大戶持股」頁，只測了 2026/9～11 共 11 個起始週、200 檔次，沒有排除成交太少的股票，期間重疊又碰上大盤急跌，樣本很少，先當參考；它比的是全市場平均。投信、營收的歷史資料太短，等上線後累積。</p>'}
 $('clr').onclick=()=>{on.clear();PI=-1;GF='';LIM=30;render()};
 render();
 </script><script src="site-footer.js" defer></script>
