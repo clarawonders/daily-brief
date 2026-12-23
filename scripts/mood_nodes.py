@@ -1,5 +1,5 @@
 """戰情室「氛圍」同時間比較用的資料 → data/intraday/nodes.json，由 digest.py 每天自動執行。
-每個交易日在固定時間點的三個數字：上漲族群數、漲停家數、隔日沖虧錢比例（%）。
+每個交易日在固定時間點的數字：[上漲族群數, 漲停家數, 昨日漲停虧錢比例（%，全部）, 昨日漲停平均漲跌（%，只算昨天成交 1 億以上的）]。
 算法和 live.html 的氛圍三張圖一樣；每次都用現在的族群名單重算最近 KEEP 天，前後才能比。
 資料：data/intraday/raw（盤中每 5 分鐘）、data/intraday/day（收盤價和正確的昨收）、data/hist/px（更早的收盤價）。"""
 import glob, gzip, json, math, os
@@ -30,7 +30,7 @@ def lmt(p, y):
 
 def closes(days):
     """{日期: {代號: 收盤}}、{日期: {代號: 昨收}}；存檔的優先，沒有才用歷史股價"""
-    C, Y = {}, {}
+    C, Y, V = {}, {}, {}
     for yr in sorted({d[:4] for d in days} | {str(int(days[0][:4]) - 1)}):
         p = f"{R}/data/hist/px-{yr}.json.gz"
         if not os.path.exists(p):
@@ -39,13 +39,16 @@ def closes(days):
         for i, d in enumerate(h["dates"]):
             if d >= days[0][:4] and i >= len(h["dates"]) - 60:
                 C[d] = {c: a[i] for c, a in h["c"].items() if len(a) > i and a[i]}
+                V[d] = {c: a[i] for c, a in h["v"].items() if len(a) > i and a[i]}
     for p in glob.glob(f"{R}/data/intraday/day/*.json.gz"):
         M = gz(p); k = M.get("cl"); d = os.path.basename(p)[:10]
+        cs = M["c"].split(",")
+        if M.get("v"):
+            V[d] = {c: v for c, v in zip(cs, M["v"]) if v}
         if k:
-            cs = M["c"].split(",")
             C[d] = {c: z for c, z in zip(cs, k["z"]) if z}
             Y[d] = {c: y for c, y in zip(cs, k["y"]) if y}
-    return C, Y
+    return C, Y, V
 
 
 def main():
@@ -57,7 +60,7 @@ def main():
     ok = {c for i, c in enumerate(LC) if i not in set(LM.get("x") or [])}
     TH = [[LC[i] for i in v[1]] for v in LM["g"].values() if v[0] == "主"]
     days = [os.path.basename(p)[:10] for p in raw]
-    C, Y = closes(days); cal = sorted(C); out, gl = {}, {}
+    C, Y, V = closes(days); cal = sorted(C); out, gl = {}, {}
     for p, d in zip(raw, days):
         J = gz(p); cs, b = [z.split(",") for z in J["b"].split("|")[:2]]
         prev = max((x for x in cal if x < d), default=None); pp = max((x for x in cal if prev and x < prev), default=None)
@@ -67,6 +70,7 @@ def main():
         if prev:
             yy = Y.get(prev) or C.get(pp) or {}
             L = [c for c, z in C[prev].items() if c in ok and yy.get(c) and lmt(z, yy[c]) > 0]
+        big = [c for c in L if (V.get(prev) or {}).get(c, 0) >= 1]
         rows, g5 = {}, {}
         for f in J["f"]:
             q = f.split("|")
@@ -85,8 +89,10 @@ def main():
             if q[0] not in T:
                 continue
             w = [ch[c] for c in L if c in ch and abs(ch[c]) <= 11]
+            z = [ch[c] for c in big if c in ch and abs(ch[c]) <= 11]
             rows[q[0]] = [sum(v > 0 for v in g), sum(1 for c, v in px.items() if c in ok and lmt(v, base[c]) > 0),
-                          round(sum(v < .5 for v in w) / len(w) * 100) if len(L) >= 5 and len(w) >= len(L) * .7 else None]
+                          round(sum(v < .5 for v in w) / len(w) * 100) if len(L) >= 5 and len(w) >= len(L) * .7 else None,
+                          round(sum(z) / len(z), 1) if len(big) >= 3 and len(z) >= len(big) * .7 else None]
         if len(rows) >= 4:
             out[d] = [rows.get(x) for x in T]; gl[d] = [g5.get(x) for x in T5]
     json.dump({"t": T, "n": len(TH), "d": out, "t5": T5, "g5": gl}, open(f"{R}/data/intraday/nodes.json", "w", encoding="utf-8"), separators=(",", ":"))
