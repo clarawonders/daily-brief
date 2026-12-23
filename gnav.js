@@ -23,7 +23,7 @@
   var G = [
     { t: "每日情報", p: [["news.html", "盤前新聞", "news", "#3b5bfd"], ["x-cloud.html", "X 風向雲", "cloud", "#0e9fc4"], ["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
     { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["sector.html", "族群指數", "layers", "#b7821a"]] },
-    { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "前 100 名", "list", "#0e8fb0"], ["revenue.html", "月營收", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
+    { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["revenue.html", "月營收", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
