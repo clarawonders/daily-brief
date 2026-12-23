@@ -18,12 +18,13 @@
     coin: '<ellipse cx="12" cy="6.5" rx="7.5" ry="3"/><path d="M4.5 6.5v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6.5"/><path d="M4.5 12v5.5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V12"/>',
     card: '<rect x="3.5" y="4.5" width="17" height="15" rx="2.5"/><path d="M7 15l3-4 2.5 2.5L17 8.5"/>',
     star: '<path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/>',
+    tri: '<path d="M12 3.5l9 16.5H3z"/><path d="M8.7 9.5h6.6M5.7 15h12.6"/>',
     podium: '<path d="M9 20V8h6v12M3 20v-7h6M15 20v-9h6v9M2.5 20h19"/>'
   };
   var G = [
     { t: "每日情報", p: [["news.html", "盤前新聞", "news", "#3b5bfd"], ["x-cloud.html", "X 風向雲", "cloud", "#0e9fc4"], ["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
     { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["sector.html", "族群指數", "layers", "#b7821a"]] },
-    { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["revenue.html", "月營收", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
+    { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["holders.html", "大戶持股", "tri", "#0f766e"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["revenue.html", "月營收", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
@@ -47,6 +48,7 @@
       ".gv-g a.gv-s{padding:4px 15px;border-radius:9px;color:var(--mu);text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.5;white-space:nowrap}" +
       ".gv-g a.gv-s:hover{color:var(--tx)}.gv-g a.gv-s.on{background:var(--pn);color:var(--tx);box-shadow:0 1px 4px rgba(20,26,46,.16)}" +
       ".gv>.gv-g{margin:8px 8px 0}" +
+      "@media(min-width:1001px){.gv-t.m a{gap:6px;padding:7px 6px 9px;font-size:14px}.gv-t.m i{width:28px;height:28px}}" +
       "@media(max-width:1000px){.gv-t a{flex-direction:column;gap:4px;padding:7px 8px 10px;font-size:13px}}" +
       "@media(max-width:640px){.gv{margin:10px 0 14px;border-radius:15px}.gv-t{padding:5px;gap:2px}.gv-t a{flex:1 0 67px;padding:6px 3px 9px;font-size:12.5px}.gv-t.m a{flex-basis:78px}.gv-g a.gv-s{padding:4px 10px;font-size:12.5px}}" +
       "@media(prefers-reduced-motion:reduce){.gv-t a,.gv-t i{transition:none}}";

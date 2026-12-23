@@ -26,7 +26,7 @@ sys.path.insert(0, os.path.join(R, "scripts"))
 MH = f"{R}/data/margin-stock.json"
 TH = f"{R}/data/tdcc.json"
 KEEP_M = 130
-KEEP_W = 60
+KEEP_W = 26             # 半年；大戶默默收要 12 週。更早的在 github.com/wirelessr/tdcc-opendata-archive
 SLEEP = 1.5
 STOCK = re.compile(r"\d{4}")
 
