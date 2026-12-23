@@ -110,6 +110,54 @@ def entries(days, D, C, IX):
     return sorted(E, key=lambda e: (e["d"], e["k"] != "x", -(e["now"] or [0])[0]), reverse=True)
 
 
+HOT = 3        # 族群指數近 500 日從低點漲到幾倍以上，算「漲多過的族群」
+
+
+def theme_states(D, C, G, MK):
+    """每個概念股、每一天的狀態 (代碼, 倍數)。G＝{概念股: [代號]}、MK＝{概念股: {日期: 標記}}
+      m 主流：近 20 日亮過 ★　h 漲多過：近 500 日高點是之前低點的 HOT 倍以上　t 其他
+    回測（2023～2026/12，概念股每 5 日取樣，之後 20 日比加權）：★ 平均 +3.5%、贏 55%；漲多過又從高點跌一成以上、沒 ★ 是 +0.7%、贏 47%，
+    沒有比較差，所以 h 只是中性標示，不是警訊。另外試過「漲一倍、跌三成、大盤低點以來仍輸加權」當警訊，之後反而平均贏加權，沒採用。
+    概念股名單是現在整理的，成績會偏高。"""
+    out = {}; N = len(D)
+    for g, cs in G.items():
+        cs = [c for c in cs if c in C]
+        if len(cs) < 3:
+            continue
+        lv = [100.0]
+        for t in range(1, N):
+            r = [C[c][t] / C[c][t - 1] - 1 for c in cs if C[c][t] and C[c][t - 1]]
+            r = [max(-.11, min(.11, x)) for x in r if -.7 < x < 3]
+            lv.append(lv[-1] * (1 + (sum(r) / len(r) if r else 0)))
+        st = [None] * N; mk = MK.get(g, {}); star = [mk.get(d, "0") in "23" for d in D]
+        for t in range(250, N):
+            w = lv[max(0, t - 500):t + 1]; h = max(range(len(w)), key=w.__getitem__); x = round(w[h] / min(w[:h + 1]), 1)
+            st[t] = ("m" if any(star[max(0, t - 19):t + 1]) else "h" if x >= HOT else "t", x)
+        out[g] = st
+    return out
+
+
+def tag_of(c, t, BY, ST):
+    """一檔股票某天的題材 [狀態, 概念股, 倍數]。屬於多個概念股時，主流優先，其次漲多過。沒有概念股回傳 None（不硬湊大類）"""
+    L = [(ST[g][t][0], g, ST[g][t][1]) for g in BY.get(c, []) if g in ST and ST[g][t]]
+    return list(min(L, key=lambda x: ("mht".index(x[0]), -x[2]))) if L else None
+
+
+def add_themes(E):
+    """每筆紀錄加上入選當天的題材 th。只標示、分組統計用，不影響名單"""
+    G = json.load(open("groups.json", encoding="utf-8"))["themes"]
+    s = open("sector-marks.js", encoding="utf-8").read(); S = json.loads(s[s.index("{"):s.rindex("}") + 1])
+    D, C = load("2023-06-01"); BY = {}
+    for g, cs in G.items():
+        for c in cs: BY.setdefault(c, []).append(g)
+    ST = theme_states(D, C, G, {g: dict(zip(S["dates"], a)) for g, a in S["g"].items() if g in G})
+    pos = {d: i for i, d in enumerate(D)}
+    for e in E:
+        th = tag_of(e["c"], pos[e["d"]], BY, ST) if e["d"] in pos else None
+        if th: e["th"] = th
+    print("入選當天題材：", {k: sum((e.get("th") or ["n"])[0] == k for e in E) for k in "mhtn"}, "（m 主流、h 漲多過、t 其他、n 沒歸類）", flush=True)
+
+
 def main():
     pwd = os.environ.get("PAGE_PASSWORD", "")
     if not pwd:
@@ -142,6 +190,10 @@ def main():
         print("[提醒] 週線大底紀錄略過：", type(e).__name__, e, flush=True)
     names.update({k: x[4] for k, x in TR["v"].items()})
     E = entries(days, D, C, IX); print("各型態筆數：", {k: sum(e["k"] == k for e in E) for k in "wvxml"}, flush=True); used = {e["c"] for e in E}
+    try:
+        add_themes(E)
+    except Exception as e:
+        print("[提醒] 題材標籤略過：", type(e).__name__, e, flush=True)
     try:                                    # 入選當時最近一季有沒有虧損：第一次看到就記下來，之後不再改
         s = open("funding-data.js", encoding="utf-8").read(); F = json.loads(s[s.index("{"):s.rindex("}") + 1])
     except Exception:
