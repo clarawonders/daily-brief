@@ -24,21 +24,22 @@ h3{margin:0;font-size:14px;font-weight:700}
 .seg button{border:0;background:none;border-radius:7px;padding:4px 12px;font-size:13px;color:var(--mu);cursor:pointer}.seg button.on{background:var(--ac);color:#fff;font-weight:700}
 :root[data-t=dark] .seg button.on,:root[data-t=dark] .fl button.on{color:#080c17}
 /* 今日結構 */
-.ov{display:grid;grid-template-columns:auto minmax(0,1fr);padding:0}
-.ix{padding:20px 30px 20px 22px;border-right:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ov{display:grid;grid-template-columns:196px minmax(0,1fr);padding:0}
+.ix{padding:16px 10px 16px 22px;border-right:1px solid var(--ln);display:flex;flex-direction:column;justify-content:center;gap:12px}
 .ix div{display:grid;gap:1px}.ix span{color:var(--mu);font-size:13px}.ix b{font-size:36px;line-height:1.1;font-weight:800}.ix .o b{font-size:22px}
-.sp{padding:18px 22px;display:grid;gap:13px;align-content:center}
-.sr{display:grid;grid-template-columns:112px 62px minmax(0,1fr) 62px 92px;gap:12px;align-items:center}
-.sr .t{font-size:13.5px}.sr b{font-size:19px;line-height:1.2;font-weight:800}.sr b small{font-size:12px;font-weight:500;margin-left:1px}.sr .l{text-align:right}
-.sb{display:flex;gap:2px;height:14px}.sb i{display:block;height:100%}.sb i:first-child{background:var(--up);border-radius:4px 0 0 4px}.sb i:last-child{background:var(--dn);border-radius:0 4px 4px 0}
-.sr .c{font-size:12.5px;color:var(--mu);text-align:right;white-space:nowrap}
-/* 創當日新高／新低 */
-#hl select{border:1px solid var(--ln);background:var(--pn);border-radius:9px;padding:5px 10px;font-size:13px;max-width:100%}
-#hl .lv{font-style:normal;font-weight:700;color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);border-radius:6px;padding:1px 7px;margin-right:6px}
-.hlg{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;align-items:center}
-.hln{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}.hln b{display:block;font-size:34px;line-height:1.1;font-weight:800}.hln span{font-size:13px;color:var(--mu)}.hln p{grid-column:1/-1;margin:8px 0 0;font-weight:700;font-size:15px}
-#hlc{cursor:pointer;touch-action:pan-y;min-height:172px}
-.hll{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;margin-top:12px;padding-top:14px;border-top:1px solid var(--ln)}.hll h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.hll h3 span{color:var(--mu);font-weight:400;font-size:13px;margin-left:6px}.hll em{font-style:normal;font-size:13px}
+.sp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0}
+.tc{padding:16px 20px 12px;min-width:0}.tc+.tc{border-left:1px solid var(--ln)}
+.tc .th{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tc .th span{font-size:12.5px;color:var(--mu);white-space:nowrap}.tc .th b{color:var(--tx)}
+.tc p{margin:2px 0 8px;line-height:1.2}.tc p b{font-size:25px;font-weight:800}.tc p small{font-size:12.5px;color:var(--mu);margin:0 10px 0 3px}.tb{touch-action:pan-y;min-height:92px}
+/* 創當日新高／新低：和上排同一個欄寬，左邊數字、右邊走勢 */
+.when{margin:0;font-size:13px;color:var(--mu)}.lv{font-style:normal;font-weight:700;font-size:12px;color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent);border-radius:6px;padding:1px 7px;margin-right:6px}
+.tc h3 small{font-weight:400;font-size:12px;color:var(--mu);margin-left:6px}
+#hl{grid-column:1/-1;display:grid;grid-template-columns:196px minmax(0,1fr);border-top:1px solid var(--ln);min-width:0}#hl>.empty{grid-column:1/-1}
+.hln{padding:16px 10px 16px 22px;border-right:1px solid var(--ln)}.hn{display:flex;gap:22px;margin:10px 0 6px}.hn b{display:block;font-size:30px;line-height:1.15;font-weight:800}.hn small{font-size:12.5px;color:var(--mu)}.vd{margin:0;font-weight:700;font-size:14.5px}
+.hlr{padding:12px 20px 14px;min-width:0}.hlr .th{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px;font-size:12.5px;color:var(--mu)}
+#hl select{border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:9px;padding:4px 8px;font-size:13px;max-width:100%}
+#hlc{cursor:pointer;touch-action:pan-y;min-height:150px}.pn .hld{margin-top:6px}
+.hll{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px;margin-top:12px;color:var(--tx)}.hll h3 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}.hll h3 span{color:var(--mu);font-weight:400;font-size:13px;margin-left:6px}.hll em{font-style:normal;font-size:13px}
 /* 四象限 */
 .qg{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px}
 svg{display:block}.qd{width:100%;height:auto;touch-action:manipulation}
@@ -82,19 +83,18 @@ tbody tr:hover td{background:var(--alt)}
 .dt{display:inline-block;min-width:24px;text-align:center;border-radius:6px;padding:1px 5px;font-size:12px;margin-right:3px}.dt.u{background:color-mix(in srgb,var(--up) 14%,transparent);font-weight:700}.dt.d{background:color-mix(in srgb,var(--dn) 12%,transparent)}.dt.z{background:var(--ln);color:var(--mu)}
 .ps{display:inline-block;border-radius:6px;padding:1px 8px;font-size:12.5px;font-weight:700}.ps.pl{background:color-mix(in srgb,var(--ac) 14%,transparent);color:var(--ac)}.ps.ph{display:inline-block;margin:0;background:color-mix(in srgb,var(--or) 16%,transparent);color:var(--am)}.ps.pb{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}.ps.pm{background:var(--alt);color:var(--mu)}
 .vb{display:block;height:3px;border-radius:2px;background:var(--ac);margin:3px 0 0 auto;min-width:2px}
-@media(max-width:640px){.hlg{grid-template-columns:1fr;gap:10px}.hln{display:flex;align-items:baseline;gap:18px}.hln div{display:flex;align-items:baseline;gap:5px}.hln b{font-size:28px}.hln p{margin:0 0 0 auto}.hll{grid-template-columns:1fr}#hl select{width:100%}}
 .mm,.mv{display:none}
 .note{color:var(--mu);font-size:13px;margin:0 0 12px}.note summary{cursor:pointer;color:var(--ac);font-weight:600}.note p{margin:8px 0 2px;line-height:1.8}
 main>.note{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:10px 16px}
 .pn .note{margin:0}
 footer{margin:18px 2px 6px;color:var(--mu);font-size:12.5px;line-height:1.7}
 @media(max-width:1000px){.qg{grid-template-columns:1fr;gap:12px}.qs{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.qf{grid-column:1/-1}}
-@media(max-width:820px){.row2{grid-template-columns:1fr}.c1{display:none}}
-@media(max-width:640px){
+@media(max-width:820px){.ov,#hl{grid-template-columns:158px minmax(0,1fr)}.ix,.hln{padding-left:16px}.tc{padding:14px 12px 10px}.ix{padding-right:18px}.ix b{font-size:29px}.tc p b{font-size:21px}.tc p small{margin-right:6px}.tc .th{flex-direction:column;gap:0}.row2{grid-template-columns:1fr}.c1{display:none}}
+@media(max-width:640px){#hl{grid-template-columns:1fr}.hln{padding:13px 14px 0;border-right:0;display:grid;grid-template-columns:1fr auto;align-items:center}.hln>.when{text-align:right}.hn{margin:4px 0;gap:16px}.hn div{display:flex;align-items:baseline;gap:4px}.hn b{font-size:26px}.vd{text-align:right}.hlr{padding:6px 14px 14px}.hlr .th{flex-direction:column;align-items:stretch}#hl select{width:100%}.hll{grid-template-columns:1fr}.ix{flex-wrap:wrap}.ix .when{width:100%;margin-bottom:-18px}.tc .th{flex-direction:row}
 .hd1{align-items:flex-start;flex-direction:column;gap:4px}h1{font-size:24px}
 .pn{padding:15px 14px}.ov{padding:0;grid-template-columns:1fr}
-.ix{flex-direction:row;justify-content:flex-start;align-items:flex-end;gap:28px;border-right:0;border-bottom:1px solid var(--ln);padding:14px}.ix b{font-size:30px}
-.sp{padding:14px;gap:14px}.sr{grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px}.sr .t{grid-column:1/3}.sr .c{grid-column:3;grid-row:1}.sr b{font-size:17px}
+.ix{flex-direction:row;justify-content:flex-start;align-items:flex-end;gap:22px 28px;border-right:0;border-bottom:1px solid var(--ln);padding:14px}.ix b{font-size:30px}
+.sp{grid-template-columns:1fr}.tc{padding:13px 14px 8px}.tc+.tc{border-left:0;border-top:1px solid var(--ln)}
 h2 small{display:block;margin:0}.seg{width:100%}.seg button{flex:1}
 .mv{display:block;font-size:12px;font-weight:400;color:var(--mu)}.qr{padding:9px 4px}.qr .a{font-size:13px;gap:5px;white-space:nowrap}.qr .a i{width:8px;height:8px}.qr .a b{font-size:17px}.qr .a b small{display:none}.qs{gap:0 8px}.qtip{white-space:normal;max-width:250px}
 .gb{grid-template-columns:118px minmax(0,1fr) 46px 60px;gap:8px;font-size:13.5px}
@@ -139,14 +139,27 @@ const sg=(v,d=2)=>v==null?'—':(v>0?'+':'')+v.toFixed(d);
 
 $('dt').innerHTML='收盤資料<b>'+T.d.replace(/-/g,'/')+'</b>';
 const rows=T.rows.filter(r=>r.cv!=null),RC=new Map(T.rows.map(r=>[r.c,r]));
-// ---- 今日結構：三條同尺度的比例條，直接比「家數」和「錢」 ----
-const dl=(a,b,un)=>{if(a==null||b==null)return'';const x=a-b;return Math.abs(x)<.05?'與前日持平':'前日 '+b.toFixed(0)+un};
-function split(t,a,b,un,tip,note){const s=a+b||1;return '<div class="sr" title="'+tip+'"><span class="t">'+t+'</span><b class="u l">'+a.toFixed(0)+'<small>'+un+'</small></b><span class="sb"><i style="width:'+a/s*100+'%"></i><i style="width:'+b/s*100+'%"></i></span><b class="d">'+b.toFixed(0)+'<small>'+un+'</small></b><span class="c">'+note+'</span></div>'}
-function overview(){const ix=(n,v,c)=>'<div class="'+c+'"><span>'+n+'</span><b class="'+cs(v)+'">'+(v==null?'—':sg(v)+'%')+'</b></div>';
- return '<section class="pn ov"><div class="ix">'+ix('加權指數',M.tse,'')+ix('櫃買指數',M.otc,'o')+'</div><div class="sp">'+
- split('家數 漲／跌',M.up,M.dn,'檔','前 100 名的上漲與下跌家數',dl(M.up,prev&&prev.up,' 檔'))+
- split('成交值 漲／跌',M.wup,100-M.wup,'%','上漲股票的成交值占前 100 名總成交值的比例，其餘為下跌與平盤',dl(M.wup,prev&&prev.wup,'%'))+
- split('收在均價 上／下',M.avup,rows.length-M.avup,'檔','收盤價高於當日成交均價的檔數，其餘為等於或低於均價',dl(M.avup,prev&&prev.avup,' 檔'))+'</div></section>'}
+// ---- 今日結構：三項各一張每日柱狀圖，50% 為中線，往上紅＝多數漲、往下綠＝多數跌 ----
+const TN=20,TV=[['up','上漲家數','漲','跌','檔',h=>h.up==null?null:h.up/h.n*100],['wup','上漲股占成交值','漲','跌','%',h=>h.wup],['avup','收在均價之上','上','下','檔',h=>h.avup==null?null:h.avup/h.n*100]];
+function tdraw(){const D=(LV?H.concat([LV]):H).slice(-TN),md=d=>d.slice(5).replace('-','/').replace(/^0/,'');TV.forEach(([k,nm,p,q,un,f])=>{const el=$('t_'+k);if(!el)return;const V=D.map(h=>({d:h.d,v:f(h)})).filter(z=>z.v!=null),rd=$('r_'+k),pv=V.length>1?V[V.length-2]:null,rest=pv?'前日 '+pv.v.toFixed(0)+(un==='%'?'%':' 檔'):'';rd.textContent=rest;
+ if(V.length<3){el.innerHTML='<div class="empty" style="padding:14px 0;font-size:13px">'+(k==='avup'&&!HF?'讀取歷史…':'走勢累積中')+'</div>';return}
+ const W=Math.max(140,el.clientWidth),Ht=92,m=38,hh=34,N=Math.max(13,V.length),bw=W/N,x=i=>i*bw;let g='';
+ [100,0].forEach(v=>{const y=m-(v-50)/50*hh;g+='<line class="gl" x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'"/>'});
+ V.forEach((z,i)=>{const h=Math.max(1.5,Math.abs(z.v-50)/50*hh),u=z.v>=50;g+='<rect data-i="'+i+'" x="'+(x(i)+bw*.17).toFixed(1)+'" width="'+(bw*.66).toFixed(1)+'" y="'+(u?m-h:m).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1.5" fill="var(--'+(u?'up':'dn')+')" opacity="'+(i===V.length-1?1:.42)+'"/>'});
+ g+='<line x1="0" x2="'+W+'" y1="'+m+'" y2="'+m+'" stroke="var(--mu)" stroke-opacity=".7"/><text class="ax" x="'+(bw*.17)+'" y="88">'+md(V[0].d)+'</text><text class="ax" x="'+(x(V.length-1)+bw*.83).toFixed(1)+'" y="88" text-anchor="end">'+md(V[V.length-1].d)+'</text>';
+ el.innerHTML='<svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="'+nm+'近 '+V.length+' 日：'+V.map(z=>md(z.d)+' '+z.v.toFixed(0)+'%').join('、')+'">'+g+'</svg>';
+ const R_=[...el.querySelectorAll('rect')],at=e=>{const i=Math.max(0,Math.min(V.length-1,Math.floor((e.clientX-el.getBoundingClientRect().left)/bw)));R_.forEach((r,j)=>r.setAttribute('opacity',j===i?1:.42));rd.innerHTML='<b>'+md(V[i].d)+'　'+V[i].v.toFixed(0)+(un==='%'?'%':' 檔')+'</b>'},off=()=>{R_.forEach((r,j)=>r.setAttribute('opacity',j===V.length-1?1:.42));rd.textContent=rest};
+ el.onpointermove=el.onpointerdown=at;el.onpointerleave=el.onpointercancel=off})}
+let HF=false;
+/* 「收在均價之上」的歷史：資料檔的 hist 還沒帶時，從 data/top100-history.json 補 */
+function tfill(){if(H.every(h=>h.avup!=null)){HF=true;return}fetch('data/top100-history.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{const m={};j.days.forEach(x=>{if(x.m)m[x.d]=x.m.avup});H.forEach(h=>{if(h.avup==null&&m[h.d]!=null)h.avup=m[h.d]})}).catch(()=>{}).finally(()=>{HF=true;tdraw()})}
+/* LV＝盤中的今天（由下面的創當日新高／新低讀到即時資料後填入），上排跟著換成今天；均價要收盤後才算得出來，盤中維持上個交易日 */
+let LV=null;
+function ovLeft(){const ix=(n,v,c)=>'<div class="'+c+'"><span>'+n+'</span><b class="'+cs(v)+'">'+(v==null?'—':sg(v)+'%')+'</b></div>',d=(LV?LV.d:T.d).slice(5).replace('-','/');return '<p class="when">'+(LV?'<em class="lv">盤中</em>'+d+' '+LV.t:d+' 收盤')+'</p>'+ix('加權指數',LV?LV.tse:M.tse,'')+ix('櫃買指數',LV?LV.otc:M.otc,'o')}
+function ovRight(){const N={up:LV?[LV.up,LV.dn]:[M.up,M.dn],wup:LV?[LV.wup,100-LV.wup]:[M.wup,100-M.wup],avup:[M.avup,rows.length-M.avup]};
+ return TV.map(([k,nm,p,q,un])=>'<div class="tc"><div class="th"><h3>'+nm+(LV&&k==='avup'?'<small>'+T.d.slice(5).replace('-','/')+' 收盤</small>':'')+'</h3><span id="r_'+k+'"></span></div><p><b class="u">'+N[k][0].toFixed(0)+'</b><small>'+p+'</small><b class="d">'+N[k][1].toFixed(0)+'</b><small>'+q+(un==='%'?'（%）':'（檔）')+'</small></p><div class="tb" id="t_'+k+'"></div></div>').join('')}
+function overview(){return '<section class="pn ov"><div class="ix" id="ovl">'+ovLeft()+'</div><div class="sp" id="ovr">'+ovRight()+'</div><div id="hl"><div class="empty">讀取盤中紀錄…</div></div></section>'}
+function ovSet(v){LV=v;$('ovl').innerHTML=ovLeft();$('ovr').innerHTML=ovRight();tdraw()}
 // ---- 四象限 ----
 let XM='rel';try{XM=localStorage.getItem('brief-xm')==='chg'?'chg':'rel'}catch(e){}
 const rx=r=>XM==='chg'||r.rel==null?r.chg:r.rel,BAND=.15;
@@ -226,7 +239,7 @@ $('tb').innerHTML=r.map(x=>{const p=pos(x),pill='<span class="ps '+p[1]+'">'+p[0
 return '<tr><td class="k1"><span class="nm">'+x.n+'</span>'+fzDot(x)+'<span class="cd">'+x.c+tnb(x)+'</span></td><td class="k2 cg '+cs(x.chg)+'">'+sg(x.chg)+'%<span class="mv">'+x.val.toFixed(0)+' 億</span></td><td class="k3 l">'+spk(x,96,30)+'</td><td class="l">'+ds+'</td>'+pc(x.r60)+pc(x.r120)+pc(x.r240)+'<td class="l">'+pill+'</td><td>'+dd+'</td><td class="l">'+chd2(x)+'</td><td>'+x.val.toFixed(0)+'<i class="vb" style="width:'+(x.val/VMAX*72).toFixed(0)+'px"></i></td><td class="mm">'+pill+'<span>'+ds+'</span><span>'+chd2(x)+'</span><span>離高 '+dd+'</span></td></tr>'}).join('')||'<tr><td colspan="11" class="empty">沒有符合的股票，減少幾個篩選條件試試。</td></tr>';
 $('cnt').textContent=r.length+' 檔';$('hdr').innerHTML=thead();if($('sk'))$('sk').value=SK}
 const F=[['all','全部'],['u3','週月季皆漲'],['lo','低基期'],['cb','外資投信近 20 日都買超'],['nh','突破 20 日高'],['yh','一年新高'],['nw','新上榜']];
-$('body').innerHTML=overview()+'<section class="pn" id="hl"><div class="ph"><h2>創當日新高／新低<small id="hlw"></small></h2></div><div class="empty">讀取盤中紀錄…</div></section>'+
+$('body').innerHTML=overview()+
 '<section class="pn"><div class="ph"><h2>整天的強弱，一張圖看完<small>圓點越大，成交值越高</small></h2><div class="seg"><button type="button" class="'+(XM==='rel'?'on':'')+'" data-xm="rel">相對加權</button><button type="button" class="'+(XM==='chg'?'on':'')+'" data-xm="chg">當日漲跌幅</button></div></div><div class="qg"><div class="qbox"><div id="qwrap"></div><div id="qtip" class="qtip"></div></div><div class="qs" id="qside"></div></div><p class="hint">指到或點一下圓點看個股；點區塊名稱只看那一區。虛線圓超出圖的範圍，已貼在邊上並標出實際數字。</p></section>'+
 '<div class="row2"><section class="pn"><div class="ph"><h2>族群資金流向</h2><div class="seg">'+(T.con&&T.con.length?'<button type="button" class="'+(GM==='con'?'on':'')+'" data-gm="con">概念</button>':'')+'<button type="button" class="'+(GM==='ind'?'on':'')+'" data-gm="ind">證交所產業</button></div></div><div id="gbody"></div></section><section class="pn"><div class="ph"><h2>名單變動<small>和前一個交易日比</small></h2></div>'+turn()+'</section></div>'+
 '<section class="pn"><div class="ph" style="margin-bottom:4px"><h2>個股一覽<small id="cnt"></small></h2>'+(T.chd&&T.chd<T.d?'<span class="mu" style="font-size:12.5px">籌碼資料到 '+T.chd+'，今天的尚未公布</span>':'')+'</div><details class="note"><summary>欄位怎麼算、有什麼限制</summary><p><b>短期</b>：週、月、季三顆點，紅色＝上漲、綠色＝下跌，三顆全紅代表短中期都在漲。<b>位階</b>：已大漲＝一季漲超過 50% 或一年漲超過 150%；近高點＝離一年高 5% 以內；低基期＝一年報酬不高於前 100 名中位數、離一年高至少 10%、一季漲幅不超過 30%；其餘為中間。門檻是整理者設的，不是官方定義；報酬以收盤價計算，未還原除權息。<b>一年走勢</b>：近 250 個交易日收盤價，圓點是最新一天（紅＝今日上漲、綠＝下跌）；各檔縮放不同，只看形狀，不能比高低。<b>上榜備註</b>：名稱旁的「新進榜」＝前一個交易日不在前 100 名，今天才進來（含曾經掉出又回來）；「連 N 日」＝連續在榜的交易日數，最多算到 20 日；滑鼠停在上面可看近 20 日內共上榜幾天。歷史從有紀錄的那天起累積，天數不足時不顯示。<b>籌碼</b>：外資、投信近 20 日合計買超（紅）或賣超（綠）。點欄位標題可排序。<br><b>籌資標籤</b>：依最新一季財報與重大訊息檢查 6 項（營業現金流為負、營業＋投資現金流為負、負債比高於 55%、流動比低於 1.2、投資支出換算全年達總資產 10% 以上、近三年有現增／可轉債／私募／海外存託憑證或股本一年增 5% 以上）。中 5 項以上 🔴、3～4 項 🟡、近 180 天有籌資公告 🔵、查不到資產負債表 ⚪，沒疑慮不標（主表格只在名稱後面標圓點 🔴🟡🔵⚪，電腦上滑鼠停在圓點上可看中了哪幾項）；滑鼠停在標籤上看中了哪幾項。門檻是整理者設的經驗值，沒有回測；財報一季一次會落後，籌資公告從 2026/12 起才開始累積。</p></details><div class="fl">'+
@@ -240,7 +253,7 @@ tp.innerHTML='<b>'+r.n+'</b> <small>'+r.c+'</small><div>今日 <span class="'+cs
 tp.style.display='block';const w=bx.getBoundingClientRect(),x=e.clientX-w.left,y=e.clientY-w.top,tw=tp.offsetWidth,th=tp.offsetHeight;let lx=x+14,ly=y+14;if(lx+tw>w.width)lx=x-tw-14;if(lx<0)lx=4;if(ly+th>w.height)ly=y-th-14;if(ly<0)ly=4;tp.style.left=lx+'px';tp.style.top=ly+'px'};
 ['mousemove','click'].forEach(t=>$('qwrap').addEventListener(t,qtipShow));$('qwrap').addEventListener('mouseleave',()=>{if(matchMedia('(hover:hover)').matches)$('qtip').style.display='none'});
 document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('#qwrap')))$('qtip').style.display='none'});
-drawQ();let rt,rw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(drawQ,150)});
+tdraw();tfill();drawQ();let rt,rw=innerWidth;window.addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rt);rt=setTimeout(()=>{drawQ();tdraw()},150)});
 const fbtn=document.querySelectorAll('[data-f]');
 fbtn.forEach(b=>{if(b.tagName==='BUTTON')b.onclick=()=>{const k=b.dataset.f;if(k==='all')FL.clear();else if(FL.has(k))FL.delete(k);else FL.add(k);fbtn.forEach(x=>x.classList.toggle('on',x.dataset.f==='all'?FL.size===0:FL.has(x.dataset.f)));table()}});
 $('hdr').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=-1}table();const n=$('hdr').querySelector('[data-k='+k+']');if(n)n.focus({preventScroll:true})};
@@ -266,28 +279,30 @@ function calc(j,L){if(!j||!j.b||!j.f)return null;const [cs_,ys]=j.b.split('|').m
 let V=null,SEL='',BUSY=false,LAST=0;
 const pick=()=>{if(SEL){const q=V.R.find(z=>z.t===SEL);if(q)return q;SEL=''}const z=V.R.slice(-3),u=k=>[...new Set(z.flatMap(q=>q[k]))];return{t:'',a:u('a'),b:u('b')}};
 const verdict=(a,b)=>a<5&&b<5?['','都不多']:a>=b*1.5?['u','創高的多']:b>=a*1.5?['d','破底的多']:['','差不多'];
-function chart(){const el=$('hlc'),W=Math.max(300,el.clientWidth),Ht=172,L=26,Rr=8,mid=78,hh=68,R=V.R,mx=Math.max(8,...R.map(q=>Math.max(q.a.length,q.b.length))),st=mx>30?20:mx>12?10:5,X=t=>L+(mi(t)-540)/270*(W-L-Rr),bw=Math.max(2.5,(W-L-Rr)/55*.68),on=t=>SEL?t===SEL:R.slice(-3).some(q=>q.t===t);let g='';
+function chart(){const el=$('hlc'),W=Math.max(300,el.clientWidth),Ht=150,L=26,Rr=2,mid=66,hh=58,R=V.R,mx=Math.max(8,...R.map(q=>Math.max(q.a.length,q.b.length))),st=mx>30?20:mx>12?10:5,X=t=>L+(mi(t)-540)/270*(W-L-Rr),bw=Math.max(2.5,(W-L-Rr)/55*.68),on=t=>SEL?t===SEL:R.slice(-3).some(q=>q.t===t);let g='';
  for(let v=st;v<=mx;v+=st)[1,-1].forEach(s=>{const y=mid-s*v/mx*hh;g+='<line class="gl" x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'"/><text class="ax" x="'+(L-5)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>'});
  R.forEach(q=>[['a',1,'up'],['b',-1,'dn']].forEach(([k,s,c])=>{const n=q[k].length;if(!n)return;const h=n/mx*hh;g+='<rect x="'+(X(q.t)-bw/2).toFixed(1)+'" width="'+bw.toFixed(1)+'" y="'+(s>0?mid-1-h:mid+1).toFixed(1)+'" height="'+h.toFixed(1)+'" rx="1" fill="var(--'+c+')" opacity="'+(on(q.t)?1:.42)+'"/>'}));
- g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+mid+'" y2="'+mid+'" stroke="var(--mu)" stroke-opacity=".6"/><line id="hlx" y1="6" y2="150" stroke="var(--tx)" stroke-opacity=".5" stroke-dasharray="3 3" visibility="hidden"/>';
- ['09:00','10:00','11:00','12:00','13:00','13:30'].forEach(t=>{if(t==='13:00'&&W<420)return;g+='<text class="ax" x="'+X(t)+'" y="166" text-anchor="'+(t==='13:30'?'end':t==='09:00'?'start':'middle')+'">'+t.replace(/^0/,'')+'</text>'});
+ g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+mid+'" y2="'+mid+'" stroke="var(--mu)" stroke-opacity=".6"/><line id="hlx" y1="6" y2="128" stroke="var(--tx)" stroke-opacity=".5" stroke-dasharray="3 3" visibility="hidden"/>';
+ ['09:00','10:00','11:00','12:00','13:00','13:30'].forEach(t=>{if(t==='13:00'&&W<420)return;g+='<text class="ax" x="'+X(t)+'" y="145" text-anchor="'+(t==='13:30'?'end':t==='09:00'?'start':'middle')+'">'+t.replace(/^0/,'')+'</text>'});
  el.innerHTML='<svg viewBox="0 0 '+W+' '+Ht+'" width="100%" role="img" aria-label="每 5 分鐘創當日新高與新低的檔數">'+g+'</svg>';
  const near=e=>{const x=e.clientX-el.getBoundingClientRect().left;return R.reduce((p,q)=>Math.abs(X(q.t)-x)<Math.abs(X(p.t)-x)?q:p)},tp=$('hlt'),hide=()=>{tp.style.display='none';$('hlx').setAttribute('visibility','hidden')};
  el.onpointermove=e=>{const q=near(e),x=X(q.t),h=$('hlx');h.setAttribute('x1',x);h.setAttribute('x2',x);h.setAttribute('visibility','visible');tp.innerHTML='<b>'+q.t+'</b>　<span class="u">創高 '+q.a.length+'</span>　<span class="d">破底 '+q.b.length+'</span>';tp.style.display='block';tp.style.top='0';tp.style.left=Math.max(0,Math.min(W-tp.offsetWidth,x-tp.offsetWidth/2))+'px'};
- el.onpointerleave=hide;el.onpointercancel=hide;el.onclick=e=>{const t=near(e).t;SEL=SEL===t?'':t;draw()}}
+ el.onpointerleave=hide;el.onpointercancel=hide;el.onclick=e=>{const t=near(e).t;SEL=SEL===t?'':t;if(SEL)OP=true;draw()}}
 function list(k,A){const up=k==='a',m={};if(V.cc)A.forEach(x=>(x.cc||[]).forEach(c=>m[c]=(m[c]||0)+1));const g=Object.entries(m).filter(z=>z[1]>=3).sort((p,q)=>q[1]-p[1]).slice(0,3);
  return '<div><h3><i style="background:var(--'+(up?'up':'dn')+')"></i>'+(up?'創當日新高':'破當日新低')+'<span>'+A.length+' 檔'+(g.length?'，較集中：'+g.map(z=>z[0]+' '+z[1]).join('、'):'')+'</span></h3><div class="cs">'+(A.slice().sort((p,q)=>q.val-p.val).map(x=>'<span title="'+x.c+'，成交 '+x.val.toFixed(0)+' 億">'+x.n+'<b class="'+cs(x.chg)+'">'+sg(x.chg,1)+'%</b></span>').join('')||'<em class="mu">這段時間沒有</em>')+'</div></div>'}
-function draw(){const P=pick(),v=verdict(P.a.length,P.b.length),e=V.R[V.R.length-1].t;
- box.innerHTML='<div class="ph"><h2>創當日新高／新低<small>'+(V.live?'<em class="lv">盤中</em>':'')+V.d.slice(5).replace('-','/')+'，每 5 分鐘突破或跌破自己當天高低點的檔數</small></h2><select id="hls" aria-label="看哪個時間"><option value="">最近 15 分鐘（到 '+e+'）</option>'+V.R.slice().reverse().map(q=>'<option value="'+q.t+'"'+(q.t===SEL?' selected':'')+'>'+q.t+'　創高 '+q.a.length+'・破底 '+q.b.length+'</option>').join('')+'</select></div>'
- +'<div class="hlg"><div class="hln"><div><b class="u">'+P.a.length+'</b><span>創高</span></div><div><b class="d">'+P.b.length+'</b><span>破底</span></div><p class="'+v[0]+'">'+v[1]+'</p></div><div class="qbox"><div id="hlc"></div><div id="hlt" class="qtip"></div></div></div><div class="hll">'+list('a',P.a)+list('b',P.b)+'</div>'
- +'<p class="hint">點圖上任一時間，下面換成那 5 分鐘的名單。'+(V.live?(V.cc?'今天的排名暫時讀不到，先用上個交易日的前 100 名。':'前 100 名依今天到目前的成交值排。'):'')+'百分比是'+(V.live&&!V.cc?'目前':V.live?'上個交易日':'收盤')+'漲跌。用每 5 分鐘那一刻的價格比，中間瞬間衝高或急殺不會算到。</p>';
- $('hls').onchange=q=>{SEL=q.target.value;draw();$('hls').focus()};chart()}
+let OP=false;
+function draw(){const P=pick(),v=verdict(P.a.length,P.b.length),e=V.R[V.R.length-1].t,n=P.a.length+P.b.length;
+ box.innerHTML='<div class="hln"><h3>創當日新高／新低</h3><p class="when">'+(V.live?'<em class="lv">盤中</em>':'')+V.d.slice(5).replace('-','/')+' '+(SEL||'近 15 分鐘')+'</p><div class="hn"><div><b class="u">'+P.a.length+'</b><small>創高</small></div><div><b class="d">'+P.b.length+'</b><small>破底</small></div></div><p class="vd '+v[0]+'">'+v[1]+'</p></div>'
+ +'<div class="hlr"><div class="th"><span>每 5 分鐘突破／跌破自己當日高低點的檔數</span><select id="hls" aria-label="看哪個時間"><option value="">最近 15 分鐘（到 '+e+'）</option>'+V.R.slice().reverse().map(q=>'<option value="'+q.t+'"'+(q.t===SEL?' selected':'')+'>'+q.t+'　創高 '+q.a.length+'・破底 '+q.b.length+'</option>').join('')+'</select></div><div class="qbox"><div id="hlc"></div><div id="hlt" class="qtip"></div></div>'
+ +'<details class="note hld"'+(OP?' open':'')+'><summary>看這 '+n+' 檔是誰</summary><div class="hll">'+list('a',P.a)+list('b',P.b)+'</div><p class="hint">百分比是'+(V.live&&!V.cc?'目前':V.live?'上個交易日':'收盤')+'漲跌。'+(V.live?(V.cc?'今天的排名暫時讀不到，先用上個交易日的前 100 名。':'前 100 名依今天到目前的成交值排。'):'')+'用每 5 分鐘那一刻的價格比，中間瞬間衝高或急殺不會算到。</p></details></div>';
+ $('hls').onchange=q=>{SEL=q.target.value;OP=!!SEL||OP;draw();$('hls').focus()};box.querySelector('.hld').ontoggle=q=>{OP=q.target.open};chart()}
 async function load(){if(BUSY)return;BUSY=true;LAST=Date.now();const t=now();let N=null;
  try{if(t.w>0&&t.w<6&&t.m>=555&&t.d>T.d){const [a,b]=await Promise.allSettled([get(SNAP+'/day?d='+t.d),get(SNAP+'/snap')]);
-   if(a.status==='fulfilled'&&(!a.value.d||a.value.d===t.d)){const dd=t.d.replace(/-/g,''),S=b.status==='fulfilled'?b.value:{},A=(S.msgArray||[]).filter(m=>m.d===dd),L=rank({msgArray:A}),ok=L.length===100,R=calc(a.value,ok?L:HC);if(R)N={d:t.d,R,live:true,cc:!ok}}}
+   if(a.status==='fulfilled'&&(!a.value.d||a.value.d===t.d)){const dd=t.d.replace(/-/g,''),S=b.status==='fulfilled'?b.value:{},A=(S.msgArray||[]).filter(m=>m.d===dd),L=rank({msgArray:A}),ok=L.length===100,R=calc(a.value,ok?L:HC);if(R){N={d:t.d,R,live:true,cc:!ok};
+    if(ok){const p=a.value.f[a.value.f.length-1].split('|'),ch=q=>{const [z,y]=(q||'').split(',').map(Number);return z>0&&y>0?(z/y-1)*100:null},tv=L.reduce((q,x)=>q+x.val,0),U=L.filter(x=>x.chg>0);N.lv={d:t.d,t:p[0],n:100,tse:ch(p[1]),otc:ch(p[2]),up:U.length,dn:L.filter(x=>x.chg<0).length,wup:U.reduce((q,x)=>q+x.val,0)/tv*100}}}}}
  }catch(e){}
  if(!N&&!(V&&V.live&&V.d===t.d)&&!(V&&V.d===T.d)){for(const u of ['data/intraday/raw/'+T.d+'.json.gz',SNAP+'/day?d='+T.d]){try{const j=await get(u);if(j.d&&j.d!==T.d)continue;const R=calc(j,HC);if(R){N={d:T.d,R,live:false,cc:true};break}}catch(e){}}}
- BUSY=false;if(N){if(V&&V.d!==N.d)SEL='';V=N;if(document.activeElement!==$('hls')||!$('hls'))draw()}else if(!V)box.innerHTML='<div class="ph"><h2>創當日新高／新低</h2></div><div class="empty">這天的盤中紀錄讀不到，重新整理再試一次。</div>'}
+ BUSY=false;if(N){if(V&&V.d!==N.d)SEL='';V=N;if(N.lv||LV)ovSet(N.lv||null);if(document.activeElement!==$('hls')||!$('hls'))draw()}else if(!V)box.innerHTML='<div class="empty">創當日新高／新低：這天的盤中紀錄讀不到，重新整理再試一次。</div>'}
 load();const tick=()=>{if(!document.hidden&&open(now())&&Date.now()-LAST>=3e5)load()};setInterval(tick,3e4);document.addEventListener('visibilitychange',tick);
 let zt,zw=innerWidth;addEventListener('resize',()=>{if(innerWidth===zw)return;zw=innerWidth;clearTimeout(zt);zt=setTimeout(()=>{if(V)chart()},150)});
 })();
