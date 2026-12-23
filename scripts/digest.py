@@ -225,6 +225,41 @@ def jk_part(d):
     return out
 
 
+def board_part(day):
+    """首頁「今日盤面」：只放收盤事實和過去的紀錄，不下結論。漲跌都用收盤價，超過漲跌停的（除權息、減資）不計。
+    g＝每個概念股 [名稱, 平均漲跌 %, 上漲檔數, 檔數]，由強到弱
+    rec＝近 60 個交易日亮過大 ★（新主流）的全部紀錄，輸贏都列：[亮燈日, 族群, 到今天漲跌 %, 同期加權 %, 隔幾個交易日]，新到舊
+    his＝2022 年以來滿 20 個交易日的大 ★：次數、贏加權次數、平均多漲幾個百分點。族群名單是現在整理的，歷史成績會偏好看"""
+    import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from longpx import load
+    from theme_new import Themes
+    D, C = load()
+    IX = {d: v[0] for d, v in json.load(open(f"{R}/data/hist/index.json", encoding="utf-8")).items() if v[0]}
+    IX.update(json.load(open(f"{R}/data/index.json", encoding="utf-8"))["t"])
+    if D[-1] != day or day not in IX:
+        print("[提醒] 今日盤面：收盤價或加權還沒有", day, "的資料，這次不更新"); return None
+    T = Themes(D, C); n = len(D) - 1; pos = {d: i for i, d in enumerate(D)}; I = [IX.get(d) for d in D]
+    chg = lambda c: (C[c][-1] / C[c][-2] - 1) * 100 if c in C and C[c][-1] and C[c][-2] and abs(C[c][-1] / C[c][-2] - 1) <= .106 else None
+    g = []
+    for k, cs in json.load(open(f"{R}/groups.json", encoding="utf-8"))["themes"].items():
+        x = [v for v in map(chg, cs) if v is not None]
+        if len(x) >= 3: g.append([short(k), round(sum(x) / len(x), 1), sum(v > 0 for v in x), len(x)])
+    g.sort(key=lambda z: -z[1])
+    out = {"d": day, "z": round(I[-1]), "c": round((I[-1] / I[-2] - 1) * 100, 2), "g": g}
+    if T.d != day:
+        print("[提醒] 今日盤面：主流標記不是", day, "的，這次不放戰績"); return out
+    rec, ex = [], []
+    for k, v in T.lv.items():
+        for d, c in zip(T.S["dates"], T.S["g"][k]):
+            if c != "3" or d not in pos: continue
+            t = pos[d]
+            if n - t <= 60: rec.append([d, short(k), round((v[n] / v[t] - 1) * 100, 1), round((I[n] / I[t] - 1) * 100, 1), n - t])
+            if t + 20 <= n and I[t] and I[t + 20]: ex.append((v[t + 20] / v[t] - I[t + 20] / I[t]) * 100)
+    out["rec"] = sorted(rec, reverse=True)
+    if ex: out["his"] = [len(ex), sum(x > 0 for x in ex), round(sum(ex) / len(ex), 1)]
+    return out
+
+
 def main():
     out = {"d": None}
     try:
@@ -243,6 +278,11 @@ def main():
     except Exception as e:
         print("[提醒] 法人重點失敗：", e)
     out["mkt"] = market_part(out.get("d"))
+    try:
+        bd = board_part(out["d"])
+        if bd: out["bd"] = bd
+    except Exception as e:
+        print("[提醒] 今日盤面失敗：", type(e).__name__, e)
     try:
         out["nm"] = mainstream_part()
     except Exception as e:
@@ -296,7 +336,7 @@ def main():
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)
-        json.dump(out, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        json.dump({k: v for k, v in out.items() if k != "bd"}, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         ds = sorted((f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f)), reverse=True)
         json.dump(ds, open(f"{R}/digest/index.json", "w", encoding="utf-8"))
         try:                                           # 亞股（jk）只保留最近 7 份，更早的拿掉 jk、台股部分不動
