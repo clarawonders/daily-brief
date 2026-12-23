@@ -103,6 +103,12 @@ def entries(days, D, C, IX):
         e["r20"] = ret(j + 20) if j + 20 <= n else None
         e["now"] = ret(n) if n > j else None
         e["a"] = n - j
+        def rs60(t):                         # 到第 t 天為止，近 60 日比加權多漲幾 %（單日超過 10.6% 視為除權息、減資，不計）
+            if t < 60 or not ix(t - 60) or not ix(t) or not L[t - 60]: return None
+            g = 1.0; v = [x for x in L[t - 60:t + 1] if x]
+            for a, b in zip(v, v[1:]): g *= b / a if abs(b / a - 1) <= .106 else 1
+            return round((g - ix(t) / ix(t - 60)) * 100, 1)
+        if e["on"]: e["rs"] = rs60(n)        # 還在名單上的才需要，給「先看哪些」用今天的數字
         if e["k"] in "wv":
             e["sl"] = next((a for a in range(1, n - j + 1) if L[j + a] and L[j + a] <= p * STOP), 0)   # 第幾天收盤碰到停損，0＝沒有
             m = [IX.get(x) for x in D[max(0, j - 59):j + 1]]; m = [x for x in m if x]
@@ -155,6 +161,9 @@ def add_themes(E):
     for e in E:
         th = tag_of(e["c"], pos[e["d"]], BY, ST) if e["d"] in pos else None
         if th: e["th"] = th
+        if e.get("on"):                      # 還在名單上的，另外記今天的題材狀態
+            tn = tag_of(e["c"], len(D) - 1, BY, ST)
+            if tn: e["tn"] = tn
     print("入選當天題材：", {k: sum((e.get("th") or ["n"])[0] == k for e in E) for k in "mhtn"}, "（m 主流、h 漲多過、t 其他、n 沒歸類）", flush=True)
 
 
