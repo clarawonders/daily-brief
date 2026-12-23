@@ -444,7 +444,11 @@ a.hxv:hover{border-color:var(--ac)}
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
 <nav class="xnav nv2"><a class="nb" href="live.html" id="lvb" style="--h:#e8730c"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/></svg></span><span class="tx"><b>戰情室</b><small>盤中即時報價</small></span><i class="lvdot" hidden></i></a><a class="nb" href="news.html" style="--h:#3b5bfd"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h4v8a2 2 0 0 1-2 2h-2"/><path d="M7 9h6M7 12.5h6M7 16h4"/></svg></span><span class="tx"><b>盤前新聞</b><small>每天早上整理</small></span></a><a class="nb" href="x-cloud.html" id="xh" style="--h:#0e9fc4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.3 4.4 4.4 0 0 0 7 18z"/></svg></span><span class="tx"><b>X 熱詞雲</b><small>X 與新聞風向</small></span></a><a class="nb" href="calendar.html" style="--h:#8b5cf6"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span class="tx"><b>事件日曆</b><small>待追蹤事件</small></span></a><a class="nb" href="market.html" style="--h:#0f766e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg></span><span class="tx"><b>大盤籌碼</b><small>法人・期貨・融資</small></span></a><a class="nb" href="sector.html" style="--h:#c08a1e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span><span class="tx"><b>族群指數</b><small>主流雷達</small></span></a><a class="nb" href="screen.html" style="--h:#db2777"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tx"><b>綜合選股</b><small>多條件選股</small></span></a><a class="nb" href="pattern.html" style="--h:#4f46e5"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/></svg></span><span class="tx"><b>型態篩選</b><small>技術型態</small></span></a></nav>
 <a class="myb" id="myb" href="my.html"><i aria-hidden="true">★</i><b>我的自選</b><span></span><em aria-hidden="true">→</em></a>
-<style>.myb{display:flex;align-items:center;gap:9px;margin:-8px 0 18px;padding:9px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;color:var(--tx);text-decoration:none;font-size:14px}.myb:hover{border-color:#d97706}.myb:focus-visible{outline:2px solid #d97706;outline-offset:2px}.myb i{font-style:normal;color:#d97706;font-size:17px;line-height:1}.myb b{flex:none;font-weight:800}.myb span{flex:1;min-width:0;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myb em{font-style:normal;color:var(--mu)}</style>
+<style>.myb{display:flex;align-items:center;gap:9px;margin:-8px 0 18px;padding:9px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;color:var(--tx);text-decoration:none;font-size:14px}.myb:hover{border-color:#d97706}.myb:focus-visible{outline:2px solid #d97706;outline-offset:2px}.myb i{font-style:normal;color:#d97706;font-size:17px;line-height:1}.myb b{flex:none;font-weight:800}.myb span{flex:1;min-width:0;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myb em{font-style:normal;color:var(--mu)}
+/* 電腦：盤前卡片用選單換日期，下方歷史清單只留「查看全部歷史」 */
+#hero .hds{display:none}
+@media(min-width:721px) and (hover:hover) and (pointer:fine){#hero .hds{display:block;margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;background:var(--pn);color:var(--tx);cursor:pointer}#hero .hds:focus-visible{outline:2px solid var(--ac);outline-offset:1px}#t3,#ar .hq{display:none!important}#ar{margin-top:14px;background:none;border:0;box-shadow:none}#ar .hqm{padding:6px 4px}#hero .t3 .st{display:inline-flex;align-items:center;justify-content:center;width:max-content;height:auto;padding:2px 9px;white-space:nowrap}}
+</style>
 <script>/* 我的自選：檔數即時讀 chips-my；漲跌摘要是上次打開 my.html 時存的（my-sum），清單改過就不顯示 */
 (function(){function p(){let a=[],s=null;try{a=JSON.parse(localStorage.getItem('chips-my')||'[]');s=JSON.parse(localStorage.getItem('my-sum')||'null')}catch(e){}
 let t=a.length?a.length+' 檔':'點股票旁的 ☆ 就會收進來';if(a.length&&s&&s.d&&s.k===a.join())t+='・'+(+s.d.slice(5,7))+'/'+(+s.d.slice(8))+' 收盤 '+s.u+' 漲 '+s.n+' 跌'+(s.w?'・'+s.w+' 檔轉弱':'')+(s.s?'・'+s.s+' 檔轉強':'');
@@ -497,9 +501,13 @@ x.mkt.forEach(m=>{const t=el('div','mt');t.style.setProperty('--c',m.p==null?'va
 mk.style.setProperty('--n',x.mkt.length);if(x.mktNote)mk.appendChild(el('p','mkn',x.mktNote));mk.hidden=false}
 const WE=w=>/週[六日]/.test(w||'');
 function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6);return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
+/* 盤前卡片右上角選日期（電腦才顯示，手機／平板維持下方歷史清單） */
+let HDAY='';const heroRow=()=>rows.find(x=>x.d===HDAY)||rows[0];
+function heroSel(cur){const s=el('select','hds');s.setAttribute('aria-label','選盤前速覽日期');rows.forEach((x,i)=>{const o=el('option','',fmt(x.d).slice(5)+(i?WE(x.w)?'（週末）':'':'（最新）'));o.value=x.d;o.selected=x.d===cur;s.appendChild(o)});
+s.onchange=async()=>{const d=HDAY=s.value;if(window.loadUS)await loadUS(d);if(HDAY!==d)return;renderHero(heroRow());const n=hero.querySelector('.hds');if(n)n.focus({preventScroll:true})};return s}
 function renderHero(x){hero.textContent='';renderMk(x);if(!x){hero.appendChild(el('p','sub',tr('none')));return}
-const url=x.url,ok=okUrl(url);const a=el('div','hero');
-const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',WE(x.w)?'週末':'盤前'));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));L.appendChild(dt);
+const url=x.url,ok=okUrl(url);const a=el('div','hero');a.dataset.d=x.d;
+const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',WE(x.w)?'週末':'盤前'));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));if(rows.length>1)dt.appendChild(heroSel(x.d));L.appendChild(dt);
 const we=WE(x.w);L.appendChild(el('h2','',we?'週末整理':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
@@ -709,7 +717,7 @@ rm.forEach(x=>L.appendChild(el('span','swp',lbl(x))));add.forEach(x=>R.appendChi
 fl_.appendChild(L);fl_.appendChild(el('div','swa','➜'));fl_.appendChild(R);if(rm.length||add.length)c3.appendChild(fl_);
 box.appendChild(el('p','fn','延續事件依主題編碼比對，天數以速覽期數計；族群依主題歸併。'));box.hidden=false}
 function renderAll(){R.lang=LANG==='en'?'en':'zh-Hant';document.title=tr('title');['t1','t2','t3','t4','t5'].forEach(id=>document.getElementById(id).textContent=tr(id));document.getElementById('insL').textContent=document.getElementById('ins').title=tr('ins');
-lab();tick();renderHero(rows[0]);renderBrief(rows.slice(1))}
+lab();tick();renderHero(heroRow());renderBrief(rows.slice(1))}
 
 renderAll();
 
@@ -899,11 +907,13 @@ fetch('digest/index.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{DGL=L;w
 <script src="site-footer.js" defer></script>
 <script>(function(){
 const E=s=>String(s==null?'':s).replace(/[<>&"]/g,q=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[q])),pc=(v,n=1)=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(n)+'%',c=v=>v>0?'u':v<0?'d':'',col=v=>v>0?'var(--up)':v<0?'var(--dn)':'var(--mu)',get=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null);
-/* 最新一天：隔夜美股 */
+/* 隔夜美股：跟著卡片的日期走；那天沒有資料就保留原本的右欄 */
 const D=DAYS.concat(window.AIDAYS||[]).map(x=>x.d).sort().pop(),hero=document.getElementById('hero');
-if(hero&&D)get('brief/'+D+'.json').then(B=>{if(!B||!(B.us||[]).length)return;
+const HS={},mkS=B=>{if(!B||!(B.us||[]).length)return '';
 const N={'費城半導體':'費半'},U=B.us.map(x=>[N[x[0]]||x[0],x[1]]),I=['費半','那斯達克','標普 500'].map(k=>U.find(x=>x[0]===k)).filter(Boolean),O=U.filter(x=>!/^(費半|那斯達克|道瓊|標普 ?500)$/.test(x[0])).slice(0,5),M=Math.max(3,...I.concat(O).map(x=>Math.abs(x[1])));
 const br=x=>{const w=Math.min(50,Math.abs(x[1])/M*50);return '<div class="hb"><span>'+E(x[0])+'</span><span class="tr"><i style="left:'+(x[1]>=0?50:50-w)+'%;width:'+w.toFixed(1)+'%;background:'+col(x[1])+'"></i></span><b class="'+c(x[1])+'">'+pc(x[1],2)+'</b></div>'},bl=(t,a)=>a.length?'<div><h4>'+t+'</h4><div class="heat">'+a.map(br).join('')+'</div></div>':'';
-let s=bl('隔夜美股',I)+bl('重點個股',O);
-const put=()=>{const a=hero.querySelector('.hr');if(a&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s;}};put();new MutationObserver(put).observe(hero,{childList:true,subtree:true})});
+return bl('隔夜美股',I)+bl('重點個股',O)};
+const put=()=>{const h=hero.querySelector('.hero'),a=h&&h.querySelector('.hr'),s=h&&HS[h.dataset.d];if(a&&s&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s}};
+window.loadUS=d=>d in HS?Promise.resolve():get('brief/'+d+'.json').then(B=>{HS[d]=mkS(B)});
+if(hero&&D){new MutationObserver(put).observe(hero,{childList:true,subtree:true});loadUS(D).then(put)}
 })();</script></body></html>
