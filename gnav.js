@@ -43,31 +43,40 @@
       ".gv-t a.on{color:var(--c);font-weight:800;background:color-mix(in srgb,var(--k) 12%,transparent)}" +
       ".gv-t a.on i{background:var(--k);color:#fff}" +
       ".gv-t a.on::after{content:'';position:absolute;left:22%;right:22%;bottom:2px;height:3px;border-radius:3px;background:var(--k)}" +
-      ".gv-t a:focus-visible,.gv-g a:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}" +
+      ".gv-t a:focus-visible,.gv-g .gv-s:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}" +
       ".gv-g{display:inline-flex;gap:2px;padding:3px;border-radius:12px;background:color-mix(in srgb,var(--mu) 13%,transparent)}" +
-      ".gv-g a.gv-s{padding:4px 15px;border-radius:9px;color:var(--mu);text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.5;white-space:nowrap}" +
-      ".gv-g a.gv-s:hover{color:var(--tx)}.gv-g a.gv-s.on{background:var(--pn);color:var(--tx);box-shadow:0 1px 4px rgba(20,26,46,.16)}" +
+      ".gv-g .gv-s{border:0;background:none;box-shadow:none;font-family:inherit;cursor:pointer;padding:4px 15px;border-radius:9px;color:var(--mu);text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.5;white-space:nowrap}" +
+      ".gv-g .gv-s:hover{color:var(--tx)}.gv-g .gv-s.on{background:var(--pn);color:var(--tx);box-shadow:0 1px 4px rgba(20,26,46,.16)}" +
       ".gv>.gv-g{margin:8px 8px 0}" +
       "@media(min-width:1001px){.gv-t.m a{gap:6px;padding:7px 6px 9px;font-size:14px}.gv-t.m i{width:28px;height:28px}}" +
       "@media(max-width:1000px){.gv-t a{flex-direction:column;gap:4px;padding:7px 8px 10px;font-size:13px}}" +
-      "@media(max-width:640px){.gv{margin:10px 0 14px;border-radius:15px}.gv-t{padding:5px;gap:2px}.gv-t a{flex:1 0 67px;padding:6px 3px 9px;font-size:12.5px}.gv-t.m a{flex-basis:78px}.gv-g a.gv-s{padding:4px 10px;font-size:12.5px}}" +
+      "@media(max-width:640px){.gv{margin:10px 0 14px;border-radius:15px}.gv-t{padding:5px;gap:2px}.gv-t a{flex:1 0 67px;padding:6px 3px 9px;font-size:12.5px}.gv-t.m a{flex-basis:78px}.gv-g .gv-s{padding:4px 10px;font-size:12.5px}}" +
       "@media(prefers-reduced-motion:reduce){.gv-t a,.gv-t i{transition:none}}";
     document.head.appendChild(st);
   }
   var sw = document.createElement("div");
   sw.className = "gv-g";
   sw.innerHTML = G.map(function (g) {
-    return '<a class="gv-s' + (g === grp ? ' on" aria-current="true' : "") + '" href="' + (g === grp ? cur : g.p[0][0]) + '">' + g.t + "</a>";
+    return '<button type="button" class="gv-s">' + g.t + "</button>";
   }).join("");
   host.className = "gv";
   host.setAttribute("aria-label", "頁面切換");
-  host.innerHTML = '<div class="gv-t' + (grp.p.length > 5 ? " m" : "") + '">' + grp.p.map(function (p) {
-    return '<a href="' + p[0] + '" style="--k:' + p[3] + '"' + (p[0] === cur ? ' class="on" aria-current="page"' : "") + '><i><svg viewBox="0 0 24 24" aria-hidden="true">' + I[p[2]] + "</svg></i>" + p[1] + "</a>";
-  }).join("") + "</div>";
+  host.innerHTML = '<div class="gv-t"></div>';
+  var bar = host.querySelector(".gv-t");
+  /* 按分組只在原地換下面那排按鈕，不離開目前頁面；選了某一頁才會跳過去 */
+  function draw(g) {
+    bar.className = "gv-t" + (g.p.length > 5 ? " m" : "");
+    bar.innerHTML = g.p.map(function (p) {
+      return '<a href="' + p[0] + '" style="--k:' + p[3] + '"' + (p[0] === cur ? ' class="on" aria-current="page"' : "") + '><i><svg viewBox="0 0 24 24" aria-hidden="true">' + I[p[2]] + "</svg></i>" + p[1] + "</a>";
+    }).join("");
+    [].forEach.call(sw.children, function (b, i) { b.classList.toggle("on", G[i] === g); b.setAttribute("aria-pressed", G[i] === g); });
+    var on = bar.querySelector(".on");
+    bar.scrollLeft = on ? on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2 : 0;
+  }
+  [].forEach.call(sw.children, function (b, i) { b.onclick = function () { draw(G[i]); }; });
   /* 分組切換放進最上面那列（回首頁和深色中間），不多佔一行；那列有大標題的頁面就放在切換列裡 */
   var top = host.previousElementSibling;
   if (top && top.classList.contains("top") && !top.querySelector("h1")) top.insertBefore(sw, top.lastElementChild);
   else host.insertBefore(sw, host.firstChild);
-  var bar = host.querySelector(".gv-t"), on = bar.querySelector(".on");
-  if (on) bar.scrollLeft = on.offsetLeft - (bar.clientWidth - on.offsetWidth) / 2;
+  draw(grp);
 })();
