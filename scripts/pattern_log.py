@@ -149,6 +149,25 @@ def tag_of(c, t, BY, ST):
     return list(min(L, key=lambda x: ("mht".index(x[0]), -x[2]))) if L else None
 
 
+def add_new(E, today):
+    """每筆加上入選當天的新題材 nt；還在名單上的，另記今天的新題材 nn、今天比一年低點高幾 % bn。只用來排序和分組統計，不影響名單"""
+    from theme_new import Themes
+    D, C = load("2025-06-01"); TN = Themes(D, C); pos = {d: i for i, d in enumerate(D)}; n = len(D) - 1
+    if TN.d != today or D[-1] != today:
+        print("[提醒] 新題材：主流標記不是", today, "的，這次不標", flush=True); return 0
+    for e in E:
+        if pos.get(e["d"], 0) >= 240:
+            x = TN.new(e["c"], pos[e["d"]])
+            if x: e["nt"] = x
+        if e.get("on"):
+            x = TN.new(e["c"], n)
+            if x: e["nn"] = x
+            w = [v for v in C[e["c"]][n - 239:] if v]
+            if w: e["bn"] = round((w[-1] / min(w) - 1) * 100)
+    print("入選當天是新題材：", sum("nt" in e for e in E), "筆", flush=True)
+    return 1
+
+
 def add_themes(E):
     """每筆紀錄加上入選當天的題材 th。只標示、分組統計用，不影響名單"""
     G = json.load(open("groups.json", encoding="utf-8"))["themes"]
@@ -199,6 +218,11 @@ def main():
         print("[提醒] 週線大底紀錄略過：", type(e).__name__, e, flush=True)
     names.update({k: x[4] for k, x in TR["v"].items()})
     E = entries(days, D, C, IX); print("各型態筆數：", {k: sum(e["k"] == k for e in E) for k in "wvxml"}, flush=True); used = {e["c"] for e in E}
+    nt = 0
+    try:
+        nt = add_new(E, TR["d"])
+    except Exception as e:
+        print("[提醒] 新題材略過：", type(e).__name__, e, flush=True)
     try:
         add_themes(E)
     except Exception as e:
@@ -215,7 +239,7 @@ def main():
             e["ls"] = fs[k]
     fs = {k: v for k, v in fs.items() if k in {e["c"] + "|" + e["d"] for e in E}}
     print(f"基期偏高 {sum(e['b'] > BASE for e in E)} 筆、入選時最近一季虧損 {sum('ls' in e for e in E)} 筆" + ("" if "ls" in F else "（這次沒有損益資料）"), flush=True)
-    body = {"fs": fs, "u": D[-1], "f": min(d for d in days if "ma" in days[d]), "wf": min((d for d in days if "wb" in days[d]), default=None), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
+    body = {"fs": fs, "u": D[-1], "nt": nt, "f": min(d for d in days if "ma" in days[d]), "wf": min((d for d in days if "wb" in days[d]), default=None), "full": min(TV), "days": days, "n": {c: names.get(c, c) for c in used}, "e": E}
     open(OUT, "w", encoding="utf-8").write("var PLOG=" + json.dumps(T.encrypt_secret(body, pwd), separators=(",", ":")) + ";\n")
     print(f"完成：{min(days)}～{D[-1]}，共 {len(E)} 筆（已加密）", flush=True)
     return body

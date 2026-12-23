@@ -181,7 +181,7 @@ def med(a):
     a = [x for x in a if x is not None]
     return round(st.median(a), 2) if a else None
 
-SECRET_ROW_FIELDS = ("mg", "m20", "m60", "m120", "m240", "s20", "rg", "rv")   # 型態篩選用到的指標，不放在公開檔案裡
+SECRET_ROW_FIELDS = ("mg", "m20", "m60", "m120", "m240", "s20", "rg", "rv", "gp", "rs", "x60")   # 型態篩選用到的指標，不放在公開檔案裡
 SECRET_FILE = os.environ.get("PSEC_FILE", "pattern-secret.js")
 
 
@@ -389,10 +389,37 @@ def run():
     if chg_list:
         pr = {c: TR["v"][c][4] for c in chg_list["out"] if c in TR["v"]}
         obj["turn"]["names"] = {**names, **pr}
+    TN = None
+    try:                                                   # 新題材（theme_new.py）：型態篩選排前面用
+        from theme_new import Themes
+        from longpx import load
+        dd_, cc_ = load("2025-06-01"); TN = Themes(dd_, cc_)
+        if dd_[-1] != D or TN.d != D: print("[提醒] 新題材：收盤價或主流標記不是", D, "的，這次不標"); TN = None
+        else:
+            for r in rows_sorted + ext:
+                x = TN.new(r["c"], len(dd_) - 1)
+                if x: r["nt"] = x
+            obj["ntv"] = 1
+    except Exception as e:
+        TN = None; print("[提醒] 新題材略過：", type(e).__name__, e)
+    try:                                                   # 均線糾結表格的族群、大跌日抗跌、近 60 日比加權（算法和週線大底共用）
+        import weekly_base as W
+        from longpx import load
+        d6, c6 = load(f"{int(D[:4]) - 1}-01-01"); tw6 = W.index_line(d6); gm = W.group_marks(D)
+        for r in rows_sorted + ext:
+            r["gp"] = gm.get(r["c"], [])
+            if d6[-1] != D or r["c"] not in c6: continue
+            r["rs"] = W.resilience(c6[r["c"]], tw6)
+            if r.get("r60") is not None and tw6[-1] and tw6[-61]: r["x60"] = round(r["r60"] - (tw6[-1] / tw6[-61] - 1) * 100, 1)
+    except Exception as e:
+        print("[提醒] 族群、抗跌欄位略過：", type(e).__name__, e)
     sec = split_secret(obj)
     try:                                                   # 週線大底名單（weekly_base.py），和型態篩選一起加密
         import weekly_base
         sec["wb"] = weekly_base.build(TR, REV, CHIP)
+        for r in (sec["wb"] or {}).get("rows", []) if TN else []:
+            x = TN.new(r["c"], len(TN.D) - 1)
+            if x: r["nt"] = x
     except Exception as e:
         print("[提醒] 週線大底略過：", type(e).__name__, e)
     write_secret(sec)
