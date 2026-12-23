@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>X 風向文字雲 · 2026/12/23</title>
+<meta name="description" content="2026/12/23 X 風向：KOL 在吵什麼、偏多還是偏空。字的大小＝熱度，顏色＝多空。">
+<meta property="og:title" content="X 風向文字雲 2026/12/23"><meta property="og:image" content="og-v2.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090d;--pn:#10141b;--pn2:#0d1016;--ln:#1e2430;--tx:#ece7dc;--mu:#8a909c;
+  --ac:#d4a24c;--ac2:#3fd0c9;--up:#ff5d6c;--dn:#4cc38a;--mix:#d4a24c;--neu:#8f96a3;--glow:1;
+  --head:'Space Grotesk','Noto Sans TC',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --body:'IBM Plex Sans TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#f0f1f4;--pn:#fff;--pn2:#fafbfc;--ln:#dfe2e8;--tx:#11151c;--mu:#5d6470;
+  --ac:#9a6d14;--ac2:#0d7f7a;--up:#c8283d;--dn:#0b7a55;--mix:#9a6d14;--neu:#6b7280;--glow:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{min-height:100vh;background-image:radial-gradient(ellipse 70% 40% at 50% -8%,color-mix(in srgb,var(--ac) calc(var(--glow)*9%),transparent),transparent),radial-gradient(ellipse 50% 30% at 95% 0%,color-mix(in srgb,var(--ac2) calc(var(--glow)*7%),transparent),transparent)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+/* 跑馬燈 */
+.tape{border-bottom:1px solid var(--ln);background:var(--pn2);overflow:hidden;white-space:nowrap;font:500 13px/1 var(--mono);padding:9px 0}
+.tape div{display:inline-block;animation:tape 60s linear infinite;padding-left:100%}
+.tape span{margin-right:28px}.tape b{font-weight:700}
+@keyframes tape{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.tape div{animation:none;padding-left:16px}}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 20px 40px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.nv{display:flex;align-items:center;gap:18px;font:400 13px/1 var(--mono);color:var(--mu);margin-bottom:16px}
+.nv a:hover{color:var(--tx)}.nv select{margin-left:auto;font:500 13px var(--mono);color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 6px}.nv select:not([hidden])+button{margin-left:0}.nv button{margin-left:auto;border:1px solid var(--ln);border-radius:6px;padding:5px 11px;color:var(--tx);font-size:13px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.eye{font:700 11.5px/1 var(--mono);letter-spacing:.2em;color:var(--ac)}
+h1{font:700 clamp(24px,3.2vw,36px)/1.2 var(--head);margin-top:8px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--ac)}
+.sub{color:var(--mu);font-size:14.5px;margin-top:6px}
+.kpi{display:flex;flex-wrap:wrap;gap:8px}
+.kpi div{border:1px solid var(--ln);border-radius:10px;background:linear-gradient(var(--pn),var(--pn2));padding:9px 13px;min-width:86px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 6%,transparent)}
+.kpi small{display:block;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--mu);margin-bottom:6px}
+.kpi b{font:700 20px/1 var(--mono)}
+/* 風向條 */
+.lean{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 6px;background:var(--ln)}
+.lean i{display:block;height:100%}
+.leanl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mu);margin-bottom:14px}
+.leanl b{font-family:var(--mono)}
+/* 篩選 */
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.flt .lb{font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin-right:2px}
+.chip{display:flex;align-items:center;gap:7px;font-size:13.5px;padding:6px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--k,var(--mu))}
+.chip em{font:400 12px var(--mono);color:var(--mu);font-style:normal}
+.chip:hover{border-color:var(--k,var(--ac))}.chip.on{border-color:var(--k,var(--ac));box-shadow:0 0 0 1px var(--k,var(--ac)) inset}
+.hint{font:400 12.5px/1.5 var(--mono);color:var(--mu);margin:2px 0 10px}
+/* 雲 */
+#stage{position:relative;width:100%;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(var(--pn),var(--pn2));overflow:hidden;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 5%,transparent)}
+.w{position:absolute;white-space:nowrap;line-height:1;text-align:center;cursor:pointer;color:var(--c);font-family:'Space Grotesk','Noto Sans TC',sans-serif;
+  transform:rotate(var(--r,0deg)) scale(var(--s,1));transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .25s;animation:pop .5s backwards;animation-delay:var(--d,0s);user-select:none;-webkit-tap-highlight-color:transparent}
+.w.t1{font-weight:900;text-shadow:0 0 calc(var(--glow)*18px) color-mix(in srgb,var(--c) 45%,transparent)}
+.w.t2{font-weight:700}.w.t3{font-weight:500}
+.w.tw::after{content:"台";position:absolute;top:-.55em;right:-1.05em;font:700 10px/1 var(--mono);color:var(--bg);background:var(--ac2);padding:2px 3px;border-radius:3px}
+.w.dim{opacity:.1}
+.w:hover,.w:focus-visible,.w.active{--s:1.18;z-index:5;outline:none;text-shadow:0 0 calc(var(--glow)*22px + 2px) color-mix(in srgb,var(--c) 55%,transparent)}
+.s-up{--c:var(--up)}.s-dn{--c:var(--dn)}.s-mix{--c:var(--mix)}.s-neu{--c:var(--neu)}
+@keyframes pop{from{opacity:0;transform:rotate(var(--r,0deg)) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.w{animation:none}}
+/* 面板 */
+#panel{position:fixed;z-index:50;top:50%;right:22px;width:min(440px,calc(100vw - 32px));max-height:86vh;overflow:auto;opacity:0;pointer-events:none;
+  transform:translate(28px,-50%);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--c);
+  border-radius:10px;padding:16px 18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.55)}
+#panel.left{right:auto;left:22px;transform:translate(-28px,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bd{font:700 11.5px/1 var(--mono);padding:5px 8px;border-radius:4px;color:var(--bg);background:var(--c)}
+.bd.cat{background:none;color:var(--mu);border:1px solid var(--ln)}.bd.twb{background:var(--ac2)}
+#ph{font:700 24px/1.25 var(--head);margin:4px 0 6px;color:var(--c)}
+.cnt{font:400 13px/1.5 var(--mono);color:var(--mu);margin-bottom:10px}.cnt b{color:var(--tx)}
+.bar3{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--ln);margin-bottom:12px}
+.bar3 i{display:block;height:100%}
+#psum{font-size:15.5px;line-height:1.7;margin-bottom:10px}
+#pcf{font-size:14px;line-height:1.6;border:1px dashed color-mix(in srgb,var(--mix) 60%,transparent);color:var(--tx);border-radius:6px;padding:7px 10px;margin-bottom:12px}
+#pcf::before{content:"分歧／矛盾　";font:700 11.5px var(--mono);color:var(--mix)}
+.pl h4{font:700 11.5px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin:4px 0 6px}
+.po{display:block;padding:8px 0;border-top:1px solid var(--ln);font-size:14.5px;line-height:1.55}
+.po:hover .pp{color:var(--ac)}
+.po .pm{display:flex;gap:8px;align-items:center;font:400 12.5px/1.4 var(--mono);color:var(--mu);margin-bottom:3px}
+.po .pm b{color:var(--tx)}.po .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.po .ps{font-size:12.5px;color:var(--mu);margin-top:2px}
+#close{position:absolute;top:8px;right:8px;font:700 22px/1 var(--mono);color:var(--mu);padding:4px 9px;display:none}
+/* 表格 */
+h2{font:700 18px/1.3 var(--head);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:18px;height:2px;background:var(--ac)}
+.tbl{border:1px solid var(--ln);border-radius:12px;overflow:auto;background:var(--pn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font:700 11.5px/1 var(--mono);letter-spacing:.1em;color:var(--mu);background:var(--pn2);position:sticky;top:0}
+td.n{font-family:var(--mono);text-align:right}td.sm{white-space:normal;min-width:300px;color:var(--mu);font-size:14px}
+tr{cursor:pointer}tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.sg{font:700 12.5px var(--mono);color:var(--c)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:14px;font-size:13.5px;line-height:1.75;color:var(--mu)}
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 12.5px/1.7 var(--mono);color:var(--mu)}
+@media (max-width:700px){
+  .wrap{padding:14px 14px 28px}h1{font-size:23px}.kpi div{min-width:0;flex:1 1 30%}
+  #panel,#panel.left{top:auto;bottom:0;left:0;right:0;width:100%;max-height:70vh;border-radius:14px 14px 0 0;border-left-width:1px;border-top:4px solid var(--c);transform:translateY(100%);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #panel.show,#panel.left.show{transform:translateY(0)}#close{display:block}#ph{padding-right:30px}
+  td.sm{min-width:220px}
+}
+
+.note summary{cursor:pointer;color:var(--mu);font-size:13.5px}.note p{margin-top:6px}
+.more{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--ac);font-weight:700;font-size:14px}
+tr.hid{display:none}
+@media (max-width:700px){
+  .tape{padding:7px 0;font-size:12px}
+  .nv{margin-bottom:10px;gap:12px}.nv a:nth-child(3){display:none}
+  .eye{display:none}h1{font-size:21px;margin-top:0}.sub{font-size:13px;margin-top:4px}
+  header{margin-bottom:10px;gap:8px}
+  .kpi{display:none}
+  .lean{height:7px;margin:2px 0 4px}.leanl{font-size:12.5px;gap:4px 12px;margin-bottom:8px}.lnote{display:none}
+  .flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:12.5px;padding:4px 10px}.flt .lb{flex:none}
+  .hint{font-size:11.5px;margin:2px 0 8px}
+  h2{margin:20px 0 8px;font-size:16px}
+  table{font-size:14px}th,td{padding:8px 10px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}
+  td:first-child{white-space:normal}
+}
+
+.leanl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.leanl .lb{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;padding:4px 11px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--c,var(--tx))}
+.leanl .lb b{font-weight:700}.leanl .lb.on{border-color:var(--c,var(--ac2));box-shadow:0 0 0 1px var(--c,var(--ac2)) inset}
+.leanl .lb.tw{--c:var(--ac2);color:var(--tx)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:12px}
+@media (max-width:700px){.leanl .lb{font-size:12.5px;padding:3px 9px}.leanl{gap:5px;margin-bottom:10px}}
+
+.concl{margin:2px 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--ln));border-left:4px solid var(--ac);border-radius:10px;background:color-mix(in srgb,var(--ac) 7%,var(--pn));font-size:15.5px;line-height:1.7}
+.concl b{color:var(--ac);font-weight:700}
+.pts{margin-top:18px}.pts h2{margin:0 0 10px}
+.pts ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:p}
+.pts li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:11px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:15.5px;line-height:1.7}
+.pts li::before{content:counter(p);grid-row:1/3;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--mono);color:var(--bg);background:var(--ac)}
+.pts li b{display:block;font-weight:700}
+@media (max-width:700px){.concl{font-size:14px;padding:8px 12px;margin-bottom:10px}.pts li{font-size:14.5px;padding:10px 12px}}
+
+.swb{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);margin:0 0 10px}
+.swb a{font-size:13.5px;font-weight:700;padding:4px 14px;border-radius:999px;color:var(--mu);cursor:pointer}
+.swb a.on{background:var(--ac);color:var(--bg);cursor:default}.swb a.off{opacity:.35;pointer-events:none}
+.concl .cx{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ac) 35%,transparent)}
+.w.xo{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--ac2);text-decoration-thickness:2px;text-underline-offset:.16em}
+.xom{display:inline-block;width:18px;border-bottom:2px dotted var(--ac2);vertical-align:middle}
+.leanl .lb.xo{--c:var(--ac2);color:var(--tx)}
+#pxo{border:1px solid color-mix(in srgb,var(--ac2) 45%,var(--ln));border-radius:8px;padding:8px 11px;margin-bottom:12px;font-size:14px;line-height:1.6}
+#pxo .xoh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}#pxo .xoh b{color:var(--ac2)}#pxo .xoh span{color:var(--c);font-weight:700}
+#pxo a{display:inline-block;margin-top:4px;color:var(--ac2);font-weight:700;font-size:13.5px}
+
+.ttl{margin:4px 0 0}.ttl .swb{margin:0;padding:4px}.ttl .swb a{font:700 19px/1.2 var(--head);padding:7px 18px}
+@media (max-width:700px){.ttl .swb a{font-size:16px;padding:6px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nv"><a href="./">← 回首頁</a><a href="news.html">盤前新聞</a><a href="x-hotwords.html">舊版 X 熱詞</a><select id="xd" aria-label="切換日期" hidden></select><button id="th" type="button">淺色</button></nav>
+  <header>
+    <div>
+      <div class="eye">// X SENTIMENT CLOUD · 2026/12/23</div>
+      <h1 class="ttl"><span class="swb" id="swb"><a id="swN">新聞風向</a><a id="swX">X 風向</a></span></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </header>
+  <p class="concl" id="concl"></p>
+  <div class="lean" id="lean"></div>
+  <div class="leanl" id="leanl"></div>
+  <div id="stage" role="list" aria-label="X 風向關鍵字"></div>
+
+    <section class="pts" id="pts"><h2>重點摘要</h2><ol id="ptl"></ol></section>
+  <footer>資料來源：X平台公開發文 | 非投資建議，請自行DYODD.</footer>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <button id="close" type="button" aria-label="關閉">×</button>
+  <div class="pt"><span class="bd" id="pg"></span><span class="bd cat" id="pc"></span><span class="bd twb" id="ptw" hidden>台灣相關</span></div>
+  <h3 id="ph"></h3>
+  <div class="cnt" id="pn"></div>
+  <p id="psum"></p>
+  <p id="pcf" hidden></p>
+  <div id="pxo" hidden></div>
+  <div class="pl"><div id="pposts"></div></div>
+</aside>
+
+<script>
+const DATA = [{"text": "Rubin供應鏈", "cat": "巨頭與核心", "s": "up", "c": [5, 0, 1], "acc": ["statementdog", "carrioresearch", "OptionKing666", "tuolaji2024", "rohanpaul_ai", "The_AI_Investor"], "ns": 6, "tw": false, "sum": "輝達 Rubin、Blackwell 與 AI 機架系統供應鏈動態（大多沒有具體內容）。", "cf": "", "posts": [{"a": "tuolaji2024", "t": "17:47", "s": "偏多", "p": "輝達Blackwell供應鏈動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/tuolaji2024/status/2135673607636529401"}, {"a": "rohanpaul_ai", "t": "17:45", "s": "偏多", "p": "輝達Vera Rubin平台動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/rohanpaul_ai/status/2135673015408923091"}, {"a": "statementdog", "t": "17:00", "s": "偏多", "p": "輝達Rubin平台供應鏈動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/statementdog/status/2135661704671342629"}, {"a": "carrioresearch", "t": "16:42", "s": "中性", "p": "巴克萊Rubin平台觀點", "src": "Barclays", "note": "未完整覆蓋", "u": "https://x.com/carrioresearch/status/2135657289499766961"}, {"a": "OptionKing666", "t": "15:10", "s": "偏多", "p": "輝達Rubin動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/OptionKing666/status/2135634224464154943"}, {"a": "The_AI_Investor", "t": "09:29", "s": "偏多", "p": "輝達AI機架系統動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/The_AI_Investor/status/2135548220835258495"}], "h": 12, "weight": 100}, {"text": "稀土反制", "cat": "政經與政策", "s": "dn", "c": [0, 5, 0], "acc": ["jukan05", "paurooteri", "carrioresearch", "Myeongsu_bean", "business"], "ns": 5, "tw": false, "sum": "中國考慮以稀土反制美國晶片法案（路透、彭博）。", "cf": "", "posts": [{"a": "business", "t": "18:18", "s": "偏空", "p": "中國考慮以稀土反制美國晶片措施", "src": "Bloomberg", "note": "未完整覆蓋", "u": "https://x.com/business/status/2135681332705448173"}, {"a": "Myeongsu_bean", "t": "18:14", "s": "偏空", "p": "討論貿易戰影響", "src": "本人", "note": "未完整覆蓋", "u": "https://x.com/Myeongsu_bean/status/2135680448974016926"}, {"a": "paurooteri", "t": "17:57", "s": "偏空", "p": "中國考慮稀土反制措施", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/paurooteri/status/2135676253017641086"}, {"a": "carrioresearch", "t": "17:27", "s": "偏空", "p": "中國稀土反制動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/carrioresearch/status/2135668521124385136"}, {"a": "jukan05", "t": "16:52", "s": "偏空", "p": "中國考慮以稀土反制美國晶片相關法案", "src": "Reuters", "note": "", "u": "https://x.com/jukan05/status/2135659748145384724"}], "h": 10, "weight": 83}, {"text": "記憶體長約延長", "cat": "半導體與製造", "s": "up", "c": [4, 0, 0], "acc": ["jukan05", "paurooteri", "DrNHJ", "mindmoon_108"], "ns": 4, "tw": false, "sum": "三星、海力士把記憶體長期供應協議最長期限由 5 年延至 7 年（韓國媒體）。", "cf": "", "posts": [{"a": "paurooteri", "t": "17:53", "s": "偏多", "p": "評論記憶體長期供應協議延長", "src": "本人", "note": "未完整覆蓋", "u": "https://x.com/paurooteri/status/2135675129967624211"}, {"a": "jukan05", "t": "17:03", "s": "偏多", "p": "三星電子與海力士把與全球科技巨頭的記憶體長期供應協議最長期限由5年延至7年", "src": "韓國媒體", "note": "", "u": "https://x.com/jukan05/status/2135662512750374920"}, {"a": "mindmoon_108", "t": "17:01", "s": "偏多", "p": "三星電子記憶體長期協議動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/mindmoon_108/status/2135662024013004930"}, {"a": "DrNHJ", "t": "16:56", "s": "偏多", "p": "三星電子記憶體長期協議動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/DrNHJ/status/2135660819123998720"}], "h": 8, "weight": 64}, {"text": "MATCH Act解讀", "cat": "政經與政策", "s": "dn", "c": [0, 1, 3], "acc": ["aleabitoreddit", "dons_korea", "pequityresearch", "wallstengine"], "ns": 4, "tw": false, "sum": "摩根大通、美銀發布 MATCH Act 解讀（僅預覽）。", "cf": "", "posts": [{"a": "wallstengine", "t": "17:28", "s": "中性", "p": "川普與輝達相關動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/wallstengine/status/2135668845964931551"}, {"a": "dons_korea", "t": "14:57", "s": "中性", "p": "摩根大通解讀半導體MATCH Act", "src": "JPMorgan", "note": "僅預覽", "u": "https://x.com/dons_korea/status/2135630876499431785"}, {"a": "pequityresearch", "t": "14:00", "s": "中性", "p": "美國銀行解讀MATCH Act", "src": "Bank of America", "note": "未完整覆蓋", "u": "https://x.com/pequityresearch/status/2135616400941363333"}, {"a": "aleabitoreddit", "t": "10:35", "s": "偏空", "p": "稱不敢公開分享中美前沿AI新瓶頸，怕產品隨即被列入出口管制清單", "src": "本人", "note": "反諷語氣", "u": "https://x.com/aleabitoreddit/status/2135565033598001509"}], "h": 8, "weight": 64}, {"text": "Anthropic爭議", "cat": "新興題材", "s": "dn", "c": [0, 1, 3], "acc": ["elonmusk", "paurooteri", "theinformation"], "ns": 4, "tw": false, "sum": "馬斯克質疑 Anthropic 與 METR 實驗中人類是否完全掌控 AI；Claude 使用限制動態（The Information）。", "cf": "", "posts": [{"a": "paurooteri", "t": "15:08", "s": "中性", "p": "Anthropic與OpenAI競爭動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/paurooteri/status/2135633543573504488"}, {"a": "elonmusk", "t": "10:24", "s": "偏空", "p": "質疑Anthropic與METR實驗中人類是否完全掌控AI", "src": "METR、Anthropic", "note": "", "u": "https://x.com/elonmusk/status/2135562065960137127"}, {"a": "elonmusk", "t": "09:34", "s": "中性", "p": "評論Anthropic多智能體相關內容稱情況詭異", "src": "Anthropic", "note": "", "u": "https://x.com/elonmusk/status/2135549533555662937"}, {"a": "theinformation", "t": "09:00", "s": "中性", "p": "Claude使用限制動態", "src": "The Information", "note": "未完整覆蓋", "u": "https://x.com/theinformation/status/2135540982674260262"}], "h": 7, "weight": 54}, {"text": "Cybercab交付", "cat": "新興題材", "s": "up", "c": [3, 0, 1], "acc": ["dons_korea", "elonmusk", "XFreeze"], "ns": 4, "tw": false, "sum": "Cybercab 將在奧斯汀開始交付；摩根大通上調特斯拉第四季交付預估。", "cf": "", "posts": [{"a": "XFreeze", "t": "17:51", "s": "偏多", "p": "特斯拉英國自動駕駛動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/XFreeze/status/2135674742371999763"}, {"a": "dons_korea", "t": "15:01", "s": "中性", "p": "摩根大通上調特斯拉2026年第四季交付預估", "src": "JPMorgan", "note": "僅預覽", "u": "https://x.com/dons_korea/status/2135631807278354631"}, {"a": "elonmusk", "t": "15:00", "s": "偏多", "p": "轉發Cybercab將於明日開始在奧斯汀交付並附愛心", "src": "travisk、niccruz", "note": "", "u": "https://x.com/elonmusk/status/2135631519498817567"}, {"a": "XFreeze", "t": "14:49", "s": "偏多", "p": "Cybercab交付動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/XFreeze/status/2135628857541816449"}], "h": 7, "weight": 54}, {"text": "揖斐電基板", "cat": "網通與材料", "s": "up", "c": [1, 0, 3], "acc": ["paurooteri", "pequityresearch", "NEWS2082680"], "ns": 3, "tw": true, "sum": "揖斐電與聯發科、欣興、景碩等基板供應鏈動態；玻璃核心基板進展。", "cf": "", "posts": [{"a": "paurooteri", "t": "15:39", "s": "中性", "p": "揖斐電與聯發科等基板供應鏈動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/paurooteri/status/2135641312695382426"}, {"a": "pequityresearch", "t": "15:00", "s": "偏多", "p": "玻璃核心基板供應鏈進展", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/pequityresearch/status/2135631497537151023"}, {"a": "NEWS2082680", "t": "11:49", "s": "中性", "p": "揖斐電動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/NEWS2082680/status/2135583490737590535"}, {"a": "pequityresearch", "t": "10:00", "s": "中性", "p": "揖斐電基板動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/pequityresearch/status/2135556003798151487"}], "h": 6, "weight": 43}, {"text": "英特爾動態", "cat": "巨頭與核心", "s": "neu", "c": [0, 0, 3], "acc": ["MelvinInvests", "statementdog", "wccftech"], "ns": 3, "tw": false, "sum": "英特爾 GPU 與產品動態（貼文沒有具體內容）。", "cf": "", "posts": [{"a": "statementdog", "t": "18:00", "s": "中性", "p": "英特爾相關動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/statementdog/status/2135676789720777036"}, {"a": "wccftech", "t": "17:32", "s": "中性", "p": "英特爾產品動態", "src": "Wccftech", "note": "未完整覆蓋", "u": "https://x.com/wccftech/status/2135669759417229822"}, {"a": "MelvinInvests", "t": "15:20", "s": "中性", "p": "英特爾GPU相關進展", "src": "未註明", "note": "", "u": "https://x.com/MelvinInvests/status/2135636529385296270"}], "h": 6, "weight": 43}, {"text": "SpaceX", "cat": "新興題材", "s": "up", "c": [2, 0, 1], "acc": ["elonmusk", "spcxGOD", "wallstengine"], "ns": 3, "tw": false, "sum": "SpaceX 可重複使用火箭進展。", "cf": "", "posts": [{"a": "wallstengine", "t": "18:19", "s": "中性", "p": "SpaceX與輝達相關動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/wallstengine/status/2135681735467876432"}, {"a": "spcxGOD", "t": "16:00", "s": "偏多", "p": "SpaceX相關動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/spcxGOD/status/2135646606699418088"}, {"a": "elonmusk", "t": "07:13", "s": "偏多", "p": "SpaceX可重複使用火箭相關進展", "src": "未註明", "note": "", "u": "https://x.com/elonmusk/status/2135514014935302604"}], "h": 6, "weight": 43}, {"text": "DRAM缺到2029", "cat": "台股供應鏈", "s": "up", "c": [2, 0, 0], "acc": ["MelvinInvests", "statementdog"], "ns": 2, "tw": true, "sum": "鈺創董事長看全球 DRAM 短缺至少到 2029 年、價格不會像過去崩跌（工商時報）；南亞科相關動態。", "cf": "", "posts": [{"a": "MelvinInvests", "t": "17:50", "s": "偏多", "p": "鈺創董事長盧超羣稱全球DRAM短缺至少持續至2029年且價格不會如過去崩跌", "src": "工商時報", "note": "", "u": "https://x.com/MelvinInvests/status/2135674278628692170"}, {"a": "statementdog", "t": "16:15", "s": "偏多", "p": "南亞科相關動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/statementdog/status/2135650365815029985"}], "h": 4, "weight": 15}, {"text": "中國砍單疑慮", "cat": "半導體與製造", "s": "dn", "c": [0, 1, 1], "acc": ["jukan05", "MelvinInvests"], "ns": 2, "tw": false, "sum": "KIS 稱中國訂單削減衝擊記憶體需求；中國召集記憶體廠討論價格與供應。", "cf": "", "posts": [{"a": "MelvinInvests", "t": "16:10", "s": "中性", "p": "中國召集記憶體廠商討論價格與供應", "src": "未註明", "note": "", "u": "https://x.com/MelvinInvests/status/2135649114591519203"}, {"a": "jukan05", "t": "07:18", "s": "偏空", "p": "KIS稱中國訂單削減衝擊記憶體需求", "src": "KIS", "note": "", "u": "https://x.com/jukan05/status/2135515320106421256"}], "h": 4, "weight": 15}, {"text": "NAND供應", "cat": "半導體與製造", "s": "up", "c": [1, 0, 1], "acc": ["jukan05", "trendforce"], "ns": 2, "tw": false, "sum": "TrendForce NAND 價格與供應動態；鎧俠 NAND 產能規劃延伸到 2029/30 年。", "cf": "", "posts": [{"a": "trendforce", "t": "14:30", "s": "偏多", "p": "TrendForce NAND價格與供應動態", "src": "TrendForce", "note": "未完整覆蓋", "u": "https://x.com/trendforce/status/2135623994590024162"}, {"a": "jukan05", "t": "08:49", "s": "中性", "p": "鎧俠NAND產能規劃延伸至2029/30年", "src": "未註明", "note": "", "u": "https://x.com/jukan05/status/2135538139204829592"}], "h": 4, "weight": 15}, {"text": "總經壓力", "cat": "總經與市場", "s": "dn", "c": [0, 3, 0], "acc": ["dons_korea", "koziii"], "ns": 2, "tw": false, "sum": "利率維持高檔、地緣政治升級；即使股市下跌，債券殖利率也不降；半導體股重挫。", "cf": "", "posts": [{"a": "dons_korea", "t": "18:11", "s": "偏空", "p": "利率維持高檔且地緣政治升級", "src": "未註明", "note": "僅預覽", "u": "https://x.com/dons_korea/status/2135679683480203599"}, {"a": "koziii", "t": "12:03", "s": "偏空", "p": "稱半導體股重挫", "src": "本人", "note": "未完整覆蓋", "u": "https://x.com/koziii/status/2135587151970734452"}, {"a": "dons_korea", "t": "09:39", "s": "偏空", "p": "即使股市下跌，債券殖利率也不會下降", "src": "本人", "note": "僅預覽", "u": "https://x.com/dons_korea/status/2135550886902710391"}], "h": 4, "weight": 15}, {"text": "InP光通訊", "cat": "網通與材料", "s": "up", "c": [1, 0, 1], "acc": ["QQ_Timmy", "carrioresearch"], "ns": 2, "tw": false, "sum": "InP 光通訊材料供應鏈動態。", "cf": "", "posts": [{"a": "carrioresearch", "t": "16:28", "s": "中性", "p": "Killua光通訊觀點", "src": "Killua", "note": "未完整覆蓋", "u": "https://x.com/carrioresearch/status/2135653741185614103"}, {"a": "QQ_Timmy", "t": "14:46", "s": "偏多", "p": "InP光通訊材料供應鏈動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/QQ_Timmy/status/2135628018173538601"}], "h": 4, "weight": 15}, {"text": "Grok動態", "cat": "新興題材", "s": "up", "c": [2, 0, 0], "acc": ["elonmusk", "XFreeze"], "ns": 2, "tw": false, "sum": "Grok 使用額度加倍。", "cf": "", "posts": [{"a": "XFreeze", "t": "14:46", "s": "偏多", "p": "Grok產品動態", "src": "未註明", "note": "未完整覆蓋", "u": "https://x.com/XFreeze/status/2135627967615447365"}, {"a": "elonmusk", "t": "07:24", "s": "偏多", "p": "Grok使用額度加倍", "src": "未註明", "note": "", "u": "https://x.com/elonmusk/status/2135516928831574522"}], "h": 4, "weight": 15}];
+const META = {"side": "x", "slot": "晚", "concl": "晚間最大的消息是中國考慮以稀土反制美國晶片法案（路透、彭博），貿易戰升溫。記憶體偏多：三星、海力士把長約最長期限由 5 年延到 7 年，鈺創看 DRAM 缺到 2029 年，但 KIS 指中國砍單衝擊需求；輝達 Rubin 供應鏈消息偏多。", "pts": [["稀土反制", "中國考慮以稀土反制美國晶片法案（路透、彭博），4 個帳號轉述，另有帳號討論貿易戰影響。"], ["記憶體長約延長", "三星電子與海力士把與全球科技巨頭的記憶體長期供應協議最長期限由 5 年延至 7 年（韓國媒體）。"], ["記憶體看法分歧", "鈺創董事長盧超群看全球 DRAM 短缺至少到 2029 年（工商時報）；KIS 則稱中國訂單削減衝擊記憶體需求。"], ["法案解讀", "摩根大通、美銀發布 MATCH Act 解讀，但貼文只有預覽、看不到細節。"], ["Rubin 供應鏈", "多個帳號轉述輝達 Rubin、Blackwell 與機架系統供應鏈動態，但大多沒寫具體內容。"]], "day": "2026-12-23", "win": "12/23 06:30–18:30", "posts": 81, "acc": 39, "lean": {"up": 9, "dn": 5, "mix": 0, "neu": 1}};
+const $ = id => document.getElementById(id);
+const SL = {up:'偏多',dn:'偏空',mix:'分歧',neu:'中性'}, SA = {up:'▲',dn:'▼',mix:'◆',neu:'●'};
+const PS = {'偏多':'up','偏空':'dn','中性':'neu'};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+const okUrl = u => /^https:\/\/(x|twitter)\.com\//.test(u||'');
+
+/* 主題：和網站共用 brief-theme-v2 */
+const R = document.documentElement;
+function theme(m){ R.dataset.theme = m; $('th').textContent = m==='light' ? '深色' : '淺色'; }
+let t0 = null; try{ t0 = localStorage.getItem('brief-theme-v2'); }catch(e){}
+theme(t0 || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+$('th').onclick = () => { const m = R.dataset.theme==='light' ? 'dark' : 'light'; theme(m); try{ localStorage.setItem('brief-theme-v2', m); }catch(e){} };
+
+/* 頁首：一句說明；多空列＝篩選（點一下只看那一類，再點取消） */
+$('sub').textContent = META.win+'・'+META.acc+' 個帳號、'+META.posts+' 則貼文';
+const tot = DATA.length; let fS = null, fT = false;
+if(META.concl){ $('concl').append(el('b',null,'結論　'), document.createTextNode(META.concl)); } else $('concl').remove();
+if((META.pts||[]).length){ META.pts.forEach(([k,t])=>{ const li = el('li'); li.append(el('b',null,k), document.createTextNode(t)); $('ptl').append(li); }); } else $('pts').remove();
+['up','mix','neu','dn'].forEach(k=>{ const n = META.lean[k]; if(!n) return;
+  const i = el('i','s-'+k); i.style.cssText = 'width:'+(n/tot*100)+'%;background:var(--c)'; $('lean').append(i);
+  const b = el('button','lb s-'+k); b.type='button'; b.append(el('b',null,SA[k]+' '+SL[k]+' '+n));
+  b.onclick = e => { e.stopPropagation(); fS = fS===k ? null : k; $('leanl').querySelectorAll('.lb').forEach(x=>x.classList.toggle('on', x===b && fS===k)); applyFilter(); };
+  $('leanl').append(b); });
+{ const n = DATA.filter(d=>d.tw).length; if(n){ const b = el('button','lb tw'); b.type='button'; b.append(el('span','tk','台'), document.createTextNode(' 台灣相關 '+n));
+  b.onclick = e => { e.stopPropagation(); fT = !fT; b.classList.toggle('on', fT); applyFilter(); }; $('leanl').append(b); } }
+let fX = false; { const n = DATA.filter(d=>d.xo).length; if(n){ const b = el('button','lb xo'); b.type='button'; b.append(el('span','xom'), document.createTextNode(' 兩邊都有 '+n));
+  b.onclick = e => { e.stopPropagation(); fX = !fX; b.classList.toggle('on', fX); applyFilter(); }; $('leanl').append(b); } }
+const pass = d => (!fS || d.s===fS) && (!fT || d.tw) && (!fX || d.xo);
+function applyFilter(){ $('stage').querySelectorAll('.w').forEach(e=>e.classList.toggle('dim', !pass(DATA[e.dataset.i]))); }
+
+/* 排版：螺旋嵌合（沿用原本文字雲的做法） */
+const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const ctx = document.createElement('canvas').getContext('2d');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const wCss = w => w>=70 ? 900 : w>=40 ? 700 : 500, tier = w => w>=70 ? 't1' : w>=40 ? 't2' : 't3';
+function pack(W,H,scale,maxS,minS){
+  const placed = [], cx = W/2, cy = H/2, asp = W/H, M = 14, GAP = 4;
+  for(let i=0;i<DATA.length;i++){
+    const it = DATA[i], size = (minS + Math.pow(it.weight/100,1.15)*(maxS-minS))*scale;
+    ctx.font = wCss(it.weight)+' '+size+'px '+FONT;
+    const tw = ctx.measureText(it.text).width*1.03 + (it.tw ? size*.35+10 : 0), th = size, bh = size*.95;
+    const orients = it.tw ? [0] : it.weight<40 && i%4===3 ? [90,0] : [0,90];
+    let found = null;
+    for(const o of orients){
+      const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw; let a = 0;
+      for(let s=0;s<9000 && !found;s++){
+        const r = 2.2*a, x = cx + r*Math.cos(a)*asp, y = cy + r*Math.sin(a); a += 8/Math.max(r,8);
+        const l = x-bw_/2, t = y-bh_/2;
+        if(l<M || t<M || l+bw_>W-M || t+bh_>H-M) continue;
+        if(!placed.some(p=> l < p.x+p.w+GAP && l+bw_+GAP > p.x && t < p.y+p.h+GAP && t+bh_+GAP > p.y))
+          found = {x:l,y:t,w:bw_,h:bh_,cx:x,cy:y,rot:o,tw:tw-(it.tw ? size*.35+10 : 0),th,size,i};
+      }
+      if(found) break;
+    }
+    if(!found) return null;
+    placed.push(found);
+  }
+  return placed;
+}
+let lastW = 0, active = null, pinned = false;
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+function render(){
+  const stage = $('stage'), W = stage.clientWidth; lastW = W;
+  const mobile = W < 700, H = mobile ? W*1.05 : W*.5;
+  const maxS = mobile ? clamp(W*.11,30,46) : clamp(W*.07,34,96), minS = mobile ? 12 : clamp(W*.014,13,18);
+  let res = null, sc = 1;
+  while(!res && sc>.3){ res = pack(W,H,sc,maxS,minS); if(!res) sc -= .04; }
+  stage.innerHTML = ''; if(!res) return;
+  const minY = Math.min(...res.map(r=>r.y)), maxY = Math.max(...res.map(r=>r.y+r.h));
+  const minX = Math.min(...res.map(r=>r.x)), maxX = Math.max(...res.map(r=>r.x+r.w));
+  const offY = 26-minY, offX = (W-(maxX-minX))/2-minX;
+  stage.style.height = (maxY-minY+52)+'px';
+  res.forEach((r,k)=>{
+    const d = DATA[r.i], e = el('div','w '+tier(d.weight)+(d.xo?' xo':'')+' s-'+d.s+(d.tw?' tw':''), d.text);
+    e.tabIndex = 0; e.setAttribute('role','listitem'); e.dataset.i = r.i;
+    e.setAttribute('aria-label', d.text+'，'+SL[d.s]+'，'+d.acc.length+' 個帳號');
+    e.style.cssText = 'left:'+(r.cx+offX-r.tw/2)+'px;top:'+(r.cy+offY-r.th/2)+'px;width:'+r.tw+'px;height:'+r.th+'px;font-size:'+r.size+'px;--r:'+(r.rot?-90:0)+'deg;--d:'+(k*.025).toFixed(3)+'s';
+    e.onclick = ev => { ev.stopPropagation(); pin(r.i, e); };
+    e.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pin(r.i, e); } };
+    if(canHover){ e.onmouseenter = () => { if(!pinned) show(r.i, e); }; e.onmouseleave = () => { if(!pinned) later(); }; }
+    stage.append(e);
+  });
+  applyFilter();
+}
+
+/* 面板 */
+const panel = $('panel'); let hideT;
+function bar3(box, c){ box.textContent=''; const t = c[0]+c[1]+c[2] || 1; [['up',c[0]],['dn',c[1]],['neu',c[2]]].forEach(([k,n])=>{ if(!n) return; const i = el('i','s-'+k); i.style.cssText='width:'+(n/t*100)+'%;background:var(--c)'; box.append(i); }); }
+function show(i, anchor){
+  clearTimeout(hideT);
+  const d = DATA[i];
+  if(active) active.classList.remove('active'); active = anchor || null; if(active) active.classList.add('active');
+  panel.className = 's-'+d.s;
+  $('pg').textContent = SA[d.s]+' '+SL[d.s]; $('pc').textContent = d.cat; $('ptw').hidden = !d.tw;
+  $('ph').textContent = d.text;
+  const pn = $('pn'); pn.textContent = '';
+  pn.append(el('b',null,d.acc.length), document.createTextNode(' 個帳號・'), el('b',null,d.ns), document.createTextNode(' 個獨立來源・貼文多 '+d.c[0]+'／空 '+d.c[1]+'／中 '+d.c[2]));
+  $('psum').textContent = d.sum;
+  $('pcf').hidden = !d.cf; $('pcf').textContent = d.cf;
+  const px = $('pxo'); px.textContent = ''; px.hidden = !d.xo;
+  if(d.xo){ const o = d.xo, h = el('div','xoh'); h.append(el('b',null,o.side+'也在講：'), el('span','s-'+o.s, o.t+'（'+SL[o.s]+'）')); px.append(h, el('p',null,o.sum));
+    if(/^[\w.-]+\.html$/.test(o.f||'')){ const a = el('a',null,'看'+o.side+'風向雲 →'); a.href = o.f; px.append(a); } }
+  const box = $('pposts'); box.textContent = '';
+  d.posts.forEach(p=>{
+    const a = el(okUrl(p.u) ? 'a' : 'div','po s-'+(PS[p.s]||'neu'));
+    if(okUrl(p.u)){ a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; }
+    const m = el('div','pm'); m.append(el('span','dot'), el('b',null,'@'+p.a), el('span',null,p.t), el('span',null,p.s+(p.note?'・'+p.note:'')));
+    a.append(m, el('div','pp',p.p+(okUrl(p.u)?' ↗':'')), el('div','ps','原始來源：'+p.src));
+    box.append(a);
+  });
+  const r = anchor ? anchor.getBoundingClientRect() : null;
+  panel.classList.toggle('left', !!r && r.left + r.width/2 > innerWidth/2);
+  panel.classList.add('show');
+}
+function hide(){ panel.classList.remove('show'); pinned = false; if(active){ active.classList.remove('active'); active = null; } }
+function pin(i, anchor){ if(pinned && active===anchor){ hide(); return; } pinned = true; show(i, anchor); }
+function later(){ clearTimeout(hideT); hideT = setTimeout(()=>{ if(!pinned && !panel.matches(':hover')) hide(); }, 320); }
+panel.onmouseenter = () => clearTimeout(hideT); panel.onmouseleave = () => { if(!pinned) later(); };
+panel.onclick = e => e.stopPropagation();
+$('close').onclick = e => { e.stopPropagation(); hide(); };
+document.addEventListener('click', hide);
+document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
+
+
+/* 新聞／X 切換：新聞＝同一天；X＝同一天「早」或前一天「晚」 */
+{ const here = location.pathname.split('/').pop(), dd = META.day, sh = n => { const t = new Date(dd+'T12:00:00+08:00'); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
+  const set = (id, f, on) => { const a = $(id); if(on){ a.classList.add('on'); a.removeAttribute('href'); return; } if(f && /^[\w.-]+\.html$/.test(f)) a.href = f; else a.classList.add('off'); };
+  const get = u => fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  Promise.all([get('x-index.json'), get('news-cloud-index.json')]).then(([X,N])=>{
+    if(META.side==='news'){ const x = (X||[]).find(z=>z&&((z.d===dd&&z.s!=='晚')||(z.d===sh(-1)&&z.s==='晚'))); set('swN', here, true); set('swX', x&&x.f); }
+    else { const n = (N||[]).find(z=>z&&z.d===(META.slot==='晚'?sh(1):dd)); set('swX', here, true); set('swN', n&&n.f); } }); }
+/* 切換日期：讀 x-index.json（最新在最前面） */
+fetch('x-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
+  if(!Array.isArray(L)||!L.length) return; const sel=$('xd'), here=location.pathname.split('/').pop();
+  L.forEach((x,k)=>{ if(!x||!/^[\w.-]+\.html$/.test(x.f||'')) return; const o=el('option',null,(x.d||'').slice(5).replace('-','/')+' '+(x.s||'')+(k===0?'（最新）':'')); o.value=x.f; if(x.f===here) o.selected=true; sel.append(o); });
+  sel.onchange=()=>{ location.href=sel.value; }; sel.hidden=false;
+}).catch(()=>{});
+let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(Math.abs($('stage').clientWidth-lastW)>20) render(); }, 180); });
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+</script>
+</body>
+</html>
