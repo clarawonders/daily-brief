@@ -297,6 +297,11 @@ def main():
         subprocess.run(["node", f"{R}/scripts/war_digest.js"], timeout=420, check=False)
     except Exception as e:
         print("[提醒] 戰情室收盤結果沒有更新：", e)
+    try:                                               # 戰情室「氛圍」同時間比較的資料
+        import mood_nodes
+        mood_nodes.main()
+    except Exception as e:
+        print("[提醒] 氛圍同時間資料沒有更新：", e)
     try:
         if out.get("d") and os.path.exists(f"{R}/data/intraday/war/{out['d']}.json"):
             out["war"] = json.load(open(f"{R}/data/intraday/war/{out['d']}.json", encoding="utf-8"))
