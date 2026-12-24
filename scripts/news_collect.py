@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import news_mops                    # 公司公告（證交所、櫃買中心重大訊息）
 import news_watch                   # 追蹤的字：文字雲、X 風向雲裡新冒出來的題材，連續搜尋找新出現的公司
 import news_filter                  # 篩選規則：scripts/news_filter.py＋data/news-filter.json
+import epi_watch                    # 疫情消息分級（疾管署、WHO）→ news/epi.json，戰情室用
 
 API = "https://ai-news-search.futunn.com/news_search"
 HDR = {"User-Agent": "futunn-news-search/0.0.2 (Skill)"}
@@ -233,6 +234,10 @@ def digest_kw(focus):
     return {"d": D.get("d"), "g": G, "s": out}
 
 def main():
+    try:
+        epi_watch.run()
+    except Exception as e:
+        print(f"疫情消息失敗（不影響新聞）：{type(e).__name__} {e}", flush=True)
     K = json.load(open("data/news-keywords.json", encoding="utf-8"))
     # 重點追蹤的個股放在 GitHub Secrets（NEWS_FOCUS，逗號分隔），不寫進公開的倉庫和紀錄
     focus = [w.strip() for w in os.environ.get("NEWS_FOCUS", "").split(",") if w.strip()]

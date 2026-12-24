@@ -3,7 +3,8 @@
 #   等級：1 有消息｜2 升溫（旅遊建議第二級、有限人傳人、別國首例、新列法定傳染病，任一）
 #         3 擴散（呼吸道疾病，且第三級警告、持續人傳人／社區傳播、台灣首例、指揮中心、WHO 緊急事件、封城，至少兩項）
 #   早期消息：官方還沒證實前，媒體標題出現「不明原因肺炎」「疑似 SARS」這類寫法就先列在等級 1，註明「媒體先報，疾管署還沒發布」。
-#         2019/12/31 的順序：凌晨 2～3 點 PTT → 9:10 自由時報 → 下午武漢官方證實。盤中由 tg_watch.py 每 5 分鐘再掃一次。
+#         2019 年的順序：12/30 傍晚武漢醫師微信群、內部通知外流到微博 → 12/31 凌晨 2～3 點 PTT → 9:10 自由時報 → 10:16 第一財經 → 13:38 武漢官方。
+#         微信、微博、PTT 程式抓不到，所以接最靠近源頭的公開來源：富途快訊、中新網、香港電台，再加台灣媒體。盤中由 tg_watch.py 每 5 分鐘再掃一次。
 #   等級只代表「疫情消息升到哪裡」，不是買賣訊號。單獨執行：python scripts/epi_watch.py
 import json, os, re, sys, time, html, datetime as dt
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -92,30 +93,46 @@ def judge(items, now):
     return sorted(out, key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
 
 FEEDS = [("自由時報", "https://news.ltn.com.tw/rss/world.xml"), ("自由時報", "https://news.ltn.com.tw/rss/life.xml"),
-         ("中央社", "https://feeds.feedburner.com/rsscna/mainland"), ("中央社", "https://feeds.feedburner.com/rsscna/lifehealth")]
+         ("中央社", "https://feeds.feedburner.com/rsscna/mainland"), ("中央社", "https://feeds.feedburner.com/rsscna/lifehealth"),
+         ("中新網", "https://www.chinanews.com.cn/rss/society.xml"), ("香港電台", "https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_greaterchina.xml")]
+# 富途快訊（和 news_collect.py 同一個接口）：2026/10/6 22:31 就有俄羅斯不明肺炎，台股防疫股 10/7 才漲
+FUTU = "https://ai-news-search.futunn.com/news_search?size=20&news_type=1&lang=zh-HK&sort_type=2&keyword="
+FUTU_KW = ["不明肺炎", "人傳人"]
+S2T = str.maketrans("确诊现传惊惧忧东综岁质当", "確診現傳驚懼憂東綜歲質當")     # 簡體標題先換成規則用得到的繁體字
 # 早期消息的寫法。「不明病毒」太常被拿來下標題，不收
-EARLY = [("不明肺炎", r"(不明|未知|未明).{0,6}(肺炎|呼吸道)|肺炎.{0,6}(原因不明|群聚|病因不明)|非典型肺炎|新型冠狀病毒"),
-         ("SARS", r"(爆|疑|傳|現|染|驚|憂).{0,10}(SARS|非典)|(SARS|非典).{0,8}(爆|疑|重現|再現|確診|疫情|病例|重來)"),
+EARLY = [("不明肺炎", r"(肺炎|病毒|疫情|流感).{0,12}人傳人|(不明|未知|未明).{0,6}(肺炎|呼吸道)|肺炎.{0,6}(原因不明|群聚|聚集性|病因不明)|非典型肺炎|新型冠狀病毒"),
+         ("SARS", r"(爆|疑|傳|現|染|驚|憂).{0,10}(SARS|沙士|非典(?!型))|(SARS|沙士|非典(?!型)).{0,8}(爆|疑|重現|再現|確診|疫情|病例|重來)"),
          ("MERS", r"(MERS|中東呼吸).{0,14}(確診|首例|群聚|人傳人|死|病例|爆)|(確診|首例|群聚|人傳人|死|現|爆|增).{0,12}(MERS|中東呼吸)"),
          ("新型流感", r"(H5N\d|H7N\d|H9N\d|禽流感).{0,12}(人傳人|人類|確診|死亡)|(人類|確診).{0,10}(H5N\d|H7N\d|H9N\d|禽流感)")]
-OLD = r"SARS-CoV|疫苗|研究|論文|回顧|週年|周年|溯源|電影|小說|當年|年前|豬|雞|鴨|禽場|養殖"
+OLD = r"SARS-CoV|貴公司|軟件|軟體|漲價|藥物|療法|疫苗|研究|論文|回顧|週年|周年|溯源|電影|小說|當年|年前|豬|雞|鴨|禽場|養殖"
 
 def early(titles):
     """titles＝[{t, u, ts, src}] → {病名: [符合的標題]}，新的在前"""
     out = {}
     for z in sorted(titles, key=lambda z: -z["ts"]):
-        if re.search(OLD, z["t"]):
+        t = z["t"].translate(S2T)
+        if re.search(OLD, t):
             continue
         for name, p in EARLY:
-            if re.search(p, z["t"], re.I):
+            if re.search(p, t, re.I):
                 out.setdefault(name, []).append(z); break
     return out
 
-def headlines(hours=20):
+def headlines(hours=None):
     """抓媒體 RSS 標題；只用內建套件，tg_watch 也能用"""
-    import urllib.request
+    import urllib.request, urllib.parse
     from email.utils import parsedate_to_datetime
+    hours = hours or (72 if dt.datetime.now(TPE).weekday() == 0 else 20)      # 星期一往回看整個週末
     out, seen, now = [], set(), time.time()
+    for kw in FUTU_KW:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(FUTU + urllib.parse.quote(kw), headers={"User-Agent": "futunn-news-search/0.0.2 (Skill)"}), timeout=20) as r:
+                for z in json.loads(r.read().decode("utf-8")).get("data") or []:
+                    t, ts = html.unescape(re.sub(r"<[^>]+>", "", z.get("title", ""))).strip(), int(z.get("publish_time") or 0)
+                    if t and t not in seen and now - hours * 3600 < ts < now + 3600:
+                        seen.add(t); out.append({"t": t, "u": z.get("url", ""), "ts": ts, "src": "富途快訊"})
+        except Exception as e:
+            print(f"   富途「{kw}」失敗：{type(e).__name__}", flush=True)
     for src, url in FEEDS:
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
