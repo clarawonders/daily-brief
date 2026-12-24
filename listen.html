@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-Hant" data-theme="light"><head>
 <script>/* 2026-12-21：盤中，證交所快照裡有少數股票還是上個交易日的整筆報價（時間 13:xx、漲跌也是上個交易日的）。這種報價整筆不用，改單獨重抓 */window.TOKT=t=>{const d=new Date(Date.now()+8*3600e3),hm=d.getUTCHours()*60+d.getUTCMinutes();return hm<8*60||hm>13*60+40||d.getUTCDay()%6===0||t<=new Date(Date.now()+8*3600e3+60e3).toISOString().slice(11,19)};window.TOKM=m=>{if(!m||!m.t)return true;if(!TOKT(m.t))return false;const d=new Date(Date.now()+8*3600e3),hm=d.getUTCHours()*60+d.getUTCMinutes();return hm<8*60||hm>13*60+40||d.getUTCDay()%6===0||!m.d||m.d>=d.toISOString().slice(0,10).replace(/-/g,'')};</script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>聽主流｜觀訊閣</title><meta name="description" content="盤中用聽的：概念股主流前 3 名、領頭股與類股前 3。">
+<title>聽主流｜藏金閣</title><meta name="description" content="盤中用聽的：概念股主流前 3 名、領頭股與類股前 3。">
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#1f2a44">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f3f5fb;--ln:#dfe4f0;--tx:#141a2e;--mu:#5b6480;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f}
@@ -33,7 +33,7 @@ footer{margin-top:24px;font-size:12px;color:var(--mu)}
 <div class="row" style="align-items:center"><label for="vol">音量</label><input id="vol" type="range" min="10" max="100" step="10" value="100" style="flex:1;accent-color:var(--ac)"><span id="vov" style="font-size:14px;color:var(--mu);min-width:44px;text-align:right">100%</span></div>
 <div class="card" id="ls"><div class="st" style="margin:0">載入中…</div></div>
 <div class="last" id="lt"></div>
-<footer>觀訊閣｜盤中即時價暫估，僅供參考，不構成投資建議</footer>
+<footer>藏金閣｜盤中即時價暫估，僅供參考，不構成投資建議</footer>
 </div>
 <script>(function(){const R=document.documentElement,b=document.getElementById('th'),dk=()=>R.dataset.theme==='dark',lab=()=>b.textContent=dk()?'淺色':'深色';try{const m=localStorage.getItem('brief-theme-v2');if(m)R.dataset.theme=m}catch(e){}lab();b.onclick=()=>{R.dataset.theme=dk()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}lab()}})();</script>
 <script src="live-meta.js"></script>
