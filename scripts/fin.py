@@ -10,6 +10,7 @@
           其他日子不連網、不改檔案，倉庫不會每天變大。
 輸出：data/fin/115Q3.json   每季累計原始值（百萬元）{代號: [營收, 毛利, 營業利益, 母公司淨利, EPS, 營業現金流, 投資現金流]}
       fin/23.json           給網頁讀的，依代號前兩碼分檔
+      fin/screen.json       綜合選股「財報選股」用的精簡檔，每檔一列，欄位見 BK；只從上面的資料算，不另外抓
 強制重抓最新一季：FIN_FORCE=1。沒有任何一季成功時不動舊檔。"""
 import datetime as dt
 import glob
@@ -159,6 +160,31 @@ def single(cum, prev, i, q):
     return None if prev is None or prev[i] is None else cum[i] - prev[i]
 
 
+# 綜合選股用的欄位順序，screen.html 的 FX 要跟著改。年增／差距都是和去年同季比
+BK = ["back", "gm", "dgm", "om", "dom", "nm", "dnm", "ry", "eps", "epsy", "epsp", "eps4", "cfn", "debt", "cur", "flag"]
+
+
+def brief(v, n):
+    """一檔股票的篩選欄位。只用最新一季或前一季（申報期間有的公司還沒公布）；更舊的不列。
+    epsy＝EPS 年增 %（去年同季不是正數時留空），epsp＝前一季的 EPS 年增；cfn＝近四季營業現金流÷淨利（淨利要是正數）
+    flag：1 轉虧為盈、2 單季營收 8 季最高、4 單季 EPS 8 季最高（要是正數）、8 淨利比前四季多但營業現金流少兩成以上"""
+    l = next((i for i in range(n - 1, n - 3, -1) if v["g"][i] is not None and v["o"][i] is not None and v["e"][i] is not None), None)
+    if l is None or l < 5:
+        return None
+    df = lambda a, i: None if a[i] is None or a[i - 4] is None else round(a[i] - a[i - 4], 1)
+    yoy = lambda a, i: None if i < 4 or a[i] is None or not a[i - 4] or a[i - 4] <= 0 else round((a[i] / a[i - 4] - 1) * 100, 1)
+    s4 = lambda a, i: sum(a[i - 3:i + 1]) if i >= 3 and all(x is not None for x in a[i - 3:i + 1]) else None
+    nm = [round(x / y * 100, 1) if x is not None and y and y > 0 and abs(x / y) < 10 else None for x, y in zip(v["n"], v["r"])]
+    c4, n4, c0, n0 = s4(v["c"], l), s4(v["n"], l), s4(v["c"], l - 4), s4(v["n"], l - 4)
+    top = lambda a: l == 7 and all(x is not None for x in a) and a[l] > 0 and a[l] >= max(a)
+    e0 = v["e"][l - 4]
+    flag = (1 if e0 is not None and e0 <= 0 < v["e"][l] else 0) | (2 if top(v["r"]) else 0) | (4 if top(v["e"]) else 0) \
+        | (8 if None not in (c4, n4, c0, n0) and c0 > 0 and c4 < c0 * .8 and n4 > n0 else 0)
+    b, e4 = v.get("b") or [None] * 3, s4(v["e"], l)
+    return [n - 1 - l, v["g"][l], df(v["g"], l), v["o"][l], df(v["o"], l), nm[l], df(nm, l), yoy(v["r"], l), v["e"][l], yoy(v["e"], l), yoy(v["e"], l - 1),
+            None if e4 is None else round(e4, 2), round(c4 / n4, 2) if c4 is not None and n4 and n4 > 0 else None, b[1], b[2], flag]
+
+
 def build(y, q):
     Q = [back(y, q, n) for n in range(NEED - 1, -1, -1)]
     D = {k: load_q(*k) or {} for k in Q}
@@ -198,6 +224,8 @@ def build(y, q):
                 if o.get(c, {}).get("b"):
                     G[k][c]["b"] = o[c]["b"]
     n = sum(dump(f"{OUT}/{k}.json", {"q": [lab(x) for x in show], "s": v}) for k, v in G.items())
+    F = {c: x for c, x in ((c, brief(v, len(show))) for c, v in S.items()) if x}
+    n += dump(f"{OUT}/screen.json", {"q": lab(show[-1]), "k": BK, "s": F})
     print(f"OK 財報 {lab(show[0])}～{lab(show[-1])}：{len(S)} 家，更新 {n} 個檔")
     return len(S)
 
