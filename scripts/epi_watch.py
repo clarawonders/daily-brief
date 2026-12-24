@@ -68,6 +68,29 @@ def level(kind, s):
         return 2
     return 0 if kind == "old" else 1
 
+# 研判：偏虛驚／還看不出來／可能升級。只看官方公告寫出來的事實，理由一併列出，不給機率
+#   「尚未發現明顯人傳人」不算好消息：2019/12/31 和 2020/1/5 官方都這樣寫，後來並不成立
+CALM = [("接觸者都正常", r"接觸者.{0,24}(無.{0,6}異常|均無|陰性|未檢出|未驗出|未發現)|(未發現|未見|無)續發"),
+        ("沒有新增病例", r"(無|未見|未發現|未有)新增(病例|個案)"),
+        ("WHO 評估風險低", r"風險.{0,8}(為|屬|仍)?.{0,2}「?低(?!估)"),
+        ("官方查證後沒有病例", r"(並無|無)報告任何.{0,8}病例")]
+WORSE = [("感染源還不明", r"(感染(來)?源|來源).{0,14}(尚未釐清|未明|不明|仍待|尚未確認|未釐清)"),
+         ("醫護人員感染", r"(醫護|醫療)人員.{0,6}(感染|確診)"),
+         ("WHO 評估風險高", r"風險.{0,8}(為|屬|升)?.{0,2}「?(高|很高)")]
+KNOWN = {"MERS", "SARS", "立百病毒", "伊波拉", "馬堡病毒", "猴痘", "漢他病毒", "鼠疫", "新冠", "間質肺炎病毒"}
+
+def view(name, lv, s, items):
+    """回傳 {v, dn 往虛驚的理由, up 往升級的理由}；v：calm 偏虛驚、open 還看不出來、up 可能升級、now 已經升級"""
+    text = [c for it in items for c in re.split(r"[。；;！!？?\n]", it["t"] + "。" + it.get("x", ""))]
+    hit = lambda L, neg: [k for k, p in L if any((m := re.search(p, c)) and not (neg and re.search(NEG, c[:m.start() + 1])) for c in text)]
+    dn, up = hit(CALM, False), hit(WORSE[1:], True) + hit(WORSE[:1], False)
+    up = [WHY[k] for k in ("H2", "TW", "C", "P", "F", "T3", "H1", "T2", "AB", "N") if k in s] + up
+    if name in KNOWN: dn.insert(0, "已知病毒")
+    else: up.insert(0, "病因還不明")
+    v = "now" if lv >= 3 else "up" if lv == 2 and name not in ("立百病毒", "伊波拉", "馬堡病毒", "猴痘", "漢他病毒", "鼠疫") else "calm" if len(dn) >= 2 and lv < 2 else "open"
+    if not any(it.get("x") for it in items) and v != "calm": up.append("官方細節還沒出來")
+    return {"v": v, "dn": dn, "up": up}
+
 def judge(items, now):
     """items＝[{t 標題, x 內文, u, ts, src}]；回傳各種病的等級，最高的排前面"""
     R = {}
@@ -88,7 +111,7 @@ def judge(items, now):
         lv = level(r["k"], s)
         if lv:
             r["i"].sort(key=lambda z: -z["ts"])
-            out.append({"n": name, "lv": lv, "resp": r["k"] != "oth", "why": [WHY[k] for k in WHY if k in s],
+            out.append({"n": name, "lv": lv, "j": view(name, lv, s, r["i"]), "resp": r["k"] != "oth", "why": [WHY[k] for k in WHY if k in s],
                         "ts": r["i"][0]["ts"], "f": r["i"][-1]["ts"], "i": [{"t": z["t"], "u": z["u"], "ts": z["ts"], "src": z["src"]} for z in r["i"][:3]]})
     return sorted(out, key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
 
@@ -218,7 +241,7 @@ def run():
         hl = headlines(); ok["media"] = len(hl); have = {z["n"] for z in A}
         for name, L in early(hl).items():
             if name not in have:
-                A.append({"n": name, "lv": 1, "resp": True, "why": ["媒體先報，疾管署還沒發布"], "ts": L[0]["ts"], "f": L[-1]["ts"], "i": L[:3]})
+                A.append({"n": name, "lv": 1, "resp": True, "why": ["媒體先報，疾管署還沒發布"], "j": view(name, 1, set(), [{"t": ""}]), "ts": L[0]["ts"], "f": L[-1]["ts"], "i": L[:3]})
         A.sort(key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
     except Exception as e:
         print("   早期消息失敗：", e, flush=True)
