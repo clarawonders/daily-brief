@@ -156,7 +156,9 @@ const tick=p=>p<10?.01:p<50?.05:p<100?.1:p<500?.5:p<1000?1:5;
 const dnTick=p=>{const t=tick(p);return +(Math.floor(p/t+1e-6)*t).toFixed(2)};
 const upTick=p=>{const t=tick(p);return +(Math.ceil(p/t-1e-6)*t).toFixed(2)};
 // n 個交易日後（只扣週末）
-const after=(s,n)=>{const d=new Date(s+'T12:00');while(n){d.setDate(d.getDate()+1);if(d.getDay()%6)n--}return iso(d)};
+// 台股休市日：先放最近兩天，完整清單由網站的事件日曆補上
+const HOLI=new Set(['2026-12-25','2027-01-01']);fetch('data/calendar-fixed.json').then(r=>r.json()).then(j=>{for(const e of j.events)if(e.k=='休市'&&/台股/.test(e.t))for(let d=new Date(e.d+'T12:00'),z=new Date((e.e||e.d)+'T12:00');d<=z;d.setDate(d.getDate()+1))HOLI.add(iso(d));if(ready)draw()}).catch(()=>{});
+const after=(s,n)=>{const d=new Date(s+'T12:00');while(n){d.setDate(d.getDate()+1);if(d.getDay()%6&&!HOLI.has(iso(d)))n--}return iso(d)};
 // 費率：手續費買賣各一次；交易稅只有賣出
 const FULL=.001425,TAX=.003;let FEE=FULL;let net=true;try{net=localStorage.getItem('tj-net')!='0'}catch{}
 const byD=a=>[...(a||[])].sort((x,y)=>x.d.localeCompare(y.d));
@@ -346,7 +348,7 @@ const guard=()=>{const el=$('gd');if(view!='open'||!T.length||!CK){el.hidden=tru
  const pO=$('pkd')?.open,HF=halt(after(CK.d,1)).half;el.innerHTML=`<div class="bz">${isFinite(CAPM)?bar(futs().length?'本月已賠（含期貨）':'本月已賠（不含期貨）',Q.lost,CAPM)+bar('還沒脫離成本',Q.used,Q.lim):`<p class="mu s" style="margin:0">本月已賠 ${W1(Q.lost)}。還沒設定每月停手金額，超過時不會提醒。</p>`}</div><details id="hw" ${$('hw')?.open||!Q.C||!isFinite(CAPM)?'open':''}><summary>${Q.C?'這些金額怎麼算的':'先填資金，才能算單檔上限'}</summary>${Q.C?`<ul class="fx s"><li><b>資金 ${W1(Q.C)}</b>：${capBase().y0?'年初':esc(capBase().d.replace(/-/g,'/'))+' 的'} ${W1(capBase().v)}，${capBase().y0?'加今年':'加之後'}已實現損益和退傭 ${sg((Q.C-capBase().v)/1e4,1)} 萬</li><li><b>單檔最多 ${W1(Q.C*S.pct*(HF?.5:1))}</b>：資金 × ${num(S.pct*100,1)}%${HF?' × 一半（'+HF+'）':''}，是同一檔股票<b>全部買進成本加起來</b>的上限</li><li><b>全部持股最多 ${W1(Q.C*totP())}</b>：大盤現在${TOTN[totI()]}。${TOTN.map((n,i)=>n+' '+W1(Q.C*TOTS[i])).join('、')}，每天收盤後更新</li>${isFinite(CAPM)?`<li><b>還沒脫離成本最多 ${W1(Q.lim)}</b>：（停手金額 ${W1(CAPM)} − 本月已賠 ${W1(Q.lost)}）× 10。就算隔天全部跌停 10%，本月也大約只賠到停手金額</li>`:''}</ul>`:''}<div class="pk"><input id="cn" inputmode="numeric" aria-label="目前帳戶總額" placeholder="目前帳戶總額（現金＋股票）"><button id="cs">更新資金</button></div><p class="mu s" id="ce">填現在券商帳戶的現金加股票市值，以後會自己加減損益，跨年也沿用。</p><div class="pk"><input id="cm0" inputmode="numeric" aria-label="每月停手金額" placeholder="每月賠到多少停手${isFinite(CAPM)?'（目前 '+num(CAPM,0)+'）':''}"><button id="cms">更新停手金額</button></div><p class="mu s" id="cme">只存在你的私人紀錄，不會寫在網頁程式裡。單日賠超過它的五分之一，會提醒部位減半。</p></details>
  <details id="pkd" ${pO||PK.n?'open':''}><summary>買進前檢查：能買幾股</summary><div class="pk"><input id="pn" aria-label="股票代號或名稱" placeholder="代號或名稱" autocomplete="off" value="${esc(PK.n)}"><input id="pp" aria-label="打算買的價格" placeholder="價格" inputmode="decimal" autocomplete="off" value="${esc(PK.p)}"></div><div id="po" aria-live="polite"></div></details>`;pkDraw()};
 // 盤中報價：先讀戰情室的快照，快照沒有的持股才單獨問，每分鐘一次
-const LV={};let lvT='',lvBad=false;const tp=()=>{const d=new Date(Date.now()+288e5);return{d:d.toISOString().slice(0,10),w:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()}},mkt=()=>{const t=tp();return t.w%6>0&&t.m>=540&&t.m<=815};
+const LV={};let lvT='',lvBad=false;const tp=()=>{const d=new Date(Date.now()+288e5);return{d:d.toISOString().slice(0,10),w:d.getUTCDay(),m:d.getUTCHours()*60+d.getUTCMinutes()}},mkt=()=>{const t=tp();return t.w%6>0&&!HOLI.has(t.d)&&t.m>=540&&t.m<=815};
 const lv=t=>{const k=code(t.name),x=k&&LV[k];return x&&x.d==tp().d?x:null};
 const eat=m=>{if(!m||!m.c)return;let v=0;for(const z of[m.z,m.pz,m.trade&&m.trade.z,String(m.b||'').split('_')[0],String(m.a||'').split('_')[0]]){v=parseFloat(z);if(v>0)break}if(v>0&&/^\d{8}$/.test(m.d||''))LV[m.c]={p:v,d:m.d.replace(/(....)(..)(..)/,'$1-$2-$3'),t:String(m.t||'').slice(0,5)}};
 const gj=async u=>{try{const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});return r.ok?await r.json():null}catch{return null}};
@@ -563,7 +565,7 @@ const F={
  ${inp('why','買進理由，一句話',v)}${inp('date','買進日期',v,DT)}<label class="ck"><input type="checkbox" name="old" id="i-old" ${v.old?'checked':''}>這是回填的舊交易</label>`,
  ev:v=>`<h2 id="ft">記一件事</h2>${chips('t','發生什麼',cur().short?['加碼','減碼','想改變計畫']:['上調出場價','加碼','減碼','配股','減資','想改變計畫'],v)}<div class="two" id="evn">${inp('p','價格',v,N)}${inp('s','股數',v,'inputmode="numeric"')}${inp('lo','長紅低點（長紅加碼才填）',v,N)}</div><div id="hint" aria-live="polite"></div>${inp('n','原因，一句話',v)}${inp('d','日期',v,DT)}`,
  out:v=>`<h2 id="ft">賣出</h2><div class="two">${inp('p','賣出價',v,N)}${inp('d','賣出日期',v,DT)}</div><div id="hint" aria-live="polite"></div>${chips('why','出場原因',WHY,v)}${chips('ok','有沒有照計畫',['有','沒有'],v)}<div id="bk">${chips('broke','違反哪一條',BROKE,v)}</div>${inp('lesson','一句教訓',v)}`,
- follow:v=>`<h2 id="ft">賣出後的股價</h2><p class="mu">看有沒有賣太早。日期只扣週末，遇到國定假日會差幾天。</p>${inp('f20','20 個交易日後（'+after(T.find(t=>t.id==form.id).out.d,20)+'）',v,N)}${inp('f60','60 個交易日後（'+after(T.find(t=>t.id==form.id).out.d,60)+'）',v,N)}<div id="hint"></div>`};
+ follow:v=>`<h2 id="ft">賣出後的股價</h2><p class="mu">看有沒有賣太早。日期已扣掉週末和 2026 年底以後的國定假日，更早的日期可能差幾天。</p>${inp('f20','20 個交易日後（'+after(T.find(t=>t.id==form.id).out.d,20)+'）',v,N)}${inp('f60','60 個交易日後（'+after(T.find(t=>t.id==form.id).out.d,60)+'）',v,N)}<div id="hint"></div>`};
 const vals=()=>{const o=Object.fromEntries(new FormData($('f')));if($('i-old'))o.old=$('i-old').checked;return o};
 const nf=x=>{const n=parseFloat(String(x??'').replace(/[,，\s]/g,''));return n>0?n:null};
 const cur=()=>T.find(t=>t.id==form?.id);
