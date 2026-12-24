@@ -356,6 +356,11 @@ a.hxv:hover{border-color:var(--ac)}
 .hq:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--ln))}.hqd{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.hqd b{font:700 17px/1 var(--mono);color:var(--sd)}.hqd i{font-style:normal;font-size:12.5px;color:var(--mu)}
 .hqg{display:flex;gap:3px}.hqg i{width:9px;height:9px;border-radius:50%}.hqt{font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hqa{color:var(--mu)}
 .hq.we{background:transparent}.hq.we .hqd b{color:var(--mu)}.hq.we .hqt{color:var(--mu)}
+.hz{background:var(--pn);border:1px solid var(--ln);border-radius:16px;overflow:hidden;box-shadow:var(--glow)}.hzt{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--alt);border-bottom:1px solid var(--ln)}
+.hzt button{position:relative;border:0;border-radius:0;background:none;padding:9px 2px 10px;display:grid;justify-items:center;gap:1px;color:var(--mu);line-height:1.35}.hzt button+button{border-left:1px solid var(--ln)}.hzt small{font-size:12px}.hzt b{font:700 15.5px/1.3 var(--mono);color:var(--tx)}.hzt .we b{color:var(--mu)}
+.hzt button[aria-pressed=true]{background:var(--pn);color:var(--ac)}.hzt button[aria-pressed=true] b{color:var(--ac)}.hzt button[aria-pressed=true]::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac)}.hzt button:focus-visible{outline-offset:-3px}
+.hzp{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 16px 13px;color:inherit;text-decoration:none;min-height:102px}.hzp b{display:block;font-size:15px;line-height:1.5;margin-bottom:3px}.hzp span{display:block;font-size:13px;line-height:1.65;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hzp i{font-style:normal;font-weight:700;margin-right:8px}.hzp i.u{color:var(--up)}.hzp i.d{color:var(--dn)}.hzp em{font-style:normal;color:var(--mu)}
+#ar.hxq{position:relative;background:none;border:0;box-shadow:none;border-radius:0;overflow:visible}#ar.hxq .hqm{position:absolute;right:0;top:-46px;margin:0;padding:8px 2px}
 .hqm{justify-self:end;margin-top:4px;font-size:13.5px;font-weight:700;color:var(--ac);text-decoration:none}.hqm:hover{text-decoration:underline}
 @media(max-width:600px){.hq{grid-template-columns:auto minmax(0,1fr) 12px;gap:4px 10px;padding:10px 12px}.hqg{grid-column:2;justify-self:end}.hqt{grid-column:1/3;white-space:normal;font-size:14px}.hqa{grid-row:1/3;grid-column:3}}
 
@@ -447,7 +452,7 @@ a.hxv:hover{border-color:var(--ac)}
 <style>.myb{display:flex;align-items:center;gap:9px;margin:-8px 0 18px;padding:9px 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px;color:var(--tx);text-decoration:none;font-size:14px}.myb:hover{border-color:#d97706}.myb:focus-visible{outline:2px solid #d97706;outline-offset:2px}.myb i{font-style:normal;color:#d97706;font-size:17px;line-height:1}.myb b{flex:none;font-weight:800}.myb span{flex:1;min-width:0;color:var(--mu);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.myb em{font-style:normal;color:var(--mu)}
 /* 電腦：盤前卡片用選單換日期，下方歷史清單只留「查看全部歷史」 */
 #hero .hds{display:none}
-@media(min-width:721px) and (hover:hover) and (pointer:fine){#hero .hds{display:block;margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;background:var(--pn);color:var(--tx);cursor:pointer}#hero .hds:focus-visible{outline:2px solid var(--ac);outline-offset:1px}#t3,#ar .hq{display:none!important}#ar{margin-top:14px;background:none;border:0;box-shadow:none}#ar .hqm{padding:6px 4px}#hero .t3 .st{display:inline-flex;align-items:center;justify-content:center;width:max-content;height:auto;padding:2px 9px;white-space:nowrap}}
+@media(min-width:721px) and (hover:hover) and (pointer:fine){#hero .hds{display:block;margin-left:auto;font:inherit;font-size:13px;border:1px solid var(--ln);border-radius:999px;padding:3px 10px;background:var(--pn);color:var(--tx);cursor:pointer}#hero .hds:focus-visible{outline:2px solid var(--ac);outline-offset:1px}#t3,#ar .hz{display:none!important}#ar.hxq .hqm{position:static}#ar{margin-top:14px;background:none;border:0;box-shadow:none}#ar .hqm{padding:6px 4px}#hero .t3 .st{display:inline-flex;align-items:center;justify-content:center;width:max-content;height:auto;padding:2px 9px;white-space:nowrap}}
 </style>
 <script>/* 我的自選：檔數即時讀 chips-my；漲跌摘要是上次打開 my.html 時存的（my-sum），清單改過就不顯示 */
 (function(){function p(){let a=[],s=null;try{a=JSON.parse(localStorage.getItem('chips-my')||'[]');s=JSON.parse(localStorage.getItem('my-sum')||'null')}catch(e){}
@@ -470,7 +475,7 @@ const load=()=>fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(j
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
 <footer id="t5">觀訊閣｜由 Claude 協助整理</footer>
-<style>#cgl{display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px}#cgl a{color:var(--mu);text-decoration:none;padding:7px 0;display:inline-flex;align-items:center;gap:7px}#cgl a:hover{color:var(--ac)}#cgl i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--fx)}#cgl i[hidden]{display:none}</style>
+<style>@media(max-width:720px){.w{padding-bottom:10px}#t5{margin-top:20px}#t3{margin-top:24px}}#cgl{display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px}#cgl a{color:var(--mu);text-decoration:none;padding:7px 0;display:inline-flex;align-items:center;gap:7px}#cgl a:hover{color:var(--ac)}#cgl i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--fx)}#cgl i[hidden]{display:none}</style>
 <div id="cgl"></div><script src="changelog.js" defer></script><script src="guide.js" defer></script></div>
 <script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
@@ -525,14 +530,19 @@ a.appendChild(Rt);
 const fc=x.focus||[];if(fc.length){const f=el('div','fc');f.appendChild(el('h4','','焦點個股'));fc.forEach(z=>{const p=String(z).split(' '),cd=p.pop();const t=el('span','tk',p.join(' '));t.appendChild(el('i','',cd));f.appendChild(t)});a.appendChild(f)}
 hero.appendChild(a);
 }
-/* 首頁歷史速覽：只留最近 5 天，一天一行；完整歷史在 history.html */
+/* 首頁歷史速覽：最近 5 天排成一列日期，點哪天就在下面看哪天的重點；完整歷史在 history.html */
 function renderBrief(rows){ar.textContent='';ar.className='list hxq';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
-rows.slice(0,5).forEach(x=>{const ok=okUrl(x.url),we=WE(x.w),evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id===id)).filter(Boolean):evs)[0];
- const r=el(ok?'a':'div','hq'+(we?' we':''));if(ok)r.href=x.url;
- const d=el('span','hqd');d.appendChild(el('b','',fmt(x.d).slice(5)));d.appendChild(el('i','',(x.w||'')+(we?'・休市':'')));r.appendChild(d);
- const g=el('span','hqg');(x.groups||[]).slice(0,5).forEach(z=>{const i=el('i');i.style.background=z.s>0?'var(--up)':z.s<0?'var(--dn)':'var(--pd)';i.style.opacity=.45+.55*Math.min(1,Math.abs(z.s)/3);i.title=z.n+' '+z.s;g.appendChild(i)});r.appendChild(g);
- r.appendChild(el('span','hqt',top?top.t:(we?'週末整理':(x.summary||'').slice(0,40))));r.appendChild(el('span','hqa','→'));ar.appendChild(r)});
-const m=el('a','hqm','查看全部歷史（'+rows.length+' 天）→');m.href='history.html#t3';ar.appendChild(m)}
+const bx=el('div','hz'),tb=el('div','hzt'),bs=[];let pn=null;
+const show=n=>{const x=rows[n],ok=okUrl(x.url),we=WE(x.w),evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id===id)).filter(Boolean):evs)[0];
+ bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+ const a=el(ok?'a':'div','hzp');if(ok)a.href=x.url;
+ const t=el('div');t.appendChild(el('b','',top?top.t:(we?'週末整理':(x.summary||'').slice(0,40))));
+ const gs=x.groups||[],ln=(k,c,f)=>{const l=gs.filter(f).slice(0,3).map(z=>z.n);if(l.length){const q=el('span');q.appendChild(el('i',c,k));q.appendChild(document.createTextNode(l.join('、')));t.appendChild(q)}};
+ ln('偏多','u',z=>z.s>0);ln('偏空','d',z=>z.s<0);a.appendChild(t);if(ok)a.appendChild(el('em','','→'));
+ if(pn)pn.replaceWith(a);else bx.appendChild(a);pn=a};
+rows.slice(0,5).forEach((x,n)=>{const b=el('button',WE(x.w)?'we':'');b.type='button';b.appendChild(el('small','',x.w||''));b.appendChild(el('b','',fmt(x.d).slice(5)));b.onclick=()=>show(n);bs.push(b);tb.appendChild(b)});
+bx.appendChild(tb);show(0);ar.appendChild(bx);
+const m=el('a','hqm','全部 '+rows.length+' 天 →');m.href='history.html#t3';ar.appendChild(m)}
 function renderList(rows){ar.textContent='';ar.className='list hxl';if(!rows.length){ar.appendChild(el('div','row off',tr('older')));return}
 const SC={查證:'var(--ok)',修正:'var(--fx)',待查:'var(--pd)'};
 rows.forEach(x=>{const url=x.url,ok=okUrl(url),we=WE(x.w),cc=cnt(x.events),ct=cc.查證+cc.修正+cc.待查;
