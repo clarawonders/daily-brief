@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """事件日曆自動更新：把盤前速覽的日程、公司法說會公告、固定日程併起來，並算出事件後加權、相關族群、個股的漲跌。
-讀：watch.js（手動清單，不會改它）、data/calendar-fixed.json、brief/*.json、news/*.json、data/index.json、sector-index.js、data/prices.json、groups.json
+讀：watch.js（手動清單，不會改它）、data/event-notes.json（事件結果，event_notes.py 產生）、data/calendar-fixed.json、brief/*.json、news/*.json、data/index.json、sector-index.js、data/prices.json、groups.json
 寫：calendar-auto.js（網頁用）、data/calendar-auto.json（累積紀錄：舊新聞刪掉後事件和漲跌還在）
 
 漲跌算法：基準＝事件前最後一個收盤。「當天」＝第一個能反應的交易日，「5 日」＝連當天算第 5 個交易日的收盤。
@@ -23,7 +23,12 @@ GROUPS = [
     (r"航空", "航空"), (r"金控|金融|銀行", "金控"), (r"營建", "營建"), (r"鋼鐵", "鋼鐵"), (r"塑化|台塑", "塑化"), (r"生技|新藥", "新藥生技"),
 ]
 KIND = [(r"FOMC|聯準會利率", "FOMC"), (r"CPI", "美國 CPI"), (r"非農", "美國非農"), (r"台指期.*結算", "台指期結算"), (r"月營收公布", "月營收"),
-        (r"法說|法人說明會|投資人座談", "法說會"), (r"休市", "休市"), (r"財報", "財報"), (r"出口管制|法案|聽證|授權審查|問詢|關稅", "政策")]
+        (r"法說|法人說明會|投資人座談", "法說會"), (r"休市", "休市"), (r"財報", "財報"), (r"CES|COMPUTEX|電腦展|GTC|MWC|SEMICON|半導體展", "展會"), (r"出口管制|法案|聽證|授權審查|問詢|關稅", "政策")]
+# 美股財報：公司 → (大約台北日期，之後每季 +91 天；標題裡的寫法；相關族群；1＝美股開盤前公布)
+USE = {"ASML": ("2027-01-27", r"ASML|阿斯麥|艾司摩爾", "晶圓代工", 1), "微軟": ("2027-01-28", r"微軟|Microsoft", "AI 伺服器", 0), "Meta": ("2027-01-28", r"Meta", "AI 伺服器", 0),
+       "特斯拉": ("2027-01-28", r"特斯拉|Tesla", "機器人", 0), "蘋果": ("2027-01-29", r"蘋果|Apple", "光學鏡頭", 0), "超微": ("2027-02-03", r"超微(?!電腦)|AMD", "AI 伺服器", 0),
+       "Alphabet": ("2027-02-04", r"Alphabet|Google|谷歌", "AI 伺服器", 0), "亞馬遜": ("2027-02-05", r"亞馬遜|Amazon", "AI 伺服器", 0),
+       "輝達": ("2027-02-25", r"輝達|英偉達|NVIDIA", "AI 伺服器", 0), "博通": ("2027-03-11", r"博通|Broadcom", "ASIC、光通訊", 0), "美光": ("2027-03-19", r"美光|Micron", "記憶體", 0)}
 US = r"參院|眾院|參議院|眾議院|聽證|Nasdaq|那斯達克|美股|高盛|聯準會|10-Q|Fed|盤後生效"      # 美國時間或台股盤後發生 → 台股隔天才反應
 SYN = [("那斯達克", "nasdaq"), ("納斯達克", "nasdaq"), ("輝達", "nvidia")]
 
@@ -210,6 +215,31 @@ def groups(e, px):
     return out[:2]
 
 
+def us_window(n, today):
+    """這家公司接下來一次財報的大約日期（前後 14 天算同一次）"""
+    c = dt.date.fromisoformat(USE[n][0])
+    while c + dt.timedelta(days=14) < today:
+        c += dt.timedelta(days=91)
+    return c
+
+
+def us_earnings(A, today):
+    """已知日期的列成確切日期；下一次還沒公布的先寫大約時間"""
+    K = jload("data/us-earnings.json", {}) or {}
+    out = []
+    for n, (_, rx, g, pre) in USE.items():
+        e = {"t": f"{n} 財報", "n": n, "k": "美股財報", "g": f"{n}、{g}", "s": "固定", **({"ac": 1} if pre else {})}
+        c, days = us_window(n, today), set(K.get(n) or [])
+        near = lambda d: abs((dt.date.fromisoformat(d) - c).days) <= 14
+        if not any(near(d) for d in days):              # 速覽日程裡有寫日期的也算（美國日期，盤後公布 → 台北隔天）
+            hit = [x["d"] for x in A if x.get("p", "d") == "d" and re.search(rx, x["t"]) and re.search("財報|業績", x["t"]) and near(x["d"])]
+            days |= {str(dt.date.fromisoformat(d) + dt.timedelta(days=0 if pre else 1)) for d in hit[-1:]}
+        out += [{**e, "d": d} for d in sorted(days)]
+        if not any(near(d) for d in days):
+            out.append({**e, "d": str(c)[:7], "p": "m", "label": f"約 {c.month} 月{'上中下'[min(2, (c.day - 1) // 10)]}旬（日期未公布）"})
+    return out
+
+
 def stats(evs, rx, px):
     """各類事件後加權的表現；平常＝同期間所有交易日"""
     v = [px.tw[x] for x in px.days]
@@ -242,6 +272,7 @@ def main():
             o.clear(); o.update(e); o["from"] = keep
         else:
             A.append(e)
+    F = F + us_earnings(A, (dt.datetime.utcnow() + dt.timedelta(hours=8)).date())
     px = Px()
     M, evs, used = {}, [], set()
     for e in W:                                        # 手動清單優先；和固定日程重複時沿用固定日程的類別與時間
@@ -276,8 +307,10 @@ def main():
         g = groups(e, px)
         if g:
             e["gs"] = g
+    N = jload("data/event-notes.json", {}) or {}         # 事後的一句結果和連結
+    ns = {eid(e): {k: N[eid(e)][k] for k in ("s", "l") if N[eid(e)].get(k)} for e in evs if eid(e) in N}
     s = jload("data/site-status.json", {}) or {}
-    out = {"at": px.days[-1], "e": sorted(auto, key=lambda x: x["d"]), "k": M, "r": rx, "st": stats(evs, rx, px), "site": s}
+    out = {"at": px.days[-1], "e": sorted(auto, key=lambda x: x["d"]), "k": M, "r": rx, "n": ns, "st": stats(evs, rx, px), "site": s}
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     open(f"{R}/data/calendar-auto.json", "w", encoding="utf-8").write(dump({"e": A, "r": rx}))
     open(f"{R}/calendar-auto.js", "w", encoding="utf-8").write("window.CAL=" + dump(out) + ";\n")

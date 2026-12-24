@@ -84,10 +84,13 @@ details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summ
 @media(max-width:820px){.grid2{grid-template-columns:1fr}}
 @media(max-width:480px){.cell{min-height:44px;padding:3px}.cell .num{font-size:11.5px}.dot{width:7px;height:7px}.chips,.meta,.note,.rx{padding-left:0}.nx{grid-template-columns:82px minmax(0,1fr)}.rx div{grid-template-columns:minmax(0,1fr) 68px 68px}.st{font-size:13px}.res{margin-left:0}.ev .hd{flex-direction:column;gap:0}.top h1{font-size:21px}.pn{padding:14px 12px}}
 
+/* 事後結果與連結 */
+.lk{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px}.lk a{text-decoration:none;font-weight:700;padding:3px 0}.lk a:hover{text-decoration:underline}
+
 /* ── 12/22 美化：對齊首頁卡片 ── */
-:root{--k1:#3b5bfd;--k2:#8b46e8;--k3:#0e8fb0;--k4:#d97706;--k5:#8a93ad;--k6:#64748b}
-:root[data-theme=dark]{--k1:#7d91ff;--k2:#b98bff;--k3:#35d0f0;--k4:#ffad4a;--k5:#6b769a;--k6:#a3b0cc}
-.K1{--c:var(--k1)}.K2{--c:var(--k2)}.K3{--c:var(--k3)}.K4{--c:var(--k4)}.K5{--c:var(--k5)}.K6{--c:var(--k6)}
+:root{--k1:#3b5bfd;--k2:#8b46e8;--k3:#0e8fb0;--k4:#d97706;--k5:#8a93ad;--k6:#64748b;--k7:#c2417c}
+:root[data-theme=dark]{--k1:#7d91ff;--k2:#b98bff;--k3:#35d0f0;--k4:#ffad4a;--k5:#6b769a;--k6:#a3b0cc;--k7:#ff8fc0}
+.K1{--c:var(--k1)}.K2{--c:var(--k2)}.K3{--c:var(--k3)}.K4{--c:var(--k4)}.K5{--c:var(--k5)}.K6{--c:var(--k6)}.K7{--c:var(--k7)}
 .kt{display:inline-block;font:700 12px/20px "Noto Sans TC",sans-serif;border-radius:6px;padding:0 8px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--pn);border:1px solid var(--ln);border-radius:22px;box-shadow:var(--glow);overflow:hidden;margin-bottom:22px}
 .hl{padding:26px 28px 26px;min-width:0}.hr{padding:26px 24px;background:var(--alt);border-left:1px solid var(--ln);min-width:0}
@@ -149,7 +152,7 @@ details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summ
 </div>
 <section class="pn sec"><h2>已過日期 <small>事後漲跌</small></h2><div id="pl"></div><button class="fx" id="pmore" type="button" hidden>看更早的</button></section>
 <details class="pn sec"><summary>長期追蹤<small id="ln"></small></summary><div class="flt" id="flv" role="group" aria-label="篩選方向"></div><div id="ll"></div></details>
-<p class="foot">偏多、偏空是來源的說法，不是本站判斷；查證／修正／待查是那則說法的查核狀態。「當天」和「5 日」都從事件前最後一個收盤算起；台股收盤後才發生的事，從下一個交易日算。漲跌未還原除權息，也會受同時發生的其他事影響。「AI 擷取」的日程來自盤前速覽，日期請以官方公告為準。</p>
+<p class="foot">偏多、偏空是來源的說法，不是本站判斷；查證／修正／待查是那則說法的查核狀態。「當天」和「5 日」都從事件前最後一個收盤算起；台股收盤後才發生的事，從下一個交易日算。漲跌未還原除權息，也會受同時發生的其他事影響。「結果」由 AI 依連結的報導整理，細節以原文為準。「AI 擷取」的日程來自盤前速覽，日期請以官方公告為準；美股財報寫的是台北日期。</p>
 <p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">藏金閣</p></div>
 <script src="watch.js"></script>
 <script src="calendar-auto.js"></script>
@@ -165,8 +168,8 @@ const TODAY=tpe();
 const VN={u:'偏多',d:'偏空',n:'看結果'},SN={'原文':'原文觀點','X':'X 說法','新聞':'新聞','固定':'固定日程','速覽':'AI 擷取','公告':'公司公告'},CN={'查證':'c1','修正':'c2','待查':'c3'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const C=window.CAL||{e:[],k:{},r:{},st:null,site:{}},id=e=>e.d+'|'+e.t;
-const KC={FOMC:1,'美國 CPI':1,'美國非農':1,'法說會':2,'財報':2,'台指期結算':3,'月營收':3,'政策':4,'休市':5},KN={1:'總經',2:'法說・財報',3:'台股日程',4:'政策',5:'休市',6:'其他'},KS={FOMC:'FOMC','美國 CPI':'CPI','美國非農':'非農','法說會':'法說','財報':'財報','台指期結算':'結算','月營收':'營收','政策':'政策','休市':'休市'};
-const kc=e=>KC[e.k]||6,ks=e=>KS[e.k]||(g=>g&&g.length<5?g:'其他')((e.g||'').split(/[、，]/)[0].replace(/^AI ?/,''));
+const KC={FOMC:1,'美國 CPI':1,'美國非農':1,'法說會':2,'財報':2,'台指期結算':3,'月營收':3,'政策':4,'休市':5,'美股財報':2,'展會':7},KN={1:'總經',2:'法說・財報',3:'台股日程',4:'政策',5:'休市',6:'其他',7:'展會'},KS={FOMC:'FOMC','美國 CPI':'CPI','美國非農':'非農','法說會':'法說','財報':'財報','台指期結算':'結算','月營收':'營收','政策':'政策','休市':'休市'};
+const kc=e=>KC[e.k]||6,ks=e=>e.n||KS[e.k]||(e.k==='展會'?(e.t.match(/CES|GTC|MWC|OFC/)||['展會'])[0]:'')||(g=>g&&g.length<5?g:'其他')((e.g||'').split(/[、，]/)[0].replace(/^AI ?/,''));
 let F='all',V='all';
 const on=e=>F==='all'||kc(e)===F;
 const md=d=>{const [y,m,dd]=d.split('-');return (+m)+'/'+(+dd)};
@@ -186,14 +189,16 @@ function rx(e){const r=C.r[id(e)];if(!r)return '';
  const row=(n,a,b)=>'<div><span>'+esc(n)+'</span>'+bx(a)+pc(a)+pc(b)+'</div>';
  return '<div class="rx"><div class="h"><span>'+md(r.t0)+' 起</span><span></span><span>當天</span><span>5 日</span></div>'+row('加權',r.i[0],r.i[1])+(r.g||[]).map(x=>row(...x)).join('')+(r.s?row(...r.s):'')+'</div>'}
 function card(e){
- const past=endOf(e)<TODAY,x=past?rx(e):'';
+ const past=endOf(e)<TODAY,x=past?rx(e):'',N=(C.n||{})[id(e)]||{},rs=e.res||N.s,lk=(N.l||[]).filter(a=>/^https:\/\//.test(a[2]));
+ if(past&&e.k==='法說會'&&/^\d{4}$/.test(e.c0||'')&&!lk.some(a=>a[2].includes('statementdog')))lk.push(['財報狗：歷次法說重點','','https://statementdog.com/analysis/'+e.c0+'/earnings-calls']);
  let h='<div class="ev K'+kc(e)+'"><div class="hd"><span class="when">'+esc(when(e))+(e.tm?' '+esc(e.tm):'')+'<span class="kt">'+KN[kc(e)]+'</span></span><span class="tt">'+esc(e.t)+'</span></div>';
  h+='<div class="chips">'+(e.v&&e.v!=='n'?'<span class="chip v'+e.v+'">'+VN[e.v]+'</span>':'')+'<span class="chip">'+(SN[e.s]||esc(e.s))+'</span>'+(e.c?'<span class="chip '+(CN[e.c]||'')+'">'+esc(e.c)+'</span>':'')+(e.g&&e.g!=='全市場'?'<span class="chip">'+esc(e.g)+'</span>':'')+'</div>';
  if(e.note)h+='<div class="note">⚠ '+esc(e.note)+'</div>';
  if(e.from)h+='<div class="meta">出現於 '+esc(e.from)+(e.from.includes('、')?'（延續）':'')+(e.ref?'　<a href="'+esc(e.ref)+'">'+(e.s==='公告'?'公開資訊觀測站':'看速覽')+' ↗</a>':'')+'</div>';
- if(e.res)h+='<div class="res">結果：'+esc(e.res)+'</div>';
+ if(rs)h+='<div class="res">結果：'+esc(rs)+'</div>';
+ if(lk.length)h+='<div class="lk">'+lk.map(a=>'<a href="'+esc(a[2])+'" target="_blank" rel="noopener" title="'+esc(a[1])+'">'+esc(a[0])+' ↗</a>').join('')+'</div>';
  h+=x;
- if(past&&!e.res&&!x&&e.p==='d'&&e.k!=='休市'&&e.k!=='月營收')h+='<div class="res none">漲跌等下一個交易日收盤後補上</div>';
+ if(past&&!rs&&!x&&e.p==='d'&&e.k!=='休市'&&e.k!=='月營收')h+='<div class="res none">漲跌等下一個交易日收盤後補上</div>';
  return h+'</div>'}
 const list=(arr,el,empty)=>{$(el).innerHTML=arr.length?'<div class="evs"'+(el==='dl'?' style="grid-template-columns:1fr"':'')+'>'+arr.map(card).join('')+'</div>':'<div class="empty">'+empty+'</div>'};
 
@@ -207,7 +212,7 @@ function drawCal(){
  for(let i=0;i<first;i++)h+='<div class="cell out"></div>';
  for(let d=1;d<=n;d++){const k=ym+'-'+String(d).padStart(2,'0'),it=dayItems(k);
   const cls=['cell'];if(it.length)cls.push('has');if(k<TODAY)cls.push('past');if(k===TODAY)cls.push('today');if(k===sel)cls.push('sel');
-  h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+k+'" aria-label="'+md(k)+(it.length?'，'+it.length+' 件':'')+'"><span class="num">'+d+'</span><span class="ds">'+it.slice(0,2).map(e=>'<span class="m K'+kc(e)+'">'+esc(ks(e))+'</span>').join('')+(it.length>2?'<span class="mo">+'+(it.length-2)+'</span>':'')+'</span></button>'}
+  h+='<button type="button" class="'+cls.join(' ')+'" data-k="'+k+'" aria-label="'+md(k)+(it.length?'，'+it.length+' 件':'')+'"><span class="num">'+d+'</span><span class="ds">'+(L=>L.slice(0,2).map(e=>'<span class="m K'+kc(e)+'">'+esc(ks(e))+'</span>').join('')+(L.length>2?'<span class="mo">+'+(L.length-2)+'</span>':''))(it.filter((e,i)=>it.findIndex(x=>ks(x)===ks(e))===i))+'</span></button>'}
  $('cal').innerHTML=h;
  $('cal').querySelectorAll('.cell[data-k]').forEach(b=>b.onclick=()=>{sel=b.dataset.k;drawCal();drawDay()});
  const per=W.filter(e=>on(e)&&(e.p==='m'||e.p==='w')&&e.d.slice(0,7)===ym);
@@ -240,7 +245,7 @@ function drawLists(){
 $('pmore').onclick=()=>{PN+=15;drawLists()};
 const flt=(el,L,get,set)=>{$(el).innerHTML=L.map(([k,l,c])=>'<button type="button" class="'+c+'" aria-pressed="'+(k===get())+'">'+(k==='all'?'':'<i class="dot" style="margin-right:6px'+(el==='flv'?';background:var(--'+{u:'up',d:'dn',n:'nt'}[k]+')':'')+'"></i>')+l+'</button>').join('');
  [...$(el).children].forEach((b,i)=>b.onclick=()=>{set(L[i][0]);[...$(el).children].forEach(x=>x.setAttribute('aria-pressed',x===b))})};
-flt('flt',[['all','全部','']].concat([1,2,3,4,5,6].map(k=>[k,KN[k],'K'+k])),()=>F,k=>{F=k;PN=P0;drawCal();drawDay();drawLists()});
+flt('flt',[['all','全部','']].concat([1,2,7,3,4,5,6].map(k=>[k,KN[k],'K'+k])),()=>F,k=>{F=k;PN=P0;drawCal();drawDay();drawLists()});
 flt('flv',[['all','全部',''],['u','偏多',''],['d','偏空',''],['n','看結果','']],()=>V,k=>{V=k;drawLists()});
 function shift(n){let [y,m]=ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+String(m).padStart(2,'0');drawCal()}
 $('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('tdy').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;drawCal();drawDay()};
