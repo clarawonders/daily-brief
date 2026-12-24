@@ -77,6 +77,8 @@ jobs:
         run: python -u scripts/jpkr.py
       - name: 首頁盤後整理（16:30 先出一版，21:30 融資出來後再補；失敗不影響其他更新）
         continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
         run: python scripts/digest.py
       - name: 有變動才提交
         run: |

@@ -44,6 +44,8 @@ jobs:
       - name: 首頁盤後整理補上融資數字（21:30／22:30；失敗不影響）
         if: always()
         continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
         run: |
           python scripts/events.py
           python scripts/digest.py
