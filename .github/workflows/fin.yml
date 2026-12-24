@@ -1,0 +1,41 @@
+name: 個股財報更新
+on:
+  schedule:
+    - cron: "15 13 * * 1-5"     # 台北時間 21:15（週一到週五）。平常不連網，只有財報申報期才會真的去抓
+  workflow_dispatch:             # 第一次要手動按「Run workflow」，會補抓 9 季
+    inputs:
+      force:
+        description: "填 1＝強制重抓最新一季"
+        required: false
+        default: ""
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 損益表、現金流量表彙總（公開資訊觀測站）
+        env:
+          FIN_FORCE: ${{ inputs.force }}
+        run: python -u scripts/fin.py
+      - name: 有變動才提交
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A fin data/fin || true
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git commit -q -m "更新個股財報"
+          git stash push -u -q -m leftovers || true
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs && git push; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          exit 1
