@@ -10,7 +10,7 @@
           其他日子不連網、不改檔案，倉庫不會每天變大。
 輸出：data/fin/115Q3.json   每季累計原始值（百萬元）{代號: [營收, 毛利, 營業利益, 母公司淨利, EPS, 營業現金流, 投資現金流]}
       fin/23.json           給網頁讀的，依代號前兩碼分檔
-      fin/screen.json       綜合選股「財報選股」用的精簡檔，每檔一列，欄位見 BK；只從上面的資料算，不另外抓
+      fin/screen.json       綜合選股「財報選股」（s，欄位見 BK）和營收財報頁「族群財報」（h，見 trend()）用的精簡檔；只從上面的資料算，不另外抓
 強制重抓最新一季：FIN_FORCE=1。沒有任何一季成功時不動舊檔。"""
 import datetime as dt
 import glob
@@ -185,6 +185,14 @@ def brief(v, n):
             None if e4 is None else round(e4, 2), round(c4 / n4, 2) if c4 is not None and n4 and n4 > 0 else None, b[1], b[2], flag]
 
 
+def trend(v):
+    """族群財報（revenue.html）用：[近四季是不是雙率雙升, 營益率年增減 最新季, 前一季, 淨利 最新季, 去年同季, 前一季, 前一季的去年同季]
+    第一欄四個字由舊到新，1＝毛利率、營益率都比去年同季高，0＝不是，-＝還沒公布或算不出來"""
+    d = lambda k, i: None if v[k][i] is None or v[k][i - 4] is None else round(v[k][i] - v[k][i - 4], 1)
+    f = "".join("-" if None in (d("g", i), d("o", i)) else "1" if d("g", i) > 0 and d("o", i) > 0 else "0" for i in range(4, 8))
+    return None if f == "----" else [f, d("o", 7), d("o", 6), v["n"][7], v["n"][3], v["n"][6], v["n"][2]]
+
+
 def build(y, q):
     Q = [back(y, q, n) for n in range(NEED - 1, -1, -1)]
     D = {k: load_q(*k) or {} for k in Q}
@@ -225,7 +233,7 @@ def build(y, q):
                     G[k][c]["b"] = o[c]["b"]
     n = sum(dump(f"{OUT}/{k}.json", {"q": [lab(x) for x in show], "s": v}) for k, v in G.items())
     F = {c: x for c, x in ((c, brief(v, len(show))) for c, v in S.items()) if x}
-    n += dump(f"{OUT}/screen.json", {"q": lab(show[-1]), "k": BK, "s": F})
+    n += dump(f"{OUT}/screen.json", {"q": lab(show[-1]), "k": BK, "s": F, "h": {c: x for c, x in ((c, trend(v)) for c, v in S.items()) if x}})
     print(f"OK 財報 {lab(show[0])}～{lab(show[-1])}：{len(S)} 家，更新 {n} 個檔")
     return len(S)
 
