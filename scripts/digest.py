@@ -232,7 +232,7 @@ def asia_focus(jk, d):
     if x:
         s = sorted(x["s"], key=lambda z: z[0] != "太陽誘電")                # 太陽誘電放第一個
         e.append(["件", "被動元件", "、".join(f"{n} {pc(p)}" for n, p in s) + (f"；台股被動元件 {pc(x['q'])}" if x["q"] is not None else "")])
-    hot = [f"{nm}{h[0]['g']} {pc(h[0]['p'])}（占{'追蹤股' if jk.get(k + '_src') else '前 100 大'}成交值 {h[0]['sh']:.0f}%）" for k, nm in (("jp", "日本"), ("kr", "韓國")) for h in [jk.get(k + "_hot")] if h]
+    hot = [f"{nm}{h[0]['g']} {pc(h[0]['p'])}（占{'追蹤股' if jk.get(k + '_src') else '前 100 大'}成交值 {h[0]['sh']:.0f}%{'，只有' + h[0]['s'][0][0] + ' 1 檔' if h[0].get('n') == 1 else ''}）" for k, nm in (("jp", "日本"), ("kr", "韓國")) for h in [jk.get(k + "_hot")] if h]
     if hot:
         e.append(["熱", "錢最集中的族群", "、".join(hot)])
     elif len(G) >= 4:
@@ -262,7 +262,8 @@ def jk_part(d):
             out[k] = J[k]
     if out.get("ai"):                                  # 已存的摘要再核對一次，和漲跌對不上就不放
         try:
-            from jpkr_hot import ai_bad
+            from jpkr_hot import ai_bad, why_ok
+            out["ai"] = dict(out["ai"], why=why_ok(out["ai"].get("why")))
             bad = ai_bad(out["ai"], J)
             if bad:
                 out.pop("ai"); print("[提醒] 日韓 AI 摘要不採用：", bad)

@@ -242,6 +242,15 @@ UPW = r"領漲|帶動|推升|走強|走高|強勢|上漲|大漲|勁揚|收高|�
 DNW = r"領跌|拖累|走弱|走低|弱勢|下跌|大跌|重挫|收低|收黑|受挫"
 
 
+WHY = re.compile(r"漲|跌|領升|升逾|買入|賣出|買超|賣超|成交|資金|財報|業績|營收|獲利|盈利|訂單|需求|報價|價格|出口|關稅|制裁|升息|降息|評級|缺貨|短缺|供應|產能|擴產|減產|庫存|併購|收購|合併|補貼")
+NOWHY = re.compile(r"人才|大學|獎金|捐|贊助|辦公大樓|信託|運營啟動|運營啓動|典禮|徵才|招聘")
+
+
+def why_ok(why):
+    """族群為什麼熱：只留和股價、供需、財報有關的；人才培養、獎金這類新聞不能當原因，寧可不寫"""
+    return {k: v for k, v in (why or {}).items() if WHY.search(v) and not NOWHY.search(v)}
+
+
 def ai_bad(a, J):
     """AI 摘要和當天漲跌對不上就回傳原因：跌的股票寫成帶動上漲（或相反）、指數有漲有跌卻寫全面。成交值第一不等於領漲。"""
     P = {}
@@ -276,7 +285,7 @@ def ai_summary(J):
     prompt = ("你是台股研究助理。以下是今天日股、韓股收盤資料（族群格式：名稱、成交值占比%、成交值加權漲跌%、主力股）與新聞標題。\n"
               "用繁體中文（台灣用語）輸出 JSON：{\"one\":\"一句話總結今天日韓盤勢（50 字內），把 2～3 個最熱族群用【】框起來\","
               "\"why\":{\"族群名稱\":\"這個族群今天為什麼熱（25 字內）\"}}。\n"
-              "規則：只能用材料裡的事實；成交額第一不等於領漲，寫誰帶動漲跌前要先核對它的漲跌%；why 只寫有標題明確提到該族群或其主力股的，找不到就不要放；不預測走勢、不做買賣建議。\n\n"
+              "規則：只能用材料裡的事實；成交額第一不等於領漲，寫誰帶動漲跌前要先核對它的漲跌%；why 只寫有標題明確提到該族群或其主力股的，找不到就不要放；why 必須是會影響股價的事（財報、訂單、報價、供需、政策、資金進出），人才培養、獎金、活動、蓋辦公室不算；不預測走勢、不做買賣建議。\n\n"
               + json.dumps(mat, ensure_ascii=False))
     for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:
         try:
@@ -286,7 +295,7 @@ def ai_summary(J):
                                     "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}})
             a = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             if isinstance(a, dict) and a.get("one"):
-                a = {"one": str(a["one"])[:80], "why": {k: str(v)[:40] for k, v in (a.get("why") or {}).items()}}
+                a = {"one": str(a["one"])[:80], "why": why_ok({k: str(v)[:40] for k, v in (a.get("why") or {}).items()})}
                 bad = ai_bad(a, J)
                 if bad:
                     print(f"  [提醒] 日韓 AI 摘要不採用（{model}）：{bad}", flush=True)
