@@ -8,7 +8,7 @@
   var nc = navigator.connection, still = (nc && nc.saveData) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   function seen() { try { return localStorage.getItem("cl-seen") === v; } catch (e) { return false; } }
   if (!pre && seen()) return;
-  var M = +D.d.slice(5, 7), A = +D.d.slice(8), S = window.speechSynthesis, st = document.createElement("style"), b = document.createElement("aside");
+  var M = +D.d.slice(5, 7), A = +D.d.slice(8), st = document.createElement("style"), b = document.createElement("aside");
   st.textContent =
     "#gdb{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(372px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;line-height:1.55}#gdb>*{pointer-events:auto}" +
     "#gdb button,#gdb a{font:inherit;cursor:pointer}#gdb button:focus-visible,#gdb a:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}" +
@@ -28,13 +28,11 @@
     "@media(prefers-reduced-motion:no-preference){#gdb .dw{animation:gd1 .35s ease-out}#gdb.on .in{animation:gd2 .42s cubic-bezier(.2,.8,.3,1)}@keyframes gd1{from{opacity:0;translate:0 16px}}@keyframes gd2{from{clip-path:inset(100% 0 0 0);transform:translateY(50px)}to{clip-path:inset(0);transform:none}}}" +
     "@media(prefers-reduced-motion:reduce){#gdb .dw{transition:none}}@media(max-height:560px){#gdb .ph img{aspect-ratio:3/1;object-position:50% 45%}#gdb .ph video{object-position:50% 45%}}";
   b.id = "gdb"; b.setAttribute("aria-label", "網站更新");
-  b.innerHTML = '<div class="in" id="gdi" hidden><div class="ph"><img src="' + (still ? "guide-end.webp" : "guide.webp") + '" width="640" height="480" alt="" loading="lazy"><span>AI 生成</span><button type="button" class="x" aria-label="關閉">×</button></div><div class="tx"><b></b><ul></ul><div class="a"><a href="changelog.html#log">看全部更新</a><button type="button" class="s">唸給我聽</button></div></div></div><button type="button" class="dw" aria-expanded="false" aria-controls="gdi"><span class="lb"></span><span class="rg"></span></button>';
-  var box = b.querySelector(".in"), dw = b.querySelector(".dw"), sb = b.querySelector(".s"), T = D.it.slice(0, 3);
+  b.innerHTML = '<div class="in" id="gdi" hidden><div class="ph"><img src="' + (still ? "guide-end.webp" : "guide.webp") + '" width="640" height="480" alt="" loading="lazy"><span>AI 生成</span><button type="button" class="x" aria-label="關閉">×</button></div><div class="tx"><b></b><ul></ul><div class="a"><a href="changelog.html#log">看全部更新</a></div></div></div><button type="button" class="dw" aria-expanded="false" aria-controls="gdi"><span class="lb"></span><span class="rg"></span></button>';
+  var box = b.querySelector(".in"), dw = b.querySelector(".dw"), T = D.it.slice(0, 3);
   b.querySelector(".lb").textContent = M + "/" + A + " 有更新";
   b.querySelector(".tx b").textContent = "這次放進抽屜的";
   T.forEach(function (x) { var l = document.createElement("li"), e = document.createElement("em"), s = document.createElement("span"); e.textContent = x[0]; s.textContent = x[1]; l.append(e, s); b.querySelector("ul").append(l); });
-  function idle() { sb.textContent = "唸給我聽"; }
-  function stop() { if (S) S.cancel(); idle(); }
   function open() {
     b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
     try { localStorage.setItem("cl-seen", v); } catch (e) {}
@@ -55,22 +53,10 @@
       var p = w.play(); if (p) p.catch(function () { w.remove(); URL.revokeObjectURL(u); end(); });
     }).catch(end);
   }
-  function close() { stop(); b.remove(); }
+  function close() { b.remove(); }
   dw.onclick = function () { b.classList.contains("on") ? close() : open(); };
   b.querySelector(".x").onclick = close;
   addEventListener("keydown", function (e) { if (e.key === "Escape" && b.classList.contains("on")) close(); });
-  if (!S || !window.SpeechSynthesisUtterance) sb.hidden = true;
-  else {
-    S.getVoices();
-    sb.onclick = function () {
-      if (sb.textContent === "停止") return stop();
-      var t = M + "月" + A + "日，網站更新。" + T.map(function (x) { return x[0] + "，" + x[1]; }).join("。") + (D.it.length > 3 ? "。其他更新，請點看全部更新。" : "。");
-      t = t.replace(/[「」★○△◇☆]/g, "").replace(/：/g, "，");
-      var u = new SpeechSynthesisUtterance(t), z = S.getVoices().filter(function (x) { return /^zh[-_](TW|Hant)/i.test(x.lang); })[0];
-      u.lang = "zh-TW"; if (z) u.voice = z; u.onend = u.onerror = idle; S.cancel(); S.speak(u); sb.textContent = "停止";
-    };
-  }
-  addEventListener("pagehide", stop);
   addEventListener("pageshow", function (e) { if (e.persisted && !pre && seen()) b.remove(); });
   setTimeout(function () { document.head.appendChild(st); document.body.appendChild(b); }, 700);
 })();
