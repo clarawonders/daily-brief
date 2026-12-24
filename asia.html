@@ -396,7 +396,7 @@ if(sm)sm+='。';
 /* 左欄重點 */
 const mline=(m,lab)=>{if(OFF.has(m))return '<b>'+lab+'</b> <span class="jkna">今天休市</span>';const a=ST.filter(x=>x.m===m).sort((x,y)=>y.p-x.p),up=a.filter(x=>x.p>0).slice(0,2),dn=a.filter(x=>x.p<0).slice(-2).reverse();
  let s=IDX.filter(x=>x.m===m).map(x=>'<b>'+esc(x.n)+'</b>'+(x.v?' <span class="jkm">'+nf(x.v,2)+'</span>':'')+' '+pc(x.p,2)).join('、')||'<b>'+lab+'</b>';
- const hot=(m==='jp'?jk.jp_hot:jk.kr_hot)||[];if(hot[0])s+='<br><small class="jkm">成交最集中 </small><b>'+esc(hot[0].g)+'</b> '+pc(hot[0].p)+' <small class="jkm">（占'+(jk[m+'_src']?'追蹤股':'前 100 大')+'成交值 '+Number(hot[0].sh).toFixed(0)+'%）</small>';else if(m!=='cn')s+='<br><small class="jkm">最熱族群：這天沒有抓到資料</small>';
+ const hot=(m==='jp'?jk.jp_hot:jk.kr_hot)||[];if(hot[0])s+='<br><small class="jkm">成交最集中 </small><b>'+esc(hot[0].g)+'</b> '+pc(hot[0].p)+' <small class="jkm">（占'+(jk[m+'_src']?'追蹤股':'前 100 大')+'成交值 '+Number(hot[0].sh).toFixed(0)+'%'+(hot[0].n===1?'，只有'+esc(hot[0].s[0][0])+' 1 檔':'')+'）</small>';else if(m!=='cn')s+='<br><small class="jkm">最熱族群：這天沒有抓到資料</small>';
  const sub=[];if(up.length)sub.push('追蹤股最強 '+up.map(nm).join('、'));if(dn.length)sub.push('最弱 '+dn.map(nm).join('、'));if(sub.length)s+='<br><small class="jkm">'+sub.join('；')+'</small>';return s};
 const it=[],IC=[];MS.forEach(m=>{it.push(mline(m,MK[m].n));IC.push(MK[m].b)});
 if(GA.length){const up=GA.filter(r=>r.a>0).slice(0,3),dn=GA.filter(r=>r.a<0).slice(-2).reverse(),g=r=>'<b>'+esc(sk(r.g))+'</b> '+pc(r.a);
