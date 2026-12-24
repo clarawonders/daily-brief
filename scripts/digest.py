@@ -191,6 +191,56 @@ def intraday_part(d):
             "dup": round(cl["up"] - ref["up"], 1), "tail": tail, "frames": I.get("n")}
 
 
+def asia_focus(jk, d):
+    """亞股卡片的今日重點：先看和台股的關係。h 標題、e [圓圈字, 說明, 文字]。同業漲跌都是追蹤股平均，會標檔數。"""
+    pc = lambda v: ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):.1f}%"
+    IX = sorted((k, v) for k, v in jsobj("market-chips.js")["idx"].items() if k <= d and v)
+    if IX[-1][0] != d:
+        return None
+    t0 = (IX[-1][1] / IX[-2][1] - 1) * 100
+    main_ = [x for x in jk.get("idx") or [] if x[0] in ("日經", "KOSPI", "上證")]
+    if not main_:
+        return None
+    G = {}
+    for n, sym, p, g, q in jk.get("st") or []:
+        x = G.setdefault(g, {"g": short(g), "q": q, "s": []}); x["s"].append((n, p))
+        if x["q"] is None: x["q"] = q
+    for x in G.values():
+        x["a"] = sum(p for _, p in x["s"]) / len(x["s"]); x["n"] = len(x["s"])
+        x["s"].sort(key=lambda z: -abs(z[1]))
+    C = [x for x in G.values() if x["q"] is not None]
+    wt = lambda x: abs(x["q"] - x["a"]) * (1 if x["n"] >= 2 else .6)       # 只有一檔的代表性較低
+    big = max(C, key=wt) if C else None
+    pv = [x[2] for x in main_]; m = sum(pv) / len(pv)
+    if min(pv) > 0 or max(pv) < 0:
+        w = "漲" if m > 0 else "跌"
+        mood = "亞股" + ("大" if abs(m) >= 1.5 else "小" if abs(m) < .8 else "齊") + w
+    else:
+        mood = "亞股漲跌互見"
+    if big and wt(big) >= 5 and abs(big["a"]) >= 3:
+        only = "只" if big["a"] * big["q"] > 0 and abs(big["q"]) < abs(big["a"]) else ""
+        fr = f"{big['g']}同業平均 {pc(big['a'])}，台股{only} {pc(big['q'])}"
+    elif abs(t0 - m) >= 1:
+        fr = f"台股 {pc(t0)}，" + ("方向相反" if t0 * m < 0 and mood != "亞股漲跌互見" else ("漲" if t0 > 0 else "跌") + ("幅明顯較大" if abs(t0) > abs(m) else "幅較小"))
+    else:
+        fr = f"台股 {pc(t0)}，走勢接近"
+    e = []
+    if big:
+        tx = f"{big['g']}：亞股同業 {pc(big['a'])}（{'、'.join(n for n, _ in big['s'][:3])}{'，只有 1 檔' if big['n'] == 1 else ''}），台股 {pc(big['q'])}"
+        e.append(["台", "和台股落差最大的族群", ("" if wt(big) >= 2 else "和台股沒有明顯落差，最大是") + tx])
+    x = next((x for x in G.values() if x["g"] == "被動元件"), None)
+    if x:
+        s = sorted(x["s"], key=lambda z: z[0] != "太陽誘電")                # 太陽誘電放第一個
+        e.append(["件", "被動元件", "、".join(f"{n} {pc(p)}" for n, p in s) + (f"；台股被動元件 {pc(x['q'])}" if x["q"] is not None else "")])
+    hot = [f"{nm}{h[0]['g']} {pc(h[0]['p'])}（占{'追蹤股' if jk.get(k + '_src') else '前 100 大'}成交值 {h[0]['sh']:.0f}%）" for k, nm in (("jp", "日本"), ("kr", "韓國")) for h in [jk.get(k + "_hot")] if h]
+    if hot:
+        e.append(["熱", "錢最集中的族群", "、".join(hot)])
+    elif len(G) >= 4:
+        r = sorted(G.values(), key=lambda x: -x["a"]); f = lambda x: f"{x['g']} {pc(x['a'])}（{x['n']} 檔）"
+        e.append(["族", "追蹤股裡最強與最弱的族群", f"追蹤股最強是{f(r[0])}，最弱是{f(r[-1])}"])
+    return {"h": mood + "，" + fr, "e": e, "off": [{"jp": "日本", "kr": "韓國", "cn": "中國"}[k] for k in jk.get("off") or []]}
+
+
 def jk_part(d):
     """日韓對照：讀 scripts/jpkr.py 存的 data/jpkr.json，配上台股對照族群當天漲跌，算出落差。"""
     J = json.load(open(f"{R}/data/jpkr.json", encoding="utf-8"))
@@ -207,9 +257,24 @@ def jk_part(d):
     st_.sort(key=lambda r: -abs(r[2] - r[4]) if r[4] is not None else 0)
     big = next(([n, p, g, q] for n, sym, p, g, q in st_ if q is not None and abs(p - q) >= 3), None)
     out = {"idx": J.get("idx", []), "fx": J.get("fx", []), "off": J.get("off", []), "st": st_, "big": big}
-    for k in ("jp_top", "jp_hot", "kr_top", "kr_hot", "kr_th", "ai"):   # 日韓熱族群、成交值、Gemini 總結
+    for k in ("jp_top", "jp_hot", "jp_src", "kr_top", "kr_hot", "kr_src", "kr_th", "ai"):   # 日韓熱族群、成交值、Gemini 總結
         if J.get(k):
             out[k] = J[k]
+    if out.get("ai"):                                  # 已存的摘要再核對一次，和漲跌對不上就不放
+        try:
+            from jpkr_hot import ai_bad
+            bad = ai_bad(out["ai"], J)
+            if bad:
+                out.pop("ai"); print("[提醒] 日韓 AI 摘要不採用：", bad)
+        except Exception as e:
+            print("[提醒] 日韓 AI 摘要核對失敗：", e)
+    try:
+        fo = asia_focus(out, d)
+        if fo:
+            out["fo"] = fo
+            print("亞股重點：", fo["h"])
+    except Exception as e:
+        print("[提醒] 亞股重點失敗：", type(e).__name__, e)
     if J.get("news"):
         out["news"] = [{"t": x["t"], "u": x["u"], "ts": x["ts"]} for x in J["news"][:12]]
     try:                                               # 日韓法人金流（scripts/jk_flow.py 產生）
@@ -394,10 +459,14 @@ def fill_focus():
             continue
         p = f"{R}/digest/{f}"
         H = json.load(open(p, encoding="utf-8"))
-        if "fo" in H:
+        jk = H.get("jk")
+        if "fo" in H and (not jk or "fo" in jk):
             continue
         try:
-            H["fo"] = focus_part(H)
+            if "fo" not in H:
+                H["fo"] = focus_part(H)
+            if jk and "fo" not in jk:
+                jk["fo"] = asia_focus(jk, f[:-5])
         except Exception as e:
             print("[提醒] 補今日重點失敗：", f[:-5], type(e).__name__, e); continue
         json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

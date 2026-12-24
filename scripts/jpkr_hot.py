@@ -114,7 +114,7 @@ def jp_rank():
             txt = re.sub(r"<[^>]+>", "\n", tr)
             if re.search(r"ETF|ETN|REIT|上場投信", txt):
                 continue
-            pct = re.search(r"([+\-]?\d+(?:\.\d+)?)%", txt)
+            pct = re.search(r"([+\-]?\d+(?:\.\d+)?)\s*%", txt)            # 數字和 % 在不同標籤裡，中間會有換行
             vals = re.findall(r"\d{1,3}(?:,\d{3}){3,}", txt)          # 売買代金：至少 1,000,000,000 円
             if not pct or not vals:
                 continue
@@ -123,6 +123,29 @@ def jp_rank():
         time.sleep(1)
     print(f"  日本成交值排行：{len(out)} 檔", flush=True)
     return out
+
+
+def yahoo_rank(codes, sfx):
+    """備援：排行頁抓不到時，用對照表裡的股票自己算成交值（收盤×成交量，Yahoo chart API，和 jpkr.py 同一個接口）。
+    範圍只有對照表那幾十檔，占比是「占追蹤股」，不是占全市場。最後一根不是今天的不算。"""
+    out, today = [], dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date().isoformat()
+    for c in codes:
+        try:
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{c}.{sfx(c)}", params={"range": "10d", "interval": "1d"},
+                             headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+            x = r.json()["chart"]["result"][0]
+            q, off = x["indicators"]["quote"][0], x["meta"].get("gmtoffset", 0)
+            b = [(dt.datetime.fromtimestamp(t + off, dt.timezone.utc).date().isoformat(), cl, v) for t, cl, v in zip(x.get("timestamp") or [], q["close"], q["volume"]) if cl]
+            if len(b) >= 2 and b[-1][0] == today and b[-1][2]:
+                out.append({"c": c, "jn": c, "kn": c, "p": (b[-1][1] / b[-2][1] - 1) * 100, "v": b[-1][1] * b[-1][2] / 1e8})
+        except Exception:
+            pass
+        time.sleep(0.25)
+    print(f"  備援成交值：{len(out)}／{len(codes)} 檔", flush=True)
+    return sorted(out, key=lambda x: -x["v"]) if len(out) >= len(codes) * .6 else []
+
+
+KQ = {"403870", "240810", "058470", "039030", "247540", "086520", "196170"}      # 對照表裡屬於 KOSDAQ 的
 
 
 # ── 韓國 ──
@@ -215,19 +238,45 @@ def news(keys):
     return out[:40]
 
 
+UPW = r"領漲|帶動|推升|走強|走高|強勢|上漲|大漲|勁揚|收高|飆"
+DNW = r"領跌|拖累|走弱|走低|弱勢|下跌|大跌|重挫|收低|收黑|受挫"
+
+
+def ai_bad(a, J):
+    """AI 摘要和當天漲跌對不上就回傳原因：跌的股票寫成帶動上漲（或相反）、指數有漲有跌卻寫全面。成交值第一不等於領漲。"""
+    P = {}
+    for r in J.get("st") or []:
+        P[r[0]] = r[2]
+    for r in (J.get("jp_top") or []) + (J.get("kr_top") or []):
+        P[r[0]] = r[2]
+    for t in [a.get("one", "")] + [f"{k}{v}" for k, v in (a.get("why") or {}).items()]:
+        for s in re.split(r"[，。；,;]", re.sub(r"[【】]", "", t)):
+            s = s.replace(" ", "")
+            for n, p in P.items():
+                if n.replace(" ", "") in s:
+                    if p < 0 and re.search(UPW, s) and not re.search(DNW, s):
+                        return f"{n} 當天 {p:+.1f}%，卻寫「{s}」"
+                    if p > 0 and re.search(DNW, s) and not re.search(UPW, s):
+                        return f"{n} 當天 {p:+.1f}%，卻寫「{s}」"
+    ix = [x[2] for x in J.get("idx") or [] if x[0] in ("日經", "KOSPI", "KOSDAQ")]
+    if ix and re.search(r"全面|同步|齊[漲跌]", a.get("one", "")) and min(ix) < 0 < max(ix):
+        return "日韓指數有漲有跌，卻寫全面"
+    return None
+
+
 def ai_summary(J):
     """Gemini 寫一句總結＋各熱族群一行原因；只能用材料裡的標題"""
     key = os.environ.get("GEMINI_API_KEY", "")
     if not key or not J.get("news"):
         return None
-    mat = {"指數": J.get("idx"), "日本最熱族群": [[h["g"], h["sh"], h["p"], [s[0] for s in h["s"]]] for h in J.get("jp_hot", [])[:5]],
+    mat = {"指數": J.get("idx"), "個股當日漲跌%": {r[0]: r[2] for r in J.get("st") or []}, "日本最熱族群": [[h["g"], h["sh"], h["p"], [s[0] for s in h["s"]]] for h in J.get("jp_hot", [])[:5]],
            "韓國最熱族群": [[h["g"], h["sh"], h["p"], [s[0] for s in h["s"]]] for h in J.get("kr_hot", [])[:5]],
            "韓國主題漲幅前段": [[t["kn"], t["p"]] for t in J.get("kr_th", [])[:6]],
            "新聞標題": [x["t"] for x in J["news"][:30]]}
     prompt = ("你是台股研究助理。以下是今天日股、韓股收盤資料（族群格式：名稱、成交值占比%、成交值加權漲跌%、主力股）與新聞標題。\n"
               "用繁體中文（台灣用語）輸出 JSON：{\"one\":\"一句話總結今天日韓盤勢（50 字內），把 2～3 個最熱族群用【】框起來\","
               "\"why\":{\"族群名稱\":\"這個族群今天為什麼熱（25 字內）\"}}。\n"
-              "規則：只能用材料裡的事實；why 只寫有標題明確提到該族群或其主力股的，找不到就不要放；不預測走勢、不做買賣建議。\n\n"
+              "規則：只能用材料裡的事實；成交額第一不等於領漲，寫誰帶動漲跌前要先核對它的漲跌%；why 只寫有標題明確提到該族群或其主力股的，找不到就不要放；不預測走勢、不做買賣建議。\n\n"
               + json.dumps(mat, ensure_ascii=False))
     for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:
         try:
@@ -237,7 +286,12 @@ def ai_summary(J):
                                     "generationConfig": {"responseMimeType": "application/json", "temperature": 0.2}})
             a = json.loads(r.json()["candidates"][0]["content"]["parts"][0]["text"])
             if isinstance(a, dict) and a.get("one"):
-                return {"one": str(a["one"])[:80], "why": {k: str(v)[:40] for k, v in (a.get("why") or {}).items()}}
+                a = {"one": str(a["one"])[:80], "why": {k: str(v)[:40] for k, v in (a.get("why") or {}).items()}}
+                bad = ai_bad(a, J)
+                if bad:
+                    print(f"  [提醒] 日韓 AI 摘要不採用（{model}）：{bad}", flush=True)
+                    continue
+                return a
         except Exception as e:
             print(f"  [提醒] Gemini {model} 失敗：{e}", flush=True)
     return None
@@ -263,6 +317,8 @@ def collect(J, live):
         try:
             sec = jpx_sectors()
             rows = jp_rank()
+            if len(rows) < 20:
+                rows = yahoo_rank(list(JP), lambda c: "T"); J["jp_src"] = "list"
             if rows:
                 zh = names_zh([r["jn"] for r in rows[:40] if r["c"] not in JP])
                 nm = lambda r: JP[r["c"]][0] if r["c"] in JP else zh.get(r["jn"], r["jn"])
@@ -276,6 +332,8 @@ def collect(J, live):
     if live.get("kr"):
         try:
             rows = kr_rank()
+            if len(rows) < 20:
+                rows = yahoo_rank(list(KR), lambda c: "KQ" if c in KQ else "KS"); J["kr_src"] = "list"
             if rows:
                 zh = names_zh([r["kn"] for r in rows[:40] if r["c"] not in KR])
                 nm = lambda r: KR[r["c"]][0] if r["c"] in KR else zh.get(r["kn"], r["kn"])
