@@ -202,7 +202,7 @@ def load_is(y, q):
             try:
                 r = requests.post(f"{host}/mops/web/ajax_t163sb04", data=data, headers={**HDR, "Referer": f"{host}/mops/web/t163sb04"}, timeout=(15, 90))
                 t = r.content.decode("utf-8", errors="replace")
-                if "公司代號" not in t:
+                if "營業毛利" not in t:         # 網頁上「公司代號」中間有換行，找它會誤判成 Big5
                     t = r.content.decode("big5hkscs", errors="replace")
                 part = parse_is(t)
                 print(f"[損益表] {label} {y}Q{q} -> HTTP {r.status_code}，解析 {len(part)} 家", flush=True)
