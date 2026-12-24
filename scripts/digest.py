@@ -167,7 +167,7 @@ def mainstream_part():
                 brew.append({"k": k, "t": lb.get(G[k]["t"], ""), "who": w, "n": n})
     big.sort(key=lambda o: o["d"], reverse=True)
     brew.sort(key=lambda o: -o["n"])
-    return {"d": SD[L], "big": big[:8], "brew": brew[:10]}
+    return {"d": SD[L], "big": big[:14], "brew": brew[:10]}
 
 
 def intraday_part(d):
@@ -260,6 +260,150 @@ def board_part(day):
     return out
 
 
+def focus_part(o):
+    """今日重點（首頁盤後卡片最上面）：從漲跌落差、反彈回吐、新低增減、60 日極端值裡挑最突出的寫成一句話。
+    只對照收盤事實，不下結論。o＝一天的整理（home-digest 或 digest/日期.json），所有資料只用到那一天為止。
+    h 標題、e 佐證 [標籤, 文字]、ms 主流今天、brew 醞釀中、df 跟前一日不同、num 其他數字 [名稱, 數字, 說明]"""
+    day = o["d"]
+    pc = lambda v, n=1: ("+" if v > 0 else "−" if v < 0 else "") + f"{abs(v):.{n}f}%"
+    ud = lambda v: f"漲 {v:.1f}%" if v >= .05 else f"跌 {-v:.1f}%" if v <= -.05 else "持平"
+    SI = jsobj("sector-index.js")
+    MC = jsobj("market-chips.js")
+    n = SI["dates"].index(day) + 1                     # 族群資料還沒到這一天會丟錯，由呼叫端略過
+    ix = [v for d, v in sorted(MC["idx"].items()) if d <= day and v] if day in MC.get("idx", {}) else SI["tw"][:n]
+    t0, t1 = (ix[-1] / ix[-2] - 1) * 100, (ix[-2] / ix[-3] - 1) * 100
+    W, mk = o.get("war") or {}, o.get("mkt") or {}
+    br, ot = mk.get("br") or {}, W.get("ot")
+    if br.get("d") != day:
+        br = {}
+    c = []                                             # (突出程度, 標題片段, 標籤, 佐證)
+
+    # 1 前一日大跌（漲）後今天反向：漲回（吐回）幾成
+    if t0 * t1 < 0 and abs(t1) >= 1.5 and abs(t0) >= .7:
+        r = abs((ix[-1] - ix[-2]) / (ix[-2] - ix[-3])) * 100
+        w = ("漲回前一日跌幅" if t0 > 0 else "吐回前一日漲幅") + ("的全部" if r >= 100 else f"的 {r:.0f}%")
+        c.append((abs(t1) + 1, w, "", ""))
+    # 2 加權和櫃買的落差；漲跌家數和指數反向
+    if ot is not None and W.get("up"):
+        u, dn = W["up"], W["dn"]
+        big = next((e["t"] for e in o.get("ev") or [] if e.get("k") == "權值" and not e.get("c")), "")
+        tx = f"加權 {pc(t0)}、櫃買 {pc(ot)}；上漲 {u:,} 家、下跌 {dn:,} 家" + (f"；市值前 50 大有 {big}" if big else "")
+        gap = abs(t0 - ot)
+        if t0 >= .5 and u < dn:
+            c.append((4 + gap, f"但下跌家數較多（{dn:,} 比 {u:,}）", "廣度", tx))
+        elif t0 <= -.5 and u > dn:
+            c.append((4 + gap, f"但上漲家數較多（{u:,} 比 {dn:,}）", "廣度", tx))
+        elif gap >= 1:
+            same = t0 * ot > 0 and abs(ot) >= .05
+            c.append((gap * 1.5, (f"櫃買{'漲' if ot > 0 else '跌'}更多（{abs(ot):.1f}%）" if same and abs(ot) > abs(t0) else "櫃買" + ("只" if same else "") + ud(ot)), "廣度", tx))
+        else:
+            c.append((.3, "", "廣度", tx))
+    # 3 一年新低家數明顯增減
+    if br.get("l1p") is not None:
+        a, b = br["l1p"], br["l1"]
+        k = (max(a, b) + 5) / (min(a, b) + 5)
+        tx = f"一年新低 {a} → {b} 家，一年新高 {br['h1p']} → {br['h1']} 家；站上月線 {br['m20p']}% → {br['m20']}%" + (f"、季線 {br['m60']}%" if br.get("m60") is not None else "")
+        hit = k >= 1.7 and max(a, b) >= 30
+        c.append((k * 1.2 if hit else .5, f"一年新低{'增' if b > a else '減'}到 {b} 家" if hit else "", "高低", tx))
+    # 4 近 60 日極端值：外資現貨、外資台指期、融資維持率
+    num = []
+    if day in MC["spot"]:
+        a = [MC["spot"][d]["foreign"] / 1e8 for d in sorted(MC["spot"]) if d <= day][-60:]
+        rk = 1 + sum(x > a[-1] if a[-1] > 0 else x < a[-1] for x in a)
+        if rk <= 3 and abs(a[-1]) >= 100 and len(a) == 60:
+            w = f"外資{'買' if a[-1] > 0 else '賣'}超 {abs(a[-1]):,.0f} 億，近 60 日第 {rk} 大"
+            c.append((4.5 - rk, w, "", ""))
+    if day in MC["fut"]:
+        a = [MC["fut"][d]["TX"]["foreign"]["n"] for d in sorted(MC["fut"]) if d <= day][-60:]
+        side = "空" if a[-1] < 0 else "多"
+        rk = 1 + sum(x < a[-1] if a[-1] < 0 else x > a[-1] for x in a)
+        ch = abs(a[-1]) - abs(a[-2])
+        num.append([f"外資台指期淨{side}", f"{abs(a[-1]):,} 口", f"{'增' if ch > 0 else '減'} {abs(ch):,}・近 60 日第 {rk} 多"])
+        if rk == 1 and len(a) == 60:
+            w = f"外資台指期淨{side} {abs(a[-1]):,} 口，近 60 日最多"
+            c.append((3.2, w, "", ""))
+    MG = [r for r in jsobj("margin-data.js")["days"] if r["d"] <= day]
+    if len(MG) >= 60:
+        x, y = MG[-1], MG[-2]
+        a = [r["r"] for r in MG[-60:]]
+        lo = 1 + sum(v < x["r"] for v in a)
+        pos = f"近 60 日第 {lo} 低" if lo <= 30 else f"近 60 日第 {61 - lo} 高"
+        md = "" if x["d"] == day else x["d"][5:].replace("-", "/") + "・"
+        num.append(["融資維持率", f"{x['r']:.1f}%", f"{md}{x['r'] - y['r']:+.1f} 點・{pos}".replace("-", "−")])
+        num.append(["融資餘額", f"{x['loan']:,.0f} 億", f"{md}{x['loan'] - y['loan']:+.0f} 億".replace("-", "−")])
+        if lo == 1 and x["d"] == day:
+            w = f"融資維持率 {x['r']:.1f}%，近 60 日最低"
+            c.append((3.4, w, "", ""))
+
+    c.sort(key=lambda z: -z[0])
+    fr = [z for z in c if z[1] and z[0] >= 1.5][:2]
+    G = {k: g for k, g in SI["g"].items() if len(g.get("x") or []) >= n and g["x"][n - 2]}
+    chg = lambda k: (G[k]["x"][n - 1] / G[k]["x"][n - 2] - 1) * 100
+    th = sorted((k for k in G if G[k]["t"] == "主題"), key=lambda k: -chg(k))
+    if not fr and abs(t0) >= 1.5 and th:               # 大漲大跌但沒有別的特徵：說哪一群最極端
+        k = th[0] if t0 > 0 else th[-1]
+        fr = [(0, f"{short(k)}{'漲' if t0 > 0 else '跌'}最多（{abs(chg(k)):.1f}%）")]
+    h = "加權" + ud(t0) + ("，" + "，".join(z[1] for z in fr) if fr else "，今天沒有明顯變化")
+    e = [[z[2], z[3]] for k in ("廣度", "高低") for z in c if z[2] == k]   # 佐證固定三條：廣度、高低、族群
+    if len(th) >= 6:
+        e.append(["族群", f"{len(th)} 個概念股族群有 {sum(chg(k) > 0 for k in th)} 個上漲；最強是"
+                  + "、".join(f"{short(k)} {pc(chg(k))}" for k in th[:1]) + "，最弱是" + "、".join(f"{short(k)} {pc(chg(k))}" for k in th[-1:])])
+
+    # 主流今天：同一批領頭股的族群只留一個（概念股優先），還亮著的排前面
+    up = {g[0]: [g[2], g[3]] for g in (o.get("bd") or {}).get("g", [])} if (o.get("bd") or {}).get("d") == day else {}
+    od = {"概念股": 0, "類股": 1, "細產業": 2}
+
+    def merge(nm):
+        m = {}
+        for b in sorted((nm or {}).get("big", []), key=lambda b: od.get(b["t"], 3)):
+            m.setdefault(tuple(sorted(b["who"])) or b["k"], []).append(b)
+        return m
+    ms = []
+    for a in merge(o.get("nm")).values():
+        b = a[0]; k = b["k"]
+        if k not in G:
+            continue
+        x = G[k]["x"][:n]
+        ms.append({"k": short(k), "d": b["d"], "on": any(z["now"] for z in a), "c": round(chg(k), 1), "u": up.get(short(k)),
+                   "m5": x[-1] >= sum(x[-5:]) / 5, "m10": x[-1] >= sum(x[-10:]) / 10})
+    ms.sort(key=lambda z: z["d"], reverse=True); ms.sort(key=lambda z: not z["on"])
+
+    # 跟前一日不同：亮起、熄燈、外資現貨轉向、站上月線比例穿過 50%；都沒有就空的
+    df = []
+    pv = sorted(f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f) and f[:-5] < day)
+    if pv and pv[-1] == SI["dates"][n - 2]:            # 前一個交易日的整理要在，才比
+        P = json.load(open(f"{R}/digest/{pv[-1]}.json", encoding="utf-8"))
+        lit = lambda nm: {b["k"] for b in (nm or {}).get("big", []) if b["now"]}
+        L0, L1 = lit(P.get("nm")), lit(o.get("nm"))
+        w1 = [short(a[0]["k"]) for a in merge(o.get("nm")).values() if any(b["k"] in L1 for b in a) and not any(b["k"] in L0 for b in a)]
+        w0 = [short(a[0]["k"]) for a in merge(P.get("nm")).values() if any(b["k"] in L0 for b in a) and not any(b["k"] in L1 for b in a)]
+        if w1: df.append(["亮起", "、".join(w1)])
+        if w0: df.append(["熄燈", "、".join(w0)])
+        f0, f1 = ((P.get("mkt") or {}).get("spot") or {}).get("f"), (mk.get("spot") or {}).get("f")
+        if f0 and f1 and f0 * f1 < 0 and min(abs(f0), abs(f1)) >= 30:
+            df.append(["外資", f"現貨由{'賣' if f0 < 0 else '買'}超 {abs(f0)} 億轉{'買' if f1 > 0 else '賣'}超 {abs(f1)} 億"])
+    if br.get("m20p") is not None and (br["m20"] >= 50) != (br["m20p"] >= 50):
+        df.append(["廣度", f"站上月線的比例{'升破' if br['m20'] >= 50 else '跌破'} 50%（{br['m20p']}% → {br['m20']}%）"])
+    return {"h": h, "e": e, "ms": [m for m in ms if m["on"]][:4] + [m for m in ms if not m["on"]][:2], "brew": [short(b["k"]) for b in (o.get("nm") or {}).get("brew", [])[:4]], "df": df, "num": num}
+
+
+def fill_focus():
+    """過去的整理沒有今日重點的補上一次（日期選單回看時版面才一致）。"""
+    for f in sorted(os.listdir(f"{R}/digest")):
+        if not re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f):
+            continue
+        p = f"{R}/digest/{f}"
+        H = json.load(open(p, encoding="utf-8"))
+        if "fo" in H:
+            continue
+        try:
+            H["fo"] = focus_part(H)
+        except Exception as e:
+            print("[提醒] 補今日重點失敗：", f[:-5], type(e).__name__, e); continue
+        json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        print("補今日重點", f[:-5], H["fo"]["h"])
+
+
 def main():
     out = {"d": None}
     try:
@@ -338,6 +482,11 @@ def main():
             print("台股 AI 總結：", a["h"])
     except Exception as e:
         print("[提醒] 台股 AI 總結失敗：", e)
+    try:
+        out["fo"] = focus_part(out)
+        print("今日重點：", out["fo"]["h"])
+    except Exception as e:                             # 失敗時首頁自動改用舊版面
+        print("[提醒] 今日重點失敗：", type(e).__name__, e)
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)
@@ -363,6 +512,10 @@ def main():
             fix_past()
         except Exception as e:
             print("[提醒] 核對過去的盤後整理失敗：", e)
+        try:
+            fill_focus()
+        except Exception as e:
+            print("[提醒] 補過去的今日重點失敗：", e)
     print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
 
 
