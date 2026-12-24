@@ -4,7 +4,7 @@
 (function () {
   var me = document.currentScript, pre = me && me.hasAttribute("data-preview"), D = (window.CL || [])[0], v = window.CLV;
   if (!D) return;
-  /* 尋金獸：guide.webp＝影片第一格、guide-end.webp＝最後一格（不播影片時用這張，牠會看著你）、guide.mp4＝4 秒動態 */
+  /* 銜金獸：guide.webp＝影片第一格、guide-end.webp＝最後一格（不播影片時用這張，牠會看著你）、guide.mp4＝4 秒動態 */
   var nc = navigator.connection, still = (nc && nc.saveData) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   function seen() { try { return localStorage.getItem("cl-seen") === v; } catch (e) { return false; } }
   if (!pre && seen()) return;
@@ -31,7 +31,7 @@
   b.innerHTML = '<div class="in" id="gdi" hidden><div class="ph"><img src="' + (still ? "guide-end.webp" : "guide.webp") + '" width="640" height="480" alt="" loading="lazy"><span>AI 生成</span><button type="button" class="x" aria-label="關閉">×</button></div><div class="tx"><b></b><ul></ul><div class="a"><a href="changelog.html#log">看全部更新</a></div></div></div><button type="button" class="dw" aria-expanded="false" aria-controls="gdi"><span class="lb"></span><span class="rg"></span></button>';
   var box = b.querySelector(".in"), dw = b.querySelector(".dw"), T = D.it.slice(0, 3);
   b.querySelector(".lb").textContent = M + "/" + A + " 有更新";
-  b.querySelector(".tx b").textContent = "這次放進抽屜的";
+  b.querySelector(".tx b").textContent = "銜金獸這次帶回來的";
   T.forEach(function (x) { var l = document.createElement("li"), e = document.createElement("em"), s = document.createElement("span"); e.textContent = x[0]; s.textContent = x[1]; l.append(e, s); b.querySelector("ul").append(l); });
   function open() {
     b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
