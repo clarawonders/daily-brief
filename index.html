@@ -443,6 +443,17 @@ a.hxv:hover{border-color:var(--ac)}
 .top .tkb .ud li{margin:0;padding:9px 0;line-height:1.55;border-bottom:1px solid var(--ln)}.top .tkb .ud li:last-child{border:0}.top .tkb .ud li b{display:block;text-align:left;margin:0;color:var(--tx);font-size:13.5px}
 @media(max-width:640px){.top{flex-wrap:nowrap}.tkb{padding:3px;gap:0;border-radius:14px}.top .tkb #ck{padding:0 8px 0 7px;gap:7px;margin-right:2px}.tkb #ck b{font-size:17px}.tkb #ck em{font-size:11.5px}.tkb #ck small{display:none}.top .tkb button span,.top .tkb .ud summary span{display:none}.top .tkb button,.top .tkb .ud summary,.top .tkb #th{width:34px;min-width:34px;height:34px;padding:0}.top h1{white-space:nowrap;flex:1 0 auto}.top{gap:8px}.tkb{flex:0 1 auto;min-width:0}.top .tkb button,.top .tkb .ud{flex:none}.top .tkb #ck{flex:0 1 auto;min-width:0;flex-wrap:wrap;align-content:flex-start;height:34px;row-gap:0;overflow:hidden}.tkb #ck b,.tkb #ck span{height:34px;line-height:34px;justify-content:center}}/* 放不下時日期會折到第二行被藏起來，不會把整頁撐寬（LINE 內建瀏覽器、手機字體放大） */
 @media(max-width:350px){.tkb #ck span{display:none}}
+
+/* 12/24：盤後整理改成「今日重點」版面 */
+#hd .foh{text-wrap:pretty}
+#hd .foe{margin-top:12px}#hd .foe li{grid-template-columns:28px minmax(0,1fr);font-weight:500!important;line-height:1.6}#hd .foe .n{width:26px;height:26px}
+#hd .fod{margin-top:16px;padding-top:12px;border-top:1px solid var(--ln)}#hd .fod h4,#hd .fom h4{margin:0 0 4px;font-size:12.5px;letter-spacing:.04em;color:var(--mu)}#hd .fod p{margin:0;font-size:14px;line-height:1.75;color:var(--tx)}#hd .fod p b{margin-right:8px;font-weight:700;color:var(--ac2)}
+#hd .fom{display:block;margin-top:18px;color:inherit;text-decoration:none}#hd .fom h4{display:flex;justify-content:space-between}#hd .fom h4 span{color:var(--ac2);letter-spacing:0}#hd .fom p{margin:8px 0 0;font-size:13px}
+#hd .fomr{display:grid;grid-template-columns:18px minmax(0,1fr) auto 58px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--ln)}#hd .fomr i{font-style:normal;color:#e8a400;font-size:15px}#hd .fomr span{line-height:1.4}#hd .fomr span b{display:block;font-size:14.5px}#hd .fomr small{font-size:12px;color:var(--mu);white-space:nowrap}#hd .fomr em{font-style:normal;font-size:12px;color:var(--tx)}#hd .fomr em.lo{color:var(--mu)}#hd .fomr strong{font:700 14px var(--mono);text-align:right}#hd .fomr.off i{color:var(--mu)}#hd .fomr.off span b{font-weight:500}
+#hd .fon{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px;padding-top:12px;border-top:1px solid var(--ln)}#hd .fon small{display:block;font-size:12px;line-height:1.5;color:var(--mu)}#hd .fon b{display:block;font:700 15.5px/1.5 var(--mono)}
+#hd .foa{margin-top:14px;font-size:14px}#hd .foa summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--ac2)}#hd .foa p{margin:6px 0 0;font-size:14px}
+@media(max-width:720px){#hd .fohide{display:none}}
+@media(max-width:480px){#hd .fon{grid-template-columns:1fr;gap:6px}#hd .fon div{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}#hd .fon div b{text-align:right}#hd .fon div small:last-child{grid-column:1/-1;margin-top:-3px}}
 </style></head><body><div class="w">
 <div class="top"><h1 id="t1">藏金閣</h1><div class="tkb"><time id="ck"></time><div class="ud" id="ud"></div><button id="ins" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2.8" width="12" height="18.4" rx="2.6"/><path d="M12 8v6.5M9 11.6l3 3 3-3M10.5 18.2h3"/></svg><span id="insL">加到主畫面</span></button><button id="th" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="mo"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></g><g class="su"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></g></svg></button></div></div><div class="note" id="inh" style="margin:10px 0 0" hidden></div>
 
@@ -875,14 +886,22 @@ let K='';if(full){const AI=jk.ai||{},ks=[];
  if(ks.length)K='<div class="evx kp"><h4>今日重點<small>由當日數據與新聞整理，非投資建議</small></h4>'+ks.join('')+'</div>'}
 let MO='';if(!full){const nn=(jk.news||[]).length;MO='<a class="jkmo" href="asia.html?d='+H.d+'"><span>完整亞股盤後</span><small>'+[ST.length?'指標股 '+ST.length+' 檔':'',G.length?'對照台股族群 '+G.length+' 個':'',nn?'新聞 '+nn+' 則':''].filter(Boolean).join('・')+'</small><b>→</b></a>'}
 el.className='hdx jkx';el.innerHTML='<div class="hero">'+L+R+(full?K+E+NW+F:MO)+'</div>';el.hidden=false}
+/* 今日重點：digest.py 的 focus_part()；沒有 fo 的日子走舊版面 */
+function foHTML(F,A,ae,f,c){let s='<h2 class="foh">'+ae(F.h)+'</h2><ol class="t3 foe">'+F.e.map(x=>'<li><span class="n" title="'+ae(x[0])+'">'+ae(x[0][0])+'</span><span>'+ae(x[1])+'</span></li>').join('')+'</ol>';
+ if(F.df.length)s+='<div class="fod"><h4>跟前一日不同</h4>'+F.df.map(x=>'<p><b>'+ae(x[0])+'</b>'+ae(x[1])+'</p>').join('')+'</div>';
+ const ma=x=>x.m5&&x.m10?'5、10 日線上':x.m5?'在 10 日線下':x.m10?'在 5 日線下':'在 5、10 日線下';
+ if(F.ms.length||F.brew.length)s+='<a class="fom" href="sector.html"><h4>新主流今天的表現<span>族群指數 →</span></h4>'+F.ms.map(x=>'<div class="fomr'+(x.on?'':' off')+'"><i>'+(x.on?'★':'☆')+'</i><span><b>'+ae(x.k)+'</b><small>'+(x.on?'':'已熄・')+x.d.slice(5).replace('-','/')+' ★'+(x.u?'・'+x.u[0]+'／'+x.u[1]+' 檔漲':'')+'</small></span><em class="'+(x.m5&&x.m10?'':'lo')+'">'+ma(x)+'</em><strong class="'+c(x.c)+'">'+f(x.c,1)+'%</strong></div>').join('')+(F.brew.length?'<p>醞釀中：'+F.brew.map(ae).join('、')+'</p>':'')+'</a>';
+ if(F.num.length)s+='<div class="fon">'+F.num.map(x=>'<div><small>'+ae(x[0])+'</small><b>'+ae(x[1])+'</b><small>'+ae(x[2])+'</small></div>').join('')+'</div>';
+ if(A&&A.h)s+='<details class="foa"><summary>AI 補充</summary><p><b>'+ae(A.h)+'</b><br>'+ae(A.s)+'</p>'+((A.pts||[]).length?'<ul class="aip">'+A.pts.map(p=>'<li><i>'+ae(p.k)+'</i><span>'+ae(p.t)+'</span></li>').join('')+'</ul>':'')+'</details>';
+ return s}
 function renderHD(H){const el=document.getElementById('hd');if(!H||!H.d)return;
 const f=(v,d=0)=>(v>0?'+':'')+Number(v).toFixed(d),c=v=>v>0?'u':v<0?'d':'',ch=H.chip||{};
 const nm=a=>(a||[]).map(([k,n,v])=>'<a href="chips.html#'+k+'">'+n+'</a>'+(v!=null?' <span class="'+c(v)+'">'+f(v,1)+'</span>':'')).join('、')||'—';
 const M=H.mkt||{},sp=M.spot,fu=M.fut,mg=M.mg,br=M.br,N=v=>Math.abs(v).toLocaleString();
 const dd=new Date(H.d+'T00:00:00+08:00'),WK='日一二三四五六';
 let L='<div class="hl"><div class="dt"><span class="tag">盤後</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+WK[dd.getDay()]+' · '+H.d.slice(0,4)+'</i>'+'<span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span>'+'</div>';
-const A=H.ai,ae=t=>String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
-if(A&&A.h){L+='<h2>'+ae(A.h)+'</h2><p class="sm">'+ae(A.s)+'</p>';if((A.pts||[]).length)L+='<ul class="aip">'+A.pts.map(p=>'<li><i>'+ae(p.k)+'</i><span>'+ae(p.t)+'</span></li>').join('')+'</ul>'}
+const FO=H.fo,A=H.ai,ae=t=>String(t||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+if(FO)L+=foHTML(FO,A,ae,f,c);else if(A&&A.h){L+='<h2>'+ae(A.h)+'</h2><p class="sm">'+ae(A.s)+'</p>';if((A.pts||[]).length)L+='<ul class="aip">'+A.pts.map(p=>'<li><i>'+ae(p.k)+'</i><span>'+ae(p.t)+'</span></li>').join('')+'</ul>'}
 else{L+='<h2>盤後整理</h2>';if(H.sec)L+='<p class="sm">'+H.sec+'</p>'}
 const it=[];if(fu)it.push('外資台指期淨'+(fu.n<0?'空':'多')+' '+N(fu.n)+' 口'+(fu.chg?'（'+(fu.n<0?(fu.chg>0?'空單減 ':'空單增 '):(fu.chg>0?'多單增 ':'多單減 '))+N(fu.chg)+'）':''));
 if(mg)it.push('融資 '+Math.round(mg.loan).toLocaleString()+' 億（'+f(mg.chg,0)+'），維持率 '+mg.r.toFixed(1)+'%（'+f(mg.rc,1)+' 點）'+(mg.d&&mg.d!==H.d?' <small style="color:var(--mu);font-weight:500">'+mg.d.slice(5).replace('-','/')+' 資料・當日融資約 21:30 後更新</small>':''));
@@ -892,14 +911,14 @@ const pn=null;if(pn){const sk=k=>k.split('（')[0],fp=v=>v==null?'':' <small cla
  if(pn.n)s+='，撐到收盤 <b>'+pn.held.length+'</b>'+(pn.held.length?'：'+pn.held.map(a=>'<b>'+sk(a[0])+'</b>'+fp(a[2])).join('、'):'')+(pn.fade.length?'；回落：'+pn.fade.slice(0,4).map(a=>sk(a[0])).join('、')+(pn.fade.length>4?' 等':''):'');
  s+='</a><br><small style="color:var(--mu)">上漲家數 盤中最高 '+Math.round(pn.up.hi)+'%（'+pn.up.ht+'）、最低 '+Math.round(pn.up.lo)+'%（'+pn.up.lt+'）→ 收 '+Math.round(pn.up.cl)+'%'+(pn.tail?'；尾盤'+{拉:'拉高',殺:'殺低',平:'持平'}[pn.tail]+'（13:00 後上漲家數 '+f(pn.dup,0)+' 點）':'')+'</small>';it.push(s)}
 const IC=[];if(fu)IC.push('期');if(mg)IC.push('資');if(br)IC.push('高');if(nmx)IC.push('主');if(pn)IC.push('盤');
-if(it.length)L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol>';
+if(it.length&&!FO)L+='<ol class="t3">'+it.map((t,i)=>'<li><span class="n">'+IC[i]+'</span><span>'+t+'</span></li>').join('')+'</ol>';
 if(A&&(A.watch||[]).length)L+='<div class="aiw"><b>明日觀察</b>'+A.watch.map(w=>'<span>'+ae(w)+'</span>').join('')+'</div>';
 L+='</div>';
 const bar=(lab,v,mx,txt)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="'+(v>=0?'left:50%':'left:'+(50-Math.min(50,Math.abs(v)/mx*50))+'%')+';width:'+Math.min(50,Math.abs(v)/mx*50).toFixed(1)+'%;background:var(--'+(v>=0?'up':'dn')+')"></i></span><b class="'+(v>0?'u':v<0?'d':'z')+'">'+txt+'</b></div>';
 const pbar=(lab,p,txt,col)=>'<div class="hb"><span>'+lab+'</span><span class="tr"><i style="left:0;width:'+Math.min(100,p)+'%;background:var(--'+col+')"></i></span><b class="z">'+txt+'</b></div>';
 let Rr='<div class="hr">';
 if(sp){const mx=Math.max(Math.abs(sp.f),Math.abs(sp.t),Math.abs(sp.dl),1);Rr+='<div><h4>法人現貨（上市，億）</h4><div class="heat">'+bar('外資',sp.f,mx,f(sp.f))+bar('投信',sp.t,mx,f(sp.t))+bar('自營商',sp.dl,mx,f(sp.dl))+'</div></div>'}
-if(br){const t=Math.max(br.h1+br.l1,1);Rr+='<div style="margin-top:14px"><h4>市場強弱</h4><div class="heat">'+pbar('站上月線',br.m20,br.m20+'%',br.m20>=50?'up':'dn')+pbar('站上季線',br.m60,br.m60+'%',br.m60>=50?'up':'dn')+pbar('一年新高（家）',br.h1/t*100,br.h1,'up')+pbar('一年新低（家）',br.l1/t*100,br.l1,'dn')+'</div></div>'}
+if(br){const t=Math.max(br.h1+br.l1,1);Rr+='<div class="'+(FO?'fohide':'')+'" style="margin-top:14px"><h4>市場強弱</h4><div class="heat">'+pbar('站上月線',br.m20,br.m20+'%',br.m20>=50?'up':'dn')+pbar('站上季線',br.m60,br.m60+'%',br.m60>=50?'up':'dn')+pbar('一年新高（家）',br.h1/t*100,br.h1,'up')+pbar('一年新低（家）',br.l1/t*100,br.l1,'dn')+'</div></div>'}
 Rr+='</div>';
 const tk=a=>(a||[]).map(([k,n,v])=>'<a class="tk" href="chips.html#'+k+'">'+n+'<i class="'+c(v)+'">'+f(v,1)+'</i></a>').join('');
 let F='';
