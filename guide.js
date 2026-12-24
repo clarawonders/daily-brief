@@ -1,5 +1,5 @@
 /* 藏金閣：首頁右下角的抽屜。有沒看過的更新才出現一格發光的抽屜，點開看這次更新了什麼。
-   內容直接讀 changelog.js 最新一天，不用另外寫；要放在 changelog.js 後面。打開看過就收到頁尾的小抽屜（#gdm），隨時能再拉開。
+   內容直接讀 changelog.js 最新一天，不用另外寫；要放在 changelog.js 後面。打開看過就收起來，之後從頁尾的更新按鈕（#ftu）再拉開；舊試看頁沒有 #ftu，用小抽屜（#gdm）。
    script 標籤加 data-preview＝試看用，每次打開首頁都出現。只介紹網站更新，不講行情。 */
 (function () {
   var me = document.currentScript, pre = me && me.hasAttribute("data-preview"), D = (window.CL || [])[0], v = window.CLV;
@@ -7,11 +7,12 @@
   /* 銜金獸：guide.webp＝影片第一格、guide-end.webp＝最後一格（不播影片時用這張，牠會看著你）、guide.mp4＝4 秒動態 */
   var nc = navigator.connection, still = (nc && nc.saveData) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   function seen() { try { return localStorage.getItem("cl-seen") === v; } catch (e) { return false; } }
-  var M = +D.d.slice(5, 7), A = +D.d.slice(8), st = document.createElement("style"), b = document.createElement("aside");
+  var M = +D.d.slice(5, 7), A = +D.d.slice(8), st = document.createElement("style"), b = document.createElement("aside"), fu = document.getElementById("ftu"), back = false;
   st.textContent =
     "#gdm{display:inline-flex;align-items:center;gap:7px;padding:7px 0;border:0;background:none;font:inherit;color:var(--mu);cursor:pointer}#gdm:hover{color:var(--ac)}#gdm:focus-visible{outline:2px solid var(--ac);outline-offset:2px}" +
     "#cgl #gdm i{position:relative;width:24px;height:16px;border-radius:2px;border:1px solid #2a150b;background:linear-gradient(#7a4828,#4f2916);box-shadow:0 -1px 0 #e0ad55}#cgl #gdm i::after{content:'';position:absolute;left:50%;top:5px;width:8px;height:5px;margin-left:-4px;border:1.5px solid #e0ad55;border-top:0;border-radius:0 0 5px 5px}" +
     "#gdb{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(372px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;line-height:1.55}#gdb>*{pointer-events:auto}" +
+    "#gdb.aw:not(.on){visibility:hidden}#gdb.aw:not(.on)>*{pointer-events:none}" +
     "#gdb button,#gdb a{font:inherit;cursor:pointer}#gdb button:focus-visible,#gdb a:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}" +
     /* 抽屜面板 */
     "#gdb .dw{position:relative;width:164px;height:66px;padding:0;border:1px solid #1c0f08;border-radius:5px;color:#f3dfb4;background:repeating-linear-gradient(2deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px),linear-gradient(#6b3d22,#472413);box-shadow:inset 0 0 0 4px #54301b,inset 0 0 0 5px #2a150b,0 -5px 20px rgba(255,190,84,.75),0 8px 20px rgba(10,8,20,.38);transition:width .28s ease,transform .15s}" +
@@ -59,7 +60,7 @@
   function open() {
     b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
     try { localStorage.setItem("cl-seen", v); } catch (e) {}
-    var i = document.querySelector("#cgl i"); if (i) i.hidden = true;
+    var i = document.querySelector("#ftu em,#cgl i"); if (i) i.hidden = true;
     var au = load();
     if (!b.querySelector("video")) film(au); else { var w = b.querySelector("video"); w.currentTime = 0; var p = w.play(); if (p) p.catch(function () {}); }
   }
@@ -77,10 +78,10 @@
       var p = w.play(); if (p) p.catch(function () { w.remove(); URL.revokeObjectURL(u); end(); });
     }).catch(end);
   }
-  function close() { hush(); b.remove(); b.classList.remove("on"); mini(); }
+  function close() { hush(); b.remove(); b.classList.remove("on"); mini(); if (fu && back) fu.focus({ preventScroll: true }); back = false; }
   /* 頁尾的小抽屜：看過之後才出現，點了直接拉開 */
   function mini() {
-    var f = document.getElementById("cgl"); if (!f || document.getElementById("gdm")) return;
+    var f = document.getElementById("cgl"); if (fu || !f || document.getElementById("gdm")) return;
     var m = document.createElement("button"); m.type = "button"; m.id = "gdm";
     m.innerHTML = "<i></i>銜金獸的抽屜"; m.onclick = function () { show(); open(); };
     f.appendChild(m);
@@ -90,6 +91,12 @@
   b.querySelector(".x").onclick = close;
   addEventListener("keydown", function (e) { if (e.key === "Escape" && b.classList.contains("on")) close(); });
   addEventListener("pageshow", function (e) { if (e.persisted && !pre && seen() && !b.classList.contains("on")) { b.remove(); mini(); } });
+  /* 頁尾的更新按鈕：點了拉開同一個抽屜。捲到看得見按鈕時，右下角那格先讓開，不重複、也不擋字 */
+  if (fu) {
+    fu.hidden = false;
+    fu.onclick = function () { back = true; show(); if (!b.classList.contains("on")) open(); };
+    if (window.IntersectionObserver) new IntersectionObserver(function (e) { b.classList.toggle("aw", e[e.length - 1].isIntersecting); }).observe(fu);
+  }
   document.head.appendChild(st);
   if (!pre && seen()) mini(); else setTimeout(show, 700);
 })();

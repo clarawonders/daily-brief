@@ -489,9 +489,19 @@ const load=()=>fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(j
 <h3 id="t3">歷史速覽</h3>
 <div class="list" id="ar"></div>
 <div class="note" id="t4">新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。</div>
-<footer id="t5">藏金閣｜由 Claude 協助整理</footer>
-<style>@media(max-width:720px){.w{padding-bottom:10px}#t5{margin-top:20px}#t3{margin-top:24px}}#cgl{display:flex;flex-wrap:wrap;gap:0 18px;font-size:13px}#cgl a{color:var(--mu);text-decoration:none;padding:7px 0;display:inline-flex;align-items:center;gap:7px}#cgl a:hover{color:var(--ac)}#cgl i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--fx)}#cgl i[hidden]{display:none}</style>
-<div id="cgl"></div><script src="changelog.js" defer></script><script src="guide.js" defer></script><script src="top-signal-new.js" defer></script><script src="owl-home.js" defer></script></div>
+<style>/* 首頁頁尾：上排＝網站更新（點了拉開銜金獸的抽屜）＋兩個說明連結，下排＝資料來源與免責聲明（文字在 site-footer.js） */
+#ft{margin-top:32px;padding-top:16px;border-top:1px solid var(--ln)}
+.ft1{display:flex;align-items:center;justify-content:space-between;gap:12px 28px}
+#ftu{display:flex;align-items:center;gap:14px;min-width:0;padding:8px 16px 8px 8px;text-align:left;font-size:14px;line-height:1.5;border-radius:16px;background:var(--pn);border:1px solid var(--ln)}#ftu[hidden]{display:none}
+#ftu:hover{border-color:#c1924a}#ftu img{flex:none;width:56px;height:56px;border-radius:11px;object-fit:cover;background:#2a150b}
+#ftu span{min-width:0}#ftu small{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mu)}#ftu small em{flex:none;padding:0 6px;border-radius:5px;font-style:normal;font-weight:700;color:var(--fx);background:color-mix(in srgb,var(--fx) 15%,transparent)}#ftu small em[hidden]{display:none}
+#ftu b{display:block;font-weight:700;color:var(--tx);text-wrap:pretty}#ftu>i{flex:none;margin-left:10px;font-style:normal;font-size:13px;font-weight:700;color:var(--ac)}
+.ft1 nav{flex:none;display:flex;gap:4px;margin-left:auto}.ft1 nav a{padding:9px 12px;border-radius:10px;font-size:14px;color:var(--tx);text-decoration:none}.ft1 nav a:hover{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent)}
+#ft-legal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;max-width:860px;margin:16px 0 0;font-size:12.5px;line-height:1.75}#ft-legal dt{font-weight:700}#ft-legal dd{margin:0}
+@media(max-width:720px){.w{padding-bottom:18px}#t3{margin-top:24px}#ft{margin-top:22px;padding-top:14px}.ft1{flex-direction:column;align-items:stretch}#ftu{gap:12px;padding-right:14px}#ftu span{flex:1}#ftu>i{margin-left:0}#ftu b{word-break:keep-all;overflow-wrap:anywhere}.ft1{gap:4px}.ft1 nav{margin:0;gap:12px}.ft1 nav a{padding:8px 4px}#ft-legal{display:block;margin-top:6px;font-size:12px;line-height:1.7}#ft-legal dt,#ft-legal dd{display:inline}#ft-legal dt::after{content:"："}#ft-legal dd::after{content:"\A";white-space:pre}}
+</style>
+<footer id="ft"><div class="ft1"><button id="ftu" type="button" hidden><img src="guide-face.webp" width="56" height="56" alt="" loading="lazy"><span><small><em hidden>新</em><time></time></small><b></b></span><i>拉開抽屜</i></button><nav aria-label="網站說明"><a href="changelog.html">各頁用途</a><a href="changelog.html#log">更新紀錄</a></nav></div><dl id="ft-legal"><dt>網站整理</dt><dd id="t5">由 Claude 協助整理</dd></dl></footer>
+<script src="changelog.js" defer></script><script src="guide.js" defer></script><script src="top-signal-new.js" defer></script><script src="owl-home.js" defer></script></div>
 <script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
@@ -500,7 +510,7 @@ function okUrl(u){return typeof u==='string'&&/^(https:\/\/|[\w.\/-]+\.html(\?[\
 function fmt(d){return String(d||'').replace(/-/g,'/')}
 function chips(arr,cls){const w=el('div','chips');(arr||[]).forEach(t=>w.appendChild(el('span','chip'+(cls?' '+cls(t):''),typeof t==='string'?t:t.n+' '+t.s)));return w}
 const LANG='zh';
-const T={zh:{t1:'藏金閣',t2:'收羅市場線索，以眼，不斷言',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'藏金閣｜由 Claude 協助整理',xh:'☁️ X 熱詞雲',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'藏金閣｜首頁'},
+const T={zh:{t1:'藏金閣',t2:'收羅市場線索，以眼，不斷言',t3:'歷史速覽',t4:'新增一天的速覽：把當天的 html 放進同一個資料夾，再到本頁 index.html 的 DAYS 清單加一筆，「最新」卡片與歷史清單會自動更新。',t5:'由 Claude 協助整理',xh:'☁️ X 熱詞雲',ins:'加到主畫面',lg:'EN',dark:'深色',light:'淺色',tpe:'台北',none:'目前還沒有速覽資料。',latest:'最新',dflt:'盤前決策儀表板',go:'進入當日速覽 →',older:'目前沒有更早的紀錄',title:'藏金閣｜首頁'},
 en:{t1:'Market Observation Notes',t2:'Daily pre-market briefs, X hot words, event calendar and monthly revenue — on one page.',t3:'Archive',t4:'Older editions are in Chinese only. English pages exist for 2026/12/04 only; from 12/05 all daily pages are in Chinese (the summaries here are translated).',xh:'☁️ X Hot Words',t5:'This page compiles information and is not investment advice. Prepared with Claude. Red = up, green = down (Taiwan convention).',ins:'Add to Home Screen',lg:'中文',dark:'Dark',light:'Light',tpe:'Taipei',none:'No editions yet.',latest:'Latest',dflt:'Pre-market Dashboard',go:'Open →',older:'No earlier editions',title:'Market Observation Notes | Home'}};
 const tr=k=>T[LANG][k];
 const WK={'週一':'Mon','週二':'Tue','週三':'Wed','週四':'Thu','週五':'Fri','週六':'Sat','週日':'Sun'};

@@ -56,14 +56,20 @@ window.CL = [
   { d: "2026-12-06", top: "新增月營收、股價創高", it: [["新增", "月營收、股價創高"]] },
   { d: "2026-12-01", top: "網站上線", it: [["新增", "網站上線：每日盤前速覽"]] }
 ];
-/* 首頁頁尾那一行：有還沒看過的更新才亮小點 */
+/* 首頁頁尾：#ftu 是現在的版面（按鈕由 guide.js 接上抽屜）；#cgl 是舊試看頁的一行字。有還沒看過的更新才標「新」 */
 (function () {
-  var L = window.CL[0], v = L.d + "/" + L.it.length, box = document.getElementById("cgl");
+  var L = window.CL[0], v = L.d + "/" + L.it.length, box = document.getElementById("cgl"), fu = document.getElementById("ftu"), mark;
   window.CLV = v;
-  if (!box) return;
   var md = (+L.d.slice(5, 7)) + "/" + (+L.d.slice(8));
+  if (fu) {
+    fu.querySelector("time").textContent = "銜金獸帶回的更新・" + md;
+    fu.querySelector("b").textContent = L.top;
+    mark = fu.querySelector("em");
+  } else if (box) {
   box.innerHTML = '<a href="changelog.html#log"><i hidden></i><span></span></a><a href="changelog.html">網站說明</a>';
   box.querySelector("span").textContent = md + " 更新：" + L.top + " ›";
-  function dot() { var s = ""; try { s = localStorage.getItem("cl-seen") || ""; } catch (e) {} box.querySelector("i").hidden = s === v; }
+  mark = box.querySelector("i");
+  } else return;
+  function dot() { var s = ""; try { s = localStorage.getItem("cl-seen") || ""; } catch (e) {} mark.hidden = s === v; }
   dot(); addEventListener("pageshow", dot);
 })();
