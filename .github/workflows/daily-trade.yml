@@ -61,6 +61,15 @@ jobs:
       - name: 今日指標性事件（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/events.py
+      - name: 頭部警報（計算程式存在 GitHub Secrets 的 TOPSIG，不放在公開倉庫；要在今日指標性事件之後跑；失敗不影響其他更新）
+        continue-on-error: true
+        env:
+          TOPSIG: ${{ secrets.TOPSIG }}
+        run: |
+          if [ -z "$TOPSIG" ]; then echo "還沒設定 TOPSIG，跳過"; exit 0; fi
+          pip install -q numpy
+          printf '%s' "$TOPSIG" | tr -d ' \r\n' | base64 -d | gunzip > /tmp/ts.py
+          python /tmp/ts.py
       - name: 日韓盤後對照（日韓指數、匯率、15 檔對照個股；失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -90,5 +99,6 @@ jobs:
           git add screener-data.js || true
           git add data/intraday || true
           git add data/events.json data/tv-history.json || true
+          git add top-signal-new.js data/tv || true
           git add home-digest.js digest || true
           git diff --cached --quiet || (git commit -m "更新成交值與成交量" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)
