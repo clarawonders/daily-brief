@@ -101,4 +101,13 @@ jobs:
           git add data/events.json data/tv-history.json || true
           git add top-signal-new.js data/tv || true
           git add home-digest.js digest || true
-          git diff --cached --quiet || (git commit -m "更新成交值與成交量" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git commit -q -m "更新成交值與成交量"
+          git stash push -u -q -m leftovers || true
+          # 存檔時剛好有人上傳或別的更新也在存，會被退回；重抓再試，最多 6 次
+          for i in 1 2 3 4 5 6; do
+            if git pull --rebase -X theirs && git push; then echo "存檔完成（第 $i 次）"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "試了 6 次還是存不進去"; exit 1
