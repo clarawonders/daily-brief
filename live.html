@@ -797,12 +797,12 @@ async function preTopics(){if(PTP||Date.now()-PTT<120e3)return;PTT=Date.now();co
 /* 一檔股票對到哪些題材；速覽點名的最優先，再來是提到的人多的 */
 const topicOf=(c0,n0)=>{if(!PTP)return[];const T=PRR.tp||(PRR.tp={});if(T[c0])return T[c0];const n=String(n0||'').replace(/[-*].*$/,'').trim();if(!n)return[];const re=new RegExp('(^|[^0-9])'+c0+'([^0-9]|$)'),am=n.length<2||AMB.has(n);return T[c0]=PTP.filter(z=>(z.k||[]).includes(n)||!am&&z.x.includes(n)||re.test(z.x.replace(/20\d\d ?年/g,''))).sort((p,q)=>((q.k||[]).includes(n)-(p.k||[]).includes(n))||q.n-p.n)};
 async function preTick(f){if(!PWIN()||VD||PBU)return;const hm=tpe().hm;if(LIVED&&hm>=540)return;if(!f&&Date.now()-PLT<(hm<530?110e3:25e3))return;PBU=true;PLT=Date.now();
- try{const g=async p=>{const a=new AbortController(),to=setTimeout(()=>a.abort(),8000);try{return await(await fetch(SNAPW()+p,{cache:'no-store',signal:a.signal})).json()}finally{clearTimeout(to)}};preTopics().then(()=>{if(!LIVED)clearB()});
+ try{const g=async p=>{const a=new AbortController(),to=setTimeout(()=>a.abort(),8000);try{return await(await fetch(SNAPW()+p,{cache:'no-store',signal:a.signal})).json()}finally{clearTimeout(to)}};preTopics().then(()=>{if(!LIVED&&box.querySelector('.pre9'))clearB()});
   const j=await g('/pre');if(j&&j.d===pday()&&(j.q||[]).length)PREQ=j;
-  if(hm>=540){const q=await g('/snap'),d=pday().replace(/-/g,'');PRR.r={};(q&&q.msgArray||[]).forEach(m=>{const z=parseFloat(m.z),y=parseFloat(m.y);if(m.d===d&&z>0&&y>0&&(m.t||'')>='09:00')PRR.r[m.c]=(z/y-1)*100})}}catch(e){}
- PBU=false;if(PREQ&&!LIVED&&!VD)clearB()}
+  if(hm>=540){const q=await g('/snap'),d=pday().replace(/-/g,'');PRR.r={};(q&&q.msgArray||[]).forEach(m=>{const z=parseFloat(m.z),y=parseFloat(m.y);if(m.d===d&&z>0&&y>0&&(m.t||'')>='09:00')PRR.r[m.c]=(z/y-1)*100});/* 報價夠了就交給盤中畫面，不要再跳回試撮 */const nx={};(q&&q.msgArray||[]).forEach(m=>{if(m.d===d&&(m.t||'')>='09:00')nx[m.c]=1});PRR.ok=ENO(nx)}}catch(e){}
+ PBU=false;if(PREQ&&!LIVED&&!VD&&!(hm>=540&&(PRR.ok||PRR.r==null)))clearB()}
 function preB(){if(!PREQ||PREQ.d!==pday()||!PWIN())return false;const t=tpe(),op=t.hm>=540,R=op&&PRR.r||{},LX={};LC.forEach((x,i)=>LX[x]=i);
- const v5=x=>LM.v5&&LM.v5[LX[x]]||0,A=PREQ.q.filter(q=>q[2]>0&&q[3]>0&&LX[q[0]]!=null).map(q=>{if(q[1])NMQ[q[0]]=q[1];const e=q[4]*q[2]/1e5,b=v5(q[0]);return{c:q[0],n:q[1]||q[0],e,sh:b>0?e/b:0,lim:q[5],p:(q[2]/q[3]-1)*100,r:R[q[0]]}}),
+ const v5=x=>LM.v5&&LM.v5[LX[x]]||0,A=PREQ.q.filter(q=>q[2]>0&&q[3]>0&&LX[q[0]]!=null).map(q=>{if(q[1])NMQ[q[0]]=q[1];const e=q[4]*q[2]/1e5,b=v5(q[0]);return{c:q[0],n:q[1]||q[0],e,sh:b>0?e/b:0,lim:R[q[0]]==null?q[5]:R[q[0]]>=9.4&&q[5]>0?1:R[q[0]]<=-9.4&&q[5]<0?-1:0,p:(q[2]/q[3]-1)*100,r:R[q[0]]}}),
   hv=A.some(z=>z.e>0),T1=new Set(((T1000||{}).rows||[]).map(z=>z.c));
  A.forEach(z=>{z.v=z.r!=null?z.r:z.p});
  /* 量大：試撮金額 0.5 億以上，或占近 5 日均量 5% 以上而且有 0.3 億 */
@@ -828,24 +828,27 @@ const LCX={};LC.forEach((x,i)=>LCX[x]=i);let IXK=null;
 /* 2026-12-22：證交所回應慢時（一批 50 檔要 20 秒）整批重抓會卡住整頁。改成：先用快照畫出來 → 40 秒內能補多少算多少（缺的股票和成交值大的優先）→
    沒補到的沿用今天先前抓到的報價，不會整頁停住。TS＝每檔報價的時間（舊的不蓋新的），FT＝每檔上次直接抓到的時刻 */
 let TS={},FT={},TSD='',TMX='';
+/* 2026-12-24：開盤證交所很慢時，三成的門檻要到 9:04 才過，畫面卡在試撮。改成：成交值前 100 名有 70 檔有真實報價（或 9:05 後有 100 檔）就換成盤中畫面；
+   還沒畫出第一次之前，每輪抓到的先存 ACC，不會丟掉 */
+let ACC={d:''};const ENO=px=>{const n=Object.keys(px).length,hm=tpe().hm;if(n>=LC.length*.3)return true;if(!inMkt0()||hm<540)return false;const T=((T1000||{}).rows||[]);return n>=150&&T.filter(z=>px[z.c]>0).length>=70||hm>=545&&n>=100};
 async function pull(){if(busy)return;if(PREM()){clearB();return}busy=true;const w=W().replace(/\/$/,''),T0=Date.now(),day=tpe().d.replace(/-/g,'');let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
  if(TSD!==day){TS={};FT={};TMX='';TSD=day}
  const HC=(LM.hp&&LM.hp.c)||[],LS=new Set(LC),ALL=LC.concat(HC.filter(x=>!LS.has(x))),key=x=>mk[x]?[mk[x]+'_'+x+'.tw']:['tse_'+x+'.tw','otc_'+x+'.tw'],SEEN0=new Set();
  const px={},chg={},val={},hi={},lo={},op={};let tm='',qd='',okn=0,tw=null,otc=null,twd=false;
- const base=()=>{const L=LIVED||(LASTD&&LASTD.cache?LASTD:null);return L&&L.qd===day?L:null};
- const eat=m=>{if(!m.c)return;if(!TOKM(m))return;if(m.d===day&&m.t&&m.t<'09:00:00'&&tpe().hm<545)return;/* 還是試撮，不當成交價 */SEEN0.add(m.c);mk[m.c]=m.ex==='otc'?'otc':'tse';if(m.d===day&&m.t&&TS[m.c]>m.t)return;if(m.d===day&&m.t)TS[m.c]=m.t;{const y0=parseFloat(m.y);if(y0>0&&m.d){YT[m.c]=y0;const dd=m.d.slice(0,4)+'-'+m.d.slice(4,6)+'-'+m.d.slice(6);if(dd>YTD)YTD=dd}}let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}const o=parseFloat(m.o);if(o>0)op[m.c]=o;}if(m.n)NMQ[m.c]=m.n;if(m.t&&m.t>tm&&TOKT(m.t))tm=m.t;if(m.d&&m.d>qd)qd=m.d};
+ const base=()=>{const L=LIVED||(LASTD&&LASTD.cache?LASTD:null);if(L&&L.qd===day)return L;return ACC.d===day&&inMkt0()?ACC:null};if(ACC.d!==day)ACC={d:day,qd:day,px:{},chg:{},val:{},hi:{},lo:{},op:{},tw:null,otc:null,t:''};
+ const eat=m=>{if(!m.c)return;if(!TOKM(m))return;if(m.d===day&&m.t&&m.t<'09:00:00'&&tpe().hm<545)return;/* 還是試撮，不當成交價 */SEEN0.add(m.c);mk[m.c]=m.ex==='otc'?'otc':'tse';if(m.d===day&&m.t&&TS[m.c]>m.t)return;if(m.d===day&&m.t)TS[m.c]=m.t;{const y0=parseFloat(m.y);if(y0>0&&m.d){YT[m.c]=y0;const dd=m.d.slice(0,4)+'-'+m.d.slice(4,6)+'-'+m.d.slice(6);if(dd>YTD)YTD=dd}}let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y=parseFloat(m.y);if(y>0)chg[m.c]=(v/y-1)*100;const vol=parseFloat(m.v);if(vol>0)val[m.c]=vol*v/1e5;const h=parseFloat(m.h),l=parseFloat(m.l);if(h>0&&l>0){hi[m.c]=Math.max(h,v);lo[m.c]=Math.min(l,v)}const o=parseFloat(m.o);if(o>0)op[m.c]=o;}if(!LIVED&&m.d===day)[['px',px],['chg',chg],['val',val],['hi',hi],['lo',lo],['op',op]].forEach(([k,o])=>{if(o[m.c]!=null)ACC[k][m.c]=o[m.c]});if(m.n)NMQ[m.c]=m.n;if(m.t&&m.t>tm&&TOKT(m.t))tm=m.t;if(m.d&&m.d>qd)qd=m.d};
  const get=async(u,ms)=>{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),ms);try{return await(await fetch(u,{cache:'no-store',signal:ac.signal})).json()}finally{clearTimeout(to)}};
  const ixr=(m,f)=>{let z=parseFloat(m.z);if(!(z>0))z=parseFloat(m.pz);if(!(z>0)&&m.trade)z=parseFloat(m.trade.z);const y=parseFloat(m.y);if(!(z>0&&y>0)||(twd&&!f))return;if(m.c==='t00')tw=(z/y-1)*100;else if(m.c==='o00')otc=(z/y-1)*100};
  const ixp=get(w+'/?ex_ch=tse_t00.tw%7Cotc_o00.tw',25e3).then(q=>{const A=q.msgArray||[],m=A.find(z=>z.c==='t00'),y=m&&parseFloat(m.y),g=v=>{const x=parseFloat(v);return x>0?(x/y-1)*100:null};if(m){A.forEach(z=>ixr(z,true));twd=true}return m&&y>0&&g(m.h)!=null?{d:m.d,h:g(m.h),l:g(m.l),o:g(m.o)}:null}).catch(()=>null);
- let SN=0,age=1e12;try{const j=await get(SNAPW()+'/snap',8000);if(j&&j.msgArray&&j.msgArray.length>=LC.length*.3){age=Date.now()-j.ts;if(!inMkt0()||age<20*60e3){SN=j.msgArray.length;j.msgArray.forEach(eat);okn++;(j.idx||[]).forEach(m=>ixr(m))}}else if(j&&j.msgArray&&inMkt0()&&Date.now()-j.ts<180e3){/* 開盤頭一兩分鐘只有前 200 名：先收下，其餘再補抓 */const a=j.msgArray.filter(m=>m.d===day);if(a.length){a.forEach(eat);okn++}}}catch(e){}
  /* 把今天先前抓到、這輪沒有更新的補進來 */
  const fill=()=>{const B=base();if(B&&(!qd||qd===day)){for(const x in B.px)if(px[x]==null){px[x]=B.px[x];[['chg',chg],['val',val],['hi',hi],['lo',lo],['op',op]].forEach(([k,o])=>{if(B[k]&&B[k][x]!=null&&o[x]==null)o[x]=B[k][x]})}if(tw==null)tw=B.tw;if(otc==null)otc=B.otc;if(!qd&&okn)qd=B.qd}if(qd===day){if(tm>TMX)TMX=tm;const bt=B&&B.t?B.t+':00':'';tm=[tm,TMX,bt].sort().pop()}};
+ let SN=0,age=1e12;try{const j=await get(SNAPW()+'/snap',8000);if(j&&j.msgArray&&j.msgArray.length>=LC.length*.3){age=Date.now()-j.ts;if(!inMkt0()||age<20*60e3){SN=j.msgArray.length;j.msgArray.forEach(eat);okn++;(j.idx||[]).forEach(m=>ixr(m))}}else if(j&&j.msgArray&&inMkt0()&&Date.now()-j.ts<180e3){/* 開盤頭一兩分鐘只有前 200 名：先收下，其餘再補抓 */const a=j.msgArray.filter(m=>m.d===day);if(a.length){a.forEach(eat);okn++;(j.idx||[]).forEach(m=>ixr(m));if(!LIVED){fill();if(ENO(px))await fin(false)}}}}catch(e){}
  const T1R={};((T1000||{}).rows||[]).forEach((z,i)=>T1R[z.c]=i+1);const need=ALL.filter(x=>!SEEN0.has(x)&&!FT[x]).sort((p,q)=>(T1R[p]||999)-(T1R[q]||999)),fresh=SN>=LC.length*.9&&age<90e3;
  if(!fresh&&(inMkt0()||!SN)||need.length&&inMkt0()){
   if(SN&&!LIVED){fill();await fin(false)}
   const n0=new Set(need),B=base(),vv=x=>val[x]||(B&&B.val[x])||0,rest=fresh?[]:ALL.filter(x=>!n0.has(x)),top=rest.slice().sort((p,q)=>vv(q)-vv(p)).slice(0,200),ts=new Set(top),old=rest.filter(x=>!ts.has(x)).sort((p,q)=>(FT[p]||0)-(FT[q]||0));
   const cut=a=>{const o=[];let k=[],c=[];a.forEach(x=>{const e=key(x);if(k.length+e.length>50){o.push([k,c]);k=[];c=[]}k.push(...e);c.push(x)});if(k.length)o.push([k,c]);return o},P=cut(need),Q=cut(top),R=cut(old),ch=[];while(P.length||Q.length){if(Q.length)ch.push(Q.shift());if(P.length)ch.push(P.shift())}ch.push(...R);
-  const tot=ch.length,END=T0+(inMkt0()?42e3:90e3);let dn=0,i=0,bad=0;
+  const tot=ch.length,END=T0+(inMkt0()?(LIVED?42e3:26e3):90e3);let dn=0,i=0,bad=0;
   const run=async()=>{while(i<ch.length&&Date.now()<END-1000&&bad<4){const [k,c]=ch[i++];try{const j=await get(w+'/?ex_ch='+k.join('%7C'),Math.min(25e3,END-Date.now()));if(j.msgArray){okn++;bad=0;j.msgArray.forEach(eat);const n=Date.now();c.forEach(x=>FT[x]=n)}else bad++}catch(e){bad++}dn++;
    if(LASTD){const N=document.getElementById('lvcn');if(N)N.textContent='這是上次存的畫面，正在抓最新報價… '+dn+'／'+tot}else{const Z=box.querySelector('.sub');if(Z)Z.textContent='載入報價中… '+dn+'／'+tot}await new Promise(r=>setTimeout(r,300))}};
   await Promise.all([run(),run()])}
@@ -857,7 +860,7 @@ async function pull(){if(busy)return;if(PREM()){clearB();return}busy=true;const 
  /* 報價日期不是今天（國定假日、颱風假等休市日）→ 不是盤中，照常隱藏（預覽模式除外） */
  {const t=tpe();PV=!(t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35&&(!qd||qd===t.d.replace(/-/g,'')))}
  /* 開盤前（約 8:30 前）證交所報價清空：沒有成交價就不要畫，避免整頁當掉 */
- if(Object.keys(px).length<LC.length*.3){if(WDY(tpe())&&tpe().hm>=CLR&&(!LASTD||LASTD.qd!==tpe().d.replace(/-/g,''))){clearB();return}if(!LASTD){box.hidden=false;box.innerHTML='<p class="sub">開盤前證交所還沒有報價（8:30 開始試撮、9:00 開盤），到時會自動更新。上個交易日的收盤整理請看 <a href="index.html">首頁盤後整理</a> 或 <a href="market.html">大盤籌碼</a>。</p>'}return}
+ if(!ENO(px)){if(WDY(tpe())&&tpe().hm>=CLR&&(!LASTD||LASTD.qd!==tpe().d.replace(/-/g,''))){clearB();return}if(!LASTD){box.hidden=false;box.innerHTML='<p class="sub">開盤前證交所還沒有報價（8:30 開始試撮、9:00 開盤），到時會自動更新。上個交易日的收盤整理請看 <a href="index.html">首頁盤後整理</a> 或 <a href="market.html">大盤籌碼</a>。</p>'}return}
  /* 加權最高最低：跟報價同時去問，最多再等 0.4 秒；來不及就先畫，到了再補一次 */
  const D1={px,chg,val,hi,lo,op,tw,otc,ih:null,il:null,io:null,t:tm?tm.slice(0,5):'',qd},put=m=>{if(!m||m.d!==qd)return false;D1.ih=m.h;D1.il=m.l;D1.io=m.o;IXK=m;return true};if(IXK&&IXK.d===qd)put(IXK);
  const late=ixp.then(put);let inT=false;await Promise.race([late.then(()=>{inT=true}),new Promise(z=>setTimeout(z,400))]);if(!inT)late.then(ok=>{if(ok&&(VD?LIVED:LASTD)===D1)again(D1)}).catch(()=>{});
@@ -1653,7 +1656,7 @@ document.addEventListener('pointerdown',function un(){if(!AU||UNL||!SS)return;UN
 if(SS&&SS.onvoiceschanged!==undefined)SS.onvoiceschanged=()=>{};
 /* 自動播報開著、又在盤中時，讓螢幕保持亮著（螢幕一關，瀏覽器就可能停止播報） */
 let WK2=null,WKB=false;async function awake(){const want=AU&&UNL&&inMkt0()&&document.visibilityState==='visible';try{if(want&&!WK2&&!WKB&&'wakeLock' in navigator){WKB=true;const w=await navigator.wakeLock.request('screen');w.addEventListener('release',()=>{if(WK2===w)WK2=null});WK2=w}else if(!want&&WK2){const w=WK2;WK2=null;await w.release()}}catch(e){}WKB=false}
-function loop(){clearTimeout(timer);awake();if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();let dl=PREM()?60e3:inMkt0()?60e3:(LASTD&&!LASTD.cache?600e3:60e3);{const t=tpe(),s=new Date().getSeconds();if(WDY(t))[CLR*60+1,540*60+15].forEach(z=>{const d=(z-t.hm*60-s)*1e3;if(d>0&&d<dl)dl=d})}timer=setTimeout(loop,dl)}
+function loop(){clearTimeout(timer);awake();if(!ok()){box.hidden=true;timer=setTimeout(loop,120e3);return}pull();let dl=PREM()?60e3:inMkt0()?(LIVED||tpe().hm>560?60e3:30e3):(LASTD&&!LASTD.cache?600e3:60e3);{const t=tpe(),s=new Date().getSeconds();if(WDY(t))[CLR*60+1,540*60+15].forEach(z=>{const d=(z-t.hm*60-s)*1e3;if(d>0&&d<dl)dl=d})}timer=setTimeout(loop,dl)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!AU&&!(window.LVDING&&LVDING.on()))clearTimeout(timer)}else loop()});
 /* 先秀上次存的報價（秒開），背景再抓最新的 */
 try{const C=JSON.parse(localStorage.getItem('lv-last')||'null');if(C&&C.px&&!(WDY(tpe())&&tpe().hm>=CLR&&C.qd!==tpe().d.replace(/-/g,''))){const pv0=PV;PV=true;C.cache=true;RE=true;try{render(C)}finally{RE=false;PV=pv0}}}catch(e){}
