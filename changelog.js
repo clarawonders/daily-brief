@@ -62,7 +62,7 @@ window.CL = [
   window.CLV = v;
   var md = (+L.d.slice(5, 7)) + "/" + (+L.d.slice(8));
   if (fu) {
-    fu.querySelector("time").textContent = "銜金獸帶回的更新・" + md;
+    fu.querySelector("time").textContent = md + " 網站更新";
     fu.querySelector("b").textContent = L.top;
     mark = fu.querySelector("em");
   } else if (box) {
@@ -70,6 +70,6 @@ window.CL = [
   box.querySelector("span").textContent = md + " 更新：" + L.top + " ›";
   mark = box.querySelector("i");
   } else return;
-  function dot() { var s = ""; try { s = localStorage.getItem("cl-seen") || ""; } catch (e) {} mark.hidden = s === v; }
+  function dot() { var s = ""; try { s = localStorage.getItem("cl-seen") || ""; } catch (e) {} mark.hidden = s === v; if (fu) fu.classList.toggle("nw", s !== v); }
   dot(); addEventListener("pageshow", dot);
 })();

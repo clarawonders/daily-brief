@@ -60,7 +60,7 @@
   function open() {
     b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
     try { localStorage.setItem("cl-seen", v); } catch (e) {}
-    var i = document.querySelector("#ftu em,#cgl i"); if (i) i.hidden = true;
+    var i = document.querySelector("#ftu em,#cgl i"); if (i) i.hidden = true; if (fu) fu.classList.remove("nw");
     var au = load();
     if (!b.querySelector("video")) film(au); else { var w = b.querySelector("video"); w.currentTime = 0; var p = w.play(); if (p) p.catch(function () {}); }
   }

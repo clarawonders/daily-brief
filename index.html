@@ -493,14 +493,23 @@ const load=()=>fetch('updates.json',{cache:'no-cache'}).then(r=>r.json()).then(j
 #ft{margin-top:32px;padding-top:16px;border-top:1px solid var(--ln)}
 .ft1{display:flex;align-items:center;justify-content:space-between;gap:12px 28px}
 #ftu{display:flex;align-items:center;gap:14px;min-width:0;padding:8px 16px 8px 8px;text-align:left;font-size:14px;line-height:1.5;border-radius:16px;background:var(--pn);border:1px solid var(--ln)}#ftu[hidden]{display:none}
-#ftu:hover{border-color:#c1924a}#ftu img{flex:none;width:56px;height:56px;border-radius:11px;object-fit:cover;background:#2a150b}
+#ftu:hover{border-color:#c1924a}
+/* 關著的小抽屜：銜金獸不先露臉，點開才看得到。滑過去或有新的更新時，抽屜會開一條縫、透出金光 */
+#ftu .dwr{position:relative;flex:none;width:64px;height:52px;border-radius:7px;background:linear-gradient(#2b160b,#1a0d06);box-shadow:inset 0 0 0 2px #5d3720;overflow:hidden}
+#ftu .dwr::before{content:"";position:absolute;inset:3px 5px auto;height:16px;border-radius:3px;background:radial-gradient(ellipse at 50% 100%,#fff0bd,#f0a93a 55%,transparent 78%);opacity:0;transition:opacity .25s}
+#ftu .dwr s{position:absolute;inset:4px;border-radius:4px;background:repeating-linear-gradient(2deg,rgba(0,0,0,.14) 0 1px,transparent 1px 5px),linear-gradient(#80502f,#532c18);box-shadow:inset 0 1px 0 #a87148,inset 0 0 0 1px #351b0e;transition:transform .25s ease}
+#ftu .dwr s::before{content:"";position:absolute;left:50%;top:9px;width:22px;height:9px;margin-left:-11px;border-radius:2px;background:#ecd6a2;box-shadow:0 0 0 1.5px #a87a34}
+#ftu .dwr s::after{content:"";position:absolute;left:50%;top:24px;width:13px;height:10px;margin-left:-6.5px;box-sizing:border-box;border:2px solid #d3a657;border-top-color:#8a6229;border-radius:3px 3px 7px 7px}
+#ftu:hover .dwr s,#ftu:focus-visible .dwr s,#ftu.nw .dwr s{transform:translateY(7px)}#ftu:hover .dwr::before,#ftu:focus-visible .dwr::before,#ftu.nw .dwr::before{opacity:1}
+@media(prefers-reduced-motion:no-preference){#ftu.nw .dwr s{animation:dwk 5s ease-in-out infinite}@keyframes dwk{0%,86%,100%{transform:translateY(7px)}89%{transform:translate(-1px,5px)}92%{transform:translate(1px,8px)}95%{transform:translate(-1px,6px)}}}
+
 #ftu span{min-width:0}#ftu small{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mu)}#ftu small em{flex:none;padding:0 6px;border-radius:5px;font-style:normal;font-weight:700;color:var(--fx);background:color-mix(in srgb,var(--fx) 15%,transparent)}#ftu small em[hidden]{display:none}
-#ftu b{display:block;font-weight:700;color:var(--tx);text-wrap:pretty}#ftu>i{flex:none;margin-left:10px;font-style:normal;font-size:13px;font-weight:700;color:var(--ac)}
+#ftu b{display:block;font-weight:700;color:var(--tx);text-wrap:pretty}#ftu>i:last-child{flex:none;margin-left:10px;font-style:normal;font-size:13px;font-weight:700;color:var(--ac)}
 .ft1 nav{flex:none;display:flex;gap:4px;margin-left:auto}.ft1 nav a{padding:9px 12px;border-radius:10px;font-size:14px;color:var(--tx);text-decoration:none}.ft1 nav a:hover{color:var(--ac);background:color-mix(in srgb,var(--ac) 9%,transparent)}
 #ft-legal{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;max-width:860px;margin:16px 0 0;font-size:12.5px;line-height:1.75}#ft-legal dt{font-weight:700}#ft-legal dd{margin:0}
-@media(max-width:720px){.w{padding-bottom:18px}#t3{margin-top:24px}#ft{margin-top:22px;padding-top:14px}.ft1{flex-direction:column;align-items:stretch}#ftu{gap:12px;padding-right:14px}#ftu span{flex:1}#ftu>i{margin-left:0}#ftu b{word-break:keep-all;overflow-wrap:anywhere}.ft1{gap:4px}.ft1 nav{margin:0;gap:12px}.ft1 nav a{padding:8px 4px}#ft-legal{display:block;margin-top:6px;font-size:12px;line-height:1.7}#ft-legal dt,#ft-legal dd{display:inline}#ft-legal dt::after{content:"："}#ft-legal dd::after{content:"\A";white-space:pre}}
+@media(max-width:720px){.w{padding-bottom:18px}#t3{margin-top:24px}#ft{margin-top:22px;padding-top:14px}.ft1{flex-direction:column;align-items:stretch}#ftu{gap:12px;padding-right:14px}#ftu span{flex:1}#ftu>i:last-child{margin-left:0}#ftu b{word-break:keep-all;overflow-wrap:anywhere}.ft1{gap:4px}.ft1 nav{margin:0;gap:12px}.ft1 nav a{padding:8px 4px}#ft-legal{display:block;margin-top:6px;font-size:12px;line-height:1.7}#ft-legal dt,#ft-legal dd{display:inline}#ft-legal dt::after{content:"："}#ft-legal dd::after{content:"\A";white-space:pre}}
 </style>
-<footer id="ft"><div class="ft1"><button id="ftu" type="button" hidden><img src="guide-face.webp" width="56" height="56" alt="" loading="lazy"><span><small><em hidden>新</em><time></time></small><b></b></span><i>拉開抽屜</i></button><nav aria-label="網站說明"><a href="changelog.html">各頁用途</a><a href="changelog.html#log">更新紀錄</a></nav></div><dl id="ft-legal"><dt>網站整理</dt><dd id="t5">由 Claude 協助整理</dd></dl></footer>
+<footer id="ft"><div class="ft1"><button id="ftu" type="button" hidden><i class="dwr" aria-hidden="true"><s></s></i><span><small><em hidden>新</em><time></time></small><b></b></span><i>拉開抽屜</i></button><nav aria-label="網站說明"><a href="changelog.html">各頁用途</a><a href="changelog.html#log">更新紀錄</a></nav></div><dl id="ft-legal"><dt>網站整理</dt><dd id="t5">由 Claude 協助整理</dd></dl></footer>
 <script src="changelog.js" defer></script><script src="guide.js" defer></script><script src="top-signal-new.js" defer></script><script src="owl-home.js" defer></script></div>
 <script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
