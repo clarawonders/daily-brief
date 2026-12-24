@@ -1,0 +1,161 @@
+# 疫情消息分級（2026-12-24）：每天早上跟盤前新聞一起跑，只讀官方來源，結果存 news/epi.json，戰情室讀來顯示。
+#   來源：疾管署新聞稿 RSS、WHO 疫情通報（Disease Outbreak News）。不用媒體標題，避免把炒作當成升級。
+#   等級：1 有消息｜2 升溫（旅遊建議第二級、有限人傳人、別國首例、新列法定傳染病，任一）
+#         3 擴散（呼吸道疾病，且第三級警告、持續人傳人／社區傳播、台灣首例、指揮中心、WHO 緊急事件、封城，至少兩項）
+#   等級只代表「疫情消息升到哪裡」，不是買賣訊號。單獨執行：python scripts/epi_watch.py
+import json, os, re, sys, time, html, datetime as dt
+TPE = dt.timezone(dt.timedelta(hours=8))
+CDC = "https://www.cdc.gov.tw/RSS/RssXml/Hh094B49-DRwe2RR4eFfrQ?type=1"
+WHO = ("https://www.who.int/api/news/diseaseoutbreaknews?sf_culture=en&$orderby=PublicationDateAndTime%20desc"
+       "&$top=15&$select=Title,PublicationDateAndTime,ItemDefaultUrl")
+UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"}
+OUT = "news/epi.json"
+EPB = ["1325", "9919", "1732", "3373", "6504", "4121", "4133", "1781", "4142", "6547", "9103"]   # 防疫股，和 live.html 的 EPB 同一份
+KEEP = 14                       # 同一種病，看最近 14 天的官方消息合起來算
+
+# (名稱, 比對, 種類)：new＝呼吸道，有官方消息就列；old＝已常見的呼吸道病，有升級跡象才列；oth＝其他，最高只到 2
+DIS = [("MERS", r"MERS|中東呼吸症候群|Middle East respiratory", "new"),
+       ("SARS", r"(?<!排除)SARS(?!-CoV-2)|嚴重急性呼吸道症候群", "new"),
+       ("不明肺炎", r"不明(原因)?(病毒性?)?(肺炎|呼吸道)|嚴重特殊傳染性肺炎|(武漢|新型冠狀病毒).{0,12}肺炎|(肺炎|冠狀病毒).{0,8}武漢|Pneumonia of unknown|unknown (cause|aetiology|etiology)|Novel coronavirus|Undiagnosed", "new"),
+       ("新型流感", r"新型A型流感|禽流感|H5N\d|H7N\d|H9N\d|H10N\d|Avian influenza|Influenza A ?\(H", "old"),
+       ("新冠", r"新冠|COVID", "old"),
+       ("間質肺炎病毒", r"間質肺炎|metapneumovirus", "old"),
+       ("立百病毒", r"立百|Nipah", "oth"),
+       ("伊波拉", r"伊波拉|Ebola", "oth"),
+       ("馬堡病毒", r"馬堡|Marburg", "oth"),
+       ("猴痘", r"猴痘|M痘|Mpox|Monkeypox", "oth"),
+       ("漢他病毒", r"漢他|Hantavirus", "oth"),
+       ("鼠疫", r"鼠疫|Plague", "oth")]
+SKIP = r"公費|接種|疫苗|防疫隊"      # 打疫苗、宣導類的稿子不算
+NEG = r"無|未|沒有|不構成|排除|是否|避免|防範|若|如有|如出現|不致"
+SIG = {"T1": r"第一級.{0,4}注意", "T2": r"第二級.{0,4}警示", "T3": r"第三級.{0,4}警告",
+       "H1": r"有限.{0,3}人(傳人|際傳播)",
+       "H2": r"持續.{0,3}人(傳人|際傳播)|社區(傳播|感染)",
+       "N": r"(今日起|即日起|正式).{0,30}第五類法定傳染病",
+       "C": r"(成立|啟動|設立).{0,20}指揮中心|指揮中心.{0,4}[一二三]級開設",
+       "P": r"國際(關注|關切).{0,6}公共衛生緊急事件|PHEIC|public health emergency of international concern",
+       "F": r"封城|停班停課|禁止.{0,8}入境"}
+WHY = {"T1": "旅遊建議第一級", "T2": "旅遊建議第二級", "T3": "旅遊建議第三級", "H1": "有限人傳人", "H2": "持續人傳人或社區傳播",
+       "N": "新列法定傳染病", "C": "成立指揮中心", "P": "WHO 緊急事件", "F": "封城或入境管制", "TW": "台灣首例", "AB": "別國首例"}
+
+def signals(text):
+    """逐句找升級跡象；同一句裡前面有「無、尚未、是否」這類字就不算"""
+    s = set()
+    for c in re.split(r"[。；;，,!！?？\n]", text):
+        for k, p in SIG.items():
+            m = re.search(p, c, re.I)
+            if m and (k in ("T1", "T2", "T3") or not re.search(NEG, c[:m.start()])):
+                s.add(k)
+        m = re.search(r"首例|第1例|首起", c)
+        if m and re.search(r"境外移入|確診|確定病例|本土", c) and not re.search(NEG, c[:m.start()]):
+            s.add("TW" if re.search(r"國內|我國|台灣|臺灣|自.{1,12}返台", c) and not re.search(r"該國", c) else "AB")
+    if "T3" in s: s -= {"T1", "T2"}
+    elif "T2" in s: s -= {"T1"}
+    return s
+
+def level(kind, s):
+    big = s & {"T3", "H2", "TW", "C", "P", "F"}
+    if kind == "oth":
+        return 2 if s & {"T3", "TW", "P"} else 1
+    if kind == "old" and not s & {"T2", "T3", "P", "TW"}:      # 流感、新冠這種常見病，例行公告不算升級
+        return 0
+    if len(big) >= 2:
+        return 3
+    if big or s & {"T2", "H1", "N", "AB"}:
+        return 2
+    return 0 if kind == "old" else 1
+
+def judge(items, now):
+    """items＝[{t 標題, x 內文, u, ts, src}]；回傳各種病的等級，最高的排前面"""
+    R = {}
+    for it in items:
+        if now - it["ts"] > KEEP * 86400 or it["ts"] > now + 3600 or re.search(SKIP, it["t"]):
+            continue
+        for name, pat, kind in DIS:
+            if re.search(pat, it["t"], re.I):
+                R.setdefault(name, {"k": kind, "s": set(), "i": []})
+                R[name]["s"] |= signals(it["t"] + "。" + it.get("x", ""))
+                R[name]["i"].append(it)
+                break
+    out = []
+    for name, r in R.items():
+        s = set(r["s"])
+        if "T3" in s: s -= {"T1", "T2"}
+        elif "T2" in s: s -= {"T1"}
+        lv = level(r["k"], s)
+        if lv:
+            r["i"].sort(key=lambda z: -z["ts"])
+            out.append({"n": name, "lv": lv, "resp": r["k"] != "oth", "why": [WHY[k] for k in WHY if k in s],
+                        "ts": r["i"][0]["ts"], "f": r["i"][-1]["ts"], "i": [{"t": z["t"], "u": z["u"], "ts": z["ts"], "src": z["src"]} for z in r["i"][:3]]})
+    return sorted(out, key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
+
+def _ts(s):
+    d = dt.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
+    return int((d if d.tzinfo else d.replace(tzinfo=TPE)).timestamp())
+
+def _get(url):
+    import requests
+    for k in range(3):
+        try:
+            r = requests.get(url, headers=UA, timeout=(10, 30))
+            if r.status_code == 200:
+                return r
+            print(f"   HTTP {r.status_code}", flush=True)
+        except Exception as e:
+            print(f"   第 {k+1} 次失敗：{str(e)[:120]}", flush=True)
+        time.sleep(3 * (k + 1))
+    return None
+
+def parse_cdc(text):
+    out = []
+    for b in re.findall(r"<item\b.*?</item>", text, re.S):
+        def tag(n):
+            m = re.search(rf"<{n}\b[^>]*>(.*?)</{n}>", b, re.S)
+            v = re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S) if m else ""
+            return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", html.unescape(v))).strip()
+        try:
+            out.append({"t": tag("title"), "x": tag("description")[:6000], "u": tag("link"), "ts": _ts(tag("a10:updated") or tag("updated")), "src": "疾管署"})
+        except Exception:
+            continue
+    return out
+
+def quiet():
+    """每檔前 60 個交易日最高收盤比最低收盤高多少；15% 以內算沉寂（2019/12/31 就是沉寂後突然一起動）"""
+    try:
+        P = json.load(open("data/prices.json", encoding="utf-8"))["c"]
+    except Exception as e:
+        print("   日收盤讀不到：", e, flush=True); return {}
+    out = {}
+    for c in EPB:
+        h = [x for x in P.get(c, [])[-60:] if x]
+        if len(h) >= 40:
+            out[c] = round(max(h) / min(h) - 1, 3)
+    return out
+
+def run():
+    now = int(time.time()); items = []; ok = {}
+    r = _get(CDC); got = parse_cdc(r.content.decode("utf-8", "replace")) if r else []
+    ok["cdc"] = len(got); items += got
+    r = _get(WHO); got = []
+    try:
+        for z in (r.json()["value"] if r else []):
+            got.append({"t": z["Title"], "x": "", "u": "https://www.who.int/emergencies/disease-outbreak-news/item" + z["ItemDefaultUrl"],
+                        "ts": _ts(z["PublicationDateAndTime"]), "src": "WHO"})
+    except Exception as e:
+        print("   WHO 格式不符：", e, flush=True)
+    ok["who"] = len(got); items += got
+    # 疾管署一次只給最近 10 則，把前幾天抓到的留著一起算
+    old = {}
+    try: old = json.load(open(OUT, encoding="utf-8"))
+    except Exception: pass
+    seen = {z["u"] for z in items}
+    items += [z for z in old.get("raw", []) if z["u"] not in seen and now - z["ts"] < KEEP * 86400]
+    A = judge(items, now)
+    raw = [z for z in items if any(re.search(p, z["t"], re.I) for _, p, _ in DIS)]
+    body = {"at": dt.datetime.now(TPE).strftime("%Y-%m-%d %H:%M"), "ok": ok, "lv": A[0]["lv"] if A else 0, "a": A, "rg": quiet(), "raw": raw}
+    os.makedirs("news", exist_ok=True)
+    json.dump(body, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    print(f"疫情消息：疾管署 {ok['cdc']} 則、WHO {ok['who']} 則；" + ("、".join(f"{z['n']} 等級 {z['lv']}（{'、'.join(z['why']) or '官方通報'}）" for z in A) or "目前沒有"), flush=True)
+
+if __name__ == "__main__":
+    run()
