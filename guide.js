@@ -1,5 +1,5 @@
 /* 藏金閣：首頁右下角的抽屜。有沒看過的更新才出現一格發光的抽屜，點開看這次更新了什麼。
-   內容直接讀 changelog.js 最新一天，不用另外寫；要放在 changelog.js 後面。打開看過，這次更新就不再出現。
+   內容直接讀 changelog.js 最新一天，不用另外寫；要放在 changelog.js 後面。打開看過就收到頁尾的小抽屜（#gdm），隨時能再拉開。
    script 標籤加 data-preview＝試看用，每次打開首頁都出現。只介紹網站更新，不講行情。 */
 (function () {
   var me = document.currentScript, pre = me && me.hasAttribute("data-preview"), D = (window.CL || [])[0], v = window.CLV;
@@ -7,9 +7,10 @@
   /* 銜金獸：guide.webp＝影片第一格、guide-end.webp＝最後一格（不播影片時用這張，牠會看著你）、guide.mp4＝4 秒動態 */
   var nc = navigator.connection, still = (nc && nc.saveData) || matchMedia("(prefers-reduced-motion:reduce)").matches;
   function seen() { try { return localStorage.getItem("cl-seen") === v; } catch (e) { return false; } }
-  if (!pre && seen()) return;
   var M = +D.d.slice(5, 7), A = +D.d.slice(8), st = document.createElement("style"), b = document.createElement("aside");
   st.textContent =
+    "#gdm{display:inline-flex;align-items:center;gap:7px;padding:7px 0;border:0;background:none;font:inherit;color:var(--mu);cursor:pointer}#gdm:hover{color:var(--ac)}#gdm:focus-visible{outline:2px solid var(--ac);outline-offset:2px}" +
+    "#cgl #gdm i{position:relative;width:24px;height:16px;border-radius:2px;border:1px solid #2a150b;background:linear-gradient(#7a4828,#4f2916);box-shadow:0 -1px 0 #e0ad55}#cgl #gdm i::after{content:'';position:absolute;left:50%;top:5px;width:8px;height:5px;margin-left:-4px;border:1.5px solid #e0ad55;border-top:0;border-radius:0 0 5px 5px}" +
     "#gdb{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(372px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;line-height:1.55}#gdb>*{pointer-events:auto}" +
     "#gdb button,#gdb a{font:inherit;cursor:pointer}#gdb button:focus-visible,#gdb a:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}" +
     /* 抽屜面板 */
@@ -37,7 +38,7 @@
     b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
     try { localStorage.setItem("cl-seen", v); } catch (e) {}
     var i = document.querySelector("#cgl i"); if (i) i.hidden = true;
-    film();
+    if (!b.querySelector("video")) film(); else { var w = b.querySelector("video"); w.currentTime = 0; var p = w.play(); if (p) p.catch(function () {}); }
   }
   /* 動態：打開抽屜才下載，無聲播一次、停在最後一格；省流量、減少動態或播放失敗時改用最後一格的照片。
      先整支抓成 blob 再播，因為 sw.js 會拿掉 Range，iPhone 直接播 mp4 會失敗 */
@@ -53,10 +54,19 @@
       var p = w.play(); if (p) p.catch(function () { w.remove(); URL.revokeObjectURL(u); end(); });
     }).catch(end);
   }
-  function close() { b.remove(); }
+  function close() { b.remove(); b.classList.remove("on"); mini(); }
+  /* 頁尾的小抽屜：看過之後才出現，點了直接拉開 */
+  function mini() {
+    var f = document.getElementById("cgl"); if (!f || document.getElementById("gdm")) return;
+    var m = document.createElement("button"); m.type = "button"; m.id = "gdm";
+    m.innerHTML = "<i></i>銜金獸的抽屜"; m.onclick = function () { show(); open(); };
+    f.appendChild(m);
+  }
+  function show() { if (!st.isConnected) document.head.appendChild(st); document.body.appendChild(b); }
   dw.onclick = function () { b.classList.contains("on") ? close() : open(); };
   b.querySelector(".x").onclick = close;
   addEventListener("keydown", function (e) { if (e.key === "Escape" && b.classList.contains("on")) close(); });
-  addEventListener("pageshow", function (e) { if (e.persisted && !pre && seen()) b.remove(); });
-  setTimeout(function () { document.head.appendChild(st); document.body.appendChild(b); }, 700);
+  addEventListener("pageshow", function (e) { if (e.persisted && !pre && seen() && !b.classList.contains("on")) { b.remove(); mini(); } });
+  document.head.appendChild(st);
+  if (!pre && seen()) mini(); else setTimeout(show, 700);
 })();
