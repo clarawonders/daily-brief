@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """盤中 Telegram 通知：在 GitHub Actions 裡用瀏覽器打開戰情室，讀它的當日紀錄（window.LVLOG，和鈴鐺同一份），有新的就送出。
-只送三種：大盤翻多／翻空警報、觀察族群點火、族群急拉。只陳述事實，不含建議。
+只送四種：大盤翻多／翻空警報、觀察族群點火、族群急拉、疫情早期消息（每 5 分鐘掃媒體標題，規則在 epi_watch.py）。只陳述事實，不含建議。
 每個交易日早上由排程提早啟動，等到 9 點開始，13:32 結束；休市自動結束。
 
 Secrets：TG_TOKEN（@BotFather 給的）、TG_CHAT_ID。密鑰和訊息內容都不印在紀錄裡（公開 repo 的紀錄誰都看得到）。
@@ -54,6 +54,33 @@ def test():
     say("已經把 chat ID 回覆在 Telegram 裡")
 
 
+SITE = URL.rsplit("/", 1)[0]
+EPI = {"t": 0.0, "sent": set(), "known": None}
+
+
+def epi_scan(tick=time.time):
+    """疫情早期消息：每種病一天最多送一次；早上官方名單已經有的不再送。出錯就算了，不影響其他通知"""
+    if tick() - EPI["t"] < 290:
+        return
+    EPI["t"] = tick()
+    try:
+        import epi_watch
+        if EPI["known"] is None:
+            try:
+                with urllib.request.urlopen(SITE + "/news/epi.json", timeout=20) as r:
+                    EPI["known"] = {z["n"] for z in json.load(r).get("a", [])}
+            except Exception:
+                EPI["known"] = set()
+        for name, L in epi_watch.early(epi_watch.headlines()).items():
+            if name in EPI["sent"] or name in EPI["known"]:
+                continue
+            f = lambda z: dt.datetime.fromtimestamp(z["ts"], TZ).strftime("%m/%d %H:%M")
+            if send(f"🦠 疫情早期消息：{name}（媒體先報，疾管署還沒發布）\n" + "\n".join(f"{f(z)} {z['src']}：{z['t']}\n{z['u']}" for z in L[:3])):
+                EPI["sent"].add(name)
+    except Exception as e:
+        say(f"疫情消息掃描失敗（{type(e).__name__}）")
+
+
 pc = lambda v: "—" if v is None else f"{v:+.1f}%"
 
 
@@ -83,7 +110,8 @@ def watch(clock=hm, nap=time.sleep, chrome=None, hook=None):
     while clock() < 8 * 60 + 59:
         left = 8 * 60 + 59 - clock()
         say(f"等開盤，還有 {left} 分鐘")
-        nap(min(left, 10) * 60)
+        epi_scan()
+        nap(min(left, 5) * 60)
     with sync_playwright() as p:
         b = p.chromium.launch(**(chrome or {"channel": "chrome"}))
         c = b.new_context(viewport={"width": 1600, "height": 900}, service_workers="block", timezone_id="Asia/Taipei", locale="zh-TW")
@@ -105,6 +133,7 @@ def watch(clock=hm, nap=time.sleep, chrome=None, hook=None):
         today = now().strftime("%Y%m%d")
         while clock() <= 13 * 60 + 32:
             nap(30)
+            epi_scan()
             try:
                 L = g.evaluate("()=>window.LVLOG?{...window.LVLOG,age:Date.now()-window.LVLOG.at}:null")
             except Exception as e:

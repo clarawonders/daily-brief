@@ -2,6 +2,8 @@
 #   來源：疾管署新聞稿 RSS、WHO 疫情通報（Disease Outbreak News）。不用媒體標題，避免把炒作當成升級。
 #   等級：1 有消息｜2 升溫（旅遊建議第二級、有限人傳人、別國首例、新列法定傳染病，任一）
 #         3 擴散（呼吸道疾病，且第三級警告、持續人傳人／社區傳播、台灣首例、指揮中心、WHO 緊急事件、封城，至少兩項）
+#   早期消息：官方還沒證實前，媒體標題出現「不明原因肺炎」「疑似 SARS」這類寫法就先列在等級 1，註明「媒體先報，疾管署還沒發布」。
+#         2019/12/31 的順序：凌晨 2～3 點 PTT → 9:10 自由時報 → 下午武漢官方證實。盤中由 tg_watch.py 每 5 分鐘再掃一次。
 #   等級只代表「疫情消息升到哪裡」，不是買賣訊號。單獨執行：python scripts/epi_watch.py
 import json, os, re, sys, time, html, datetime as dt
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -89,6 +91,50 @@ def judge(items, now):
                         "ts": r["i"][0]["ts"], "f": r["i"][-1]["ts"], "i": [{"t": z["t"], "u": z["u"], "ts": z["ts"], "src": z["src"]} for z in r["i"][:3]]})
     return sorted(out, key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
 
+FEEDS = [("自由時報", "https://news.ltn.com.tw/rss/world.xml"), ("自由時報", "https://news.ltn.com.tw/rss/life.xml"),
+         ("中央社", "https://feeds.feedburner.com/rsscna/mainland"), ("中央社", "https://feeds.feedburner.com/rsscna/lifehealth")]
+# 早期消息的寫法。「不明病毒」太常被拿來下標題，不收
+EARLY = [("不明肺炎", r"(不明|未知|未明).{0,6}(肺炎|呼吸道)|肺炎.{0,6}(原因不明|群聚|病因不明)|非典型肺炎|新型冠狀病毒"),
+         ("SARS", r"(爆|疑|傳|現|染|驚|憂).{0,10}(SARS|非典)|(SARS|非典).{0,8}(爆|疑|重現|再現|確診|疫情|病例|重來)"),
+         ("MERS", r"(MERS|中東呼吸).{0,14}(確診|首例|群聚|人傳人|死|病例|爆)|(確診|首例|群聚|人傳人|死|現|爆|增).{0,12}(MERS|中東呼吸)"),
+         ("新型流感", r"(H5N\d|H7N\d|H9N\d|禽流感).{0,12}(人傳人|人類|確診|死亡)|(人類|確診).{0,10}(H5N\d|H7N\d|H9N\d|禽流感)")]
+OLD = r"SARS-CoV|疫苗|研究|論文|回顧|週年|周年|溯源|電影|小說|當年|年前|豬|雞|鴨|禽場|養殖"
+
+def early(titles):
+    """titles＝[{t, u, ts, src}] → {病名: [符合的標題]}，新的在前"""
+    out = {}
+    for z in sorted(titles, key=lambda z: -z["ts"]):
+        if re.search(OLD, z["t"]):
+            continue
+        for name, p in EARLY:
+            if re.search(p, z["t"], re.I):
+                out.setdefault(name, []).append(z); break
+    return out
+
+def headlines(hours=20):
+    """抓媒體 RSS 標題；只用內建套件，tg_watch 也能用"""
+    import urllib.request
+    from email.utils import parsedate_to_datetime
+    out, seen, now = [], set(), time.time()
+    for src, url in FEEDS:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
+                text = r.read().decode("utf-8", "replace")
+        except Exception as e:
+            print(f"   {src} RSS 失敗：{type(e).__name__}", flush=True); continue
+        for b in re.findall(r"<item\b.*?</item>", text, re.S):
+            def tag(n):
+                m = re.search(rf"<{n}\b[^>]*>(.*?)</{n}>", b, re.S)
+                return html.unescape(re.sub(r"<!\[CDATA\[(.*?)\]\]>", r"\1", m.group(1), flags=re.S)).strip() if m else ""
+            try:
+                ts = int(parsedate_to_datetime(tag("pubDate")).timestamp())
+            except Exception:
+                continue
+            t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", tag("title")))
+            if t and t not in seen and now - hours * 3600 < ts < now + 3600:
+                seen.add(t); out.append({"t": t, "u": tag("link"), "ts": ts, "src": src})
+    return out
+
 def _ts(s):
     d = dt.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
     return int((d if d.tzinfo else d.replace(tzinfo=TPE)).timestamp())
@@ -151,6 +197,14 @@ def run():
     seen = {z["u"] for z in items}
     items += [z for z in old.get("raw", []) if z["u"] not in seen and now - z["ts"] < KEEP * 86400]
     A = judge(items, now)
+    try:                                    # 早期消息：官方已經列的病不重複
+        hl = headlines(); ok["media"] = len(hl); have = {z["n"] for z in A}
+        for name, L in early(hl).items():
+            if name not in have:
+                A.append({"n": name, "lv": 1, "resp": True, "why": ["媒體先報，疾管署還沒發布"], "ts": L[0]["ts"], "f": L[-1]["ts"], "i": L[:3]})
+        A.sort(key=lambda z: (-z["lv"], not z["resp"], -z["ts"]))
+    except Exception as e:
+        print("   早期消息失敗：", e, flush=True)
     raw = [z for z in items if any(re.search(p, z["t"], re.I) for _, p, _ in DIS)]
     body = {"at": dt.datetime.now(TPE).strftime("%Y-%m-%d %H:%M"), "ok": ok, "lv": A[0]["lv"] if A else 0, "a": A, "rg": quiet(), "raw": raw}
     os.makedirs("news", exist_ok=True)
