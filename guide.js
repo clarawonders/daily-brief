@@ -1,0 +1,76 @@
+/* 藏金閣：首頁右下角的抽屜。有沒看過的更新才出現一格發光的抽屜，點開看這次更新了什麼。
+   內容直接讀 changelog.js 最新一天，不用另外寫；要放在 changelog.js 後面。打開看過，這次更新就不再出現。
+   script 標籤加 data-preview＝試看用，每次打開首頁都出現。只介紹網站更新，不講行情。 */
+(function () {
+  var me = document.currentScript, pre = me && me.hasAttribute("data-preview"), D = (window.CL || [])[0], v = window.CLV;
+  if (!D) return;
+  /* 尋金獸：guide.webp＝影片第一格、guide-end.webp＝最後一格（不播影片時用這張，牠會看著你）、guide.mp4＝4 秒動態 */
+  var nc = navigator.connection, still = (nc && nc.saveData) || matchMedia("(prefers-reduced-motion:reduce)").matches;
+  function seen() { try { return localStorage.getItem("cl-seen") === v; } catch (e) { return false; } }
+  if (!pre && seen()) return;
+  var M = +D.d.slice(5, 7), A = +D.d.slice(8), S = window.speechSynthesis, st = document.createElement("style"), b = document.createElement("aside");
+  st.textContent =
+    "#gdb{position:fixed;z-index:60;right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom));width:min(372px,calc(100vw - 24px));display:flex;flex-direction:column;align-items:flex-end;pointer-events:none;line-height:1.55}#gdb>*{pointer-events:auto}" +
+    "#gdb button,#gdb a{font:inherit;cursor:pointer}#gdb button:focus-visible,#gdb a:focus-visible{outline:2px solid #ffd98a;outline-offset:2px}" +
+    /* 抽屜面板 */
+    "#gdb .dw{position:relative;width:164px;height:66px;padding:0;border:1px solid #1c0f08;border-radius:5px;color:#f3dfb4;background:repeating-linear-gradient(2deg,rgba(0,0,0,.13) 0 1px,transparent 1px 5px),linear-gradient(#6b3d22,#472413);box-shadow:inset 0 0 0 4px #54301b,inset 0 0 0 5px #2a150b,0 -5px 20px rgba(255,190,84,.75),0 8px 20px rgba(10,8,20,.38);transition:width .28s ease,transform .15s}" +
+    "#gdb .dw::before{content:'';position:absolute;left:5px;right:5px;top:-4px;height:4px;border-radius:3px 3px 0 0;background:linear-gradient(90deg,#c97f22,#ffe7a6 50%,#c97f22)}" +
+    "#gdb .dw:hover{transform:translateY(2px)}#gdb.on .dw{width:100%;border-radius:0 0 8px 8px;box-shadow:inset 0 0 0 4px #54301b,inset 0 0 0 5px #2a150b,0 8px 20px rgba(10,8,20,.38)}" +
+    "#gdb .lb{position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:1px 10px;font-size:13px;font-weight:700;white-space:nowrap;color:#33200f;background:#ecd6a2;border:1.5px solid #a87a34;border-radius:2px}" +
+    "#gdb .rg{position:absolute;left:50%;top:38px;width:22px;height:17px;margin-left:-11px;border:3px solid #c1924a;border-top-color:#8a6229;border-radius:4px 4px 11px 11px}" +
+    /* 抽屜裡的內容 */
+    "#gdb .in{width:100%;max-height:calc(100dvh - 104px);overflow:auto;color:#f1e8d6;background:#17100b;border:1px solid #a87a34;border-bottom:0;border-radius:12px 12px 0 0;box-shadow:0 -6px 34px rgba(10,8,20,.45)}#gdb .in[hidden]{display:none}" +
+    "#gdb .ph{position:relative}#gdb .ph img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}#gdb .ph video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .2s}#gdb .ph video.p{opacity:1}#gdb .ph::after{content:'';position:absolute;inset:62% 0 0;background:linear-gradient(transparent,#17100b)}" +
+    "#gdb .ph span{position:absolute;left:10px;top:9px;padding:1px 8px;font-size:12px;border-radius:5px;color:#fff;background:rgba(12,8,5,.72)}" +
+    "#gdb .tx{position:relative;margin-top:-34px;padding:0 16px 16px}#gdb .tx b{display:block;font-size:17px;color:#f2cd83}#gdb ul{list-style:none;margin:8px 0 14px;padding:0}#gdb li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:8px;font-size:14.5px;padding:5px 0}#gdb li em{font-style:normal;font-size:13px;color:#d3a657;line-height:1.7}" +
+    "#gdb .a{display:flex;gap:8px}#gdb .a>*{font-size:14px;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid #7b5a2b;background:none;color:#f1e8d6;text-decoration:none}#gdb .a a{background:#d9ad5c;border-color:#d9ad5c;color:#22150a;font-weight:700}" +
+    "#gdb .x{position:absolute;z-index:1;top:4px;right:4px;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(12,8,5,.55);color:#fff;font-size:20px;line-height:1}" +
+    "@media(prefers-reduced-motion:no-preference){#gdb .dw{animation:gd1 .35s ease-out}#gdb.on .in{animation:gd2 .42s cubic-bezier(.2,.8,.3,1)}@keyframes gd1{from{opacity:0;translate:0 16px}}@keyframes gd2{from{clip-path:inset(100% 0 0 0);transform:translateY(50px)}to{clip-path:inset(0);transform:none}}}" +
+    "@media(prefers-reduced-motion:reduce){#gdb .dw{transition:none}}@media(max-height:560px){#gdb .ph img{aspect-ratio:3/1;object-position:50% 45%}#gdb .ph video{object-position:50% 45%}}";
+  b.id = "gdb"; b.setAttribute("aria-label", "網站更新");
+  b.innerHTML = '<div class="in" id="gdi" hidden><div class="ph"><img src="' + (still ? "guide-end.webp" : "guide.webp") + '" width="640" height="480" alt="" loading="lazy"><span>AI 生成</span><button type="button" class="x" aria-label="關閉">×</button></div><div class="tx"><b></b><ul></ul><div class="a"><a href="changelog.html#log">看全部更新</a><button type="button" class="s">唸給我聽</button></div></div></div><button type="button" class="dw" aria-expanded="false" aria-controls="gdi"><span class="lb"></span><span class="rg"></span></button>';
+  var box = b.querySelector(".in"), dw = b.querySelector(".dw"), sb = b.querySelector(".s"), T = D.it.slice(0, 3);
+  b.querySelector(".lb").textContent = M + "/" + A + " 有更新";
+  b.querySelector(".tx b").textContent = "這次放進抽屜的";
+  T.forEach(function (x) { var l = document.createElement("li"), e = document.createElement("em"), s = document.createElement("span"); e.textContent = x[0]; s.textContent = x[1]; l.append(e, s); b.querySelector("ul").append(l); });
+  function idle() { sb.textContent = "唸給我聽"; }
+  function stop() { if (S) S.cancel(); idle(); }
+  function open() {
+    b.classList.add("on"); box.hidden = false; dw.setAttribute("aria-expanded", "true"); b.querySelector(".lb").textContent = "關上抽屜";
+    try { localStorage.setItem("cl-seen", v); } catch (e) {}
+    var i = document.querySelector("#cgl i"); if (i) i.hidden = true;
+    film();
+  }
+  /* 動態：打開抽屜才下載，無聲播一次、停在最後一格；省流量、減少動態或播放失敗時改用最後一格的照片。
+     先整支抓成 blob 再播，因為 sw.js 會拿掉 Range，iPhone 直接播 mp4 會失敗 */
+  function film() {
+    if (still) return;
+    function end() { b.querySelector(".ph img").src = "guide-end.webp"; }
+    fetch("guide.mp4").then(function (x) { if (!x.ok) throw 0; return x.blob(); }).then(function (f) {
+      if (!b.isConnected) return;
+      var w = document.createElement("video"), u = URL.createObjectURL(f);
+      w.muted = true; w.playsInline = true; w.setAttribute("muted", ""); w.setAttribute("playsinline", ""); w.setAttribute("aria-hidden", "true");
+      w.addEventListener("playing", function () { w.className = "p"; });
+      w.src = u; b.querySelector(".ph img").after(w);
+      var p = w.play(); if (p) p.catch(function () { w.remove(); URL.revokeObjectURL(u); end(); });
+    }).catch(end);
+  }
+  function close() { stop(); b.remove(); }
+  dw.onclick = function () { b.classList.contains("on") ? close() : open(); };
+  b.querySelector(".x").onclick = close;
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && b.classList.contains("on")) close(); });
+  if (!S || !window.SpeechSynthesisUtterance) sb.hidden = true;
+  else {
+    S.getVoices();
+    sb.onclick = function () {
+      if (sb.textContent === "停止") return stop();
+      var t = M + "月" + A + "日，網站更新。" + T.map(function (x) { return x[0] + "，" + x[1]; }).join("。") + (D.it.length > 3 ? "。其他更新，請點看全部更新。" : "。");
+      t = t.replace(/[「」★○△◇☆]/g, "").replace(/：/g, "，");
+      var u = new SpeechSynthesisUtterance(t), z = S.getVoices().filter(function (x) { return /^zh[-_](TW|Hant)/i.test(x.lang); })[0];
+      u.lang = "zh-TW"; if (z) u.voice = z; u.onend = u.onerror = idle; S.cancel(); S.speak(u); sb.textContent = "停止";
+    };
+  }
+  addEventListener("pagehide", stop);
+  addEventListener("pageshow", function (e) { if (e.persisted && !pre && seen()) b.remove(); });
+  setTimeout(function () { document.head.appendChild(st); document.body.appendChild(b); }, 700);
+})();
