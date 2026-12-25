@@ -68,6 +68,23 @@ def adj(px):
     return a
 
 
+BASE_N = 240          # 基期看近 240 個交易日，和型態篩選（pattern.html 的 loUp）同一段
+
+
+def rally(raw, days):
+    """近一年的漲勢區間（還原收盤）：[比最低點高 %, 最低點日期 月日, 最低點之後最高漲到 %, 一年高點比最低點高 %]。
+    這段期間才掛牌的，前 5 個交易日沒有漲跌幅限制，不算。給 holders.html 標基期用"""
+    v = [(d, p) for d, p in zip(days, raw) if p]
+    if not any(raw[:6]):
+        v = v[5:]
+    if len(v) < 20:
+        return None
+    a = adj([p for _, p in v])[-BASE_N:]
+    lo = min(a); i = max(k for k, x in enumerate(a) if x == lo)
+    return [round((x / lo - 1) * 100) for x in (a[-1],)] + [int(v[len(v) - len(a) + i][0][5:].replace("-", ""))] + [
+        round((max(a[i:]) / lo - 1) * 100), round((max(a) / lo - 1) * 100)]
+
+
 def market_fall(days, idx):
     """加權近 60 日：高點 → 其後最低點的跌幅與日期"""
     w = [(d, idx[d]) for d in days if idx.get(d)][-60:]
@@ -224,12 +241,12 @@ def main():
         #     年增連續月數, 年增轉正, 大類族群, [概念族群], 所屬族群最強百分位, 外資1日億, 投信1日億, 外資5日億, 投信5日億, 投本比20日%, 外資連續, 投信連續, 外本比20日%, 近 21 日走勢（相對起點 %，畫迷你線用）,
         #     一年新高, 一年新低, 60日新低, 站上年線, 融資5日%, 千張大戶週增減(百分點), 所屬族群最弱百分位,
         #     現成名單位元, 距季線%, 5日均成交值億, 大盤回檔期間個股漲跌%, 主流概念族群, 離一年高點%,
-        #     400 張以上大戶增減(百分點), 股東人數增減%, 同期外資＋投信占股本%（後三項看近 AW 週）]
+        #     400 張以上大戶增減(百分點), 股東人數增減%, 同期外資＋投信占股本%（後三項看近 AW 週）, 近一年漲勢區間 rally()]
         out[c] = [s[0], cl, r20, hi60, int(cl > ma20), int(cl > ma60), yoy, yp, rh, mo, st, turn, big, th, gbest,
                   s[3], s[6], s[4], s[7], s[19] if len(s) > 19 else None, s[9], s[10], s[17] if len(s) > 17 else None,
                   [round((v / px[-21] - 1) * 100) for v in px[-21:]],
                   hi250, lo250, lo60, int(cl > ma240), s[11] if len(s) > 11 else None, s[14] if len(s) > 14 else None, gworst,
-                  bits, round(dist, 1), round(tv, 3 if tv < 1 else 1), None if rs is None else round(rs, 1), mt, round(top, 1) + 0.0] + (h[:3] if h else [None] * 3)
+                  bits, round(dist, 1), round(tv, 3 if tv < 1 else 1), None if rs is None else round(rs, 1), mt, round(top, 1) + 0.0] + (h[:3] if h else [None] * 3) + [rally(P["c"][c], days)]
     used = {k for r in out.values() for k in ([r[12]] + r[13]) if k}
     try:
         old = jsobj("screener-data.js")
