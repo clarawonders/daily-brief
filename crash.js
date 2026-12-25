@@ -94,5 +94,5 @@ $('.crl').onclick=ev=>{const h=ev.target.closest('.eh');if(h)open(+h.parentNode.
 $('#crv').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;V=+b.dataset.v;$('#crv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('#crr').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;R=+b.dataset.n;$('#crr').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('.cmp').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i;cmp=cmp===i?E.length-1:i;draw()};
-draw();let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
+draw();{const n=+location.hash.slice(1);if(n>=1&&n<=E.length)setTimeout(()=>open(n,true),300)}let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
 })();
