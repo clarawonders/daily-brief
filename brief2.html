@@ -65,8 +65,8 @@ header a{color:var(--ac);text-decoration:none;font-size:14.5px;white-space:nowra
 <dialog id="dg" aria-labelledby="dt"><button id="x" type="button" aria-label="關閉">✕</button><h3 id="dt"></h3><div id="dc"></div><ul id="db"></ul><div id="ds"></div></dialog>
 <script>
 /* 新版盤前速覽（資料格式 v2：brief/YYYY-MM-DD.json）。舊格式的日子轉去 brief.html */
-/* 疫情消息（news/epi.json，2026-12-24）：平常不顯示；有新消息時最上面一行，點了到戰情室 */
-async function epi(d){try{const r=await fetch('news/epi.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json(),z=(j.a||[])[0];if(!z||(j.at||'').slice(0,10)!==d||!(z.lv>=2||z.resp&&Date.now()/1e3-z.ts<5*864e2))return;
+/* 疫情消息（news/epi.json，2026-12-24）：平常不顯示；官方升溫，或呼吸道疾病「還看不出來／可能升級」時最上面一行，點了到戰情室。「偏虛驚」不放（2026-12-25 改） */
+async function epi(d){try{const r=await fetch('news/epi.json',{cache:'no-cache'});if(!r.ok)return;const j=await r.json(),z=(j.a||[]).find(x=>x.lv>=2||x.resp&&(x.j||{}).v!=='calm'&&Date.now()/1e3-x.ts<5*864e2);if(!z||(j.at||'').slice(0,10)!==d)return;
  const g=z.j,k=g?{calm:'偏虛驚',open:'還看不出來',up:'可能升級',now:'已經升級'}[g.v]:'',w=g?(g.v==='calm'?g.dn:g.up).slice(0,3).join('、'):'';
  $('ep').className=g?g.v:'';$('ep').innerHTML='<b>疫情消息</b><span>'+e(z.n)+'・'+['','官方還沒升級','官方已升溫','官方確認擴散'][z.lv]+'</span>'+(k?'<em>'+k+'</em>':'')+(w?'<small>'+e(w)+'</small>':'');$('ep').hidden=false}catch(q){}}
 const $=i=>document.getElementById(i),e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),B=document.body,R=document.documentElement;
