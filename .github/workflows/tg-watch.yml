@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - if: inputs.mode != 'test'
-        run: pip install playwright
+        run: pip install playwright requests
       - name: 監看
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
