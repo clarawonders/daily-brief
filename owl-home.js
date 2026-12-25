@@ -1,13 +1,16 @@
 /* 藏金閣首頁：守夜鴞報信。讀 top-signal-new.js（頭部警報每天自動產生的檔），只照算好的狀態顯示，不另外判斷、不透露規則、不寫看法。
    平常（不在高檔、平靜、注意、警戒）首頁什麼都不顯示，py 指定的；要看狀態進頭部警報頁。
-   真警報、最強警報、轉弱確認中：同一波第一次打開首頁時守夜鴞飛進來報信（只飛一次，記在 owl-seen），飛走後標題下留紅框一條，警報結束就消失。
+   真警報、轉弱確認中：同一波第一次打開首頁時守夜鴞飛進來報信（只飛一次，記在 owl-seen），飛走後標題下留紅框一條，警報結束就消失。
    資料超過 3 個工作天沒更新：一行提醒，免得「沒顯示」被當成沒事。
-   試看：index.html?owl=4（真警報）、5（最強警報）、c（轉弱確認），畫面會寫「試看」。
+   試看：index.html?owl=4（真警報）、c（轉弱確認），畫面會寫「試看」。
    owl-fly.mp4 上半是顏色（已乘透明度）、下半是透明度，用 WebGL 合成，iPhone 和 Android 都能去背播放。 */
+/* 首頁盤後整理的「反彈判斷」一行在 rebound.js，從這裡順便載入，不用改 index.html */
+(function () { var s = document.createElement("script"); s.src = "rebound.js"; document.body.appendChild(s) })();
 (function () {
-  var N = window.TSN, p = document.getElementById("t2"), G = window.OWL_DEMO || (/[?&]owl=([45c])/.exec(location.search) || [])[1] || "";
+  var N = window.TSN, p = document.getElementById("t2"), G = window.OWL_DEMO || (/[?&]owl=([4c])/.exec(location.search) || [])[1] || "";
   if (!N || !N.d || !N.d.length || !p) return;
-  var i = N.d.length - 1, d = N.d[i], l = N.lv[i], b = N.bd[i], NM = ["不在高檔", "平靜", "注意", "警戒", "真警報", "最強警報"];
+  var i = N.d.length - 1, d = N.d[i], l = N.lv[i], b = N.bd[i], x = N.x[i], na = N.nar[i], NM = ["不在高檔", "平靜", "注意", "警戒", "真警報", "最強警報"];
+  if (l) l = x >= 25 && na >= 2 ? 4 : x >= 30 ? 3 : x >= 25 || na >= 2 ? 2 : 1;      /* 2026/12/25 起不看追熱門股、沒有最強警報，和 top-signal.html 同一套算法 */
   if (G) { l = G === "c" ? 0 : +G; b = G === "c" ? 0 : -1 }
   var md = function (s) { return +s.slice(5, 7) + "/" + +s.slice(8) }, n = new Date(Date.now() + 288e5), q = new Date(d + "T00:00:00Z"), z = 0;
   while (q.setUTCDate(q.getUTCDate() + 1) <= n) if (q.getUTCDay() % 6) z++;
