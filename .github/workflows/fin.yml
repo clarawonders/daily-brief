@@ -2,7 +2,7 @@ name: 個股財報更新
 on:
   schedule:
     - cron: "15 13 * * 1-5"     # 台北時間 21:15（週一到週五）。平常不連網，只有財報申報期才會真的去抓
-  workflow_dispatch:             # 第一次要手動按「Run workflow」，會補抓 9 季
+  workflow_dispatch:             # 第一次要手動按「Run workflow」，會補抓缺的季（共 21 季，第一次約 10 分鐘）
     inputs:
       force:
         description: "填 1＝強制重抓最新一季"
