@@ -11,6 +11,7 @@
 import datetime as dt, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brief_auto as A
+from zoneinfo import ZoneInfo
 
 TPE = dt.timezone(dt.timedelta(hours=8))
 TEST = os.environ.get("BRIEF_TEST") == "1"
@@ -163,6 +164,18 @@ LINK = {"ANT": "AI 伺服器代工", "NVDA": "AI 伺服器代工", "AMD": "AI �
         "AAPL": "光學鏡頭", "AVGO": "IC 設計：ASIC／IP", "MRVL": "IC 設計：ASIC／IP", "ARM": "IC 設計：ASIC／IP", "MSFT": "資安軟體／服務（含 PQC）", "PANW": "資安軟體／服務（含 PQC）", "CRWD": "資安軟體／服務（含 PQC）",
         "TSLA": "汽車零組件", "CSCO": "網通設備", "ANET": "網通設備", "LITE": "光收發／光被動", "COHR": "光收發／光被動", "TSM": "晶圓代工", "AMAT": "先進封裝設備", "VRT": "散熱", "GEV": "重電／電力設備", "QCOM": "IC 設計：手機／網通／介面"}
 RANK = re.compile(r"第\s*(\d{1,2})\s*名\s*\$?\s*([^$()（）]{1,40}?)\s*[(（]\s*([A-Z][A-Z.\-]*?)\.US\s*[)）]\s*\$?\s*收\s*([漲升跌平])\s*([\d.]+)?\s*[%％]?\s*[，,]?\s*成交(?:額)?\s*([\d,.]+)\s*億")
+
+
+def top_day(ts, md, now):
+    """TOP20 是哪一個美股交易日：以文章發布時間換算紐約日期為準（富途的開頭不一定寫日期）；沒有發布時間才看內文日期，都沒有就用最近一個平日"""
+    if not ts and md:
+        d = dt.date(now.year, *md)
+        return d.replace(year=d.year - 1) if d > now.date() else d
+    t = dt.datetime.fromtimestamp(ts or now.timestamp(), ZoneInfo("America/New_York"))
+    d = t.date() if t.hour >= 13 else t.date() - dt.timedelta(days=1)      # 13 點：半日市也已收盤
+    while d.weekday() > 4:
+        d -= dt.timedelta(days=1)
+    return d
 
 
 def parse_top(x):
@@ -341,14 +354,15 @@ def build():
         if hit:
             try:
                 rows, md, head = parse_top(w.body(hit[1]))
-                if md:
-                    td = dt.date(now.year, *md); td = td.replace(year=td.year - 1) if td > now.date() else td
-                    if (now.date() - td).days > 5:
-                        rows = []; print(f"   TOP20 是 {td} 的，太舊，不用", flush=True)
-                    top = {"d": td.isoformat(), "src": [f"富途 {td.month}/{td.day}", hit[1]]}
+                td = top_day(hit[2], md, now)
+                if (now.date() - td).days > 5:
+                    rows = []; print(f"   TOP20 是 {td} 的，太舊，不用", flush=True)
+                top = {"d": td.isoformat(), "src": [f"富途 {td.month}/{td.day}", hit[1]]}
             except Exception as e:
                 print(f"   TOP20 讀取失敗：{str(e)[:100]}", flush=True)
-        print(f"   TOP20 解析 {len(rows)} 檔", flush=True)
+        print(f"   TOP20 解析 {len(rows)} 檔" + (f"（美股 {top['d']}）" if rows and top else ""), flush=True)
+        if len(rows) < 10:
+            print("::warning::盤前速覽：美股 TOP20 " + ("要聞裡找不到文章" if not hit else f"只解析到 {len(rows)} 檔，請檢查富途文章格式"), flush=True)
         # 2
         print("[2/6] 挑重點", flush=True)
         IT = {}
