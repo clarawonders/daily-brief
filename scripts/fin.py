@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""個股財報：近 8 季毛利率、營益率、單季 EPS、現金流，加上最新一季的負債比、流動比。給個股總覽 chips.html 用。
+"""個股財報：近 20 季（5 年）毛利率、營益率、單季 EPS、現金流，加上最新一季的負債比、流動比。給個股總覽 chips.html 用。
 
 來源：公開資訊觀測站「綜合損益表彙總」t163sb04、「現金流量表彙總」t163sb20（和 funding.py 同一個接口），
       證交所／櫃買中心開放資料的資產負債表（funding.load_bs）。
@@ -27,7 +27,9 @@ from funding import HDR, MOPS_HOSTS, _cells, load_bs, num
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW, OUT = f"{R}/data/fin", f"{R}/fin"
-SHOW, NEED = 8, 9                                  # 顯示 8 季；最舊那季要減前一季，所以多抓 1 季
+SHOW = 20                                          # 個股總覽給 20 季（5 年）
+NEED = SHOW + 1                                    # 最舊那季要減前一季，所以多抓 1 季
+SCR = 8                                            # 綜合選股、族群財報只看近 8 季（「8 季最高」等定義不變）
 TODAY = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 
 
@@ -97,7 +99,7 @@ def parse_cf(text):
 
 def fetch(kind, y, q):
     page, parse, mark = (("t163sb04", parse_is, "營業毛利") if kind == "is" else ("t163sb20", parse_cf, "營業活動"))
-    out = {}
+    out, got = {}, 0
     for typek, label in (("sii", "上市"), ("otc", "上櫃")):
         for host in MOPS_HOSTS:
             try:
@@ -110,13 +112,14 @@ def fetch(kind, y, q):
                 print(f"[財報] {label} {y}Q{q} {'損益表' if kind == 'is' else '現金流'}：HTTP {r.status_code}，{len(p)} 家", flush=True)
                 if p:
                     out.update(p)
+                    got += 1
                     break
                 print("   開頭內容：", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:150])
             except Exception as e:
                 print(f"[財報] {label} {y}Q{q} 失敗：{type(e).__name__}: {str(e)[:100]}", flush=True)
             time.sleep(3)
         time.sleep(4)
-    return out
+    return out, got == 2                                           # 上市、上櫃都有抓到
 
 
 def load_q(y, q):
@@ -136,10 +139,13 @@ def dump(p, o):
 
 def update(y, q):
     old = load_q(y, q) or {}
-    A = fetch("is", y, q)
+    A, fa = fetch("is", y, q)
     if not A:
         return False
-    C = fetch("cf", y, q)
+    C, fc = fetch("cf", y, q)
+    if not old and (y, q) != newest() and not (fa and fc):          # 補舊的季：缺上市或上櫃就先不存，下次再抓，免得永遠缺一半
+        print(f"[提醒] {y}Q{q} 沒抓齊，先不存，下次執行會再補", flush=True)
+        return False
     m = lambda v: None if v is None else round(v / 1000, 1)          # 千元 → 百萬元
     new = {c: [m(a[0]), m(a[1]), m(a[2]), m(a[3]), a[4]] + [m(v) for v in C.get(c, [None, None])] for c, a in A.items()}
     if len(new) < len(old) * .9:
@@ -202,6 +208,8 @@ def build(y, q):
         yq, bs = None, {}
         print("[提醒] 資產負債表沒抓到：", e)
     lab = lambda k: f"{(k[0] + 1911) % 100}Q{k[1]}"
+    while len(Q) > SCR + 1 and not D[Q[0]]:                          # 舊的季還沒補到：從有資料的那季開始
+        Q.pop(0)
     show, S = Q[1:], {}
     r1 = lambda v, n=1: None if v is None else round(v, n)
     for c in set().union(*[D[k].keys() for k in show]):
@@ -232,8 +240,9 @@ def build(y, q):
                 if o.get(c, {}).get("b"):
                     G[k][c]["b"] = o[c]["b"]
     n = sum(dump(f"{OUT}/{k}.json", {"q": [lab(x) for x in show], "s": v}) for k, v in G.items())
-    F = {c: x for c, x in ((c, brief(v, len(show))) for c, v in S.items()) if x}
-    n += dump(f"{OUT}/screen.json", {"q": lab(show[-1]), "k": BK, "s": F, "h": {c: x for c, x in ((c, trend(v)) for c, v in S.items()) if x}})
+    S8 = {c: {k: a if k == "b" else a[-SCR:] for k, a in v.items()} for c, v in S.items()}
+    F = {c: x for c, x in ((c, brief(v, SCR)) for c, v in S8.items()) if x}
+    n += dump(f"{OUT}/screen.json", {"q": lab(show[-1]), "k": BK, "s": F, "h": {c: x for c, x in ((c, trend(v)) for c, v in S8.items()) if x}})
     print(f"OK 財報 {lab(show[0])}～{lab(show[-1])}：{len(S)} 家，更新 {n} 個檔")
     return len(S)
 
