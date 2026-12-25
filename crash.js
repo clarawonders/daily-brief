@@ -1,4 +1,4 @@
-/* 歷次重挫：大盤籌碼頁的長期走勢圖＋事件脈絡。
+/* 歷次重挫（crash.html）：長期走勢圖＋事件脈絡。
    資料：crash-data.js（歷史收盤、脈絡）＋ market-chips.js 的 MC.idx（最近兩年收盤，每天自動更新）＋ margin-data.js（最近的融資）。
    門檻：收盤自高點跌 15% 以上算一段；自低點漲回 15% 或創新高才結束。新的重挫會自動出現，脈絡要補在 data/crash-notes.json。
    其他頁（個股圖）要用事件時，載入 crash-data.js 和本檔後呼叫 CRASH.list()。 */
@@ -50,7 +50,7 @@ const css=document.createElement('style');css.textContent=`
 #cr .cmp button{border:1px solid var(--ln);background:var(--pn);color:var(--mu);border-radius:999px;padding:3px 11px;font:inherit;font-size:12.5px;cursor:pointer}#cr .cmp button.on{border-color:var(--ac);color:var(--ac);font-weight:700}
 @media(max-width:640px){#cr .ty{display:none}#cr .crs{margin-top:8px}#cr .eh{grid-template-columns:24px minmax(0,1fr) 62px 12px;gap:4px 8px}#cr .rc{grid-column:2/4;grid-row:2;text-align:left}#cr .ar{grid-column:4;grid-row:1}#cr .bd{padding-left:4px}#cr li{grid-template-columns:44px minmax(0,1fr);gap:2px 8px}#cr li p{grid-column:1/3}}
 #cr li p{margin:0}@media(prefers-reduced-motion:reduce){#cr .ar{transition:none}}`;document.head.appendChild(css);
-box.innerHTML='<div class="brh"><b>歷次重挫</b><span class="sp"></span><div class="seg" id="crv"><button type="button" data-v="0" class="on">走勢</button><button type="button" data-v="1">起跌日對齊</button></div><div class="seg" id="crr"><button type="button" data-n="0" class="on">2011 年起</button><button type="button" data-n="1250">5 年</button><button type="button" data-n="500">2 年</button></div></div><p class="crs"></p><div class="ch"><svg role="img"></svg><div class="tip" hidden></div></div><div class="cmp" hidden></div><div class="crl"></div><p class="brf">跌幅、天數都用加權指數收盤價計算，天數是交易日。融資是上市融資餘額從起跌日到最低點的增減。脈絡為 AI 整理新聞，附來源；「止跌」只寫低點前後發生的事，不代表就是原因。非投資建議。</p>';
+box.innerHTML='<div class="brh"><b>加權指數</b><span class="sp"></span><div class="seg" id="crv"><button type="button" data-v="0" class="on">走勢</button><button type="button" data-v="1">起跌日對齊</button></div><div class="seg" id="crr"><button type="button" data-n="0" class="on">2011 年起</button><button type="button" data-n="1250">5 年</button><button type="button" data-n="500">2 年</button></div></div><p class="crs"></p><div class="ch"><svg role="img"></svg><div class="tip" hidden></div></div><div class="cmp" hidden></div><div class="crl"></div><p class="brf">跌幅、天數都用加權指數收盤價計算，天數是交易日。融資是上市融資餘額從起跌日到最低點的增減。脈絡為 AI 整理新聞，附來源；「止跌」只寫低點前後發生的事，不代表就是原因。非投資建議。</p>';
 box.hidden=false;const svg=$('svg'),tp=$('.tip');let V=0,R=0,sel=-1,cmp=E.length-1;
 function tip(h,ev){tp.hidden=false;tp.innerHTML=h;const p=tp.offsetParent.getBoundingClientRect(),w=tp.offsetWidth;let x=ev.clientX-p.left+14;if(x+w>p.width)x=ev.clientX-p.left-w-14;tp.style.left=Math.max(0,x)+'px';tp.style.top=Math.max(0,ev.clientY-p.top-tp.offsetHeight-14)+'px'}
 const size=()=>{const W=Math.max(320,Math.round(svg.parentNode.clientWidth)),H=W<560?270:360;svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML='';return{W,H}};
@@ -94,5 +94,5 @@ $('.crl').onclick=ev=>{const h=ev.target.closest('.eh');if(h)open(+h.parentNode.
 $('#crv').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;V=+b.dataset.v;$('#crv').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('#crr').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;R=+b.dataset.n;$('#crr').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()};
 $('.cmp').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.i;cmp=cmp===i?E.length-1:i;draw()};
-draw();if(location.hash==='#cr')setTimeout(()=>box.scrollIntoView(),400);let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
+draw();let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;draw()}});
 })();

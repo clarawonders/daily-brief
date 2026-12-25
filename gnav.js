@@ -9,6 +9,7 @@
     live: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><path d="M12 12l6.4-6.4"/>',
     bars: '<path d="M4 20h16"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/>',
     bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5h4"/>',
+    down: '<path d="M3 6l6 6 4-4 8 9"/><path d="M21 11v6h-6"/>',
     gem: '<path d="M7 4h10l4 5-9 11L3 9z"/><path d="M3 9h18M9 9l3 11 3-11"/>',
     layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/>',
     funnel: '<path d="M4 5h16l-6.2 7.4V19l-3.6 1.8v-8.4z"/>',
@@ -23,7 +24,7 @@
   };
   var G = [
     { t: "每日情報", p: [["news.html", "盤前新聞", "news", "#3b5bfd"], ["x-cloud.html", "X 風向雲", "cloud", "#0e9fc4"], ["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
-    { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["sector.html", "族群指數", "layers", "#b7821a"]] },
+    { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["crash.html", "歷次重挫", "down", "#0b7a55"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["sector.html", "族群指數", "layers", "#b7821a"]] },
     { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["holders.html", "大戶持股", "tri", "#3a66b0"], ["stock.html", "股價創高", "up", "#e8730c"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["revenue.html", "營收財報", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;

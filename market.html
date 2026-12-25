@@ -96,7 +96,7 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 </head><body><main><div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
 
-<h1>大盤籌碼</h1><div class="sub">市場廣度、融資、三大法人買賣超與期貨未平倉：創新高／新低家數、站上均線比例、估算融資維持率、法人現貨與期貨部位趨勢　<a href="#cr" style="color:var(--ac);white-space:nowrap">看歷次重挫 ↓</a></div>
+<h1>大盤籌碼</h1><div class="sub">市場廣度、融資、三大法人買賣超與期貨未平倉：創新高／新低家數、站上均線比例、估算融資維持率、法人現貨與期貨部位趨勢　<a href="crash.html" style="color:var(--ac);white-space:nowrap">看歷次重挫 →</a></div>
 <details class="br tc" id="tc" hidden>
 <summary><b>轉折檢核</b><span class="dots" id="tcdots"></span><span class="lv" id="tclv"></span><span class="dh" id="tcdh"></span><span class="ar">▾</span></summary>
 <div class="pre" id="tcpre"></div>
@@ -137,7 +137,6 @@ footer{color:var(--mu);font-size:12px;margin:18px 2px}
 </div>
 <p class="brf" id="mcf"></p>
 </section>
-<section class="br" id="cr" hidden></section>
 <p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">藏金閣</p></main><script src="margin-data.js" onerror="void 0"></script><script src="revenue-breadth.js" onerror="void 0"></script><script src="revenue-index.js" onerror="void 0"></script><script src="market-chips.js" onerror="void 0"></script><script src="oi-total.js" onerror="void 0"></script><script src="vix.js" onerror="void 0"></script><script>const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
 const tb=document.getElementById('th');const lab=()=>tb.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
@@ -433,6 +432,6 @@ const dh=(tw[L]/hi(tw,L,120)-1)*100;
 document.getElementById('tcdh').textContent='距高點 '+dh.toFixed(0)+'%';document.getElementById('tcpre').innerHTML='加權距 120 日高點 <b>'+dh.toFixed(1)+'%</b>'+(dh>=-3?'：在高檔，頭部警訊有效。':'：已不在高檔（前 5 項的前提不成立），此時看下方止跌參考較有意義。');
 document.getElementById('tc').hidden=false}).catch(()=>{})})();
 </script>
-<script src="crash-data.js" onerror="void 0"></script><script src="crash.js" onerror="void 0"></script>
+<script>if(location.hash==="#cr")location.replace("crash.html")</script>
 <script src="site-footer.js" defer></script>
 </body></html>
