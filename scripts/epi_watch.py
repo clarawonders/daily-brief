@@ -179,17 +179,26 @@ def _ts(s):
     d = dt.datetime.fromisoformat(s.strip().replace("Z", "+00:00"))
     return int((d if d.tzinfo else d.replace(tzinfo=TPE)).timestamp())
 
-def _get(url):
-    import requests
-    for k in range(3):
+class _R:                       # 沒有 requests 時用內建套件，長得一樣就好
+    def __init__(self, r): self.status_code, self.content = r.status, r.read()
+    def json(self): return json.loads(self.content.decode("utf-8"))
+
+def _get(url, tries=3):
+    try: import requests
+    except ImportError: requests = None
+    for k in range(tries):
         try:
+            if requests is None:
+                import urllib.request
+                with urllib.request.urlopen(urllib.request.Request(url.replace(" ", "%20"), headers=UA), timeout=20) as f:
+                    return _R(f)
             r = requests.get(url, headers=UA, timeout=(10, 30))
             if r.status_code == 200:
                 return r
             print(f"   HTTP {r.status_code}", flush=True)
         except Exception as e:
             print(f"   第 {k+1} 次失敗：{str(e)[:120]}", flush=True)
-        time.sleep(3 * (k + 1))
+        if k + 1 < tries: time.sleep(3 * (k + 1))
     return None
 
 def parse_cdc(text):
@@ -218,11 +227,12 @@ def quiet():
             out[c] = round(max(h) / min(h) - 1, 3)
     return out
 
-def run():
-    now = int(time.time()); items = []; ok = {}
-    r = _get(CDC); got = parse_cdc(r.content.decode("utf-8", "replace")) if r else []
+def official(raw, now, tries=3):
+    """抓疾管署、WHO，和之前留著的 raw 合起來；回傳 (全部項目, 各來源幾則)。早上 run() 和盤中 tg_watch 共用"""
+    items = []; ok = {}
+    r = _get(CDC, tries); got = parse_cdc(r.content.decode("utf-8", "replace")) if r else []
     ok["cdc"] = len(got); items += got
-    r = _get(WHO); got = []
+    r = _get(WHO, tries); got = []
     try:
         for z in (r.json()["value"] if r else []):
             got.append({"t": z["Title"], "x": "", "u": "https://www.who.int/emergencies/disease-outbreak-news/item" + z["ItemDefaultUrl"],
@@ -231,11 +241,18 @@ def run():
         print("   WHO 格式不符：", e, flush=True)
     ok["who"] = len(got); items += got
     # 疾管署一次只給最近 10 則，把前幾天抓到的留著一起算
-    old = {}
+    seen = {z["u"] for z in items}
+    return items + [z for z in raw if z["u"] not in seen and now - z["ts"] < KEEP * 86400], ok
+
+def risen(A, base):
+    """盤中要通知的：等級比 base（{病名: 官方等級}）高，或呼吸道疾病第一次出現在官方消息"""
+    return [z for z in A if z["lv"] > base.get(z["n"], 0) and (z["lv"] >= 2 or z["resp"])]
+
+def run():
+    now = int(time.time()); old = {}
     try: old = json.load(open(OUT, encoding="utf-8"))
     except Exception: pass
-    seen = {z["u"] for z in items}
-    items += [z for z in old.get("raw", []) if z["u"] not in seen and now - z["ts"] < KEEP * 86400]
+    items, ok = official(old.get("raw", []), now)
     A = judge(items, now)
     try:                                    # 早期消息：官方已經列的病不重複
         hl = headlines(); ok["media"] = len(hl); have = {z["n"] for z in A}

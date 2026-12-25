@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """盤中 Telegram 通知：在 GitHub Actions 裡用瀏覽器打開戰情室，讀它的當日紀錄（window.LVLOG，和鈴鐺同一份），有新的就送出。
-只送四種：大盤翻多／翻空警報、觀察族群點火、族群急拉、疫情早期消息（每 5 分鐘掃媒體標題，規則在 epi_watch.py）。只陳述事實，不含建議。
+只送四種：大盤翻多／翻空警報、觀察族群點火、族群急拉、疫情消息（媒體標題每 5 分鐘、疾管署和 WHO 每 30 分鐘，規則在 epi_watch.py）。只陳述事實，不含建議。
 每個交易日早上由排程提早啟動，等到 9 點開始，13:32 結束；休市自動結束。
 
 Secrets：TG_TOKEN（@BotFather 給的）、TG_CHAT_ID。密鑰和訊息內容都不印在紀錄裡（公開 repo 的紀錄誰都看得到）。
@@ -55,22 +55,71 @@ def test():
 
 
 SITE = URL.rsplit("/", 1)[0]
-EPI = {"t": 0.0, "sent": set(), "known": None}
+EPI = {"t": 0.0, "t2": 0.0, "sent": set(), "known": None, "raw": [], "base": {}}
+EPLV = {1: "只是消息，還沒升級", 2: "疫情升溫", 3: "疫情擴散"}
+
+
+def epi_load():
+    """今天早上的官方名單：known＝已經有的病名，base＝各自的官方等級（媒體先報、官方還沒發布的不算），raw＝最近 14 天的公告"""
+    if EPI["known"] is not None:
+        return
+    try:
+        with urllib.request.urlopen(SITE + "/news/epi.json", timeout=20) as r:
+            j = json.load(r)
+        A = j.get("a", [])
+        EPI["known"], EPI["raw"] = {z["n"] for z in A}, j.get("raw", [])
+        EPI["base"] = {z["n"]: z["lv"] for z in A if not any("媒體先報" in w for w in z.get("why", []))}
+    except Exception:
+        EPI["known"], EPI["base"] = set(), None             # 讀不到就拿第一次查到的當底
+
+
+def epi_official(tick=time.time):
+    """每 30 分鐘查疾管署、WHO：等級比早上高才送，已經在名單裡的病也算。查不到就跳過，下次再查"""
+    if tick() - EPI["t2"] < 1790:
+        return
+    EPI["t2"] = tick()
+    try:
+        import epi_watch as E
+        epi_load()
+        items, ok = E.official(EPI["raw"], int(tick()), tries=1)
+        say(f"疾管署 {ok['cdc']} 則、WHO {ok['who']} 則")
+        if not ok["cdc"] and not ok["who"]:
+            return
+        A = E.judge(items, int(tick()))
+        if EPI["base"] is None:
+            EPI["base"] = {z["n"]: 1 for z in A}
+        for z in E.risen(A, EPI["base"]):
+            was = EPI["base"].get(z["n"], 0)
+            f = lambda i: dt.datetime.fromtimestamp(i["ts"], TZ).strftime("%m/%d %H:%M")
+            j, i = z["j"], z["i"][0]
+            t = [f"🦠 {'官方疫情升級' if was else '官方新疫情消息'}：{z['n']}（{EPLV[z['lv']]}）"]
+            if z["why"]:
+                t.append("依據：" + "、".join(z["why"]))
+            if j["dn"] and z["lv"] < 2:                      # 升級後不列：那些多半是較早公告裡的說法
+                t.append("往虛驚：" + "、".join(j["dn"]))
+            up = [x for x in j["up"] if x not in z["why"]]
+            if up:
+                t.append("要留意：" + "、".join(up))
+            if send("\n".join(t + [f"{f(i)} {i['src']}：{i['t']}", i["u"]])):
+                EPI["base"][z["n"]] = z["lv"]
+                EPI["known"].add(z["n"])
+    except Exception as e:
+        say(f"官方疫情查詢失敗（{type(e).__name__}）")
 
 
 def epi_scan(tick=time.time):
+    epi_official(tick)
+    epi_early(tick)
+
+
+def epi_early(tick=time.time):
     """疫情早期消息：每種病一天最多送一次；早上官方名單已經有的不再送。出錯就算了，不影響其他通知"""
     if tick() - EPI["t"] < 290:
         return
     EPI["t"] = tick()
     try:
         import epi_watch
-        if EPI["known"] is None:
-            try:
-                with urllib.request.urlopen(SITE + "/news/epi.json", timeout=20) as r:
-                    EPI["known"] = {z["n"] for z in json.load(r).get("a", [])}
-            except Exception:
-                EPI["known"] = set()
+        epi_load()
         for name, L in epi_watch.early(epi_watch.headlines()).items():
             if name in EPI["sent"] or name in EPI["known"]:
                 continue
