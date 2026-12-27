@@ -334,6 +334,13 @@ try:
                 LM["fl"] = _o
         except Exception:
             pass
+    # 龍頭啟動／波段候選（戰情室「主流」頁）：要在 flow 之後（用它存的成交值）；算失敗就沿用上一次的檔案，不影響其他資料
+    try:
+        from lead import save as lead
+        _lj = lead({k: g["codes"] for k, g in groups.items() if g["t"] == "主題"})
+        print("龍頭啟動", _lj["d"], sum(len(v) for v in _lj["r"].values()), "檔（近 10 日）")
+    except Exception as e:
+        print("龍頭啟動略過：", e)
     open(f"{R}/live-meta.js", "w", encoding="utf8").write("window.LM=" + json.dumps(LM, ensure_ascii=False, separators=(",", ":")) + ";\n")
 except Exception as e:
     print("live-meta 失敗：", e)
