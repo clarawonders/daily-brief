@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>新聞風向文字雲 · 2026/12/28</title>
+<meta name="description" content="2026/12/28 新聞風向：台股相關財經科技新聞在報什麼。字的大小＝熱度，顏色＝多空。">
+<meta property="og:title" content="新聞風向文字雲 2026/12/28"><meta property="og:image" content="og-v2.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08090d;--pn:#10141b;--pn2:#0d1016;--ln:#1e2430;--tx:#ece7dc;--mu:#8a909c;
+  --ac:#d4a24c;--ac2:#3fd0c9;--up:#ff5d6c;--dn:#4cc38a;--mix:#d4a24c;--neu:#8f96a3;--glow:1;
+  --head:'Space Grotesk','Noto Sans TC',sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --body:'IBM Plex Sans TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+}
+:root[data-theme=light]{
+  --bg:#f0f1f4;--pn:#fff;--pn2:#fafbfc;--ln:#dfe2e8;--tx:#11151c;--mu:#5d6470;
+  --ac:#9a6d14;--ac2:#0d7f7a;--up:#c8283d;--dn:#0b7a55;--mix:#9a6d14;--neu:#6b7280;--glow:0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--tx);font:16px/1.6 var(--body);-webkit-text-size-adjust:100%;overflow-x:hidden}
+body{min-height:100vh;background-image:radial-gradient(ellipse 70% 40% at 50% -8%,color-mix(in srgb,var(--ac) calc(var(--glow)*9%),transparent),transparent),radial-gradient(ellipse 50% 30% at 95% 0%,color-mix(in srgb,var(--ac2) calc(var(--glow)*7%),transparent),transparent)}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:3px}
+/* 跑馬燈 */
+.tape{border-bottom:1px solid var(--ln);background:var(--pn2);overflow:hidden;white-space:nowrap;font:500 13px/1 var(--mono);padding:9px 0}
+.tape div{display:inline-block;animation:tape 60s linear infinite;padding-left:100%}
+.tape span{margin-right:28px}.tape b{font-weight:700}
+@keyframes tape{to{transform:translateX(-100%)}}
+@media (prefers-reduced-motion:reduce){.tape div{animation:none;padding-left:16px}}
+.wrap{max-width:1360px;margin:0 auto;padding:18px 20px 40px;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+.nv{display:flex;align-items:center;gap:18px;font:400 13px/1 var(--mono);color:var(--mu);margin-bottom:16px}
+.nv a:hover{color:var(--tx)}.nv select{margin-left:auto;font:500 13px var(--mono);color:var(--tx);background:var(--pn);border:1px solid var(--ln);border-radius:6px;padding:4px 6px}.nv select:not([hidden])+button{margin-left:0}.nv button{margin-left:auto;border:1px solid var(--ln);border-radius:6px;padding:5px 11px;color:var(--tx);font-size:13px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}
+.eye{font:700 11.5px/1 var(--mono);letter-spacing:.2em;color:var(--ac)}
+h1{font:700 clamp(24px,3.2vw,36px)/1.2 var(--head);margin-top:8px;letter-spacing:.01em}
+h1 em{font-style:normal;color:var(--ac)}
+.sub{color:var(--mu);font-size:14.5px;margin-top:6px}
+.kpi{display:flex;flex-wrap:wrap;gap:8px}
+.kpi div{border:1px solid var(--ln);border-radius:10px;background:linear-gradient(var(--pn),var(--pn2));padding:9px 13px;min-width:86px;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 6%,transparent)}
+.kpi small{display:block;font:400 11px/1 var(--mono);letter-spacing:.08em;color:var(--mu);margin-bottom:6px}
+.kpi b{font:700 20px/1 var(--mono)}
+/* 風向條 */
+.lean{display:flex;height:10px;border-radius:5px;overflow:hidden;margin:4px 0 6px;background:var(--ln)}
+.lean i{display:block;height:100%}
+.leanl{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--mu);margin-bottom:14px}
+.leanl b{font-family:var(--mono)}
+/* 篩選 */
+.flt{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}
+.flt .lb{font:700 11px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin-right:2px}
+.chip{display:flex;align-items:center;gap:7px;font-size:13.5px;padding:6px 12px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--tx);transition:.15s}
+.chip i{width:9px;height:9px;border-radius:50%;background:var(--k,var(--mu))}
+.chip em{font:400 12px var(--mono);color:var(--mu);font-style:normal}
+.chip:hover{border-color:var(--k,var(--ac))}.chip.on{border-color:var(--k,var(--ac));box-shadow:0 0 0 1px var(--k,var(--ac)) inset}
+.hint{font:400 12.5px/1.5 var(--mono);color:var(--mu);margin:2px 0 10px}
+/* 雲 */
+#stage{position:relative;width:100%;border:1px solid var(--ln);border-radius:12px;background:linear-gradient(var(--pn),var(--pn2));overflow:hidden;box-shadow:inset 0 1px 0 color-mix(in srgb,var(--tx) 5%,transparent)}
+.w{position:absolute;white-space:nowrap;line-height:1;text-align:center;cursor:pointer;color:var(--c);font-family:'Space Grotesk','Noto Sans TC',sans-serif;
+  transform:rotate(var(--r,0deg)) scale(var(--s,1));transition:transform .22s cubic-bezier(.2,.8,.2,1),opacity .25s;animation:pop .5s backwards;animation-delay:var(--d,0s);user-select:none;-webkit-tap-highlight-color:transparent}
+.w.t1{font-weight:900;text-shadow:0 0 calc(var(--glow)*18px) color-mix(in srgb,var(--c) 45%,transparent)}
+.w.t2{font-weight:700}.w.t3{font-weight:500}
+.w.tw::after{content:"台";position:absolute;top:-.55em;right:-1.05em;font:700 10px/1 var(--mono);color:var(--bg);background:var(--ac2);padding:2px 3px;border-radius:3px}
+.w.dim{opacity:.1}
+.w:hover,.w:focus-visible,.w.active{--s:1.18;z-index:5;outline:none;text-shadow:0 0 calc(var(--glow)*22px + 2px) color-mix(in srgb,var(--c) 55%,transparent)}
+.s-up{--c:var(--up)}.s-dn{--c:var(--dn)}.s-mix{--c:var(--mix)}.s-neu{--c:var(--neu)}
+@keyframes pop{from{opacity:0;transform:rotate(var(--r,0deg)) scale(.6)}}
+@media (prefers-reduced-motion:reduce){.w{animation:none}}
+/* 面板 */
+#panel{position:fixed;z-index:50;top:50%;right:22px;width:min(440px,calc(100vw - 32px));max-height:86vh;overflow:auto;opacity:0;pointer-events:none;
+  transform:translate(28px,-50%);transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .2s;background:var(--pn);border:1px solid var(--ln);border-left:4px solid var(--c);
+  border-radius:10px;padding:16px 18px;box-shadow:0 18px 50px -12px rgba(0,0,0,.55)}
+#panel.left{right:auto;left:22px;transform:translate(-28px,-50%)}
+#panel.show{opacity:1;transform:translate(0,-50%);pointer-events:auto}
+.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bd{font:700 11.5px/1 var(--mono);padding:5px 8px;border-radius:4px;color:var(--bg);background:var(--c)}
+.bd.cat{background:none;color:var(--mu);border:1px solid var(--ln)}.bd.twb{background:var(--ac2)}
+#ph{font:700 24px/1.25 var(--head);margin:4px 0 6px;color:var(--c)}
+.cnt{font:400 13px/1.5 var(--mono);color:var(--mu);margin-bottom:10px}.cnt b{color:var(--tx)}
+.bar3{display:flex;height:6px;border-radius:3px;overflow:hidden;background:var(--ln);margin-bottom:12px}
+.bar3 i{display:block;height:100%}
+#psum{font-size:15.5px;line-height:1.7;margin-bottom:10px}
+#pcf{font-size:14px;line-height:1.6;border:1px dashed color-mix(in srgb,var(--mix) 60%,transparent);color:var(--tx);border-radius:6px;padding:7px 10px;margin-bottom:12px}
+#pcf::before{content:"分歧／矛盾　";font:700 11.5px var(--mono);color:var(--mix)}
+.pl h4{font:700 11.5px/1 var(--mono);letter-spacing:.12em;color:var(--mu);margin:4px 0 6px}
+.po{display:block;padding:8px 0;border-top:1px solid var(--ln);font-size:14.5px;line-height:1.55}
+.po:hover .pp{color:var(--ac)}
+.po .pm{display:flex;gap:8px;align-items:center;font:400 12.5px/1.4 var(--mono);color:var(--mu);margin-bottom:3px}
+.po .pm b{color:var(--tx)}.po .dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.po .ps{font-size:12.5px;color:var(--mu);margin-top:2px}
+#close{position:absolute;top:8px;right:8px;font:700 22px/1 var(--mono);color:var(--mu);padding:4px 9px;display:none}
+/* 表格 */
+h2{font:700 18px/1.3 var(--head);margin:30px 0 10px;display:flex;align-items:center;gap:10px}
+h2::before{content:"";width:18px;height:2px;background:var(--ac)}
+.tbl{border:1px solid var(--ln);border-radius:12px;overflow:auto;background:var(--pn)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+th{font:700 11.5px/1 var(--mono);letter-spacing:.1em;color:var(--mu);background:var(--pn2);position:sticky;top:0}
+td.n{font-family:var(--mono);text-align:right}td.sm{white-space:normal;min-width:300px;color:var(--mu);font-size:14px}
+tr{cursor:pointer}tr:hover td{background:color-mix(in srgb,var(--ac) 6%,transparent)}
+.sg{font:700 12.5px var(--mono);color:var(--c)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:14px;font-size:13.5px;line-height:1.75;color:var(--mu)}
+footer{margin-top:22px;padding-top:14px;border-top:1px solid var(--ln);font:400 12.5px/1.7 var(--mono);color:var(--mu)}
+@media (max-width:700px){
+  .wrap{padding:14px 14px 28px}h1{font-size:23px}.kpi div{min-width:0;flex:1 1 30%}
+  #panel,#panel.left{top:auto;bottom:0;left:0;right:0;width:100%;max-height:70vh;border-radius:14px 14px 0 0;border-left-width:1px;border-top:4px solid var(--c);transform:translateY(100%);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+  #panel.show,#panel.left.show{transform:translateY(0)}#close{display:block}#ph{padding-right:30px}
+  td.sm{min-width:220px}
+}
+
+.note summary{cursor:pointer;color:var(--mu);font-size:13.5px}.note p{margin-top:6px}
+.more{display:block;width:100%;margin-top:8px;padding:10px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);color:var(--ac);font-weight:700;font-size:14px}
+tr.hid{display:none}
+@media (max-width:700px){
+  .tape{padding:7px 0;font-size:12px}
+  .nv{margin-bottom:10px;gap:12px}.nv a:nth-child(3){display:none}
+  .eye{display:none}h1{font-size:21px;margin-top:0}.sub{font-size:13px;margin-top:4px}
+  header{margin-bottom:10px;gap:8px}
+  .kpi{display:none}
+  .lean{height:7px;margin:2px 0 4px}.leanl{font-size:12.5px;gap:4px 12px;margin-bottom:8px}.lnote{display:none}
+  .flt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-bottom:6px;padding-bottom:2px}.flt::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:12.5px;padding:4px 10px}.flt .lb{flex:none}
+  .hint{font-size:11.5px;margin:2px 0 8px}
+  h2{margin:20px 0 8px;font-size:16px}
+  table{font-size:14px}th,td{padding:8px 10px}
+  th:nth-child(3),td:nth-child(3),th:nth-child(5),td:nth-child(5),th:nth-child(6),td:nth-child(6),th:nth-child(7),td:nth-child(7){display:none}
+  td:first-child{white-space:normal}
+}
+
+.leanl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.leanl .lb{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;padding:4px 11px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--c,var(--tx))}
+.leanl .lb b{font-weight:700}.leanl .lb.on{border-color:var(--c,var(--ac2));box-shadow:0 0 0 1px var(--c,var(--ac2)) inset}
+.leanl .lb.tw{--c:var(--ac2);color:var(--tx)}
+.tk{font:700 11px var(--mono);color:var(--bg);background:var(--ac2);padding:2px 5px;border-radius:3px}
+.note{margin-top:12px}
+@media (max-width:700px){.leanl .lb{font-size:12.5px;padding:3px 9px}.leanl{gap:5px;margin-bottom:10px}}
+
+.concl{margin:2px 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--ac) 45%,var(--ln));border-left:4px solid var(--ac);border-radius:10px;background:color-mix(in srgb,var(--ac) 7%,var(--pn));font-size:15.5px;line-height:1.7}
+.concl b{color:var(--ac);font-weight:700}
+.pts{margin-top:18px}.pts h2{margin:0 0 10px}
+.pts ol{margin:0;padding:0;list-style:none;display:grid;gap:8px;counter-reset:p}
+.pts li{counter-increment:p;display:grid;grid-template-columns:28px minmax(0,1fr);column-gap:10px;padding:11px 14px;border:1px solid var(--ln);border-radius:10px;background:var(--pn);font-size:15.5px;line-height:1.7}
+.pts li::before{content:counter(p);grid-row:1/3;width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font:700 13px var(--mono);color:var(--bg);background:var(--ac)}
+.pts li b{display:block;font-weight:700}
+@media (max-width:700px){.concl{font-size:14px;padding:8px 12px;margin-bottom:10px}.pts li{font-size:14.5px;padding:10px 12px}}
+
+.swb{display:inline-flex;gap:4px;padding:3px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);margin:0 0 10px}
+.swb a{font-size:13.5px;font-weight:700;padding:4px 14px;border-radius:999px;color:var(--mu);cursor:pointer}
+.swb a.on{background:var(--ac);color:var(--bg);cursor:default}.swb a.off{opacity:.35;pointer-events:none}
+.concl .cx{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed color-mix(in srgb,var(--ac) 35%,transparent)}
+.w.xo{text-decoration:underline;text-decoration-style:dotted;text-decoration-color:var(--ac2);text-decoration-thickness:2px;text-underline-offset:.16em}
+.xom{display:inline-block;width:18px;border-bottom:2px dotted var(--ac2);vertical-align:middle}
+.leanl .lb.xo{--c:var(--ac2);color:var(--tx)}
+#pxo{border:1px solid color-mix(in srgb,var(--ac2) 45%,var(--ln));border-radius:8px;padding:8px 11px;margin-bottom:12px;font-size:14px;line-height:1.6}
+#pxo .xoh{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:2px}#pxo .xoh b{color:var(--ac2)}#pxo .xoh span{color:var(--c);font-weight:700}
+#pxo a{display:inline-block;margin-top:4px;color:var(--ac2);font-weight:700;font-size:13.5px}
+
+.ttl{margin:4px 0 0}.ttl .swb{margin:0;padding:4px}.ttl .swb a{font:700 19px/1.2 var(--head);padding:7px 18px}
+@media (max-width:700px){.ttl .swb a{font-size:16px;padding:6px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nv"><a href="./">← 回首頁</a><a href="news.html">盤前新聞</a><a href="x-cloud.html">X 風向</a><select id="xd" aria-label="切換日期" hidden></select><button id="th" type="button">淺色</button></nav>
+  <header>
+    <div>
+      <div class="eye">// NEWS SENTIMENT CLOUD · 2026/12/28</div>
+      <h1 class="ttl"><span class="swb" id="swb"><a id="swN">新聞風向</a><a id="swX">X 風向</a></span></h1>
+      <p class="sub" id="sub"></p>
+    </div>
+  </header>
+  <p class="concl" id="concl"></p>
+  <div class="lean" id="lean"></div>
+  <div class="leanl" id="leanl"></div>
+  <div id="stage" role="list" aria-label="新聞風向關鍵字"></div>
+
+    <section class="pts" id="pts"><h2>重點摘要</h2><ol id="ptl"></ol></section>
+  <footer>資料來源：財經科技新聞網站公開報導 | 非投資建議，請自行DYODD.</footer>
+</div>
+
+<aside id="panel" aria-live="polite">
+  <button id="close" type="button" aria-label="關閉">×</button>
+  <div class="pt"><span class="bd" id="pg"></span><span class="bd cat" id="pc"></span><span class="bd twb" id="ptw" hidden>台灣相關</span></div>
+  <h3 id="ph"></h3>
+  <div class="cnt" id="pn"></div>
+  <p id="psum"></p>
+  <p id="pcf" hidden></p>
+  <div id="pxo" hidden></div>
+  <div class="pl"><div id="pposts"></div></div>
+</aside>
+
+<script>
+const DATA = [{"text": "HBM4E次世代競爭", "cat": "半導體與製造", "s": "mix", "c": [5, 0, 1], "acc": ["gu.qq.com", "經濟日報", "富途", "THE ELEC", "Yahoo股市", "中央社"], "ns": 6, "tw": false, "sum": "SK海力士啟動8層HBM4E量產以壓制三星，能效提升20%以上，韓媒指出後續放量仍視輝達需求而定。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "17:10", "s": "事實", "p": "SK海力士宣佈完成HBM4E開發並啓動量產，率先推出8層32；預期2027年三星HBM出貨量將與SK海力士相當。；8層HBM4E單引腳數據傳輸速度超過16Gbps，能效提高20%以上。；該產品採用第六代10納米級32Gb DRAM晶片與12納米工藝基礎晶片。；三星已完成12層HBM4E認證，正積極籌備量產。", "src": "本站", "note": "", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612271732319510b875&s=b"}, {"a": "經濟日報", "t": "17:10", "s": "事實", "p": "尬三星 SK 海力士提前量產 HBM4E 強調耗能大幅改善 力拚大規模供貨", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://money.udn.com/money/story/5599/9965226"}, {"a": "富途", "t": "17:10", "s": "傳聞", "p": "韓媒：SK 海力士提前量產 HBM4E 但放量生產還有待輝達的需求", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261227215235a44d93d2&s=b"}, {"a": "THE ELEC", "t": "17:10", "s": "事實", "p": "SK海力士：「8層 HBM4E 提前量產」...強調相較於三星的效能優勢", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://www.thelec.kr/news/articleView.html?idxno=67410"}, {"a": "Yahoo股市", "t": "16:22", "s": "事實", "p": "搶輝達AI記憶體商機！SK海力士啟動HBM4E生產 三星緊追在後", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E6%90%B6%E8%BC%9D%E9%81%94ai%E8%A8%98%E6%86%B6%E9%AB%94%E5%95%86%E6%A9%9F-sk%E6%B5%B7%E5%8A%9B%E5%A3%AB%E5%95%9F%E5%8B%95hbm4e%E7%94%9F%E7%94%A2-%E4%B8%89%E6%98%9F%E7%B7%8A%E8%BF%BD%E5%9C%A8%E5%BE%8C-082251679.html"}, {"a": "中央社", "t": "16:22", "s": "事實", "p": "SK海力士開始生產HBM4E 迎戰三星追趕", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://www.cna.com.tw/news/afe/202612270025.aspx"}], "h": 12, "weight": 100}, {"text": "美晶片出口管制法案", "cat": "政經與政策", "s": "dn", "c": [17, 0, 0], "acc": ["gu.qq.com", "富途", "Yahoo股市", "自由時報財經", "Tom's Hardware"], "ns": 5, "tw": true, "sum": "美國國會通過晶片管制法案，川普表示將簽署，擴大AI晶片與設備出口監管並加重罰則，引發供應鏈與法規擔憂。", "cf": "富途曾有快訊稱川普不會簽署，隨後證實川普表示將儘速簽署放行。", "posts": [{"a": "Yahoo股市", "t": "18:38", "s": "事實", "p": "川普願簽晶片法案 郭明錤分析股市2變數", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E5%B7%9D%E6%99%AE%E9%A1%98%E7%B0%BD%E6%99%B6%E7%89%87%E6%B3%95%E6%A1%88-%E9%83%AD%E6%98%8E%E9%8C%A4%E5%88%86%E6%9E%90%E8%82%A1%E5%B8%822%E8%AE%8A%E6%95%B8-103850015.html"}, {"a": "自由時報財經", "t": "18:38", "s": "事實", "p": "投資人皮繃緊？川普點頭簽晶片管制法 郭明錤示警股市2變數", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://ec.ltn.com.tw/article/breakingnews/5685254"}, {"a": "gu.qq.com", "t": "17:12", "s": "事實", "p": "331:0！美國國會通過晶片管制法案，黃仁勳卻喊出「80%—90%」", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261227173024986102d8&s=b"}, {"a": "富途", "t": "17:12", "s": "事實", "p": "美國晶片管制法案331比0過關：川普將籤，中方必將反制", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261227101141a6a26eef&s=b"}, {"a": "富途", "t": "17:12", "s": "事實", "p": "美國通過晶片出口管制法案，光刻機售後成博弈焦點", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612251100349772e707&s=b"}, {"a": "Yahoo股市", "t": "16:10", "s": "事實", "p": "美國AI晶片出口管制衝擊輝達GPU市場！二手庫存難脫手、數十億美元抵押債務藏風險", "src": "本站", "note": "僅標題", "u": "https://tw.stock.yahoo.com/news/%E7%BE%8E%E5%9C%8Bai%E6%99%B6%E7%89%87%E5%87%BA%E5%8F%A3%E7%AE%A1%E5%88%B6%E8%A1%9D%E6%93%8A%E8%BC%9D%E9%81%94gpu%E5%B8%82%E5%A0%B4-%E4%BA%8C%E6%89%8B%E5%BA%AB%E5%AD%98%E9%9B%A3%E8%84%AB%E6%89%8B-%E6%95%B8%E5%8D%81%E5%84%84%E7%BE%8E%E5%85%83%E6%8A%B5%E6%8A%BC%E5%82%B5%E5%8B%99%E8%97%8F%E9%A2%A8%E9%9A%AA-081002857.html"}, {"a": "gu.qq.com", "t": "14:34", "s": "事實", "p": "川普表示將儘速簽署《2026年出口管制現代化法案》，不會行使；消息傳出後，費城半導體指數一度跌超1.5%，輝達漲幅收窄。；法案將擴大國會對先進AI晶片出口監管權，並收緊晶片遠程訪問及流向監管。；法案將違規民事罰款標準從交易金額兩倍提高至四倍，追訴時效從五年延長至十年。；美國政府須在法案成為法律後的150天內出台相關設備管制規則。", "src": "本站", "note": "", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226150126985fd9e9&s=b"}, {"a": "富途", "t": "14:34", "s": "事實", "p": "川普：不會簽署出口管制法案", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/flash/1008345334?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:34", "s": "事實", "p": "商務部新聞發言人就美擬簽署《2026年出口管制現代化法案》答記者問", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/flash/1008313440?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:34", "s": "事實", "p": "確定了！川普表示將簽署晶片出口管制法案", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612251145559772f507&s=b"}, {"a": "gu.qq.com", "t": "11:19", "s": "事實", "p": "【科技上新】川普將籤晶片法案，中方反對", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226130405950f78ad&s=b"}, {"a": "富途", "t": "11:19", "s": "事實", "p": "川普剛籤晶片法案就遭各方抵制！歐日公開反對長臂管轄，中方嚴厲警告，ASML連夜遊說保343臺光刻機", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122713495095108bda&s=b"}, {"a": "富途", "t": "11:19", "s": "事實", "p": "川普將籤晶片法案，399億美元設備收入承壓", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225222656a44b85f6&s=b"}, {"a": "Tom's Hardware", "t": "20:37", "s": "事實", "p": "儘管面臨經濟警告，川普仍將簽署涵蓋廣泛的 AI 晶片與工具出口法案", "src": "本站", "note": "僅標題", "u": "https://www.tomshardware.com/tech-industry/policy/trump-to-sign-sweeping-ai-chip-and-tool-export-bill-despite-economic-warnings-calls-it-unnecessary-as-china-threatens-resolute-countermeasures"}, {"a": "富途", "t": "06:13", "s": "事實", "p": "川普態度反轉！曾警告晶片出口管制衝擊美國經濟，如今決定簽署法案放行", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008266637?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "05:17", "s": "事實", "p": "川普表示將儘速簽署《2026年出口管制現代化法案》，不會行使；消息傳出後，費城半導體指數一度跌超1.5%，輝達漲幅收窄。；法案將擴大國會對先進AI晶片出口監管權，並收緊晶片遠程訪問及流向監管。；法案將違規民事罰款標準從交易金額兩倍提高至四倍，追訴時效從五年延長至十年。；美國政府須在法案成為法律後的150天內出台相關設備管制規則。", "src": "本站", "note": "", "u": "https://news.futunn.com/hk/post/1008265124?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "03:30", "s": "事實", "p": "12月25日收盤：美股平安夜提前收漲，道指漲逾430點，川普證實將籤晶片出口管制法案", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008263781?futusource=news_search_searchnews&src=39"}], "h": 10, "weight": 86}, {"text": "台積電先進製程傳漲價", "cat": "巨頭與核心", "s": "up", "c": [2, 1, 5], "acc": ["Yahoo股市", "富途", "mashdigi", "gu.qq.com"], "ns": 4, "tw": true, "sum": "台積電先進製程產能利用率達97%，市場傳出2027年報價擬調漲5%至10%，Q3市占衝上75%。", "cf": "漲幅有「5%」與「5%-10%」不同說法；漲價屬市場傳聞未獲官方證實。", "posts": [{"a": "Yahoo股市", "t": "11:55", "s": "傳聞", "p": "台積電產能利用率飆至97%，計劃2027年起先進製程提價5%；台積電上周四收在2120元，上漲55元，漲幅2.66%。；台積電先進製程產能利用率達到97%，幾乎沒有承接新訂單空間。；2奈米晶圓單片報價約25,000美元，佔總收入8%，設計定案數量達3奈米的1.5倍。；台積電今年將投入600億至640億美元資本支出，擴建海内外設施並擴大CoWoS先進封裝產能。", "src": "本站", "note": "", "u": "https://tw.stock.yahoo.com/news/ai%E6%99%B6%E7%89%87%E6%93%A0%E7%88%86-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E7%94%A2%E8%83%BD%E5%88%A9%E7%94%A8%E7%8E%87%E8%A1%9D97-%E9%80%BC%E8%BF%91%E6%BB%BF%E8%BC%89-%E6%98%8E%E5%B9%B4q1%E5%82%B3%E5%96%8A%E6%BC%B25-%E8%87%B310-035500459.html"}, {"a": "mashdigi", "t": "21:45", "s": "事實", "p": "AI需求推升一極集中！台積電2026年第三季全球純晶圓代工市占衝上75%，單季營收達467億美元", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://mashdigi.com/tsmc-market-share-2026-q3/"}, {"a": "gu.qq.com", "t": "10:10", "s": "事實", "p": "AI算力需求引爆先進製程，台積電產能滿載醞釀漲價，半導體產業鏈迎來新的成本週期", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226101255950f55da&s=b"}, {"a": "gu.qq.com", "t": "08:28", "s": "傳聞", "p": "漲價！！台積電產能飆至97%，明年還要漲價5%–10%？ 輝達反超蘋果成第一大客戶，算力產業鏈的利潤正在向代工端集中", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226131158b62e4acb&s=b"}, {"a": "gu.qq.com", "t": "14:31", "s": "傳聞", "p": "晶圓代工廠產能利用率超90% 台積電、聯電醞釀漲價", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225143756a44af3c2&s=b"}, {"a": "富途", "t": "10:45", "s": "傳聞", "p": "消息稱台積電先進製程產能利用率飆至97%，計劃2027年提價5%-10%", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/flash/1008277981?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "10:45", "s": "預估", "p": "AI需求火爆！台積電產能利用率飆至97% 明年先進製程預計漲價5%-10%", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008279965?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "10:45", "s": "傳聞", "p": "產能利用率飆至97%！AI訂單擠爆先進製程，傳台積電2027年漲價5%–10%", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008270951?futusource=news_search_searchnews&src=39"}], "h": 8, "weight": 71}, {"text": "記憶體長約與供需", "cat": "半導體與製造", "s": "mix", "c": [0, 4, 2], "acc": ["gu.qq.com", "富途", "自由時報財經", "Yahoo股市"], "ns": 4, "tw": false, "sum": "高盛預測2028年或轉跌，研調稱輝達明年HBM用量比重降至43%。", "cf": "", "posts": [{"a": "Yahoo股市", "t": "21:07", "s": "預估", "p": "調研：輝達使用的HBM記憶體明年將降至43% 但合約續漲價達90%", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E8%AA%BF%E7%A0%94-%E8%BC%9D%E9%81%94%E4%BD%BF%E7%94%A8%E7%9A%84hbm%E8%A8%98%E6%86%B6%E9%AB%94%E6%98%8E%E5%B9%B4%E5%B0%87%E9%99%8D%E8%87%B343-%E4%BD%86%E5%90%88%E7%B4%84%E7%BA%8C%E6%BC%B2%E5%83%B9%E9%81%9490-130705935.html"}, {"a": "gu.qq.com", "t": "15:00", "s": "預估", "p": "記憶體晶片今年漲價約三倍 高盛預計2028年或轉跌", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261227150306a44d4320&s=b"}, {"a": "自由時報財經", "t": "15:00", "s": "預估", "p": "記憶體晶片今年狂飆300％！高盛預測2028年將反轉下跌", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://ec.ltn.com.tw/article/breakingnews/5685023"}, {"a": "gu.qq.com", "t": "09:54", "s": "傳聞", "p": "美光41億美元客戶承諾、SK海力士傳七年長約：存儲週期研判", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612271346399860d5de&s=b"}, {"a": "gu.qq.com", "t": "11:31", "s": "傳聞", "p": "三星SK海力士記憶體長約已被「預定」至2033年，手機汽車廠商保供比壓價更迫在眉睫！", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226113308a44c1b96&s=b"}, {"a": "富途", "t": "11:31", "s": "預估", "p": "三星和SK海力士頂着週期見頂預測將部分記憶體長約籤至2033年", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226131055a6a18b92&s=b"}], "h": 8, "weight": 71}, {"text": "英特爾開源與降本技術", "cat": "半導體與製造", "s": "up", "c": [4, 0, 0], "acc": ["gu.qq.com", "富途", "mashdigi"], "ns": 3, "tw": false, "sum": "英特爾公布記憶體分層技術最高降本39%，並推出開源光追降噪庫OIDN 3.0 Alpha測試。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "15:41", "s": "事實", "p": "英特爾披露多項進展 記憶體分層降本最高39%", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225154354b62d27b8&s=b"}, {"a": "富途", "t": "15:41", "s": "事實", "p": "英特爾披露多項進展：記憶體分層降本最高39%，鍺晶體管為CMOS續命", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008292395?futusource=news_search_searchnews&src=39"}, {"a": "gu.qq.com", "t": "12:01", "s": "事實", "p": "英特爾開源光追降噪庫 OIDN 3.0 推出 Alpha 版", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225120132a44ac736&s=b"}, {"a": "mashdigi", "t": "12:01", "s": "事實", "p": "Intel開源光追降噪庫OIDN 3.0啟動Alpha測試！升級核心預測神經網路，支援最高3倍AI超取樣", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://mashdigi.com/intel-oidn-3-0-ai-upscaling-ray-tracing/"}], "h": 6, "weight": 56}, {"text": "ABF載板擴產注資", "cat": "台股供應鏈", "s": "up", "c": [0, 0, 2], "acc": ["Yahoo股市", "ETNews"], "ns": 2, "tw": true, "sum": "景碩追加資本支出至744.5億元，傳獲輝達逾10億美元注資；欣興光復二廠預計2027年第2季分階段投產。", "cf": "", "posts": [{"a": "ETNews", "t": "16:00", "s": "傳聞", "p": "景碩董事會通過新增146.5億元資本支出，總規模達744.5；輝達提供景碩超過10億美元現金投資，預計2027年下半年開出新產能。；揖斐電社長河島浩二透露規劃投入2兆日圓擴產，產能幾近預訂至2035年。；博通與日本TOPPAN合資的高階載板新加坡廠已於9月29日正式開幕。；欣興光復二廠預計2027年第2季起分階段投產，楊梅二廠規劃2028年第1季量產。", "src": "本站", "note": "", "u": "https://www.etnews.com/20261223000320"}, {"a": "Yahoo股市", "t": "18:50", "s": "傳聞", "p": "景碩董事會通過新增146.5億元資本支出，總規模達744.5；輝達提供景碩超過10億美元現金投資，預計2027年下半年開出新產能。；揖斐電社長河島浩二透露規劃投入2兆日圓擴產，產能幾近預訂至2035年。；博通與日本TOPPAN合資的高階載板新加坡廠已於9月29日正式開幕。；欣興光復二廠預計2027年第2季起分階段投產，楊梅二廠規劃2028年第1季量產。", "src": "本站", "note": "", "u": "https://tw.stock.yahoo.com/news/%E9%AB%98%E9%9A%8E%E8%BC%89%E6%9D%BF%E5%A4%A7%E7%BC%BA%E8%B2%A8-%E8%BC%9D%E9%81%94%E6%94%9C%E6%89%8B%E6%99%AF%E7%A2%A9-%E5%8D%9A%E9%80%9A%E6%96%B0%E5%8A%A0%E5%9D%A1%E5%BB%A0%E6%8F%90%E5%89%8D%E9%96%8B%E5%B9%95-4%E5%8F%B0%E5%BB%A0%E5%8A%A0%E9%80%9F%E6%93%B4%E7%94%A2-105000314.html"}], "h": 4, "weight": 38}, {"text": "後量子密碼PQC題材", "cat": "新興題材", "s": "up", "c": [6, 0, 0], "acc": ["經濟日報", "富途"], "ns": 2, "tw": true, "sum": "資安升級帶動PQC後量子密碼受矚，義隆、威盛、新唐等IC設計廠布局受市場關注。", "cf": "", "posts": [{"a": "經濟日報", "t": "02:29", "s": "事實", "p": "資安議題升溫 後量子密碼成為新顯學 高價 IC 設計五虎強攻 PQC", "src": "本站", "note": "僅標題", "u": "https://money.udn.com/money/story/5612/9965240"}, {"a": "經濟日報", "t": "02:29", "s": "事實", "p": "攻 PQC！IC 設計五虎承上啟下 角色關鍵", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://money.udn.com/money/story/5612/9965268"}, {"a": "富途", "t": "02:29", "s": "事實", "p": "對話紐創信安創始人樊俊鋒：AI推動後量子密碼遷移加速，半導體產業如何應對?", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225195718a6a0b8fb&s=b"}, {"a": "富途", "t": "02:29", "s": "事實", "p": "八天四板天融信：股票交易異常波動 後量子密碼及AI安全業務暫未形成大規模收入", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/flash/1008309841?futusource=news_search_searchnews&src=39"}, {"a": "經濟日報", "t": "02:25", "s": "事實", "p": "隱藏版 PQC 概念股！義隆、威盛、新唐早已默默布局", "src": "本站", "note": "僅標題", "u": "https://money.udn.com/money/story/5612/9965267"}, {"a": "經濟日報", "t": "02:25", "s": "事實", "p": "隱藏版 PQC 概念股出列 義隆、威盛、新唐等默默投入 陸續開花結果", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://money.udn.com/money/story/5612/9965330"}], "h": 4, "weight": 38}, {"text": "美國通膨與升息預期", "cat": "總經與市場", "s": "dn", "c": [1, 1, 0], "acc": ["Yahoo股市", "富途"], "ns": 2, "tw": false, "sum": "美11月核心PCE年增3.4%，市場預期聯準會2027年恐再升息兩次；川普批評聯準會引發關注。", "cf": "", "posts": [{"a": "富途", "t": "05:31", "s": "事實", "p": "川普：聯準會是美國的頭號敵人", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/flash/1008345314?futusource=news_search_searchnews&src=39"}, {"a": "Yahoo股市", "t": "22:30", "s": "預估", "p": "美國11月核心PCE年增3.4%！華爾街預期聯準會2027年至少再升息兩次", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E7%BE%8E%E5%9C%8B11%E6%9C%88%E6%A0%B8%E5%BF%83pce%E5%B9%B4%E5%A2%9E3-4-%E8%8F%AF%E7%88%BE%E8%A1%97%E9%A0%90%E6%9C%9F%E8%81%AF%E6%BA%96%E6%9C%832027%E5%B9%B4%E8%87%B3%E5%B0%91%E5%86%8D%E5%8D%87%E6%81%AF%E5%85%A9%E6%AC%A1-143000305.html"}], "h": 4, "weight": 38}, {"text": "輝達走私指控與營運", "cat": "巨頭與核心", "s": "neu", "c": [3, 0, 3], "acc": ["Yahoo股市", "gu.qq.com"], "ns": 2, "tw": false, "sum": "外媒傳輝達高層涉遭收買走私AI晶片；黃仁勳承諾贏回市場信任，公司並已制定CEO應急繼任計畫。", "cf": "", "posts": [{"a": "Yahoo股市", "t": "17:44", "s": "傳聞", "p": "黃仁勳又有大麻煩？輝達驚爆「遭國際毒梟盯上」 傳砸330萬收買高層換晶片", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%8F%88%E6%9C%89%E5%A4%A7%E9%BA%BB%E7%85%A9-%E8%BC%9D%E9%81%94%E9%A9%9A%E7%88%86-%E9%81%AD%E5%9C%8B%E9%9A%9B%E6%AF%92%E6%A2%9F%E7%9B%AF%E4%B8%8A-%E5%82%B3%E7%A0%B8330%E8%90%AC%E6%94%B6%E8%B2%B7%E9%AB%98%E5%B1%A4%E6%8F%9B%E6%99%B6%E7%89%87-094425486.html"}, {"a": "Yahoo股市", "t": "17:44", "s": "傳聞", "p": "黃仁勳又遇大麻煩？疑愛爾蘭毒梟收買輝達高層換晶片", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://tw.news.yahoo.com/%E9%BB%83%E4%BB%81%E5%8B%B3%E5%8F%88%E9%81%87%E5%A4%A7%E9%BA%BB%E7%85%A9-%E7%96%91%E6%84%9B%E7%88%BE%E8%98%AD%E6%AF%92%E6%A2%9F%E6%94%B6%E8%B2%B7%E8%BC%9D%E9%81%94%E9%AB%98%E5%B1%A4%E6%8F%9B%E6%99%B6%E7%89%87-032559268.html"}, {"a": "Yahoo股市", "t": "17:40", "s": "事實", "p": "輝達新年股價能回穩？黃仁勳承諾「做1事」 美媒：至關重要", "src": "本站", "note": "僅標題", "u": "https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E6%96%B0%E5%B9%B4%E8%82%A1%E5%83%B9%E8%83%BD%E5%9B%9E%E7%A9%A9-%E9%BB%83%E4%BB%81%E5%8B%B3%E6%89%BF%E8%AB%BE-%E5%81%9A1%E4%BA%8B-%E7%BE%8E%E5%AA%92-%E8%87%B3%E9%97%9C%E9%87%8D%E8%A6%81-094051316.html"}, {"a": "Yahoo股市", "t": "13:58", "s": "傳聞", "p": "連毒梟都盯上輝達？高層爆被「330萬現金收買」幫走私AI晶片…黃仁勳早示警", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E9%80%A3%E6%AF%92%E6%A2%9F%E9%83%BD%E7%9B%AF%E4%B8%8A%E8%BC%9D%E9%81%94-%E9%AB%98%E5%B1%A4%E7%88%86%E8%A2%AB-330%E8%90%AC%E7%8F%BE%E9%87%91%E6%94%B6%E8%B2%B7-%E5%B9%AB%E8%B5%B0%E7%A7%81ai%E6%99%B6%E7%89%87-%E9%BB%83%E4%BB%81%E5%8B%B3%E6%97%A9%E7%A4%BA%E8%AD%A6-055800900.html"}, {"a": "Yahoo股市", "t": "13:25", "s": "事實", "p": "輝達股價6周狂跌20%！黃仁勳承諾將贏回信任 美媒揭市場疑慮", "src": "本站", "note": "僅標題", "u": "https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E8%82%A1%E5%83%B96%E5%91%A8%E7%8B%82%E8%B7%8C20-%E9%BB%83%E4%BB%81%E5%8B%B3%E6%89%BF%E8%AB%BE%E5%B0%87%E8%B4%8F%E5%9B%9E%E4%BF%A1%E4%BB%BB-%E7%BE%8E%E5%AA%92%E6%8F%AD%E5%B8%82%E5%A0%B4%E7%96%91%E6%85%AE-052500950.html"}, {"a": "gu.qq.com", "t": "17:51", "s": "事實", "p": "DeepSeek將首次向普通用戶收費；黃仁勳：輝達已制定CEO應急繼任計劃丨本週熱點", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612261806359774aa85&s=b"}], "h": 4, "weight": 38}, {"text": "博通攻AI算力與封裝", "cat": "巨頭與核心", "s": "up", "c": [1, 1, 0], "acc": ["gu.qq.com", "富途"], "ns": 2, "tw": false, "sum": "算力訂單博通占23%，傳博通攜手三星先進封裝布局，外資看好2027年目標價。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "07:00", "s": "事實", "p": "算力訂單分化：輝達28%，博通23%", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261226071130a44be526&s=b"}, {"a": "富途", "t": "07:00", "s": "預估", "p": "取代輝達成華爾街半導體首選! 博通欲攜手三星先進封裝破局，2027年AI牛市劍指600美元?", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008269001?futusource=news_search_searchnews&src=39"}], "h": 4, "weight": 38}, {"text": "SpaceX算力電力布局", "cat": "新興題材", "s": "up", "c": [5, 3, 0], "acc": ["富途", "TechNews 科技新報"], "ns": 2, "tw": false, "sum": "SpaceX自研架構大幅縮短AI訓練週期，外資看好其資料中心將占明年北美電力增量近40%。", "cf": "", "posts": [{"a": "富途", "t": "14:10", "s": "事實", "p": "明年美國電力行業會如何？盯着SpaceX(SPCX.US)就行了", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008330826?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:10", "s": "事實", "p": "明年美國電力行業會如何？盯着SpaceX就行了", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008329704?futusource=news_search_searchnews&src=39"}, {"a": "TechNews 科技新報", "t": "11:23", "s": "事實", "p": "馬斯克揭 SpaceX 自研 C/C++ 架構！3.6 兆參數模型訓練從半年縮至 20 天", "src": "本站", "note": "僅標題", "u": "https://technews.tw/2026/12/26/cc/"}, {"a": "富途", "t": "07:25", "s": "事實", "p": "馬斯克：SpaceX AI訓練效率仍有較大提升空間", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/flash/1008327222?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "21:34", "s": "預估", "p": "獨佔全美近四成算力基建增量！傑富瑞：SpaceX將是明年北美電力板塊最重要的公司", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008319115?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "21:34", "s": "預估", "p": "傑富瑞看好SpaceX：明年將佔美國資料中心電力增量近40%份額！", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008303171?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "16:37", "s": "事實", "p": "「公平且非歧視」：印度為衛星規則辯護，馬斯克旗下的SpaceX正等待Starlink的發射許可", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008299449?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "16:37", "s": "預估", "p": "SpaceX(SPCX.US) 股價目標上調 56%：Starlink 國際擴張成核心變量", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008329117?futusource=news_search_searchnews&src=39"}], "h": 4, "weight": 38}, {"text": "小米入股中創新航", "cat": "巨頭與核心", "s": "neu", "c": [4, 0, 0], "acc": ["gu.qq.com", "富途"], "ns": 2, "tw": false, "sum": "小米斥資7.79億港元戰略入股中創新航，85%資金投向廈門，以股權綁定車用電池供應。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "22:06", "s": "事實", "p": "小米入股中創新航 車企用股權綁定電池產能", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225221018985f0fd1&s=b"}, {"a": "富途", "t": "22:06", "s": "事實", "p": "小米戰略入股中創新航，85%募集資金投向廈門", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225210614b62d8cb4&s=b"}, {"a": "富途", "t": "22:06", "s": "事實", "p": "小米7.79億港元入股中創新航、蔚來押注大圓柱：車企年末再算電池賬", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225185437a44b48af&s=b"}, {"a": "富途", "t": "22:06", "s": "事實", "p": "雷軍又出手！7.79億港元入股中創新航，小米加碼龍甲電池供應鏈", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225145616985e810c&s=b"}], "h": 4, "weight": 38}, {"text": "亞馬遜洽談AI代理合作", "cat": "巨頭與核心", "s": "up", "c": [0, 0, 3], "acc": ["seekingalpha.com", "富途"], "ns": 2, "tw": false, "sum": "亞馬遜首度開放第三方AI接入，考慮與Meta及OpenAI合作開發平台AI購物助理。", "cf": "", "posts": [{"a": "seekingalpha.com", "t": "21:33", "s": "傳聞", "p": "據稱亞馬遜正考慮與Meta和OpenAI合作，開發AI購物助手", "src": "本站", "note": "僅標題", "u": "https://seekingalpha.com/news/4686743-amazon-eyeing-meta-openai-ai-shopping-assistants?drsp=1&feed_item_type=news&futusource=news_search_searchnews&src=39&utm_medium=referral&utm_source=futu"}, {"a": "富途", "t": "21:33", "s": "傳聞", "p": "亞馬遜正洽談接入Meta與OpenAI的AI智能代理", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008310701?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "21:33", "s": "傳聞", "p": "亞馬遜首次允許第三方AI智能體接入平台，正考慮與Meta和OpenAI洽談合作", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/flash/1008310354?futusource=news_search_searchnews&src=39"}], "h": 4, "weight": 38}, {"text": "長電科技廠區火情", "cat": "半導體與製造", "s": "neu", "c": [2, 0, 0], "acc": ["gu.qq.com", "富途"], "ns": 2, "tw": false, "sum": "晶片封測大廠長電科技江陰廠區傳出火情，後續營運影響受業界追蹤。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "09:30", "s": "事實", "p": "行業日報 · 2026年12月25日（半導體：長電科技江陰廠區火情，兆易創新增持；PCB:擴產與全球佈局同步提速)", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225094839a44a9c74&s=b"}, {"a": "富途", "t": "09:30", "s": "事實", "p": "晶片封測龍頭長電科技江陰廠區發生火情", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008271189?futusource=news_search_searchnews&src=39"}], "h": 4, "weight": 38}, {"text": "三星發表次世代OLED", "cat": "半導體與製造", "s": "up", "c": [2, 0, 0], "acc": ["富途", "Wccftech"], "ns": 2, "tw": false, "sum": "三星顯示將於CES 2027展示新一代QD-OLED面板，涵蓋1100Hz與5K高階螢幕規格。", "cf": "", "posts": [{"a": "富途", "t": "09:15", "s": "事實", "p": "三星顯示將於CES 2027展出新一代QD-OLED面板", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/flash/1008336086?futusource=news_search_searchnews&src=39"}, {"a": "Wccftech", "t": "09:15", "s": "事實", "p": "三星顯示的 Jeremy Yun 表示，隨著 1,100Hz 與 5K 面板迎向 CES 2027，三星正「堅定確立 QD-OLED 作為高階螢幕的新標準」", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://wccftech.com/samsung-displays-premium-monitors-1100hz-5k-panels-head-to-ces-2027/"}], "h": 4, "weight": 38}, {"text": "台積電美廠海外效應", "cat": "台股供應鏈", "s": "neu", "c": [1, 0, 1], "acc": ["Yahoo股市", "富途"], "ns": 2, "tw": true, "sum": "台積電與供應鏈進駐推升亞利桑那商用需求，另德州投資金額官方數據為226億美元。", "cf": "川普喊出德州投資達4500億美元，但官方數字僅226億美元。", "posts": [{"a": "Yahoo股市", "t": "13:11", "s": "事實", "p": "台積電與供應商進駐! 亞利桑那租屋需求.商用市場攀升", "src": "本站", "note": "僅標題", "u": "https://tw.stock.yahoo.com/news/%E5%8F%B0%E7%A9%8D%E9%9B%BB%E8%88%87%E4%BE%9B%E6%87%89%E5%95%86%E9%80%B2%E9%A7%90-%E4%BA%9E%E5%88%A9%E6%A1%91%E9%82%A3%E7%A7%9F%E5%B1%8B%E9%9C%80%E6%B1%82-%E5%95%86%E7%94%A8%E5%B8%82%E5%A0%B4%E6%94%80%E5%8D%87-051137783.html"}, {"a": "富途", "t": "13:11", "s": "傳聞", "p": "台積電得州投資暴增近20倍？川普喊出4500億美元，官方數字僅226億", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008265267?futusource=news_search_searchnews&src=39"}], "h": 4, "weight": 38}, {"text": "AMD平台效能提升", "cat": "巨頭與核心", "s": "up", "c": [2, 0, 0], "acc": ["Wccftech", "Tom's Hardware"], "ns": 2, "tw": false, "sum": "Linux 7.5測試顯示提升AMD Strix Halo表現，精簡程式碼後Zen 1至Zen 4亦獲效能優化。", "cf": "", "posts": [{"a": "Wccftech", "t": "02:00", "s": "事實", "p": "早期基準測試顯示，Linux 7.5 在遊戲、網路與 CPU 工作負載中提升了 AMD Strix Halo 的效能", "src": "本站", "note": "僅標題", "u": "https://wccftech.com/linux-7-5-boosts-amd-strix-halo-in-gaming-networking-and-cpu-workloads/"}, {"a": "Tom's Hardware", "t": "02:00", "s": "事實", "p": "刪除 67 行 Linux 程式碼後，AMD Zen 1 至 Zen 4 CPU 將獲得效能提升", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://www.tomshardware.com/software/linux/amd-zen-1-to-zen-4-cpus-to-get-performance-boost-after-67-lines-of-linux-code-deleted-certain-memory-operations-up-to-8-percent-faster-with-no-new-code-added"}], "h": 4, "weight": 38}, {"text": "華邦電資安遭受攻擊", "cat": "台股供應鏈", "s": "neu", "c": [2, 0, 0], "acc": ["Yahoo股市"], "ns": 1, "tw": true, "sum": "華邦電部分資訊系統遭未經授權存取，已啟動應變與隔離措施，評估對營運與財務無重大影響。", "cf": "", "posts": [{"a": "Yahoo股市", "t": "02:40", "s": "事實", "p": "華邦電公告發現部分資訊系統遭不明人士未經授權存取情形。；華邦電表示截至目前對公司營運與財務無重大影響。；華邦電發現異常後立即啟動資安事件應變程序，採取隔離與防護措施。；12月以來已有多家上市櫃公司傳出資安事件並公告遭到駭客攻擊。；專家指出防守方許多公司資安未跟上AI時代，造成近期駭客攻擊浪潮。", "src": "本站", "note": "", "u": "https://tw.news.yahoo.com/12%E6%9C%88%E8%B5%B7%E5%85%88%E9%B4%BB%E6%B5%B7-%E5%9C%8B%E5%B7%A8%E5%86%8D%E6%99%B6%E8%B1%AA%E7%A7%91-%E4%BB%8A%E8%8F%AF%E9%82%A6%E9%9B%BB%E4%B9%9F%E9%81%AD%E9%A7%AD%E5%AE%A2%E6%94%BB%E6%93%8A-184059852.html"}, {"a": "Yahoo股市", "t": "01:04", "s": "事實", "p": "華邦電公告發現部分資訊系統遭不明人士未經授權存取情形。；華邦電表示截至目前對公司營運與財務無重大影響。；華邦電發現異常後立即啟動資安事件應變程序，採取隔離與防護措施。；12月以來已有多家上市櫃公司傳出資安事件並公告遭到駭客攻擊。；專家指出防守方許多公司資安未跟上AI時代，造成近期駭客攻擊浪潮。", "src": "本站", "note": "", "u": "https://tw.stock.yahoo.com/news/%E8%8F%AF%E9%82%A6%E9%9B%BB-%E6%9C%AC%E5%85%AC%E5%8F%B8%E8%B3%87%E9%80%9A%E5%AE%89%E5%85%A8%E4%BA%8B%E6%95%85%E4%B9%8B%E8%AA%AA%E6%98%8E-170400476.html"}], "h": 2, "weight": 15}, {"text": "CES 2027科技展商", "cat": "新興題材", "s": "up", "c": [0, 0, 2], "acc": ["經濟日報"], "ns": 1, "tw": true, "sum": "2027年CES將聚焦AI、量子等領域，傳超微將發表台積電2奈米Zen 6處理器，華通與昇達科切入量子網路平台。", "cf": "", "posts": [{"a": "經濟日報", "t": "02:43", "s": "傳聞", "p": "2027年美國消費性電子展將於1月6日至9日登場，聚焦五大技；超微傳將發表採用台積電2奈米製程的Zen 6架構處理器。；本屆主題為智慧時代，聚焦AI、機器人、數位健康、智慧移動和太空技術。；東芝將展出量子安全網路平台，整合QKD、後量子密碼學與量子亂數生成技術。；華通與昇達科獲經濟部點名，具備切入QKD量子金鑰分發量能。", "src": "本站", "note": "", "u": "https://money.udn.com/money/story/5612/9965249"}, {"a": "經濟日報", "t": "02:24", "s": "傳聞", "p": "2027年美國消費性電子展將於1月6日至9日登場，聚焦五大技；超微傳將發表採用台積電2奈米製程的Zen 6架構處理器。；本屆主題為智慧時代，聚焦AI、機器人、數位健康、智慧移動和太空技術。；東芝將展出量子安全網路平台，整合QKD、後量子密碼學與量子亂數生成技術。；華通與昇達科獲經濟部點名，具備切入QKD量子金鑰分發量能。", "src": "本站", "note": "", "u": "https://money.udn.com/money/story/5612/9965242"}], "h": 2, "weight": 15}, {"text": "台股年末封關行情", "cat": "總經與市場", "s": "mix", "c": [5, 0, 0], "acc": ["Yahoo股市"], "ns": 1, "tw": true, "sum": "台股衝刺年末封關，法人多空分歧，一方面聚焦衝4萬點助力，另一方面憂心晶片管制及CSP採購變數。", "cf": "", "posts": [{"a": "Yahoo股市", "t": "00:30", "s": "事實", "p": "川普將簽晶片法案、台股四萬年線難回！ 法人:CSP開始鬆動、中性看台股了", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E5%B7%9D%E6%99%AE%E5%B0%87%E7%B0%BD%E6%99%B6%E7%89%87%E6%B3%95%E6%A1%88-%E5%8F%B0%E8%82%A1%E5%9B%9B%E8%90%AC%E5%B9%B4%E7%B7%9A%E9%9B%A3%E5%9B%9E-%E6%B3%95%E4%BA%BA-csp%E9%96%8B%E5%A7%8B%E9%AC%86%E5%8B%95-%E4%B8%AD%E6%80%A7%E7%9C%8B%E5%8F%B0%E8%82%A1%E4%BA%86-163000214.html"}, {"a": "Yahoo股市", "t": "00:30", "s": "事實", "p": "台股五大助力衝刺年終行情 力拚4萬點亮麗封關", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E4%BA%94%E5%A4%A7%E5%8A%A9%E5%8A%9B%E8%A1%9D%E5%88%BA%E5%B9%B4%E7%B5%82%E8%A1%8C%E6%83%85-%E5%8A%9B%E6%8B%9A4%E8%90%AC%E9%BB%9E%E4%BA%AE%E9%BA%97%E5%B0%81%E9%97%9C-222308654.html"}, {"a": "Yahoo股市", "t": "00:30", "s": "事實", "p": "川普晶片鐵拳 台股4萬封關有變數", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://tw.news.yahoo.com/%E5%B7%9D%E6%99%AE%E6%99%B6%E7%89%87%E9%90%B5%E6%8B%B3-%E5%8F%B0%E8%82%A14%E8%90%AC%E5%B0%81%E9%97%9C%E6%9C%89%E8%AE%8A%E6%95%B8-201000149.html"}, {"a": "Yahoo股市", "t": "00:30", "s": "事實", "p": "台股明年何時衝5萬點？專家揭「台韓領漲全球」 AI這需求狂飆50倍", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E6%98%8E%E5%B9%B4%E4%BD%95%E6%99%82%E8%A1%9D5%E8%90%AC%E9%BB%9E-%E5%B0%88%E5%AE%B6%E6%8F%AD-%E5%8F%B0%E9%9F%93%E9%A0%98%E6%BC%B2%E5%85%A8%E7%90%83-ai%E9%80%99%E9%9C%80%E6%B1%82%E7%8B%82%E9%A3%8650%E5%80%8D-160000763.html"}, {"a": "Yahoo股市", "t": "10:30", "s": "事實", "p": "台股2026年最後交易週 法人：留意兩大訊號", "src": "本站", "note": "僅標題", "u": "https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A12026%E5%B9%B4%E6%9C%80%E5%BE%8C%E4%BA%A4%E6%98%93%E9%80%B1-%E6%B3%95%E4%BA%BA-%E7%95%99%E6%84%8F%E5%85%A9%E5%A4%A7%E8%A8%8A%E8%99%9F-023028868.html"}], "h": 2, "weight": 15}, {"text": "軟銀AI基建融資受阻", "cat": "巨頭與核心", "s": "dn", "c": [3, 0, 2], "acc": ["富途"], "ns": 1, "tw": false, "sum": "軟銀擱置SB Energy上市計畫，衝擊星際之門及俄亥俄5000億美元AI基建資料中心融資規劃。", "cf": "", "posts": [{"a": "富途", "t": "14:03", "s": "事實", "p": "軟銀擱置SB Energy上市計劃 5000億美元俄亥俄AI基建項目融資承壓", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008337664?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:03", "s": "事實", "p": "軟銀擱置AI資料中心子公司SB Energy上市計劃", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008286864?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:03", "s": "傳聞", "p": "軟銀旗下SB Energy據悉擱置IPO 令5000億美元資料中心項目面臨考驗", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008277363?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:31", "s": "事實", "p": "軟銀 IPO 無限期暫停，星際之門項目資金鍊告急", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008331049?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "14:31", "s": "傳聞", "p": "全球最大資料中心懸了！軟銀無限期暫停SB Energy IPO，危及「星際之門」核心項目資金鍊", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008329190?futusource=news_search_searchnews&src=39"}], "h": 2, "weight": 15}, {"text": "美光策略投資入股", "cat": "半導體與製造", "s": "up", "c": [2, 0, 0], "acc": ["富途"], "ns": 1, "tw": false, "sum": "美光斥資2億美元入股Wolfspeed取得9.6%股權，藉此降低利息支出並布局封裝產能。", "cf": "", "posts": [{"a": "富途", "t": "12:26", "s": "事實", "p": "美光入股Wolfspeed，封裝投產前先省利息！", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008330095?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "12:26", "s": "事實", "p": "美光2億美元入股Wolfspeed，持股9.6%", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008281846?futusource=news_search_searchnews&src=39"}], "h": 2, "weight": 15}, {"text": "特斯拉收購德國工具機", "cat": "新興題材", "s": "up", "c": [3, 0, 0], "acc": ["富途"], "ns": 1, "tw": false, "sum": "特斯拉獲准收購德國機床大廠，馬斯克藉此布局機器人上游關鍵設備製造能力。", "cf": "", "posts": [{"a": "富途", "t": "16:07", "s": "事實", "p": "特斯拉獲批收購德國機牀廠商，馬斯克落子機器人上游設備", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/post/1008294861?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "16:07", "s": "事實", "p": "雷軍直播回應新品計劃：目前沒有造火箭的計劃；特斯拉獲批收購德國機牀廠商，馬斯克落子機器人上游設備丨智能製造日報", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008330757?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "16:07", "s": "事實", "p": "馬斯克落子機器人上游設備：特斯拉獲批收購德國機牀廠商 後者系業界「隱型冠軍」", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008293891?futusource=news_search_searchnews&src=39"}], "h": 2, "weight": 15}, {"text": "Meta斥資新聞授權", "cat": "巨頭與核心", "s": "neu", "c": [2, 0, 0], "acc": ["富途"], "ns": 1, "tw": false, "sum": "Meta每年斥資逾1億美元採購新聞版權以訓練AI產品，包括向單一媒體支付1559萬美元。", "cf": "", "posts": [{"a": "富途", "t": "04:50", "s": "事實", "p": "Meta每年向一家未具名媒體支付1559萬美元新聞授權費", "src": "本站", "note": "僅標題", "u": "https://news.futunn.com/hk/flash/1008326507?futusource=news_search_searchnews&src=39"}, {"a": "富途", "t": "04:50", "s": "事實", "p": "Meta每年斥資超1億美元購買新聞內容授權，用於AI產品", "src": "本站", "note": "同一件事的其他報導；僅標題", "u": "https://news.futunn.com/hk/post/1008315800?futusource=news_search_searchnews&src=39"}], "h": 2, "weight": 15}, {"text": "AI伺服器供應鏈緊縮", "cat": "網通與材料", "s": "mix", "c": [1, 0, 0], "acc": ["gu.qq.com"], "ns": 1, "tw": true, "sum": "AI伺服器搶產能帶動PCB漲價，同時Cloudflare求助量暴增，引發物理與資安瓶頸警訊。", "cf": "", "posts": [{"a": "gu.qq.com", "t": "18:00", "s": "事實", "p": "AI伺服器搶產能導致PCB漲價與Cloudflare求助量暴增3000%，AI的「物理瓶頸」與「安全瓶頸」同時收緊", "src": "本站", "note": "僅標題", "u": "https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261225203930b62d8599&s=b"}], "h": 2, "weight": 15}];
+const META = {"side": "news", "slot": "", "concl": "川普將簽署晶片出口管制法案衝擊半導體市場情緒，台股封關面臨地緣政治變數。不過台積電先進製程產能利用率飆至97%且傳醞釀漲價，加上景碩等載板廠獲注資擴產，基本面仍具支撐；需留意記憶體大廠資安事件與總經升息預期干擾。", "pts": [["美管制法案", "美通過2026年出口管制現代化法案，川普表示將儘速簽署，加大對先進AI晶片與設備出口監管，費半一度挫跌逾1.5%（富途等）。"], ["台積傳漲價", "外電指出台積電先進製程產能利用率達97%，傳計劃2027年調漲報價5%至10%，今年資本支出上看600億至640億美元（Yahoo股市等）。"], ["載板擴產潮", "景碩董事會通過追加資本支出至744.5億元，傳獲輝達逾10億美元投資擴產；欣興光復二廠預計2027年第2季投產（Yahoo股市等）。"], ["HBM競逐賽", "SK海力士宣布完成8層HBM4E開發並提前量產，單引腳傳輸逾16Gbps；三星完成12層認證緊追在後（gu.qq.com等）。"], ["華邦電遇駭", "華邦電公告部分資訊系統遭不明人士未經授權存取，已啟動防護與隔離程序，評估對營運及財務無重大影響（Yahoo股市）。"]], "day": "2026-12-28", "win": "12/25 00:31–12/28 06:36", "posts": 128, "acc": 13, "lean": {"up": 12, "dn": 3, "mix": 4, "neu": 6}};
+const $ = id => document.getElementById(id);
+const SL = {up:'偏多',dn:'偏空',mix:'分歧',neu:'中性'}, SA = {up:'▲',dn:'▼',mix:'◆',neu:'●'};
+const PS = {'偏多':'up','偏空':'dn','中性':'neu'};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if(cls) e.className = cls; if(text != null) e.textContent = text; return e; };
+const okUrl = u => /^https:\/\/[\w.-]+\//.test(u||'') && !/futunn\.com\/hk\/main$/.test(u);
+
+/* 主題：和網站共用 brief-theme-v2 */
+const R = document.documentElement;
+function theme(m){ R.dataset.theme = m; $('th').textContent = m==='light' ? '深色' : '淺色'; }
+let t0 = null; try{ t0 = localStorage.getItem('brief-theme-v2'); }catch(e){}
+theme(t0 || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'));
+$('th').onclick = () => { const m = R.dataset.theme==='light' ? 'dark' : 'light'; theme(m); try{ localStorage.setItem('brief-theme-v2', m); }catch(e){} };
+
+/* 頁首：一句說明；多空列＝篩選（點一下只看那一類，再點取消） */
+$('sub').textContent = META.win+'・'+META.acc+' 個網站、'+META.posts+' 則新聞';
+const tot = DATA.length; let fS = null, fT = false;
+if(META.concl){ $('concl').append(el('b',null,'結論　'), document.createTextNode(META.concl)); } else $('concl').remove();
+if((META.pts||[]).length){ META.pts.forEach(([k,t])=>{ const li = el('li'); li.append(el('b',null,k), document.createTextNode(t)); $('ptl').append(li); }); } else $('pts').remove();
+['up','mix','neu','dn'].forEach(k=>{ const n = META.lean[k]; if(!n) return;
+  const i = el('i','s-'+k); i.style.cssText = 'width:'+(n/tot*100)+'%;background:var(--c)'; $('lean').append(i);
+  const b = el('button','lb s-'+k); b.type='button'; b.append(el('b',null,SA[k]+' '+SL[k]+' '+n));
+  b.onclick = e => { e.stopPropagation(); fS = fS===k ? null : k; $('leanl').querySelectorAll('.lb').forEach(x=>x.classList.toggle('on', x===b && fS===k)); applyFilter(); };
+  $('leanl').append(b); });
+{ const n = DATA.filter(d=>d.tw).length; if(n){ const b = el('button','lb tw'); b.type='button'; b.append(el('span','tk','台'), document.createTextNode(' 台灣相關 '+n));
+  b.onclick = e => { e.stopPropagation(); fT = !fT; b.classList.toggle('on', fT); applyFilter(); }; $('leanl').append(b); } }
+let fX = false; { const n = DATA.filter(d=>d.xo).length; if(n){ const b = el('button','lb xo'); b.type='button'; b.append(el('span','xom'), document.createTextNode(' 兩邊都有 '+n));
+  b.onclick = e => { e.stopPropagation(); fX = !fX; b.classList.toggle('on', fX); applyFilter(); }; $('leanl').append(b); } }
+const pass = d => (!fS || d.s===fS) && (!fT || d.tw) && (!fX || d.xo);
+function applyFilter(){ $('stage').querySelectorAll('.w').forEach(e=>e.classList.toggle('dim', !pass(DATA[e.dataset.i]))); }
+
+/* 排版：螺旋嵌合（沿用原本文字雲的做法） */
+const FONT = "'Space Grotesk','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif";
+const ctx = document.createElement('canvas').getContext('2d');
+const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
+const wCss = w => w>=70 ? 900 : w>=40 ? 700 : 500, tier = w => w>=70 ? 't1' : w>=40 ? 't2' : 't3';
+function pack(W,H,scale,maxS,minS){
+  const placed = [], cx = W/2, cy = H/2, asp = W/H, M = 14, GAP = 4;
+  for(let i=0;i<DATA.length;i++){
+    const it = DATA[i], size = (minS + Math.pow(it.weight/100,1.15)*(maxS-minS))*scale;
+    ctx.font = wCss(it.weight)+' '+size+'px '+FONT;
+    const tw = ctx.measureText(it.text).width*1.03 + 0, th = size, bh = size*.95;
+    const orients = it.weight<40 && i%4===3 ? [90,0] : [0,90];
+    let found = null;
+    for(const o of orients){
+      const bw_ = o===0 ? tw : bh, bh_ = o===0 ? bh : tw; let a = 0;
+      for(let s=0;s<9000 && !found;s++){
+        const r = 2.2*a, x = cx + r*Math.cos(a)*asp, y = cy + r*Math.sin(a); a += 8/Math.max(r,8);
+        const l = x-bw_/2, t = y-bh_/2;
+        if(l<M || t<M || l+bw_>W-M || t+bh_>H-M) continue;
+        if(!placed.some(p=> l < p.x+p.w+GAP && l+bw_+GAP > p.x && t < p.y+p.h+GAP && t+bh_+GAP > p.y))
+          found = {x:l,y:t,w:bw_,h:bh_,cx:x,cy:y,rot:o,tw:tw-0,th,size,i};
+      }
+      if(found) break;
+    }
+    if(!found) return null;
+    placed.push(found);
+  }
+  return placed;
+}
+let lastW = 0, active = null, pinned = false;
+const canHover = matchMedia('(hover:hover) and (pointer:fine)').matches;
+function render(){
+  const stage = $('stage'), W = stage.clientWidth; lastW = W;
+  const mobile = W < 700, H = mobile ? W*1.05 : W*.5;
+  const maxS = mobile ? clamp(W*.11,30,46) : clamp(W*.07,34,96), minS = mobile ? 12 : clamp(W*.014,13,18);
+  let res = null, sc = 1;
+  while(!res && sc>.3){ res = pack(W,H,sc,maxS,minS); if(!res) sc -= .04; }
+  stage.innerHTML = ''; if(!res) return;
+  const minY = Math.min(...res.map(r=>r.y)), maxY = Math.max(...res.map(r=>r.y+r.h));
+  const minX = Math.min(...res.map(r=>r.x)), maxX = Math.max(...res.map(r=>r.x+r.w));
+  const offY = 26-minY, offX = (W-(maxX-minX))/2-minX;
+  stage.style.height = (maxY-minY+52)+'px';
+  res.forEach((r,k)=>{
+    const d = DATA[r.i], e = el('div','w '+tier(d.weight)+(d.xo?' xo':'')+' s-'+d.s, d.text);
+    e.tabIndex = 0; e.setAttribute('role','listitem'); e.dataset.i = r.i;
+    e.setAttribute('aria-label', d.text+'，'+SL[d.s]+'，'+d.acc.length+' 個網站');
+    e.style.cssText = 'left:'+(r.cx+offX-r.tw/2)+'px;top:'+(r.cy+offY-r.th/2)+'px;width:'+r.tw+'px;height:'+r.th+'px;font-size:'+r.size+'px;--r:'+(r.rot?-90:0)+'deg;--d:'+(k*.025).toFixed(3)+'s';
+    e.onclick = ev => { ev.stopPropagation(); pin(r.i, e); };
+    e.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pin(r.i, e); } };
+    if(canHover){ e.onmouseenter = () => { if(!pinned) show(r.i, e); }; e.onmouseleave = () => { if(!pinned) later(); }; }
+    stage.append(e);
+  });
+  applyFilter();
+}
+
+/* 面板 */
+const panel = $('panel'); let hideT;
+function bar3(box, c){ box.textContent=''; const t = c[0]+c[1]+c[2] || 1; [['up',c[0]],['dn',c[1]],['neu',c[2]]].forEach(([k,n])=>{ if(!n) return; const i = el('i','s-'+k); i.style.cssText='width:'+(n/t*100)+'%;background:var(--c)'; box.append(i); }); }
+function show(i, anchor){
+  clearTimeout(hideT);
+  const d = DATA[i];
+  if(active) active.classList.remove('active'); active = anchor || null; if(active) active.classList.add('active');
+  panel.className = 's-'+d.s;
+  $('pg').textContent = SA[d.s]+' '+SL[d.s]; $('pc').textContent = d.cat; $('ptw').hidden = !d.tw;
+  $('ph').textContent = d.text;
+  const pn = $('pn'); pn.textContent = '';
+  pn.append(el('b',null,d.acc.length), document.createTextNode(' 個網站・'), el('b',null,d.ns), document.createTextNode(' 個獨立出處・事實 '+d.c[0]+'／預估 '+d.c[1]+'／傳聞評論 '+d.c[2]));
+  $('psum').textContent = d.sum;
+  $('pcf').hidden = !d.cf; $('pcf').textContent = d.cf;
+  const px = $('pxo'); px.textContent = ''; px.hidden = !d.xo;
+  if(d.xo){ const o = d.xo, h = el('div','xoh'); h.append(el('b',null,o.side+'也在講：'), el('span','s-'+o.s, o.t+'（'+SL[o.s]+'）')); px.append(h, el('p',null,o.sum));
+    if(/^[\w.-]+\.html$/.test(o.f||'')){ const a = el('a',null,'看'+o.side+'風向雲 →'); a.href = o.f; px.append(a); } }
+  const box = $('pposts'); box.textContent = '';
+  d.posts.forEach(p=>{
+    const a = el(okUrl(p.u) ? 'a' : 'div','po s-'+(PS[p.s]||'neu'));
+    if(okUrl(p.u)){ a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; }
+    const m = el('div','pm'); m.append(el('span','dot'), el('b',null,p.a), el('span',null,p.t), el('span',null,p.s+(p.note?'・'+p.note:'')));
+    a.append(m, el('div','pp',p.p+(okUrl(p.u)?' ↗':'')), el('div','ps','原始出處：'+p.src));
+    box.append(a);
+  });
+  const r = anchor ? anchor.getBoundingClientRect() : null;
+  panel.classList.toggle('left', !!r && r.left + r.width/2 > innerWidth/2);
+  panel.classList.add('show');
+}
+function hide(){ panel.classList.remove('show'); pinned = false; if(active){ active.classList.remove('active'); active = null; } }
+function pin(i, anchor){ if(pinned && active===anchor){ hide(); return; } pinned = true; show(i, anchor); }
+function later(){ clearTimeout(hideT); hideT = setTimeout(()=>{ if(!pinned && !panel.matches(':hover')) hide(); }, 320); }
+panel.onmouseenter = () => clearTimeout(hideT); panel.onmouseleave = () => { if(!pinned) later(); };
+panel.onclick = e => e.stopPropagation();
+$('close').onclick = e => { e.stopPropagation(); hide(); };
+document.addEventListener('click', hide);
+document.addEventListener('keydown', e => { if(e.key==='Escape') hide(); });
+
+
+/* 新聞／X 切換：新聞＝同一天；X＝同一天「早」或前一天「晚」 */
+{ const here = location.pathname.split('/').pop(), dd = META.day, sh = n => { const t = new Date(dd+'T12:00:00+08:00'); t.setDate(t.getDate()+n); return t.toISOString().slice(0,10); };
+  const set = (id, f, on) => { const a = $(id); if(on){ a.classList.add('on'); a.removeAttribute('href'); return; } if(f && /^[\w.-]+\.html$/.test(f)) a.href = f; else a.classList.add('off'); };
+  const get = u => fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
+  Promise.all([get('x-index.json'), get('news-cloud-index.json')]).then(([X,N])=>{
+    if(META.side==='news'){ const x = (X||[]).find(z=>z&&((z.d===dd&&z.s!=='晚')||(z.d===sh(-1)&&z.s==='晚'))); set('swN', here, true); set('swX', x&&x.f); }
+    else { const n = (N||[]).find(z=>z&&z.d===(META.slot==='晚'?sh(1):dd)); set('swX', here, true); set('swN', n&&n.f); } }); }
+/* 切換日期：讀 x-index.json（最新在最前面） */
+fetch('news-cloud-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
+  if(!Array.isArray(L)||!L.length) return; const sel=$('xd'), here=location.pathname.split('/').pop();
+  L.forEach((x,k)=>{ if(!x||!/^[\w.-]+\.html$/.test(x.f||'')) return; const o=el('option',null,(x.d||'').slice(5).replace('-','/')+' '+(x.s||'')+(k===0?'（最新）':'')); o.value=x.f; if(x.f===here) o.selected=true; sel.append(o); });
+  sel.onchange=()=>{ location.href=sel.value; }; sel.hidden=false;
+}).catch(()=>{});
+let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(Math.abs($('stage').clientWidth-lastW)>20) render(); }, 180); });
+(document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+</script>
+</body>
+</html>
