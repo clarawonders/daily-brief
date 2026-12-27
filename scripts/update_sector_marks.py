@@ -228,7 +228,16 @@ try:
 except Exception as e:
     print("題材略過：", e, flush=True)
 
-out = {"d": D[-1], "dates": D[start:], "g": {k: MK[k][start:].decode() for k in GRP},
+# 3f. t5＝最後一天「近 20 日漲幅」同類別前 5 名（2026-12-27）：頁面用來判斷「主流延續」的放寬版——
+#   今天沒亮 ★，但近 5 天亮過、20 日漲幅還在前 5，也算主流延續（sector.html 的 mState()、live.html 的 MST）。
+#   回測（2022～2026，概念股，之後 20 日贏同類中位數）：當天亮★ +5.7 點／63%；這種 +5.2 點／61%；其他亮過但沒亮的 +3.1 點／57%。
+T5 = []
+for ty in TY:
+    ks = [k for k in GRP if SI["g"][k]["t"] == ty]
+    if len(ks) >= 4:
+        T5 += sorted(ks, key=lambda k: -(IX[k][-1] / IX[k][-21]))[:TOP]
+
+out = {"d": D[-1], "t5": T5, "dates": D[start:], "g": {k: MK[k][start:].decode() for k in GRP},
        "h": {k: v for k, v in H.items() if v}, "w0": W0 - start, "w": {k: W[k][W0:].decode() for k in GRP},
        "q": {k: Q[k][W0:].decode() for k in GRP if b"1" in Q[k]}, "qm": QM, "sq": SQ, "si": SI2, "tn": TN, "nm": {c: NAME.get(c, c) for c in codes},
        "note": "1=只有創高前5（醞釀中） 2=創高＋漲幅同時前5 3=近60日第一次（新主流浮現）；創高至少2檔；w=△轉強觀察；q=◇抗跌觀察"}

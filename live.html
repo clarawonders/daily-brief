@@ -1165,6 +1165,7 @@ const WG=()=>{try{const a=JSON.parse(localStorage.getItem('lv-watch-groups')||'[
    只標兩種：n 新主流（後面寫亮大★的日期）、m 主流延續；其他狀態 py 覺得太亂，不標，要看去族群指數頁。都是最近一個收盤的狀態；頁面開好後才載入，讀不到就不標 */
 const MST={};setTimeout(()=>fetch('sector-marks.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;const M=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),md=j=>M.dates[j].slice(5).replace('-','/'),lit=c=>c==='2'||c==='3';
  for(const k in M.g){const s=M.g[k],a=s.slice(-20),L=s.length-1,g=a.includes('3')?3:a.includes('2')?2:a.includes('1')?1:0,nl=[...a].filter(lit).length,j3=s.lastIndexOf('3');
+  if(!lit(s[L])&&M.t5&&M.t5.includes(k)&&[...s.slice(-5)].some(lit))MST[k]=['m','主流延續','最近一個收盤沒亮 ★，但近 5 天亮過，20 日漲幅還在前 5 名'];
   if(lit(s[L]))MST[k]=g===3?['n','新主流 '+md(j3),md(j3)+' 第一次亮大★，近 20 天亮 '+nl+' 天，最近一個收盤仍亮']:['m','主流延續','近 20 天亮 ★ '+nl+' 天，最近一個收盤仍亮'];}
  if(LASTD)again(LASTD)}).catch(()=>{}),1200);
 const FQX={b:['有量沒力','成交占比上升、股價卻偏弱，小心'],e:['舊題材轉弱','股價比多數族群弱（不代表爆量）']};

@@ -217,6 +217,8 @@ const mState=k=>{if(!window.SM||!SM.g[k])return null;const g=smSig(k,20),wr=wRec
  const s=String(SM.g[k]),L=s.length-1,lit=c=>c==='2'||c==='3',now=lit(s[L]);let run=0;for(let i=L;i>=0&&lit(s[i]);i--)run++;
  const nl=[...s.slice(-20)].filter(lit).length,j3=s.lastIndexOf('3');
  if(now)return g===3?{st:'n',g,j:j3,now,run,nl}:{st:'m',g,now,run,nl};
+ /* 主流延續放寬（2026-12-27）：今天沒亮，但近 5 天亮過 ★、20 日漲幅還在同類前 5（SM.t5）；live.html 的 MST 同一套，要一起改 */
+ if(SM.t5&&SM.t5.includes(k)&&[...s.slice(-5)].some(lit))return{st:'m',rs:1,g,now,run,nl,j:Math.max(s.lastIndexOf('2'),j3)};
  if(wr){const w=SM.w[k];return{st:'w',g,now,j:SM.w0+w.lastIndexOf('1'),wn:[...w.slice(-5)].filter(c=>c==='1').length}}
  if(g>=2)return{st:'f',g,now,nl,j3:g===3?j3:-1,j:Math.max(s.lastIndexOf('2'),j3)};
  return{st:'b',g,now,j:s.lastIndexOf('1')}};
@@ -566,7 +568,7 @@ function renderMR(){
  const rows=[];
  Object.keys(SM.g).forEach(k=>{const g=G[k];if(!g||g.t!==MRT)return;const ms=mState(k);if(!ms)return;
   const s=String(SM.g[k]),cs=s.slice(-W).padStart(W,'0'),st=ms.st,ws=(SM.w&&SM.w[k]?SM.w[k]:'').slice(-W).padStart(W,'0');
-  const sub=st==='w'?md(SD[ms.j])+' △・近 5 日亮 '+ms.wn+' 天'+(ms.g?'（20 日內有'+(ms.g===1?'○':'★')+'）':''):st==='n'?md(SD[ms.j])+' 亮大★'+(ms.now?'・今天仍亮':'・今天沒亮'):st==='m'?'連續 '+ms.run+' 天（20 日內亮 '+ms.nl+' 天）':st==='f'?(ms.j3>=0?md(SD[ms.j3])+' 亮大★・':'')+'20 日內亮 '+ms.nl+' 天・'+md(SD[Math.min(L,ms.j+1)])+' 起沒亮':md(SD[ms.j])+' ○ 創高 '+hs(k,ms.j).length+' 檔';
+  const sub=st==='w'?md(SD[ms.j])+' △・近 5 日亮 '+ms.wn+' 天'+(ms.g?'（20 日內有'+(ms.g===1?'○':'★')+'）':''):st==='n'?md(SD[ms.j])+' 亮大★'+(ms.now?'・今天仍亮':'・今天沒亮'):st==='m'&&ms.rs?md(SD[Math.min(L,ms.j+1)])+' 起沒亮・漲幅仍前 5':st==='m'?'連續 '+ms.run+' 天（20 日內亮 '+ms.nl+' 天）':st==='f'?(ms.j3>=0?md(SD[ms.j3])+' 亮大★・':'')+'20 日內亮 '+ms.nl+' 天・'+md(SD[Math.min(L,ms.j+1)])+' 起沒亮':md(SD[ms.j])+' ○ 創高 '+hs(k,ms.j).length+' 檔';
   const hh=hs(k,L);let lab='領漲',nm;
   if(hh.length){lab='創高';nm=hh.map(nmOf)}else nm=(g.m||[]).filter(z=>z[2]!=null).sort((a,b)=>b[2]-a[2]).map(z=>z[1]);
   let cells='';
@@ -575,7 +577,7 @@ function renderMR(){
    const wv=ws[i]==='1'&&c!=='2'&&c!=='3';if(wv)tip+='・△轉強觀察';const qv=c!=='2'&&c!=='3'&&qAt(k,date)==='1';if(qv)tip+='・◇抗跌';cells+='<i class="'+({'0':'e','1':'h','2':'f','3':'s'})[c]+(c==='2'?lv:'')+(wv?' w':'')+(qv?' q':'')+(i===W-1&&!LIVE?' cur':'')+'" title="'+esc(tip)+'"></i>'}
   if(LIVE){const c=(LMK&&LMK[k])||'0';cells+='<i class="lv '+({'0':'e','1':'h','2':'f','3':'s'})[c]+' cur" title="'+esc('盤中 '+LT+' 暫估：'+({'0':'沒亮','1':'○醞釀','2':'小★主流','3':'大★新主流'})[c]+'（收盤後以盤後為準）')+'"></i>'}
   const v1=LIVE&&LVX.g[k]!=null?LVX.g[k]:(M[k]?M[k].r1:null);
-  rows.push({k,st,sub,lab,nm:nm.slice(0,3).join('、'),cells,v20:M[k]?M[k].r20:null,v5:M[k]?M[k].r5:null,v1})});
+  rows.push({k,st,rs:ms.rs,sub,lab,nm:nm.slice(0,3).join('、'),cells,v20:M[k]?M[k].r20:null,v5:M[k]?M[k].r5:null,v1})});
  const TAG={n:'大★新主流',m:'小★主流',w:'△轉強',f:'今天沒亮',b:'○醞釀'};
  const CD=[['n','新主流浮現'],['m','主流延續'],['w','轉強觀察'],['f','近期亮過・今天沒亮'],['b','醞釀中']];
  if(MRF&&!rows.some(r=>r.st===MRF))MRF='';
@@ -590,9 +592,9 @@ function renderMR(){
   +'<div class="mrs">'+cards+'</div>'
   +'<div class="mrg"><span><i class="mq h"></i>○醞釀</span><span><i class="mq f"></i>小★主流</span><span><i class="mq s"></i>大★新主流</span><span><i class="mq w"></i>△轉強觀察</span><span><i class="mq q"></i>◇抗跌</span><span>每格＝走勢圖上那天的標記；主流格顏色越深＝當天相對加權越強'+(LIVE?'；虛框＝盤中 '+LT+' 暫估':'')+'</span><span class="sp"></span><span>排序</span>'+[['st','同走勢圖'],['v5','5 日'],['v20','20 日'],['v1',tdl]].map(([v,t])=>'<button type="button" data-s="'+v+'" class="'+(MRS===v?'on':'')+'">'+t+'</button>').join('')+'</div>'
   +'<div class="mrt"><span>族群</span><span>近 '+W+' 個交易日（最右＝最新）</span><span>狀態</span><span>5 日</span><span>20 日</span><span>'+tdl+'</span></div>';
- h+=shown.length?shown.map((r,i)=>'<div class="mrr" role="button" tabindex="0" data-i="'+i+'" title="點一下在走勢圖看這個族群"><div class="mrn"><b>'+esc(r.k)+'</b><small><i>'+r.lab+'</i><span>'+esc(r.nm)+'</span></small></div><div class="mst">'+r.cells+'</div><div class="mtg t-'+r.st+'"><b>'+TAG[r.st]+'</b><small>'+esc(r.sub)+'</small></div><div class="mv c '+cl(r.v5)+'">'+pc(r.v5)+'<i>5 日</i></div><div class="mv a '+cl(r.v20)+'">'+pc(r.v20)+'<i>20 日</i></div><div class="mv b '+cl(r.v1)+'">'+pc(r.v1)+'<i>'+tdl+'</i></div></div>').join(''):'<p class="note">這個分類近 20 個交易日沒有族群亮過 ★／○。</p>';
+ h+=shown.length?shown.map((r,i)=>'<div class="mrr" role="button" tabindex="0" data-i="'+i+'" title="點一下在走勢圖看這個族群"><div class="mrn"><b>'+esc(r.k)+'</b><small><i>'+r.lab+'</i><span>'+esc(r.nm)+'</span></small></div><div class="mst">'+r.cells+'</div><div class="mtg t-'+r.st+'"><b>'+(r.rs?'主流延續':TAG[r.st])+'</b><small>'+esc(r.sub)+'</small></div><div class="mv c '+cl(r.v5)+'">'+pc(r.v5)+'<i>5 日</i></div><div class="mv a '+cl(r.v20)+'">'+pc(r.v20)+'<i>20 日</i></div><div class="mv b '+cl(r.v1)+'">'+pc(r.v1)+'<i>'+tdl+'</i></div></div>').join(''):'<p class="note">這個分類近 20 個交易日沒有族群亮過 ★／○。</p>';
  if(list.length>8)h+='<button class="bx" id="mrx" type="button">'+(MRA?'收合，只看前 8 個':'顯示全部 '+list.length+' 個')+'</button>';
- h+='<details class="mrd"><summary>判定方式</summary><p class="note">和上方族群指數走勢圖用同一套每日標記（sector-marks.js）：<b>大 ★</b>＝新主流浮現（創一年新高比例＋近 20 日漲幅在同類別內同時排前 5，創高至少 2 檔，且前 60 天沒亮過）；<b>小 ★</b>＝主流延續；<b>○</b>＝醞釀中（只有創高、漲幅還沒跟上）；<b>△</b>＝轉強觀察（近 5 日漲幅前 3＋強弱線創 20 日新高＋六成以上成分股 5 日上漲，當天沒亮 ★）；<b>◇</b>＝大盤回檔時抗跌（見「抗跌觀察」，只在大盤回檔時才會亮）。每格＝1 個交易日，就是走勢圖線上那一天的符號。</p><p class="note">名單＝近 20 個交易日亮過 ★／○，或近 3 個交易日亮過 △ 的族群，和走勢圖「挑選：有訊號的」完全相同；「同走勢圖」排序也一樣（新主流 → 主流延續 → 轉強觀察 → 今天沒亮 → 醞釀中，同組依 20 日相對加權）。分組：<b>新主流浮現</b>＝近 20 日亮過大 ★，而且今天仍亮；<b>主流延續</b>＝今天亮小 ★；<b>近期亮過・今天沒亮</b>＝近 20 日亮過大／小 ★、但今天沒亮（只亮一兩天的曇花一現會落在這組）；<b>轉強觀察</b>＝今天沒亮 ★，但近 3 日亮過 △；<b>醞釀中</b>＝近 20 日只亮過 ○。回測（2022–2026，之後 20 日比同類中位數）：★ 平均 +2.6%、勝率 59%；△ 平均 +2.0%、勝率 53%，約四成會在 20 日內亮 ★、中位數提早 5 天——△ 是提早的線索，不是主流。主流格顏色深淺＝當天近 20 日相對加權：低於 5% 淺、5～15% 中、15% 以上深。盤中最右多一格虛框，是和走勢圖相同的盤中暫估。5 日、20 日、今日為族群成員等權重指數的報酬。僅供觀察，不構成投資建議。</p></details>';
+ h+='<details class="mrd"><summary>判定方式</summary><p class="note">和上方族群指數走勢圖用同一套每日標記（sector-marks.js）：<b>大 ★</b>＝新主流浮現（創一年新高比例＋近 20 日漲幅在同類別內同時排前 5，創高至少 2 檔，且前 60 天沒亮過）；<b>小 ★</b>＝主流延續（今天沒亮，但近 5 天亮過、20 日漲幅仍在同類別前 5，也算延續）；<b>○</b>＝醞釀中（只有創高、漲幅還沒跟上）；<b>△</b>＝轉強觀察（近 5 日漲幅前 3＋強弱線創 20 日新高＋六成以上成分股 5 日上漲，當天沒亮 ★）；<b>◇</b>＝大盤回檔時抗跌（見「抗跌觀察」，只在大盤回檔時才會亮）。每格＝1 個交易日，就是走勢圖線上那一天的符號。</p><p class="note">名單＝近 20 個交易日亮過 ★／○，或近 3 個交易日亮過 △ 的族群，和走勢圖「挑選：有訊號的」完全相同；「同走勢圖」排序也一樣（新主流 → 主流延續 → 轉強觀察 → 今天沒亮 → 醞釀中，同組依 20 日相對加權）。分組：<b>新主流浮現</b>＝近 20 日亮過大 ★，而且今天仍亮；<b>主流延續</b>＝今天亮小 ★；<b>近期亮過・今天沒亮</b>＝近 20 日亮過大／小 ★、但今天沒亮（只亮一兩天的曇花一現會落在這組）；<b>轉強觀察</b>＝今天沒亮 ★，但近 3 日亮過 △；<b>醞釀中</b>＝近 20 日只亮過 ○。回測（2022–2026，之後 20 日比同類中位數）：★ 平均 +2.6%、勝率 59%；△ 平均 +2.0%、勝率 53%，約四成會在 20 日內亮 ★、中位數提早 5 天——△ 是提早的線索，不是主流。主流格顏色深淺＝當天近 20 日相對加權：低於 5% 淺、5～15% 中、15% 以上深。盤中最右多一格虛框，是和走勢圖相同的盤中暫估。5 日、20 日、今日為族群成員等權重指數的報酬。僅供觀察，不構成投資建議。</p></details>';
  box.innerHTML=h;box.hidden=false;
  box.querySelectorAll('#mrt button').forEach(b=>b.onclick=()=>{MRT=b.dataset.t;MRF='';MRA=false;try{localStorage.setItem('sector-mr-t',MRT)}catch(e){}renderMR();
   /* 分類連動：雷達切類股／概念股，走勢圖跟著切（細產業沒有走勢圖分頁，維持原樣） */
