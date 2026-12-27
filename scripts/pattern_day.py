@@ -19,6 +19,7 @@
   長期被壓（180 日有 75% 在季線下）後站上季線：60 日後少 2.8／2.8 點；等站穩、再出長紅、碰到半年線才買也都輸，不要做成買進名單。
   RS 排名單獨用、VCP（拉回遞減＋量縮後突破）、只看季線的慣性改變，都測過沒有優勢，不要做成名單。
 題材雷達（12/27 加）：groups.json 的題材裡，有成分股當天漲 7% 以上、量 ≥ 前 50 日均量 2 倍、收盤不低於開盤（均成交值 ≥ 0.5 億），就列出那個題材，附 Google 趨勢連結讓人自己看熱度。前 10 個交易日沒出現過的標「新」。
+  個股還在季線下的會標出來：60 日內翻倍的 2026 年 0／31、2018～2025 年 0.7%，站在季線上的是 13.3%、4.1%。大盤在季線下 2026 年 21 次平均 -5.9%，但 2018～2025 年和季線上差不多，所以不擋。
   只是提醒該研究哪個題材，不是買點：看到就隔天買整個題材，20 日只比大盤多 1.3 點。測過漲停才算太嚴（26 次熱度跳高只提醒到 19 次，7% 是 24 次），5% 沒有多抓到。
   Google 熱度月資料「當月 ≥ 前 12 個月平均 2.5 倍、前半年沒觸發過，隔月買」26 次：60 日平均 +34%、比大盤多 23 點，但有 8 次賠、靠少數大行情；同題材改用週資料只多 8 點、11 次贏 4 次，和前 4 週或前 30 天比沒有用。樣本少、部分是運氣，不要做成買進名單。
   搜尋詞用「○○股／○○概念股」較準，單用散熱、面板、PCB 平常就很多人搜，跳不出來。Google 擋自動抓取，不要自動化。
@@ -341,10 +342,10 @@ def build():
             m = sorted((i for i in ix if i in red[t]), key=lambda i: -rr[t, i])
             if m:
                 rad.append({"d": D[t], "k": k, "q": GQ.get(k, k + "概念股"), "new": not any(red[u] & set(ix) for u in range(t - 10, t)), "n": len(ix), "up": round(float(np.nanmean(rr[t, ix]) * 100), 1),
-                            "m": [[C[i], round(float(rr[t, i] * 100), 1), round(float(VO[t, i] / v50[t, i]), 1)] for i in m], "a": [C[i] for i in ix]})
+                            "m": [[C[i], round(float(rr[t, i] * 100), 1), round(float(VO[t, i] / v50[t, i]), 1), int(di[t, i] < 0)] for i in m], "a": [C[i] for i in ix]})
     rad.sort(key=lambda x: (not x["new"], -len(x["m"]), -x["up"]))
     with open(os.environ.get("RAD_FILE") or f"{R}/data/ohl/day/radar.json", "w", encoding="utf-8") as f:        # 公開版，給盤後整理和盤前速覽：只有漲幅和量，不可以放核心策略名單
-        f.write(json.dumps([{"d": x["d"], "k": x["k"], "new": x["new"], "m": [[c, NM.get(c, c), g, v] for c, g, v in x["m"]]} for x in rad], ensure_ascii=False, separators=(",", ":")))
+        f.write(json.dumps([{"d": x["d"], "k": x["k"], "new": x["new"], "m": [[c, NM.get(c, c), g, v] for c, g, v, _ in x["m"]]} for x in rad], ensure_ascii=False, separators=(",", ":")))
     print(f"題材雷達：{'、'.join(d[5:] + ' ' + str(sum(x['d'] == d for x in rad)) for d in D[-DAYS:])} 個題材", flush=True)
 
     # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
