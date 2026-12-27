@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""訂單能見度：合約負債（流動＋非流動）和存貨，對照營收。給 orders.html 用。
+"""訂單能見度：合約負債（流動＋非流動）和存貨，對照營收。給 revenue.html「訂單」分頁和 chips.html 財報卡片用。
 
 來源：FinMind API 的 TaiwanStockBalanceSheet（一家一次請求就有所有季）；營收用 fin/<前兩碼>.json（fin.py 產生）。
 注意：FinMind 條款不准轉發原始資料，本 repo 是公開的，所以只存算出來的比率和指數（最舊一季＝100），不存、也不在 log 印原始金額。
