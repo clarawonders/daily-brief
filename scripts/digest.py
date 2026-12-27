@@ -516,6 +516,11 @@ def main():
         mood_nodes.main()
     except Exception as e:
         print("[提醒] 氛圍同時間資料沒有更新：", e)
+    try:                                               # 主流成績單：10:00、11:00、收盤最強兩個族群，之後補結果（只記錄，不顯示）
+        import main_log
+        main_log.main()
+    except Exception as e:
+        print("[提醒] 主流成績單沒有更新：", e)
     try:
         if out.get("d") and os.path.exists(f"{R}/data/intraday/war/{out['d']}.json"):
             out["war"] = json.load(open(f"{R}/data/intraday/war/{out['d']}.json", encoding="utf-8"))
