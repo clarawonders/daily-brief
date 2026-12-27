@@ -322,4 +322,10 @@ def build(hist):
     print(f"最新月份 {last_m}：已公布 {len(x)} 家；" + "、".join(f"{k} {len(v)}" for k, v in D.items() if k != "all") + f"；未公布 {len(DA)} 家")
 
 if __name__ == "__main__":
-    build(update_history())
+    h_ = update_history()
+    build(h_)
+    try:                                               # 長期月營收（個股總覽 24 個月、創兩年新高）
+        import rev_long
+        rev_long.merge(h_)
+    except Exception as e:
+        print("[提醒] 長期月營收沒有更新：", type(e).__name__, e)

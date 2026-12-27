@@ -84,7 +84,7 @@ const nm=c=>L.nm[c]?.[0]||PX?.n[c]?.[4]||c,ind=c=>L.nm[c]?.[1]||'',md=d=>+d.slic
 const id=(d,c)=>d+'_'+c,last=c=>{const a=PX?.c[c];return a?a[PX.dates.length-1]||null:null},at=(c,d)=>PX?.c[c]?.[PX.dates.indexOf(d)]||null;
 const D=()=>L.days.find(x=>x.d===day);
 const near=x=>!$('f-near').checked||x.di<=10;
-const rvb=c=>L.rv?.[c]&&L.rv[c][0]<0,rvt=c=>{const r=L.rv?.[c];if(!r)return'';const v=r[0];return v<0?`<span class="d" style="display:inline">營收衰退 ${Math.round(-v)}%</span>`:`<span${v>=15?' class="u"':''} style="display:inline">營收 +${v>=1000?'999':Math.round(v)}%</span>${r[2]>=3?`，連 ${r[2]} 月成長`:''}${r[1]>=5&&v>=15?'、加速':''}${r[3]?'、創新高':''}`};
+const rvb=c=>L.rv?.[c]&&L.rv[c][0]<0,rvt=c=>{const r=L.rv?.[c];if(!r)return'';const v=r[0];return v<0?`<span class="d" style="display:inline">營收衰退 ${Math.round(-v)}%</span>`:`<span${v>=15?' class="u"':''} style="display:inline">營收 +${v>=1000?'999':Math.round(v)}%</span>${r[2]>=3?`，連 ${r[2]} 月成長`:''}${r[1]>=5&&v>=15?'、加速':''}${r[3]>1?'、創兩年新高':r[3]?'、創一年新高':''}`};
 const pass=x=>(!$('f-rv').checked||!rvb(x.c))&&pas0(x);
 const pas0=x=>near(x)&&(!$('f-wq').checked||!x.wq||x.wq.length<3||x.wq[2]<=40&&!(x.wq[0]<-18&&x.wq[1]<-1))&&(!$('f-y3').checked||x.d3==null||x.d3>0)&&(!$('f-base').checked||x.wb>=40)&&(!$('f-stop').checked||x.st[2]>=-5);
 const FU={r:'籌資公告中',y:'籌資留意',w:'財務資料不足'};

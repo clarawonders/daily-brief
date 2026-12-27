@@ -295,6 +295,19 @@ def build():
         rm = dec.raw_decode(t.split("const MS=", 1)[1])[0]
     except Exception as e:
         print("[提醒] 月營收讀取失敗：", e)
+    RR = {}                                            # 月營收金額（億）；有長期檔時，年增和金額都放 24 個月
+    try:
+        import rev_long
+        H = rev_long.load()
+        if rm and len(H) >= 13:
+            ms = [m for m in sorted(H, key=rev_long.KEY) if rev_long.KEY(m) <= rev_long.KEY(rm[-1])][-24:]
+            for c in REV:
+                v = [H[m].get(c) or [None, None] for m in ms]
+                REV[c] = [x[1] for x in v]
+                RR[c] = [None if x[0] is None else round(x[0] / 1e5, 2 if x[0] < 1e7 else 1) for x in v]
+            rm = ms
+    except Exception as e:
+        print("[提醒] 長期月營收讀取失敗，先用 12 個月：", type(e).__name__, e)
     S, shards = {}, {}
     for c in codes:
         cl, fo, it, mg, sh, tw = series(c)
@@ -313,7 +326,7 @@ def build():
                 ratio(c, 0, 5), ratio(c, 0, 20), ratio(c, 1, 5), ratio(c, 1, 20),
                 lots(c, 0, 1), lots(c, 0, 5), lots(c, 0, 20), lots(c, 1, 1), lots(c, 1, 5), lots(c, 1, 20)]
         shards.setdefault(c[:2], {})[c] = {"c": cl, "f": fo, "i": it, "m": mg, "s": sh, "w": tw,
-                                          "e": [P["c"][c][pidx[d]] if pidx[d] < len(P["c"][c]) else None for d in early], "y": REV.get(c)}
+                                          "e": [P["c"][c][pidx[d]] if pidx[d] < len(P["c"][c]) else None for d in early], "y": REV.get(c), **({"rr": RR[c]} if c in RR else {})}
     try:
         T = jsobj(f"{R}/top100-data.js")
         top100 = [r["c"] for r in T["rows"] if r.get("c") in S]

@@ -264,13 +264,20 @@ def build():
         f = FU["f"].get(c)
         return [f["l"], f["h"]] if f and f["l"] else None if c in FA else ["w", []]
 
-    # 月營收：[近 3 個月平均年增 %, 比再前 3 個月多幾點, 連續成長幾個月, 是否 13 個月新高]
+    # 月營收：[近 3 個月平均年增 %, 比再前 3 個月多幾點, 連續成長幾個月, 1＝13 個月新高、2＝兩年新高]
     RV = {}
     try:
         s_ = open(f"{R}/revenue-data.js", encoding="utf-8").read(); k_ = "const D="
         for z in json.JSONDecoder().raw_decode(s_[s_.index(k_) + len(k_):].lstrip())[0]["all"]:
             if z.get("c3") is not None:
                 RV[z["c"]] = [z["c3"], z.get("d3") or 0, z.get("s") or 0, 1 if z.get("hi") else 0]
+        import rev_long
+        H_ = rev_long.load(); ms_ = sorted(H_, key=rev_long.KEY)[-24:]
+        if len(ms_) == 24:                               # 有兩年資料時：2＝最新一個月創兩年新高
+            for c, z in RV.items():
+                a_ = [(H_[m].get(c) or [None])[0] for m in ms_]
+                if z[3] and None not in a_ and a_[-1] >= max(a_):
+                    z[3] = 2
     except Exception as e:
         print("[提醒] 讀不到月營收：", type(e).__name__, e, flush=True)
 
