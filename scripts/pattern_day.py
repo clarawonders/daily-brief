@@ -1,0 +1,355 @@
+#!/usr/bin/env python3
+"""型態篩選頁的「核心策略」分頁（pattern.html#day，畫面在 pattern-day-ui.js）：每天收盤後列出符合型態的股票。daily-trade.yml 在籌資風險標籤之後執行。
+
+條件（2026-12-27 定）：
+  低點墊高  近 10 日最低收盤 > 再之前 50 日最低收盤
+  拉回變淺  近 15 日最大拉回 ≤ 再之前 45 日最大拉回 × 0.85
+  RS 前 3 成  63 日漲幅×2＋126 日＋189 日＋252 日，在全部上市櫃股票的百分位 ≥ 70
+  離年線 35% 以內、近 15 日最大拉回 15% 以內（12/27 加：前面已經漲一大波、或還在大幅震盪的不要；不滿一年沒有年線的也不列）
+  股價 ≥ 10、20 日均成交值 ≥ 0.5 億、離季線 -2% 以上（頁面預設再收到 10% 以內）
+分區：放量轉強＝近 5 日有一天漲 3% 以上且量 ≥ 前 50 日均量 1.5 倍；量縮等待＝沒有放量，而且近 3 日均量 ≤ 前 50 日均量；其餘只列名字。
+停損參考：近 5 日最低價、季線，取現價下方離得較近的一條（只是參考價位）。
+慣性改變：季線／半年線／年線／兩年線裡，近 250 日擋過它最多次（≥2 次）的那條，今天收盤站上。被擋＝靠近到 -3% 以內又跌回 -8% 以下。
+回測（同一天和其他股票比，買當天收盤；離季線 -2～10%）：
+  先漲 10%（還沒跌 5%）2010～2017 年 33%／31%、2018 年以後 36%／34%；60 日後多 1.0／0.8 點；大盤在季線下時幾乎沒有優勢（0.4／0.2 點）。
+  沒有離年線和拉回上限時，60 日後多 0.9／1.1 點、漲一倍的機率較高，但中位數較差（0.5／0.1，加上限後 0.7／0.6）。
+  站上 720 日線（頁面預設勾選，可取消；上市不滿三年的照列）：線上的 60 日後多 1.5／1.0 點，線下的反而少 0.5／1.1 點，前後兩段一致。
+  「剛大跌完、整理不夠久」（60 日內跌逾 25% 且低點在 30 日內）前後兩段相反（-1.7／+1.7 點），不要做成條件。
+  長期被壓（180 日有 75% 在季線下）後站上季線：60 日後少 2.8／2.8 點；等站穩、再出長紅、碰到半年線才買也都輸，不要做成買進名單。
+  RS 排名單獨用、VCP（拉回遞減＋量縮後突破）、只看季線的慣性改變，都測過沒有優勢，不要做成名單。
+輸出 pattern-day.js：用 PAGE_PASSWORD 加密，和型態篩選同一組密碼；勾選紀錄不經過這裡。
+  data/ohl/day/YYYY-MM-DD.json.gz：當天全市場開高低（公開資料，每天約 15 KB），畫 K 線用；抓不到就只畫高低和收盤。
+收盤價沒有還原一般除息；單日漲跌超過 10.6% 視為除權、減資，不計。
+本機測試：PDAY_FILE=輸出路徑 PDAY_NOFETCH=1 PAGE_PASSWORD=test python -u scripts/pattern_day.py"""
+import datetime as dt
+import glob
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import warnings
+
+import numpy as np
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import weekly_base as WB
+from longpx import R, load
+
+warnings.filterwarnings("ignore")
+sw = np.lib.stride_tricks.sliding_window_view
+OUT = os.environ.get("PDAY_FILE", f"{R}/pattern-day.js")
+ODIR = f"{R}/data/ohl/day"
+DAYS, KDAY, KWEEK, KEEP = 5, 90, 78, 120          # 可切換幾天、K 線根數、成績保留幾天
+LN = {60: "季線", 120: "半年線", 240: "年線", 480: "兩年線"}
+
+
+def gz(p):
+    return json.load(gzip.open(p, "rt", encoding="utf-8"))
+
+
+def js(p):
+    s = open(f"{R}/{p}", encoding="utf-8").read()
+    return json.JSONDecoder().raw_decode(s[s.index("{"):])[0]
+
+
+# ---------- 開高低 ----------
+def fetch_ohl(d, close):
+    """官方每日行情 → {代號: [開, 高, 低]}。收盤價要和網站現有的對得上，才收下（櫃買有時會回別天的資料）"""
+    from update_index import num
+    from update_trade import get_json, keep
+    x, out = dt.date.fromisoformat(d), {}
+    for nm, urls in (("上市", [f"https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date={x:%Y%m%d}&type=ALLBUT0999&response=json"]),
+                     ("上櫃", [f"https://www.tpex.org.tw/www/zh-tw/afterTrading/otc?date={x:%Y/%m/%d}&type=EW&response=json"])):
+        got = {}
+        for u in urls:
+            j = get_json(u) or {}
+            tb = [(t.get("fields") or [], t.get("data") or []) for t in j.get("tables") or []]
+            tb += [(j["fields" + k], j.get("data" + k) or []) for k in ("9", "8", "") if j.get("fields" + k)]
+            for f, rows in tb:
+                f = [str(a).replace(" ", "").strip() for a in f]
+                at = [next((i for i, a in enumerate(f) if a in n), None) for n in (("證券代號", "代號", "股票代號"), ("開盤價", "開盤"), ("最高價", "最高"), ("最低價", "最低"), ("收盤價", "收盤"))]
+                if None in at:
+                    continue
+                for r in rows:
+                    if len(r) > max(at) and keep(str(r[at[0]]).strip()):
+                        v = [num(r[i]) for i in at[1:]]
+                        if all(v):
+                            got[str(r[at[0]]).strip()] = v
+            if got:
+                break
+        cmp_ = [abs(v[3] - close[c]) < 1e-6 for c, v in got.items() if close.get(c)]
+        good = len(cmp_) > 200 and sum(cmp_) / len(cmp_) >= .95
+        print(f"  {d} {nm}：{len(got)} 檔，收盤相同 {100 * sum(cmp_) / max(1, len(cmp_)):.0f}%{'' if good else '，不採用'}", flush=True)
+        if good:
+            out.update({c: v[:3] for c, v in got.items()})
+        time.sleep(3)
+    return out if len(out) > 1000 else None
+
+
+def ohl_loader(D, C, P):
+    """回 f(代號, 位置) → [開, 高, 低]，沒有就是 None"""
+    yr, new, day = {}, {}, {}
+    todo = []
+    for t in range(max(0, len(D) - 20), len(D)):
+        d = D[t]
+        y = f"{R}/data/ohl/ohl-{d[:4]}.json.gz"
+        if d[:4] not in yr:
+            yr[d[:4]] = gz(y) if os.path.exists(y) else {"dates": []}
+        if d not in yr[d[:4]]["dates"] and not os.path.exists(f"{ODIR}/{d}.json.gz"):
+            todo.append(t)
+    if todo and not os.environ.get("PDAY_NOFETCH"):
+        print(f"開高低：要補 {len(todo)} 天", flush=True)
+        for n, t in enumerate(todo, 1):
+            try:
+                x = fetch_ohl(D[t], {c: float(P[t, i]) for i, c in enumerate(C) if P[t, i] == P[t, i]})
+                if x:
+                    os.makedirs(ODIR, exist_ok=True)
+                    cs = sorted(x)
+                    with gzip.GzipFile(f"{ODIR}/{D[t]}.json.gz", "wb", 9, mtime=0) as f:
+                        f.write(json.dumps({"c": ",".join(cs), "v": [x[c] for c in cs]}, separators=(",", ":")).encode())
+            except Exception as e:
+                print("  [提醒]", D[t], type(e).__name__, e, flush=True)
+            print(f"  [{n}/{len(todo)}] {n * 100 // len(todo)}%", flush=True)
+
+    def get(c, t):
+        d = D[t]
+        if d not in new:
+            p, q = f"{ODIR}/{d}.json.gz", f"{R}/data/intraday/day/{d}.json.gz"
+            if d[:4] not in yr:
+                y = f"{R}/data/ohl/ohl-{d[:4]}.json.gz"
+                yr[d[:4]] = gz(y) if os.path.exists(y) else {"dates": []}
+            Y = yr[d[:4]]
+            if os.path.exists(p):
+                x = gz(p); new[d] = dict(zip(x["c"].split(","), x["v"]))
+            elif d in Y["dates"]:
+                i = Y["dates"].index(d); new[d] = None; day[d] = (Y, i)
+            elif os.path.exists(q):
+                x = gz(q); cl = x.get("cl") or {}
+                new[d] = {a: [None, h, l] for a, h, l in zip(x["c"].split(","), cl.get("h") or [], cl.get("l") or [])}
+            else:
+                new[d] = {}
+        if new[d] is None:
+            Y, i = day[d]
+            return [(Y[k].get(c) or [])[i] if i < len(Y[k].get(c) or []) else None for k in "ohl"]
+        return new[d].get(c) or [None] * 3
+    return get
+
+
+# ---------- 成交值（億） ----------
+def values(D, C):
+    ci = {c: i for i, c in enumerate(C)}; pos = {d: t for t, d in enumerate(D)}
+    V = np.full((len(D), len(C)), np.nan); got = set()
+    for f in sorted(glob.glob(f"{R}/data/hist/px-*.json.gz")):
+        if f[-12:-8] < D[0][:4]:
+            continue
+        y = gz(f)
+        ix = [(j, pos[d]) for j, d in enumerate(y["dates"]) if d in pos]
+        for c, a in (y.get("v") or {}).items():
+            if c in ci:
+                for j, t in ix:
+                    if j < len(a) and a[j]:
+                        V[t, ci[c]] = a[j]
+        got |= {t for _, t in ix}
+    TV = json.load(open(f"{R}/data/tv-history.json", encoding="utf-8")) if os.path.exists(f"{R}/data/tv-history.json") else {}
+    try:
+        T = js("revenue-trade.js"); TV[T["d"]] = {c: v[0] for c, v in T["v"].items() if v and v[0]}
+    except Exception:
+        pass
+    for t, d in enumerate(D):
+        if t in got:
+            continue
+        x = TV.get(d)
+        p = f"{R}/data/intraday/day/{d}.json.gz"
+        if not x and os.path.exists(p):
+            y = gz(p); x = dict(zip(y["c"].split(","), y["v"]))
+        for c, v in (x or {}).items():
+            if c in ci and v:
+                V[t, ci[c]] = v
+    miss = [D[t] for t in range(len(D) - 80, len(D)) if np.isnan(V[t]).all()]
+    if miss:
+        print("[提醒] 近 80 日缺成交值：", miss, flush=True)
+    return V
+
+
+def old_hist(pwd):
+    """上一次的名單成績（加密在輸出檔裡）"""
+    p = f"{R}/pattern-day.js"
+    if not os.path.exists(p):
+        return {}
+    try:
+        import base64
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+        e = js("pattern-day.js"); b = lambda k: base64.b64decode(e[k])
+        key = PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b("s"), iterations=e["n"]).derive(pwd.encode())
+        return json.loads(gzip.decompress(AESGCM(key).decrypt(b("i"), b("c"), None))).get("hist") or {}
+    except Exception as e:
+        print("[提醒] 讀不到上次的名單成績，從這次重新記：", type(e).__name__, flush=True)
+        return {}
+
+
+def build():
+    t0 = time.time()
+    D, CL = load("2022-10-01")
+    C = [c for c in CL if re.fullmatch(r"[1-9]\d{3}", c) and any(CL[c][-10:])]
+    D = D[-1000:]; P = np.array([[np.nan if not v else v for v in CL[c][-1000:]] for c in C], float).T
+    N, M = P.shape; ci = {c: i for i, c in enumerate(C)}
+    if N < 700:
+        sys.exit(f"收盤價只有 {N} 天，不夠算")
+    TW = json.load(open(f"{R}/data/index.json", encoding="utf-8"))["t"]
+    tw = np.array([TW.get(d) or np.nan for d in D[-80:]], float)
+    V = values(D, C)
+    print(f"收盤價 {D[0]}～{D[-1]}，{M} 檔（{time.time() - t0:.0f} 秒）", flush=True)
+    F = P.copy()
+    for t in range(1, N):
+        m = np.isnan(F[t]); F[t, m] = F[t - 1, m]
+    r = F[1:] / F[:-1] - 1
+    r = np.nan_to_num(np.where(np.abs(r) > .106, 0, r))
+    A = np.vstack([np.ones(M), np.cumprod(1 + r, 0)]); A[np.isnan(F)] = np.nan
+    live = ~np.isnan(P); rr = np.vstack([np.full(M, np.nan), r])
+
+    def lag(X, k):
+        return np.vstack([np.full((k, M), np.nan), X[:-k]])
+
+    def roll(X, n, f):
+        o = np.full((N, M), np.nan)
+        for q in range(0, M, 200):
+            o[n - 1:, q:q + 200] = f(sw(X[:, q:q + 200], n, axis=0), -1)
+        return o
+
+    drop = lambda w, _: 1 - np.min(w / np.maximum.accumulate(w, -1), -1)
+    MA = {n: roll(A, n, np.mean) for n in (20, 60, 120, 240, 480, 720)}
+    m20, m60 = MA.pop(20), MA[60]; di = A / m60 - 1
+    VO = np.nan_to_num(V / P); v50 = lag(roll(VO, 50, np.mean), 1); v3 = roll(VO, 3, np.mean); TV = roll(np.nan_to_num(V), 20, np.mean)
+    g = lambda n: A / lag(A, n) - 1
+    s = 2 * g(63) + g(126) + g(189) + g(252); s[~live] = np.nan
+    cnt = (~np.isnan(s)).sum(1, keepdims=True)
+    RS = np.where(np.isnan(s), np.nan, s.argsort(1).argsort(1) / np.maximum(cnt - 1, 1) * 100)
+    d15, d45 = roll(A, 15, drop), lag(roll(A, 45, drop), 15)
+    CORE = live & (P >= 10) & (TV >= .5) & (RS >= 70) & (roll(A, 10, np.min) > lag(roll(A, 50, np.min), 10)) & (d15 <= .85 * d45) & (di >= -.02) & (A <= 1.35 * MA[240]) & (d15 <= .15)
+    hot = (rr >= .03) & (VO >= 1.5 * v50)
+    print(f"指標完成（{time.time() - t0:.0f} 秒）", flush=True)
+    ohl = ohl_loader(D, C, P)
+
+    SI = js("sector-index.js"); IND, NM = {}, {}
+    for k, x in SI["g"].items():
+        for m in x["m"]:
+            NM.setdefault(m[0], m[1])
+            if x.get("t") == "產業":
+                IND.setdefault(m[0], k)
+    for c, v in js("revenue-trade.js")["v"].items():
+        NM[c] = v[4]
+    FU = js("funding-data.js") if os.path.exists(f"{R}/funding-data.js") else {"f": {}, "a": ""}
+    FA = set(FU["a"].split(","))
+
+    def fund(c):
+        f = FU["f"].get(c)
+        return [f["l"], f["h"]] if f and f["l"] else None if c in FA else ["w", []]
+
+    weeks = lambda t: WB.week_ends(D[:t + 1])
+
+    def base(t, i):
+        lo = t - 560
+        x = WB.analyse([None if v != v else float(v) for v in A[lo:t + 1, i]], WB.week_ends(D[lo:t + 1]))
+        return x["bl"] if x else 0
+
+    def stop(t, i, c):
+        p = float(P[t, i]); lows = [x for x in (ohl(c, u)[2] for u in range(t - 4, t + 1)) if x]
+        cand = ([(min(lows), "近5日低")] if lows else []) + [(float(m60[t, i] / A[t, i]) * p, "季線")]
+        below = [x for x in cand if x[0] <= p * .99]
+        v, n = max(below) if below else cand[0] if lows and lows and min(lows) <= p else (p, "收盤")
+        return [round(v, 2), n, round((v / p - 1) * 100, 1)]
+
+    days, used, hist = [], set(), {}
+    for t in range(N - DAYS, N):
+        L = []
+        for i in np.where(CORE[t])[0]:
+            c = C[i]; a = next((k for k in range(5) if hot[t - k, i]), None); q = float(v3[t, i] / v50[t, i]) if v50[t, i] else 9
+            L.append({"c": c, "z": "h" if a is not None else "q" if q <= 1 else "o", "a": a, "p": round(float(P[t, i]), 2), "g": round(float(rr[t, i] * 100), 1), "rs": round(float(RS[t, i])),
+                      "di": round(float(di[t, i] * 100), 1), "v": round(q * 100), "dd": [round(float(d45[t, i] * 100)), round(float(d15[t, i] * 100))], "dy": round(float(A[t, i] / MA[240][t, i] - 1) * 100), "d3": None if np.isnan(MA[720][t, i]) else round(float(A[t, i] / MA[720][t, i] - 1) * 100, 1), "wb": base(t, i), "st": stop(t, i, c)})
+            if L[-1]["di"] <= 10 and t == N - 1:            # K 線只附最新一天的名單，省空間
+                used.add(c)
+        k = len(tw) - (N - t); q60 = float(np.nanmean(tw[k - 59:k + 1]))
+        days.append({"d": D[t], "l": L, "tw": round(float(tw[k]), 1), "q": round(q60, 1), "chg": round(float(tw[k] / tw[k - 1] - 1) * 100, 2), "hi": round(float(tw[k] / np.nanmax(tw[k - 59:k + 1]) - 1) * 100, 1)})
+        hist[D[t]] = " ".join(x["c"] for x in L if x["di"] <= 10)
+        z = {k: sum(x["z"] == k and x["di"] <= 10 for x in L) for k in "hqo"}
+        print(f"{D[t]}：符合 {len(L)} 檔；離季線 10% 內 放量 {z['h']}、量縮 {z['q']}、其餘 {z['o']}", flush=True)
+
+    def blocked(x):
+        n, st = 0, False
+        for v in x:
+            if v > .02:
+                st = False
+            elif v >= -.03:
+                st = True
+            elif v <= -.08 and st:
+                n += 1; st = False
+        return n
+    hab = []
+    for t in range(N - DAYS, N):
+        for i in np.where(live[t] & (P[t] >= 10) & (TV[t] >= .1))[0]:
+            b = (0, 0)
+            for k in LN:
+                m = MA[k]
+                x = A[t - 250:t + 1, i] / m[t - 250:t + 1, i] - 1
+                if not (x[-1] >= 0 > x[-2]) or np.isnan(x).any() or (x[:-1] >= 0).sum() > 25:
+                    continue
+                n = blocked(x[:-1])
+                if n >= 2 and n >= b[0]:
+                    b = (n, k)
+            if b[0]:
+                c = C[i]
+                hab.append({"d": D[t], "c": c, "ln": LN[b[1]], "n": b[0], "p0": round(float(P[t, i]), 2), "rs": None if RS[t, i] != RS[t, i] else round(float(RS[t, i])),
+                            "p": None if P[-1, i] != P[-1, i] else round(float(P[-1, i]), 2), "on": bool(A[-1, i] >= MA[b[1]][-1, i]), "tv": round(float(TV[-1, i]), 2), "_k": b[1]})
+    hab.sort(key=lambda x: (x["d"] != D[-1], not x["on"], x.pop("_k") != 480, -(x["rs"] or 0)))
+    print(f"慣性改變：近 {DAYS} 日 {len(hab)} 檔", flush=True)
+
+    # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]
+    we = weeks(N - 1); K = {}
+    r2 = lambda v: int(float(f"{v:.2g}")) if v > 0 else 0
+    for c in sorted(used):
+        i = ci[c]; last = float(F[-1, i]); u = 100 if last < 100 else 10 if last < 1000 else 1; I = lambda x: int(round(x * u))
+        cl = [0 if P[t, i] != P[t, i] else I(float(P[t, i])) for t in range(N - KDAY - 60, N)]
+        k = []
+        for t in range(N - KDAY, N):
+            p = float(P[t, i])
+            if p != p:
+                k.append(0); continue
+            o, h, l = ohl(c, t); z = I(p); o1 = z if o is None else I(o); hi, lo = max(o1, z), min(o1, z)
+            k.append([None if o is None else o1 - z, max(0, I(h or p) - hi), max(0, lo - I(l or p)), r2(float(VO[t, i] * 1e5))])
+        z = float(F[-1, i] / A[-1, i]); w, pc = [], 0        # 週線：還原到現在的價位
+        for a, b in zip(we[-KWEEK - 1:-1], we[-KWEEK:]):
+            ts = [t for t in range(a + 1, b + 1) if live[t, i]]
+            if not ts:
+                w.append(0); continue
+            q = [[(x or float(P[t, i])) * float(A[t, i] / P[t, i]) * z for x in ohl(c, t)] for t in ts]; e = [float(A[t, i]) * z for t in ts]
+            o1, c1 = I(q[0][0]), I(e[-1]); hi, lo = max([I(x[1]) for x in q] + [o1, c1]), min([I(x[2]) for x in q] + [o1, c1])
+            w.append([c1 - pc, o1 - c1, hi - max(o1, c1), min(o1, c1) - lo]); pc = c1
+        K[c] = {"u": u, "c": [cl[0]] + [y - x for x, y in zip(cl, cl[1:])], "k": k, "w": w}
+    mem = {}
+    for c in C:
+        if IND.get(c) and TV[-1, ci[c]] >= .5:
+            mem[IND[c]] = mem.get(IND[c], 0) + 1
+    seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab}
+    return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
+            "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
+
+
+def main():
+    pwd = os.environ.get("PAGE_PASSWORD", "")
+    if not pwd:
+        return print("[提醒] 沒有設定 PAGE_PASSWORD，核心策略不更新")
+    from top100 import encrypt_secret
+    old = old_hist(pwd); x = build(); h = {**old, **x["hist"]}
+    x["hist"] = {d: h[d] for d in sorted(h)[-KEEP:]}
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write("var PDAY=" + json.dumps(encrypt_secret(x, pwd), separators=(",", ":")) + ";\n")
+    print(f"完成：{x['dates'][-1]}，K 線 {len(x['K'])} 檔，{os.path.getsize(OUT) // 1024} KB（已加密）", flush=True)
+    return x
+
+
+if __name__ == "__main__":
+    main()
