@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests cryptography openpyxl
+      - run: pip install requests cryptography openpyxl numpy
       - name: 盤中軌跡紀錄（要在族群指數更新前跑；當天已有就跳過；失敗不影響其他更新）
         continue-on-error: true
         run: python -u scripts/intraday_record.py
@@ -52,6 +52,11 @@ jobs:
         env:
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: python -u scripts/pattern_log.py
+      - name: 型態篩選的核心策略（加密；順便存當天全市場開高低；失敗不影響其他更新）
+        continue-on-error: true
+        env:
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
+        run: python -u scripts/pattern_day.py
       - name: 個股籌碼（集保大戶每週一份＋重建個股籌碼頁；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/stock_chips.py --tdcc
@@ -90,6 +95,8 @@ jobs:
           git add top100-data.js data/top100-history.json || true
           git add pattern-secret.js || true
           git add pattern-log.js || true
+          git add pattern-day.js || true
+          git add data/ohl/day || true
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git add sector-index.js live-meta.js data/sector-tv-history.json data/radar-history.json || true
