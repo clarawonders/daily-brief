@@ -1162,11 +1162,11 @@ box.addEventListener('pointerdown',e=>{if(e.target.closest('select'))HOLD=Date.n
 const CDT={hit:[3,.8],pre:[1.5,.7],from:545/* 9:05 起看，最早 9:10 亮 */},CDG=document.getElementById('cdlg');
 const WG=()=>{try{const a=JSON.parse(localStorage.getItem('lv-watch-groups')||'[]');return Array.isArray(a)?a.filter(k=>LM0.g[k]&&LM0.g[k][0]==='主'):[]}catch(e){return[]}};
 /* 題材標籤（2026-12-27）：直接沿用族群指數頁「主流雷達」的狀態（sector-marks.js，規則同 sector.html 的 mState()，要改兩邊一起改）；原本用成交占比判斷的「新題材」拿掉。
-   只標兩種：n 新主流（後面寫亮大★的日期）、m 主流延續；其他狀態 py 覺得太亂，不標，要看去族群指數頁。都是最近一個收盤的狀態；頁面開好後才載入，讀不到就不標 */
+   只標兩種：n 新主流（後面寫亮大★的日期，只掛 3 個交易日）、m 主流延續；其他狀態 py 覺得太亂，不標，要看去族群指數頁。都是最近一個收盤的狀態；頁面開好後才載入，讀不到就不標 */
 const MST={};setTimeout(()=>fetch('sector-marks.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;const M=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),md=j=>M.dates[j].slice(5).replace('-','/'),lit=c=>c==='2'||c==='3';
  for(const k in M.g){const s=M.g[k],a=s.slice(-20),L=s.length-1,g=a.includes('3')?3:a.includes('2')?2:a.includes('1')?1:0,nl=[...a].filter(lit).length,j3=s.lastIndexOf('3');
   if(!lit(s[L])&&M.t5&&M.t5.includes(k)&&[...s.slice(-5)].some(lit))MST[k]=['m','主流延續','最近一個收盤沒亮 ★，但近 5 天亮過，20 日漲幅還在前 5 名'];
-  if(lit(s[L]))MST[k]=g===3?['n','新主流 '+md(j3),md(j3)+' 第一次亮大★，近 20 天亮 '+nl+' 天，最近一個收盤仍亮']:['m','主流延續','近 20 天亮 ★ '+nl+' 天，最近一個收盤仍亮'];}
+  if(lit(s[L]))MST[k]=g===3&&L-j3<3?['n','新主流 '+md(j3),md(j3)+' 第一次亮大★，近 20 天亮 '+nl+' 天，最近一個收盤仍亮']:['m','主流延續','近 20 天亮 ★ '+nl+' 天，最近一個收盤仍亮'];}
  if(LASTD)again(LASTD)}).catch(()=>{}),1200);
 const FQX={b:['有量沒力','成交占比上升、股價卻偏弱，小心'],e:['舊題材轉弱','股價比多數族群弱（不代表爆量）']};
 const FQT=k=>{const m9=!VD&&MST[k];if(m9)return '<em class="fqt s'+m9[0]+'" title="族群指數頁：'+m9[2]+'">'+m9[1]+'</em>';const F=!VD&&LM0.fl&&LM0.fl.g,v=F&&F[k];if(!v||Math.max(v[0],v[1])<.5)return '';const RK=v=>Object.values(F).filter(z=>z[1]>v[1]).length;const x=v[1]/Math.max(v[0],.05),r=v[2];const y=r>=5?'':r<=-5?(x>=1.5?'b':x<=.8||RK(v)<10?'e':''):'',q=FQX[y];return q?'<em class="fqt '+y+'" title="'+q[1]+'：成交占比前 60 日 '+v[0].toFixed(1)+'% → 近 5 日 '+v[1].toFixed(1)+'%（'+LM0.fl.d.slice(5).replace('-','/')+' 收盤）">'+q[0]+'</em>':''};
