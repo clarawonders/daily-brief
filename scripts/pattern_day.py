@@ -14,6 +14,7 @@
   先漲 10%（還沒跌 5%）2010～2017 年 33%／31%、2018 年以後 36%／34%；60 日後多 1.0／0.8 點；大盤在季線下時幾乎沒有優勢（0.4／0.2 點）。
   沒有離年線和拉回上限時，60 日後多 0.9／1.1 點、漲一倍的機率較高，但中位數較差（0.5／0.1，加上限後 0.7／0.6）。
   站上 720 日線（頁面預設勾選，可取消；上市不滿三年的照列）：線上的 60 日後多 1.5／1.0 點，線下的反而少 0.5／1.1 點，前後兩段一致。
+  週線漂亮（頁面預設勾選，可取消）：近半年週線最大拉回 40% 以內；而且「近 13 週跌破 20 週線逾 18%」和「20 週線 4 週下降逾 1%」不能同時發生。震幅大不算醜，只在平均每週漲跌超過 16% 時標「波動偏高」（12/27 py 看圖校正過）。用日線近似回測：漂亮的 60 日後多 1.3／0.9 點，醜的 -2.8／+0.2 點。
   「剛大跌完、整理不夠久」（60 日內跌逾 25% 且低點在 30 日內）前後兩段相反（-1.7／+1.7 點），不要做成條件。
   長期被壓（180 日有 75% 在季線下）後站上季線：60 日後少 2.8／2.8 點；等站穩、再出長紅、碰到半年線才買也都輸，不要做成買進名單。
   RS 排名單獨用、VCP（拉回遞減＋量縮後突破）、只看季線的慣性改變，都測過沒有優勢，不要做成名單。
@@ -256,6 +257,16 @@ def build():
         x = WB.analyse([None if v != v else float(v) for v in A[lo:t + 1, i]], WB.week_ends(D[lo:t + 1]))
         return x["bl"] if x else 0
 
+    def wq(t, i):
+        """週線：[近 13 週收盤離 20 週線最低幾 %, 20 週線近 4 週變化 %, 近半年週收盤最大拉回 %, 近 13 週平均每週漲跌幾 %]；上市太短回傳 None"""
+        w = A[weeks(t), i]; w = w[~np.isnan(w)]
+        if len(w) < 32:
+            return None
+        h = w[-27:]
+        return [round(float(min(w[j] / w[j - 19:j + 1].mean() - 1 for j in range(len(w) - 13, len(w)))) * 100, 1),
+                round(float(w[-20:].mean() / w[-24:-4].mean() - 1) * 100, 1), round(float((1 - h / np.maximum.accumulate(h)).max()) * 100),
+                round(float(np.abs(w[-13:] / w[-14:-1] - 1).mean()) * 100, 1)]
+
     def stop(t, i, c):
         p = float(P[t, i]); lows = [x for x in (ohl(c, u)[2] for u in range(t - 4, t + 1)) if x]
         cand = ([(min(lows), "近5日低")] if lows else []) + [(float(m60[t, i] / A[t, i]) * p, "季線")]
@@ -269,7 +280,7 @@ def build():
         for i in np.where(CORE[t])[0]:
             c = C[i]; a = next((k for k in range(5) if hot[t - k, i]), None); q = float(v3[t, i] / v50[t, i]) if v50[t, i] else 9
             L.append({"c": c, "z": "h" if a is not None else "q" if q <= 1 else "o", "a": a, "p": round(float(P[t, i]), 2), "g": round(float(rr[t, i] * 100), 1), "rs": round(float(RS[t, i])),
-                      "di": round(float(di[t, i] * 100), 1), "v": round(q * 100), "dd": [round(float(d45[t, i] * 100)), round(float(d15[t, i] * 100))], "dy": round(float(A[t, i] / MA[240][t, i] - 1) * 100), "d3": None if np.isnan(MA[720][t, i]) else round(float(A[t, i] / MA[720][t, i] - 1) * 100, 1), "wb": base(t, i), "st": stop(t, i, c)})
+                      "di": round(float(di[t, i] * 100), 1), "v": round(q * 100), "dd": [round(float(d45[t, i] * 100)), round(float(d15[t, i] * 100))], "dy": round(float(A[t, i] / MA[240][t, i] - 1) * 100), "d3": None if np.isnan(MA[720][t, i]) else round(float(A[t, i] / MA[720][t, i] - 1) * 100, 1), "wq": wq(t, i), "wb": base(t, i), "st": stop(t, i, c)})
             if L[-1]["di"] <= 10 and t == N - 1:            # K 線只附最新一天的名單，省空間
                 used.add(c)
         k = len(tw) - (N - t); q60 = float(np.nanmean(tw[k - 59:k + 1]))
