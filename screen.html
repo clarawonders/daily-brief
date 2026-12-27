@@ -202,21 +202,24 @@ const n=pool.filter(c=>pass(RW[c],on)).length;$('bn').innerHTML=on.size?'符合<
 if(typing&&$('svn'))return;
 $('sv').innerHTML=on.size&&PI<0?'<input id="svn" maxlength="30" placeholder="幫這個組合取名" aria-label="組合名稱"><button type="button" id="svb">存成我的組合</button>':MODE==='c'&&PI>=0&&MINE[PI]?'已存成「'+he(MINE[PI].n)+'」，在現成名單分頁可以直接點':'';
 if($('svb'))$('svb').onclick=()=>{const n=($('svn').value||'').trim()||[...on].map(([k,p])=>lblP(k,p)).join('＋').slice(0,30);MINE.push({n,ks:[...on.entries()],w:WHO,l:LST,s:SCP});saveM(MINE);PI=MINE.length-1;render()}}
+/* 自動抓跌段：加權從高點跌 8% 以上算一段，漲回跌幅的一半以上才算結束；反彈 8% 以上又跌回低點附近（3% 內）算同一段的第二隻腳；最後一波＝中間反彈 8% 以上後的高點起算。低點和 data/waves.json 同一天就用那邊人工寫的日期 */
+function legs(D,T,W){const out=[];let h=0,lo=0,rb=0;const end=()=>{if(T[lo]/T[h]-1<=-.08){let a=h,m=h;for(let u=h;u<=lo;u++){if(T[u]<T[m])m=u;if(T[u]/T[m]-1>=.08){a=u;for(let q=m;q<=lo;q++)if(T[q]>T[a])a=q;u=m=a}}
+const w=W[D[lo]];out.push(w&&D.includes(w.h)&&w.a?{h:w.h,a:w.a,lo:D[lo]}:{h:D[h],a:a>h?D[a]:'',lo:D[lo]})}};
+for(let i=1;i<T.length;i++){rb=Math.max(rb,T[i]);if(T[i]<T[lo]||(rb>=T[lo]*1.08&&T[i]<=T[lo]*1.03)){lo=i;rb=T[i]}if(T[i]>=T[h]||(T[lo]/T[h]-1<=-.08&&T[i]/T[lo]>=1.08&&T[i]-T[lo]>=(T[h]-T[lo])/2)){end();h=lo;for(let q=lo;q<=i;q++)if(T[q]>=T[h])h=q;lo=h;rb=T[h]}}end();return out}
 /* 比大盤分頁：拖曳走勢圖或填日期。RA＝拖曳時改哪一段 */
-let RA='ra',WV0=null,RF=false;
+let RA='ra',WV0=null,LG=[],RF=false;
 const rset=(k,a,b,n)=>{const x=rgp(pv(k))||{n:0};VAL[k]=[a,b,n==null?x.n:n].join('~')},
 ron=ks=>{touch();if(!RF&&!LST&&!hasR(on)){RF=true;if(!on.has('tv'))on.set('tv',1);if(!on.has('px'))on.set('px',30)}/* 第一次勾區間時順手擋掉冷門股、低價股，下面可以拿掉 */
 ks.forEach(k=>on.set(k,VAL[k]||pv(k)));SK=on.has('ra')?'ra':'rb';SD=-1;render()};
 function rgLoad(){if(PDS)return;PDS='l';const g=u=>fetch(u,{cache:'no-cache'}).then(x=>{if(!x.ok)throw 0;return x.json()});
 Promise.all([g('data/prices.json'),g('data/index.json'),g('data/waves.json').catch(()=>({}))]).then(([p,x,w])=>{
 const ix=p.dates.map((d,i)=>i).filter(i=>x.t[p.dates[i]]),c={};codes.forEach(k=>{if(p.c[k])c[k]=ix.map(i=>p.c[k][i])});
-PD={D:ix.map(i=>p.dates[i]),T:ix.map(i=>x.t[p.dates[i]]),c};const D=PD.D,L=D[D.length-1],lo=Object.keys(w).filter(k=>k[0]==='2'&&k<=L&&w[k].h>=D[0]).sort().pop();
-if(lo)WV0={h:w[lo].h,a:w[lo].a,lo};
+PD={D:ix.map(i=>p.dates[i]),T:ix.map(i=>x.t[p.dates[i]]),c};const D=PD.D,L=D[D.length-1];LG=legs(D,PD.T,w);WV0=LG[LG.length-1]||null;const lo=WV0&&WV0.lo;
 DEF.ra=(WV0?WV0.h+'~'+lo:D[D.length-61]+'~'+L)+'~0';DEF.rb=(WV0&&WV0.a?WV0.a+'~'+lo:D[D.length-21]+'~'+L)+'~0';render()}).catch(()=>{PDS='x';render()})}
 function rgDraw(){const E=$('rg');if(!PD){rgLoad();E.innerHTML='<p class="mu">'+(PDS==='x'?'收盤價沒有讀到，重新整理再試一次。':'收盤價讀取中…')+'</p>';return}
 if(E.contains(document.activeElement)&&document.activeElement.type==='number'&&E.dataset.t){rgBand();return}
 E.dataset.t=1;const D=PD.D,N=D.length,T=PD.T,mn=Math.min(...T),mx=Math.max(...T),X=i=>i/(N-1)*1000,Y=v=>12+(1-(v-mn)/(mx-mn))*150,L=D[N-1],nx=d=>D[Math.max(0,at(d))];
-const Q=[];if(WV0){if(WV0.a)Q.push(['找抗跌：整段跌勢＋最後一波',()=>{rset('ra',WV0.h,WV0.lo,0);rset('rb',WV0.a,WV0.lo,0);ron(['ra','rb'])}]);if(at(WV0.lo)<N-1)Q.push(['低點以來 '+fd(WV0.lo)+' 起',()=>one(WV0.lo,L)])}
+const Q=[];if(WV0){LG.slice(-3).reverse().forEach((g,i)=>Q.push([(i?'前'+(i>1?'兩':'一')+'次大跌 ':'找抗跌：最近一次大跌 ')+fd(g.h)+'～'+fd(g.lo),()=>{rset('ra',g.h,g.lo,0);if(g.a){rset('rb',g.a,g.lo,0);ron(['ra','rb'])}else{on.delete('rb');RA='ra';ron(['ra'])}}]));if(at(WV0.lo)<N-1)Q.push(['低點以來 '+fd(WV0.lo)+' 起',()=>one(WV0.lo,L)])}
 const one=(a,b)=>{rset(RA,a,b);ron([RA])};[['近 1 個月',20],['近 3 個月',60],['近半年',120]].forEach(([t,n])=>{if(N>n)Q.push([t,()=>one(D[N-1-n],L)])});
 let ax='',pm='';D.forEach((d,i)=>{const m=d.slice(0,7);if(m!==pm&&pm&&+m.slice(5)%2===0&&i>8&&i<N-8)ax+='<span class="ax" style="left:'+(X(i)/10)+'%">'+(+m.slice(5))+' 月</span>';pm=m});
 E.innerHTML='<div class="rq">'+Q.map((q,i)=>'<button type="button" data-q="'+i+'">'+q[0]+'</button>').join('')+'</div><div class="rc" id="rc"><svg viewBox="0 0 1000 190" preserveAspectRatio="none" aria-hidden="true"><path d="'+T.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join('')+'" fill="none" stroke="var(--tx)" stroke-width="1.8" vector-effect="non-scaling-stroke"/></svg><div class="bn"><b>A</b></div><div class="bn b"><b>B</b></div>'+ax+'</div><div class="rt" id="rt"></div>'+
