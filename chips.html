@@ -113,7 +113,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 </main>
 <script src="chips-data.js"></script>
 <script src="screener-data.js"></script>
-<script src="crash-stock.js"></script><script src="calendar-auto.js"></script><script src="watch.js"></script><script src="punish.js"></script>
+<script src="crash-stock.js"></script><script src="calendar-auto.js"></script><script src="watch.js"></script><script src="punish.js"></script><script src="order-tag.js"></script>
 <script>
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 const $=id=>document.getElementById(id),tb0=$('th'),lab=()=>tb0.textContent=R.dataset.t==='dark'?'淺色':'深色';lab();
@@ -138,6 +138,7 @@ addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(S[h]&&h!==c
 
 /* 個股明細 */
 let REQ=0;const SH={};let cur=null,DT=null;
+OTAG.load(()=>{const p=$('odc');if(p&&cur)p.innerHTML=OTAG.tag(cur)});
 PUN.load(()=>{const p=$('pzc');if(p&&cur)p.innerHTML=PUN.tag(cur)});
 function shard(c){const k=c.slice(0,2);return SH[k]||(SH[k]=fetch('chips/'+k+'.json?v='+(CK.d||'')).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete SH[k];throw e}))}
 async function show(c,auto){const s=S[c];if(!s)return;
@@ -187,7 +188,7 @@ const bar=v=>{if(v==null)return '<span></span>';const w=Math.min(50,Math.abs(v)/
 const y=(DT.y||[]),ym=(DT.rm||[]).slice(-y.length),ya=Math.min(200,Math.max(20,...y.map(v=>Math.max(0,v||0)))),yb=Math.min(200,Math.max(10,...y.map(v=>Math.max(0,-(v||0))))),z=ya/(ya+yb)*100;
 const y1=px.slice(-250),yl=Math.min(...y1),yp=hi>yl?(L-yl)/(hi-yl)*100:50,yn=px.length>=250?'一年':'上市以來';
 const yv=y[y.length-1];
-return '<section class="card hero" id="s-pos"><div class="htop"><div><div class="nmr"><b>'+esc(s[0])+'</b><span class="cd">'+c+'</span><span id="sgc"></span><span id="pzc">'+PUN.tag(c)+'</span></div><div class="prl"><span class="px">'+p2(L)+'</span><span class="dyp '+cl(dy)+'">'+fmt(dy,2)+'%</span><button class="st" id="addmy">'+(inMy?'✓ 已在自選':'＋ 加入自選')+'</button></div>'+(tags?'<div class="gtx">'+tags+'</div>':'')+'</div>'+
+return '<section class="card hero" id="s-pos"><div class="htop"><div><div class="nmr"><b>'+esc(s[0])+'</b><span class="cd">'+c+'</span><span id="sgc"></span><span id="pzc">'+PUN.tag(c)+'</span><span id="odc">'+OTAG.tag(c)+'</span></div><div class="prl"><span class="px">'+p2(L)+'</span><span class="dyp '+cl(dy)+'">'+fmt(dy,2)+'%</span><button class="st" id="addmy">'+(inMy?'✓ 已在自選':'＋ 加入自選')+'</button></div>'+(tags?'<div class="gtx">'+tags+'</div>':'')+'</div>'+
 '<div class="yr"><p>'+say.join('，')+'。</p><div class="yt"><i style="left:'+yp.toFixed(1)+'%"></i><b style="left:'+Math.min(93,Math.max(7,yp)).toFixed(1)+'%">'+p2(L)+'</b></div><div class="ye"><span>'+yn+'低<b>'+p2(yl)+'</b></span><span>'+yn+'高<b>'+p2(hi)+'</b></span></div></div></div>'+
 '<div class="hbody"><div class="hl">'+
 '<div class="rg"><div class="lg" style="margin:0"><span><i style="background:var(--tx)"></i>收盤</span><span><i style="background:var(--or)"></i>月線</span><span><i style="background:var(--ac)"></i>季線</span></div><div class="seg" id="rng">'+[[63,'3 個月'],[125,'半年'],[250,'1 年'],[9999,'2011 年起']].map(([n,t])=>'<button type="button" data-r="'+n+'"'+(RG===n?' class="on"':'')+'>'+t+'</button>').join('')+'</div></div><div class="chart"><svg id="c0"></svg><div class="tip" id="t0" hidden></div></div><div class="evo" id="evo"></div></div>'+
@@ -198,8 +199,7 @@ return '<section class="card hero" id="s-pos"><div class="htop"><div><div class=
 const FH={};let FN=null,FY=5;try{FY=+localStorage.getItem('fin-yr')===2?2:5}catch(e){}
 const finGet=c=>{const k=c.slice(0,2);return FH[k]||(FH[k]=fetch('fin/'+k+'.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>{delete FH[k];return null}))};
 /* 訂單：data/orders.json（scripts/orders.py），只有會收訂金的公司才有；沒有就不顯示 */
-let ORD=null;const ordGet=()=>ORD||(ORD=fetch('data/orders.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>{ORD=null;return null}));
-async function ordLine(c){const j=await ordGet(),x=j&&j.s[c],p=$('ofs');if(cur!==c||!p||!x||x.cy==null)return;const f=v=>v>=1000?'>999%':fmt(v,0)+'%';p.hidden=false;
+async function ordLine(c){const j=await OTAG.get(),x=j&&j.s[c],p=$('ofs');if(cur!==c||!p||!x||x.cy==null)return;const f=v=>v>=1000?'>999%':fmt(v,0)+'%';p.hidden=false;
 p.innerHTML='<b>訂單</b>　合約負債年增 <b class="'+cl(x.cy)+'">'+f(x.cy)+'</b>'+(x.ry==null?'':'，單季營收年增 '+f(x.ry))+(x.up?'；連增 '+x.up+' 季':'；最新一季沒有增加')+(x.mo==null?'':x.mo<1?'。金額不到 1 個月營收，參考性低':'，約當 '+x.mo+' 個月營收')+'。'+(x.vs>=1&&x.vy!=null?'存貨年增 '+f(x.vy)+'。':'')+' <a href="revenue.html#ord" style="color:var(--ac)">看全部</a>'+(x.ck===0?' <span class="wn">負債比和官方資料對不上，先不要用。</span>':'')}
 async function fin(c){const box=$('fin');FN=null;if(!box)return;const j=await finGet(c);if(cur!==c||$('fin')!==box)return;if(!j)return;
 box.hidden=false;const v=j.s[c],q=j.q,N=q.length-1;if(!v){box.innerHTML=HD('fin','財報')+'<div class="empty">沒有資料（金融股和沒有營業毛利的公司不列入）。</div>';return}
