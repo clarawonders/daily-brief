@@ -39,6 +39,9 @@ jobs:
         run: python -u scripts/news_cloud.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 新名詞（題材詞第一次出現就列在核心策略的題材雷達；失敗不影響其他）
+        continue-on-error: true
+        run: python -u scripts/new_words.py
       - name: 事件結果（事件日曆：剛過的事件補一句結果和連結、找美股財報日期；失敗不影響其他）
         continue-on-error: true
         timeout-minutes: 10

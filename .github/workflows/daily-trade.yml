@@ -52,6 +52,9 @@ jobs:
         env:
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: python -u scripts/pattern_log.py
+      - name: 新名詞（題材詞第一次出現就列在核心策略的題材雷達；失敗不影響其他）
+        continue-on-error: true
+        run: python -u scripts/new_words.py
       - name: 型態篩選的核心策略（加密；順便存當天全市場開高低；失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -96,6 +99,7 @@ jobs:
           git add pattern-secret.js || true
           git add pattern-log.js || true
           git add pattern-day.js || true
+          git add news/new-words.json || true
           git add data/ohl/day || true
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
