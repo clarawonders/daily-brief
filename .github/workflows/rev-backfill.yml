@@ -1,0 +1,32 @@
+name: 補月營收歷史（一次性）
+on:
+  workflow_dispatch:             # 沒抓完再按一次，會接著抓
+permissions:
+  contents: write
+concurrency:
+  group: rev-backfill
+  cancel-in-progress: false
+jobs:
+  fill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 125
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests pandas
+      - name: 抓月營收歷史（看這裡的進度條）
+        run: python -u scripts/rev_long.py
+      - name: 個股總覽改用 24 個月
+        run: python scripts/stock_chips.py
+      - name: 存結果
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/rev-long.json.gz || exit 0
+          git add chips chips-data.js || true
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git stash push -k -u -q -m leftovers || true
+          bash scripts/push_retry.sh "補月營收歷史" theirs
