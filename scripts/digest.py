@@ -557,6 +557,15 @@ def main():
         print("今日重點：", out["fo"]["h"])
     except Exception as e:                             # 失敗時首頁自動改用舊版面
         print("[提醒] 今日重點失敗：", type(e).__name__, e)
+    try:                                               # 盤面反查（scripts/reverse_check.py）：最強族群、早上寫的對不對；會用領漲股名字搜新聞
+        from reverse_check import reverse_part
+        op = f"{R}/digest/{out['d']}.json"
+        old = json.load(open(op, encoding="utf-8")).get("rv") if os.path.exists(op) else None
+        rv = reverse_part(out["d"], old=old)
+        if rv:
+            out["rv"] = rv
+    except Exception as e:
+        print("[提醒] 盤面反查失敗：", type(e).__name__, e)
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)
@@ -586,6 +595,18 @@ def main():
             fill_focus()
         except Exception as e:
             print("[提醒] 補過去的今日重點失敗：", e)
+        try:                                           # 過去的整理補上盤面反查（不搜新聞），並記錄盤前速覽寫的方向和結果
+            from reverse_check import reverse_part, score
+            for d in ds:
+                fp = f"{R}/digest/{d}.json"
+                o = json.load(open(fp, encoding="utf-8"))
+                rv = None if "rv" in o else reverse_part(d, search=False)
+                if rv:
+                    o["rv"] = rv
+                    json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+            score()
+        except Exception as e:
+            print("[提醒] 盤面反查紀錄失敗：", type(e).__name__, e)
     print("盤後精華：", out.get("d"), (out.get("sec") or "")[:40])
 
 
