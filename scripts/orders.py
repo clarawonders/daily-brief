@@ -142,12 +142,12 @@ def pct(a, b):
 
 
 def feat(Q, k):
-    """某一季的訊號欄位：cy 合約負債年增、ry 營收年增、gap 差距、mo 約當幾個月營收。頁面和回測共用"""
+    """某一季的訊號欄位：cy 合約負債年增、ry 營收年增、gap 差距、mo 約當幾個月營收、cq 合約負債季增。頁面和回測共用"""
     g = lambda n, i: Q.get(back(k, n), [None] * 5)[i]
     r4 = [g(n, 4) for n in range(4)]
     r4 = sum(r4) if None not in r4 else None
     cy, ry = pct(g(0, 0), g(4, 0)), pct(g(0, 4), g(4, 4))
-    return dict(cy=cy, ry=ry, gap=round(cy - ry, 1) if None not in (cy, ry) else None,
+    return dict(cq=pct(g(0, 0), g(1, 0)), cy=cy, ry=ry, gap=round(cy - ry, 1) if None not in (cy, ry) else None,
                 mo=round(g(0, 0) / r4 * 12, 2) if g(0, 0) is not None and r4 and r4 > 0 else None)
 
 
