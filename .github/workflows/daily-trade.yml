@@ -52,6 +52,10 @@ jobs:
         env:
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}
         run: python -u scripts/pattern_log.py
+      - name: 大客戶、同業的股價（亞股剛收盤；標在個股旁邊；失敗不影響其他）
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python -u scripts/rel_px.py
       - name: 新名詞（題材詞第一次出現就列在核心策略的題材雷達；失敗不影響其他）
         continue-on-error: true
         run: python -u scripts/new_words.py
@@ -100,6 +104,7 @@ jobs:
           git add pattern-log.js || true
           git add pattern-day.js || true
           git add news/new-words.json || true
+          git add data/rel-px.json || true
           git add data/ohl/day || true
           git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
