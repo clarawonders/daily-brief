@@ -1162,15 +1162,15 @@ box.addEventListener('pointerdown',e=>{if(e.target.closest('select'))HOLD=Date.n
    關注名單只存在這台裝置（localStorage），不會上傳。 */
 const CDT={hit:[3,.8],pre:[1.5,.7],from:545/* 9:05 起看，最早 9:10 亮 */},CDG=document.getElementById('cdlg');
 const WG=()=>{try{const a=JSON.parse(localStorage.getItem('lv-watch-groups')||'[]');return Array.isArray(a)?a.filter(k=>LM0.g[k]&&LM0.g[k][0]==='主'):[]}catch(e){return[]}};
-/* 題材標籤（2026-12-27）：直接沿用族群指數頁「主流雷達」的狀態（sector-marks.js，規則同 sector.html 的 mState()，要改兩邊一起改）；原本用成交占比判斷的「新題材」拿掉。
-   只標兩種：n 新主流（後面寫亮大★的日期，只掛 3 個交易日）、m 主流延續；其他狀態 py 覺得太亂，不標，要看去族群指數頁。都是最近一個收盤的狀態；頁面開好後才載入，讀不到就不標 */
+/* 題材標籤（2026-12-27）：直接沿用板塊熱點頁「主流雷達」的狀態（sector-marks.js，規則同 sector.html 的 mState()，要改兩邊一起改）；原本用成交占比判斷的「新題材」拿掉。
+   只標兩種：n 新主流（後面寫亮大★的日期，只掛 3 個交易日）、m 主流延續；其他狀態 py 覺得太亂，不標，要看去板塊熱點頁。都是最近一個收盤的狀態；頁面開好後才載入，讀不到就不標 */
 const MST={};setTimeout(()=>fetch('sector-marks.js',{cache:'no-cache'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;const M=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)),md=j=>M.dates[j].slice(5).replace('-','/'),lit=c=>c==='2'||c==='3';
  for(const k in M.g){const s=M.g[k],a=s.slice(-20),L=s.length-1,g=a.includes('3')?3:a.includes('2')?2:a.includes('1')?1:0,nl=[...a].filter(lit).length,j3=s.lastIndexOf('3');
   if(!lit(s[L])&&M.t5&&M.t5.includes(k)&&[...s.slice(-5)].some(lit))MST[k]=['m','主流延續','最近一個收盤沒亮 ★，但近 5 天亮過，20 日漲幅還在前 5 名'];
   if(lit(s[L]))MST[k]=g===3&&L-j3<3?['n','新主流 '+md(j3),md(j3)+' 第一次亮大★，近 20 天亮 '+nl+' 天，最近一個收盤仍亮']:['m','主流延續','近 20 天亮 ★ '+nl+' 天，最近一個收盤仍亮'];}
  if(LASTD)again(LASTD)}).catch(()=>{}),1200);
 const FQX={b:['有量沒力','成交占比上升、股價卻偏弱，小心'],e:['舊題材轉弱','股價比多數族群弱（不代表爆量）']};
-const FQT=k=>{const m9=!VD&&MST[k];if(m9)return '<em class="fqt s'+m9[0]+'" title="族群指數頁：'+m9[2]+'">'+m9[1]+'</em>';const F=!VD&&LM0.fl&&LM0.fl.g,v=F&&F[k];if(!v||Math.max(v[0],v[1])<.5)return '';const RK=v=>Object.values(F).filter(z=>z[1]>v[1]).length;const x=v[1]/Math.max(v[0],.05),r=v[2];const y=r>=5?'':r<=-5?(x>=1.5?'b':x<=.8||RK(v)<10?'e':''):'',q=FQX[y];return q?'<em class="fqt '+y+'" title="'+q[1]+'：成交占比前 60 日 '+v[0].toFixed(1)+'% → 近 5 日 '+v[1].toFixed(1)+'%（'+LM0.fl.d.slice(5).replace('-','/')+' 收盤）">'+q[0]+'</em>':''};
+const FQT=k=>{const m9=!VD&&MST[k];if(m9)return '<em class="fqt s'+m9[0]+'" title="板塊熱點頁：'+m9[2]+'">'+m9[1]+'</em>';const F=!VD&&LM0.fl&&LM0.fl.g,v=F&&F[k];if(!v||Math.max(v[0],v[1])<.5)return '';const RK=v=>Object.values(F).filter(z=>z[1]>v[1]).length;const x=v[1]/Math.max(v[0],.05),r=v[2];const y=r>=5?'':r<=-5?(x>=1.5?'b':x<=.8||RK(v)<10?'e':''):'',q=FQX[y];return q?'<em class="fqt '+y+'" title="'+q[1]+'：成交占比前 60 日 '+v[0].toFixed(1)+'% → 近 5 日 '+v[1].toFixed(1)+'%（'+LM0.fl.d.slice(5).replace('-','/')+' 收盤）">'+q[0]+'</em>':''};
 const csn=k=>{const x=sn(k).split('：').pop();return x.split('／')[0]};
 function CDQ(q,k){if(q.md===undefined){const a=[];LC.forEach((x,i)=>{const v=q.chg[x];if(!XO.has(i)&&v!=null)a.push(v)});a.sort((x,y)=>x-y);q.md=a.length>=LC.length*.6?a[a.length>>1]:null;q.cg={}}
  if(q.md==null)return null;if(q.cg[k]!==undefined)return q.cg[k];let s=0,n=0,w=0;LM0.g[k][1].forEach(i=>{const v=q.chg[LC[i]];if(v==null)return;n++;s+=Math.max(-11,Math.min(11,v));if(v>q.md)w++});return q.cg[k]=n>=3?{x:s/n-q.md,w:w/n,r:s/n}:null}
@@ -1565,9 +1565,9 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
     /* 電腦版（2026-12-27）：每一行只留名稱和漲跌，不掛標籤，狀態改用標題分組；py 試過多標籤、單標籤都覺得亂，不要再加回每行的標籤。
        最多三組：波段候選／主流（今日達標、新主流、主流延續）／其他（空頭反彈、其他觀察，灰字放最下面）；分成六組時 py 覺得標題太多。低檔轉強只在漲跌前面放 ↗ */
     if(PCX){const row=o=>{const up=!alS.includes(o.k)&&!o.x&&/lw/.test(WT[o.k]&&WT[o.k].h||''),n9=MST[o.k];
-      return '<a data-gk="'+o.k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(o.k)+'" class="'+(o.x?'mxd':'')+(NEWM[o.k]&&!BR(o.k)?' nwg':'')+'"'+(n9?' title="族群指數頁：'+n9[2]+'"':'')+'><i style="background:'+o.c+'"></i><span>'+sn(o.k)+(BR(o.k)?'':NB(o.k))+'</span>'+(up?'<em class="mup" title="低檔轉強：從當日低點彈 1 點以上，相對加權也變強">↗</em>':'')+val(o.k)+'</a>'},
+      return '<a data-gk="'+o.k.replace(/"/g,'&quot;')+'" href="sector.html#cg='+encodeURIComponent(o.k)+'" class="'+(o.x?'mxd':'')+(NEWM[o.k]&&!BR(o.k)?' nwg':'')+'"'+(n9?' title="板塊熱點頁：'+n9[2]+'"':'')+'><i style="background:'+o.c+'"></i><span>'+sn(o.k)+(BR(o.k)?'':NB(o.k))+'</span>'+(up?'<em class="mup" title="低檔轉強：從當日低點彈 1 點以上，相對加權也變強">↗</em>':'')+val(o.k)+'</a>'},
       gN=o=>LDW(o.k)?0:BR(o.k)&&!MST[o.k]?2:1,gO=o=>MST[o.k]?1:2,
-      HD=[['波段候選','今天達到主流標準，而且季線上且上彎、2 檔以上創一年新高、前 20 日漲幅前 10 名'+(LD&&LD.bear?'。大盤在季線下，過去效果較弱':'')],['主流','今天贏加權 2 點以上、6 成成員上漲，或族群指數頁的新主流／主流延續'],['其他','空頭反彈（今天很強，但族群指數在季線下、季線下彎）和其他觀察族群']],B=HD.map(()=>[]);
+      HD=[['波段候選','今天達到主流標準，而且季線上且上彎、2 檔以上創一年新高、前 20 日漲幅前 10 名'+(LD&&LD.bear?'。大盤在季線下，過去效果較弱':'')],['主流','今天贏加權 2 點以上、6 成成員上漲，或板塊熱點頁的新主流／主流延續'],['其他','空頭反彈（今天很強，但族群指數在季線下、季線下彎）和其他觀察族群']],B=HD.map(()=>[]);
       IN.forEach(o=>B[gN(o)].push(o));OUT.forEach(o=>B[gO(o)].push(o));let w=tw;
       return B.map((A,i)=>{if(!A.length)return '';const h='<div class="mlh wg'+i+'"><span title="'+HD[i][1]+'">'+HD[i][0]+'</span>'+w+'</div><div class="mcl">'+A.map(row).join('')+'</div>';w='';return h}).join('')}
     return (IN.length?'<div class="mlh"><span>今日主流</span>'+tw+'</div><div class="mcl">'+IN.map(li).join('')+'</div>':'')+(OUT.length?'<div class="mlh"><span>觀察族群・今天未達標</span>'+(IN.length?'':tw)+'</div><div class="mcl">'+OUT.map(li).join('')+'</div>':'')})()

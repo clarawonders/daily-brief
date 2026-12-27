@@ -348,6 +348,24 @@ def build():
         f.write(json.dumps([{"d": x["d"], "k": x["k"], "new": x["new"], "m": [[c, NM.get(c, c), g, v] for c, g, v, _ in x["m"]]} for x in rad], ensure_ascii=False, separators=(",", ":")))
     print(f"題材雷達：{'、'.join(d[5:] + ' ' + str(sum(x['d'] == d for x in rad)) for d in D[-DAYS:])} 個題材", flush=True)
 
+    # 名單外、最近一起漲的股票（update_sector_index.py 的 radar，2026-12-27 從族群指數頁搬來）：a＝跟著現有題材走、但沒收錄；w＝還沒有名字的組合
+    ra, rw = {}, []
+    for z in (SI.get("radar") or {}).get("g") or []:
+        n = {}
+        for m in z["m"]:
+            for k in m[5] or []:
+                n[k] = n.get(k, 0) + 1
+        t = max(n.items(), key=lambda v: v[1]) if n else None
+        host = z.get("known") or (t[0] if t and t[1] >= 2 and t[1] / len(z["m"]) >= .4 else None)
+        if host:
+            o = ra.setdefault(host, {"k": host, "days": 0, "m": {}}); o["days"] = max(o["days"], z.get("days") or 1)
+            o["m"].update({m[0]: [m[0], m[1], round(m[3])] for m in z["m"] if host not in (m[5] or [])})
+        else:
+            rw.append({"days": z.get("days") or 1, "r5": round(z["r5"]), "ind": z["ind"], "m": [[m[0], m[1], round(m[3])] for m in z["m"]]})
+    clu = {"d": (SI.get("radar") or {}).get("d"), "a": sorted(({**o, "m": sorted(o["m"].values(), key=lambda m: -m[2])} for o in ra.values() if o["m"]), key=lambda o: -o["days"]),
+           "w": sorted(rw, key=lambda o: (-o["days"], -o["r5"]))}
+    print(f"名單外一起漲：跟著題材 {len(clu['a'])} 個、新組合 {len(clu['w'])} 組", flush=True)
+
     # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
     we = weeks(N - 1); K = {}
     r2 = lambda v: int(float(f"{v:.2g}")) if v > 0 else 0
@@ -383,7 +401,7 @@ def build():
         if IND.get(c) and TV[-1, ci[c]] >= .5:
             mem[IND[c]] = mem.get(IND[c], 0) + 1
     seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]}
-    return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
+    return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "clu": clu, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
             "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
 
 
