@@ -18,7 +18,9 @@ TPE = dt.timezone(dt.timedelta(hours=8))
 TEST = os.environ.get("BRIEF_TEST") == "1"
 MAIN = "https://news.futunn.com/hk/main"
 PICK, SHOW, BODY = 18, 15, 2600          # 先挑幾件、最多留幾件（實際幾件看當天，見 choose()）、每篇內文最多幾個字
-LEAST = 6                                # 再平淡的日子也至少留幾件
+LEAST = 8                                # 再平淡的日子也至少留幾件（2026-12-28 從 6 改 8）
+CAND = 12                                # AI 至少交幾件候選；交太少，LEAST 就沒東西可補
+OLDN = 3                                 # 舊聞比對最近幾份速覽（只比前一份的話，隔一天的舊聞會再出現）
 TWMIN = 3                                # 直接影響台股的不到這個數，就把剩下的台股消息補在後面（不換掉別的，當天沒有就算了）
 W7 = "一二三四五六日"
 
@@ -82,6 +84,36 @@ ADV = re.compile(r"買進|賣出|加碼|減碼|佈局|布局|進場|逢低|逢�
 
 def txt(s, n):
     return tw(re.sub(r"\s+", " ", re.sub(r"[*#`]", "", str(s or ""))))[:n].strip()
+
+
+def fit(s, n, top=60):
+    """標題、重點太長時，退到最後一個完整的句讀，不從字中間切斷；找不到句讀就整句留著（最多 top 字）"""
+    s = txt(s, 400).rstrip("。")
+    if len(s) <= n:
+        return s
+    i = max(s.rfind(c, 0, n + 1) for c in "，；。")
+    return s[:i] if i >= 10 else s if len(s) <= top else s[:top - 1] + "…"
+
+
+def link(u):
+    """比對是不是同一篇文章用；gu.qq 的文章編號在 # 後面，要留著"""
+    if "gu.qq.com" in u:
+        m = re.search(r"[?&]id=(\w+)", u)
+        return m.group(1) if m else u
+    m = re.search(r"futunn\.com/.*?(?:post|flash)/(\d+)", u)
+    return "futu" + m.group(1) if m else u.split("?")[0]
+
+
+def stale(L, OLD, SL=()):
+    """最近幾份速覽寫過的：主要出處是同一篇就拿掉；同一件事但有新報導的降成「可看」（追蹤主線不降，它本來就天天有進展）"""
+    urls = {link(u) for e in OLD for _, u in e.get("src") or []}; out = []
+    for x in L:
+        if x["src"] and link(x["src"][0][1]) in urls:
+            print(f"   舊聞，拿掉：{x['t'][:30]}", flush=True); continue
+        if x["_l"] > 1 and not story.hit(x["t"], SL) and any(story.same(x, {**e, "b": e["b"] if isinstance(e.get("b"), list) else []}) for e in OLD):
+            print(f"   前幾天寫過，降為可看：{x['t'][:30]}", flush=True); x["_l"] = 1
+        out.append(x)
+    return out
 
 
 # ---------- 1. 用瀏覽器讀頁面 ----------
@@ -228,28 +260,28 @@ def ask(p, tag):
     return r
 
 
-P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「台股接下來的盤勢與供應鏈」最重要的事，依重要性排序，最多 {N} 件。幾件看當天的新聞，沒那麼多就少挑，不要湊數。
+P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「台股接下來的盤勢與供應鏈」最重要的事，依重要性排序，至少 {MIN} 件、最多 {N} 件。真正重要的有幾件就標幾件，其餘照實標 lv 1，程式會再篩，不要為了湊數提高重要度。
 同一件事的多則標題要合併成一件（ids 把編號都列出來，內容最具體的放最前面）。
 
 評分看三件事：
 1. 影響有多直接：會改變整個市場或一個大族群的看法（龍頭公司財報財測、資本支出、漲價缺貨、訂單、擴產、出口管制、央行決策、重大併購）。
-2. 是不是新消息：昨天已經寫過、今天沒有新進展的不要挑。
+2. 是不是新消息：最近寫過、今天沒有新進展的不要挑。同一件事前後說法不同（例如先說會簽、後來改口不簽），以時間最新的為準，ids 把最新的放最前面。
 3. 有沒有具體內容：有數字、公司、時程的優先。
 
 不要挑：單純的漲跌收盤行情、喊盤與股價預測、投顧名嘴看法、除權息、和台股供應鏈無關的政治或人物新聞、沒有台股關聯的陸股港股、週末讀物與長文預測、一般消費新聞。
 不要因為標題有川普、馬斯克、黃仁勳就加分，要看事情本身。
 涵蓋面要夠：總經與大盤最多 3 件，同一個族群最多 3 件。
 排序只看對台股的影響大小，不分國內外：會牽動整體市場的國際大事（聯準會、關稅、出口管制、美國大廠財報與資本支出）該排前面就排前面，不要為了放台灣公司而往後排。
-排完之後檢查一次：裡面最好有 5 件以上直接影響台灣上市櫃公司或台股族群（公司本身的營收、法說財測、訂單、擴產、漲價，或主要客戶、競爭對手的動作會直接改變台廠生意）。看內容，不看是哪家媒體報的。標了（台股）的是標題提到台灣公司的。真的不夠就少挑，不要拿不重要的湊數。
+排完之後檢查一次：裡面最好有 5 件以上直接影響台灣上市櫃公司或台股族群（公司本身的營收、法說財測、訂單、擴產、漲價，或主要客戶、競爭對手的動作會直接改變台廠生意）。看內容，不看是哪家媒體報的。標了（台股）的是標題提到台灣公司的。真的不夠就用別的補，不要拿不重要的當重要。
 只有標題、沒有內文的也可以挑，一樣照重要性排。
 每件加上 tw：直接影響台股寫 1，不是寫 0。
 每件加上 lv（重要度，要從嚴）：3＝必看，可能改變大盤或一個大族群的走勢，平常的日子 1～3 件，沒有就不要給；2＝重要，有具體的新事實，會影響某個族群或龍頭公司的生意；1＝可看，影響小、還很遠、或只是延續舊消息。
 
-昨天已經寫過的：
+最近幾天已經寫過的：
 {OLD}
 
 lv 是 3 的再加 q：1～3 個搜尋字（3～10 字，要能專指這件事，例如「晶片管制法」；不要只寫公司名或「AI」「財報」），之後每天會用它追後續。
-標了（主線）的是還沒結束的大事：只要今天有新進展（時程、細節、各方回應、台廠影響），就算昨天寫過也要挑一件，標題寫新進展。
+標了（主線）的是還沒結束的大事：只要今天有新進展（時程、細節、各方回應、台廠影響），就算前幾天寫過也要挑一件，標題寫新進展。
 
 只輸出 JSON：{{"ev":[{{"ids":["N12","F3"],"lv":2,"q":[],"tw":1,"c":"分類（2～6 字，例如：記憶體、AI 算力、晶圓代工、ABF 載板、總經、大盤、光通訊、PQC 資安）"}}]}}
 
@@ -409,8 +441,9 @@ def build():
         TWN = tw_words(); SL = story.active(day)
         prev = sorted(f[:10] for f in os.listdir("brief") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f) and f[:10] < (nd if TEST else day))
         OB = load(f"brief/{prev[-1]}.json", {}) if prev else {}
+        OLD = [{**e, "_d": f[5:]} for f in prev[-OLDN:] for e in (load(f"brief/{f}.json", {}) or {}).get("ev", []) if e.get("t")]
         line = lambda k, x: f"{k}｜{dt.datetime.fromtimestamp(x['ts'], TPE):%m/%d %H:%M}｜{x['t'][:110]}" + (f"（{x['c']} 家報導）" if x.get("c") else "") + ("（編輯精選）" if k[0] == "F" else "") + ("（台股）" if TWN.search(x["t"]) or TWX.search(x["t"]) else "") + ("（主線）" if story.hit(x["t"], SL) else "")
-        r = ask(P1.format(N=PICK, OLD="\n".join("- " + e["t"] for e in OB.get("ev", [])) or "（沒有）", NEWS="\n".join(line(k, x) for k, x in IT.items())), "挑選")
+        r = ask(P1.format(N=PICK, MIN=CAND, OLD="\n".join(f"- {e['_d']} {e['t']}" for e in OLD) or "（沒有）", NEWS="\n".join(line(k, x) for k, x in IT.items())), "挑選")
         EV, used = [], set()
         for e in r.get("ev", []):
             ids = [i for i in e.get("ids", []) if i in IT and i not in used][:6]
@@ -468,18 +501,18 @@ def build():
     out, cutn = [], 0
     for i, e in enumerate(EV, 1):
         z = R2.get(i) or {}
-        b = [txt(y, 70) for y in z.get("b") or []]
+        b = [fit(y, 80, 110) for y in z.get("b") or []]
         keep = [y for y in b if y and backed(y, e["all"]) and not ADV.search(y)][:4]; cutn += len([y for y in b if y]) - len(keep)
-        t = txt(z.get("t"), 30); k = txt(z.get("k"), 40)
+        t = fit(z.get("t"), 34); k = fit(z.get("k"), 46)
         if not t or not backed(t, e["all"]) or ADV.search(t):
-            t = e["tt"][0][:40]
+            t = fit(e["tt"][0], 40)
         if not backed(k, e["all"]) or ADV.search(k):
             k = ""; cutn += 1
         if not keep:
             k, keep = k or "只讀到標題", ["這一則只讀到標題，細節請點出處。"]; e["h"] = 1
         out.append({"c": e["c"], "t": t, "k": k, "b": keep, "src": e["src"], **({"h": 1} if e.get("h") else {}),
                     **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
-    out = choose(story.dedupe(out))                                        # 只讀到標題的不往後排，照重要性
+    out = choose(stale(story.dedupe(out), OLD, SL))                                        # 只讀到標題的不往後排，照重要性
     if sum(not x.get("h") for x in out) < min(3, (len(out) + 1) // 2):
         raise RuntimeError("幾乎都讀不到內文")
     print(f"   完成 {len(out)} 件（必看 {sum(x['_l'] == 3 for x in out)}、重要 {sum(x['_l'] == 2 for x in out)}、可看 {sum(x['_l'] == 1 for x in out)}），直接影響台股 {sum(bool(x.get('tw')) for x in out)} 件，只有標題的 {sum(bool(x.get('h')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
@@ -517,7 +550,7 @@ def build():
         c = m["c0"] if m else M.N.get(txt(x.get("n"), 20))
         if not (m or e) or not c or c in [y["_c"] for y in st] or (e and M.name(c) not in e["_a"]):
             continue
-        a = tw(m["t"] + " " + (m.get("dx") or "")) if m else e["_a"]; t, b = txt(x.get("t"), 34), txt(x.get("b"), 110)
+        a = tw(m["t"] + " " + (m.get("dx") or "")) if m else e["_a"]; t, b = fit(x.get("t"), 34), txt(x.get("b"), 110)
         if not backed(t, a) or ADV.search(t + b):
             continue
         b = b if backed(b, a) else "細節請看出處。"

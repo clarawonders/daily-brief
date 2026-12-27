@@ -122,7 +122,7 @@ def write_days():
             b = json.load(open(f"brief/{x['d']}.json", encoding="utf-8"))
         except Exception:
             continue
-        if b.get("src") not in ("auto", "hand"):     # hand＝人工整理的新版（v2），一樣放上首頁
+        if b.get("src") not in ("auto", "hand", "muse"):     # hand＝人工整理、muse＝Muse 新聞手動整併，一樣放上首頁
             continue
         ev = [{"id": f"E{i + 1:02d}", "t": e.get("t", ""), "k": e.get("t", ""), "c": "",
                "s": "、".join(e.get("s") or []) if isinstance(e.get("s"), list) else str(e.get("s") or "")}
