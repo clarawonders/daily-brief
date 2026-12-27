@@ -342,6 +342,12 @@ def build():
         y = [None if m != m else I(float(m) * z) for m in MA[240][N - KDAY:, i]]; ys = [v for v in y if v is not None]        # 年線（還原到現在的價位）：[前面幾天沒有, 第一個值, 逐日差…]
         yr = [len(y) - len(ys)] + ([ys[0]] + [b - a for a, b in zip(ys, ys[1:])] if ys else [])
         K[c] = {"y": yr, "u": u, "c": [cl[0]] + [y - x for x, y in zip(cl, cl[1:])], "k": k, "w": w}
+    # 法說觀察用：全市場近 45 天成交量（張，兩位有效數字；公開資料，放在 data/ohl/day 一起提交）
+    os.makedirs(f"{R}/data/ohl/day", exist_ok=True); VD = 45
+    vj = {c: [r2(float(x) * 1e5) if x == x else 0 for x in VO[N - VD:, i]] for i, c in enumerate(C) if re.fullmatch(r"[1-9]\d{3}", c) and live[-1, i]}
+    with open(os.environ.get("VOL_FILE") or f"{R}/data/ohl/day/vol.json", "w", encoding="utf-8") as f:
+        f.write(json.dumps({"dates": D[-VD:], "v": vj}, separators=(",", ":")))
+    print(f"成交量：{len(vj)} 檔、{VD} 天", flush=True)
     mem = {}
     for c in C:
         if IND.get(c) and TV[-1, ci[c]] >= .5:

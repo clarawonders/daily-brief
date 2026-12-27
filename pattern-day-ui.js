@@ -46,11 +46,12 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}.sum div{font-size:14px;color:var(--mu)}.sum b{display:block;font-size:30px;line-height:1.2;color:var(--ink)}
 .add{display:flex;gap:10px;margin:0 0 18px;flex-wrap:wrap}.add input{flex:1 1 220px;width:auto;background:var(--pn)}.add button,#lf button{background:var(--ac);color:light-dark(#fff,#080c17);border-radius:8px;padding:0 20px;font-weight:700}
 .pk{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.pk b{font-size:17px}.pk .n{font-size:14px;color:var(--mu)}.pk .pc{font-size:19px;font-weight:700;text-align:right}.pk .pc small{display:block;font-size:13px;font-weight:400;color:var(--mu)}.pk .rm{color:var(--mu);font-size:14px}
+.wf{flex-wrap:wrap}.wf #wc{width:84px;flex:none}.wf #wd{width:150px;flex:none}.wf #wn{flex:1 1 240px}.wt{padding:12px 0;border-top:1px solid var(--ln)}.wt .a{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.wt b{font-size:17px}.wt .s{font-weight:700;font-size:15px;white-space:nowrap}.wt .s.g{color:var(--ac)}.wt p{margin:3px 0;font-size:15px;line-height:1.5}.wt .m{font-size:14px;color:var(--mu)}.wt i{font-style:normal;font-size:13px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:6px;padding:1px 7px;margin-right:5px;white-space:nowrap}.wt button{white-space:nowrap;flex:none;color:var(--mu);font-size:14px;min-height:32px}.wt button.k{color:var(--ac);font-weight:700}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;border-top:1px solid var(--ln);width:100%;text-align:left}.hb b{font-size:17px}.hb span{font-size:14px;color:var(--mu)}.hb .pc{font-size:18px;text-align:right}
 
 </style><p id="no" class="mu">讀取名單…</p><div id="app" hidden>
 <p id="mk"></p>
-<div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button></div>
+<div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-wat" aria-selected="false">法說觀察</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button></div>
 
 <div id="v-list">
 <div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
@@ -65,6 +66,12 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 <form class="add" id="addf"><input class="tx" id="addc" inputmode="numeric" maxlength="4" placeholder="程式沒列、但我看上的：輸入代號" aria-label="股票代號"><button>加入</button></form>
 <p id="syn" class="mu" style="font-size:14px;margin:0 0 4px"></p><p id="msg" class="mu" role="status" style="font-size:14px"></p>
 <section class="z"><div id="mine"></div></section></div>
+
+<div id="v-wat" hidden>
+<form class="add wf" id="wf"><input class="tx" id="wc" inputmode="numeric" maxlength="4" placeholder="代號" aria-label="股票代號"><input class="tx" id="wd" type="date" aria-label="法說或消息日期"><input class="tx" id="wn" maxlength="80" placeholder="一句話利多，貼新聞標題就好" aria-label="利多"><button>加入觀察</button></form>
+<p id="wm" class="mu" role="status" style="font-size:14px;margin:0 0 6px">利多出來先不追：等量縮、守住起漲價，再轉強才看買點。</p>
+<section class="z"><h2>我的觀察<small id="n-wat"></small></h2><div id="wat"></div></section>
+<section class="z"><h2>一看就懂的利多<small id="n-str"></small></h2><p class="why">近 14 天的新聞和公告裡，標題有翻倍、訂單滿、大幅成長這類字眼的。只看字面，真假和漲多了沒要自己判斷</p><div id="str"></div></section></div>
 
 <div id="v-hab" hidden><section class="z"><h2>近 5 日站上長均線</h2><p class="why">過去一年擋過它至少兩次的那條線。兩年線、RS 過半的排前面，成績和型態名單分開算</p><div id="hab"></div></section></div>
 </div>`;
@@ -125,13 +132,28 @@ const rl=(h,q)=>q.length?`<h4>${h}</h4><ul>${q.map(a=>`<li><b>${E(a[0])}</b>　$
 if(typeof SF!=='undefined')Promise.all([fetch('groups.json').then(r=>r.json()).catch(()=>({})),SF.load(),fetch('data/relations.json').then(r=>r.json()).catch(()=>null)]).then(([g,,k])=>{if(k)CU=k;GP={};for(const k in g.themes||{})for(const c of g.themes[k])(GP[c]=GP[c]||[]).push(k);feed()});
 function draw(){feed();root.querySelectorAll('[data-g]').forEach(e=>{const x=D().l.find(y=>y.c===e.dataset.g);chart(e,e.dataset.g,mode[e.dataset.g]==='w'?0:x?.st[0])})}
 
-function mine(){const a=Object.entries(P).filter(([,x])=>!x.del).map(([k,x])=>x).sort((x,y)=>y.d.localeCompare(x.d)||x.c.localeCompare(y.c)),ld=PX?.dates.at(-1)||'',old=a.filter(x=>x.d<ld&&last(x.c)),rt=x=>(last(x.c)/x.p-1)*100,av=v=>v.length?v.reduce((s,y)=>s+y,0)/v.length:null;
+function mine(){const a=Object.entries(P).filter(([,x])=>!x.del&&!x.w).map(([k,x])=>x).sort((x,y)=>y.d.localeCompare(x.d)||x.c.localeCompare(y.c)),ld=PX?.dates.at(-1)||'',old=a.filter(x=>x.d<ld&&last(x.c)),rt=x=>(last(x.c)/x.p-1)*100,av=v=>v.length?v.reduce((s,y)=>s+y,0)/v.length:null;
 const ok=old.filter(x=>L.hist[x.d]&&PX.t[x.d]),la=av(ok.map(x=>av(L.hist[x.d].split(' ').filter(c=>at(c,x.d)&&last(c)).map(c=>(last(c)/at(c,x.d)-1)*100)))),tw=av(ok.map(x=>(PX.t[ld]/PX.t[x.d]-1)*100));
 const f=v=>v==null?'—':`<span class="${cl(v)}">${sg(v)}</span>`;
 $('sum').innerHTML=`<div><b>${f(av(old.map(rt)))}</b>我勾的平均</div><div><b>${f(la)}</b>同一天整份名單</div><div><b>${f(tw)}</b>同期加權</div>`;
 $('mine').innerHTML=a.length?a.map(x=>`<div class="pk"><div><b>${E(nm(x.c))}</b>${nm(x.c)===x.c?'':` <span class="mu">${E(x.c)}</span>`}<div class="n">${md(x.d)} 勾，${x.p} 元・${x.z==='h'?'放量轉強':x.z==='q'?'量縮等待':'程式沒列'}${x.n?'・'+E(x.n):''}</div></div><div class="pc">${x.d<ld&&last(x.c)?f(rt(x)):'—'}<small>${last(x.c)??''}</small></div><button class="rm" data-rm="${E(id(x.d,x.c))}" aria-label="移除 ${E(nm(x.c))}">移除</button></div>`).join(''):`<div class="none" style="border:0">還沒有勾選。到「名單」把看上的打勾，隔天起這裡會開始算漲跌。</div>`}
 function hab(){$('hab').innerHTML=L.hab.map(x=>{const v=(x.p/x.p0-1)*100;return`<div class="hb"><div><b>${E(nm(x.c))}</b> <span>${x.c}</span><br><span>${md(x.d)} 站上${x.ln}，之前被擋 ${x.n} 次・強過 ${x.rs??'—'}% 股票${x.tv<.5?'・成交很少':''}${fu(x.c)?'・'+fu(x.c):''}</span></div><div class="pc">${x.p}<br><span>${x.on?`<span class="${cl(v)}">${sg(v)}</span>`:'已跌回線下'}</span></div></div>`}).join('')||'<div class="none">近 5 日沒有</div>'}
-function show(v){cur=v;for(const t of['list','mine','hab']){$('v-'+t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}if(v==='mine'){mine();prices().then(mine)}if(v==='list')draw()}
+function show(v){cur=v;for(const t of['list','mine','wat','hab']){$('v-'+t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}if(v==='mine'){mine();prices().then(mine)}if(v==='list')draw();if(v==='wat'){if(!$('wd').value)$('wd').value=L.dates.at(-1);wat();Promise.all([prices(),vols(),typeof SF!=='undefined'?SF.load():0]).then(wat)}}
+
+/* 法說觀察：利多出來先不追。起漲價＝事件前一天收盤；量縮＝近 3 日均量 ≤ 事件後三天最大量的 35%；轉強＝先量縮、今天漲 2% 以上。回測顯示光靠走勢沒有優勢，只當等買點的提醒 */
+let VL=null;async function vols(){if(!VL)try{VL=await(await fetch('data/ohl/day/vol.json',{cache:'no-cache'})).json()}catch(e){}return VL}
+function wst(c,d){const T=PX?.dates,A=PX?.c[c];if(!A)return null;const n=T.length-1,i=T.findIndex(x=>x>=d);if(i<0)return d<=new Date(Date.now()+288e5).toISOString().slice(0,10)?{t:'等開盤',m:'消息是假日或盤後出的，下個交易日收盤後開始算'}:{t:'等法說',m:'還沒到'};if(i<1)return{t:'太久以前',m:''};
+const f=(j)=>{for(;j>=0;j--)if(A[j])return A[j];return null},pre=f(i-1),ev=f(i),z=f(n),y=f(n-1);let lo=Infinity,hi=0;for(let j=i;j<=n;j++)if(A[j]){lo=Math.min(lo,A[j]);if(j<=i+1)hi=Math.max(hi,A[j])}
+const V=VL?.v[c],vi=k=>V&&VL.dates.indexOf(T[k])>=0?V[VL.dates.indexOf(T[k])]:null,av=k=>{const a=[k-2,k-1,k].map(vi);return a.every(x=>x!=null)?a.reduce((p,q)=>p+q,0)/3:null},pk=Math.max(0,...[i,i+1,i+2].filter(k=>k<=n).map(vi).filter(x=>x!=null)),has=vi(i)!=null&&pk>0,now=has&&n-i>=3?av(n)/pk:null,was=has&&n-i>=4?av(n-1)/pk:null,g=(z/y-1)*100;
+const m=[`起漲價 ${pre}，${lo<pre*.98?'跌破過':'守住'}（最低收 ${lo}）`,`現價 ${z}（${sg(g)}）`,now!=null?`量剩最大量的 ${Math.round(now*100)}%`:has?'剛公布，還看不出量縮':'沒有當時的量',`第 ${n-i} 天`].join('・');
+const t=lo<pre*.98?['跌破起漲價','d']:z>hi*1.08?['已經走遠',''] :was!=null&&was<=.35&&g>=2?['今天轉強','g']:now!=null&&now<=.35?['量縮守住，等轉強','g']:['還在洗盤',''];return{t:t[0],k:t[1],m}}
+const tagw=t=>{const w=typeof SF!=='undefined'?SF.plain(t):[];return w.length?w.map(x=>`<i>${x}</i>`).join(''):''};
+function wat(){const a=Object.entries(P).filter(([,x])=>x.w&&!x.del).map(([k,x])=>({k,x,s:wst(x.c,x.d)})),o=['今天轉強','量縮守住，等轉強','還在洗盤','等開盤','等法說','已經走遠','跌破起漲價'];a.sort((p,q)=>o.indexOf(p.s?.t)-o.indexOf(q.s?.t)||q.x.d.localeCompare(p.x.d));
+$('n-wat').textContent=a.length?a.length+' 檔':'';$('wat').innerHTML=a.map(({k,x,s})=>`<div class="wt"><div class="a"><span><b>${E(nm(x.c))}</b> <span class="m">${E(x.c)}・${md(x.d)}</span></span><span class="s ${s?.k||''}">${s?s.t:'讀取中…'}</span></div>${x.n?`<p>${E(x.n)}</p><p>${tagw(x.n)||'<span class="m">標題看不出利多有多強</span>'}</p>`:''}<div class="a"><span class="m">${s?s.m:''}</span><button data-rm="${E(k)}">移除</button></div></div>`).join('')||'<div class="none">還沒有觀察的股票。上面輸入，或從下面的利多加入。</div>';
+const r=typeof SF!=='undefined'?SF.strong():null,h=new Set(a.map(z=>z.x.c+z.x.n));ST=(r||[]).slice(0,30);$('n-str').textContent=r?ST.length+' 則':'';
+$('str').innerHTML=r?ST.map((z,i)=>`<div class="wt"><div class="a"><span><b>${E(nm(z.c)===z.c?(CK.S[z.c]||[z.c])[0]:nm(z.c))}</b> <span class="m">${z.c}・${md(z.d)}</span></span>${h.has(z.c+z.x.slice(0,80))?'<span class="m">已加入</span>':`<button class="k" data-wa="${i}">加入觀察</button>`}</div><p>${z.u?`<a href="${E(z.u)}" style="color:inherit"${/^http/.test(z.u)?' target="_blank" rel="noopener noreferrer"':''}>${E(z.x)}</a>`:E(z.x)} <span class="m">${E(z.src)}</span></p><p>${z.w.map(x=>`<i>${x}</i>`).join('')}</p></div>`).join('')||'<div class="none">近 14 天沒有</div>':'<div class="none">對照新聞中…</div>'}
+let ST=[];
+async function wadd(c,d,n){await prices();const p=last(c);if(!p){$('wm').textContent='找不到這個代號。';return false}const k='w_'+d+'_'+c;if(on(k)){$('wm').textContent='這天已經加過了。';return false}if(!put(k,{d,c,p,w:1,z:'x',n:(n||'').slice(0,80)}))return false;$('wm').textContent='已加入 '+nm(c)+'。';wat();vols().then(wat);return true}
 const say=t=>{$('msg').textContent=t};
 
 /* 勾選：先存這台瀏覽器，再同步到交易日誌用的那個私人 repo（pattern-picks.json）。每筆以最後修改時間 u 為準，刪除留 del。權杖沿用 journal.html 的 tj-sync，這頁不另外設定 */
@@ -158,10 +180,11 @@ root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L)r
 if(t.id.startsWith('t-'))show(t.id.slice(2));else if(q.d){day=q.d;all={};open={};list()}else if(q.gr){grp=grp===q.gr?'':q.gr;list()}else if(q.all){all[q.all]=1;list()}
 else if(q.o){open[q.o]=!open[q.o];list();$('v-list').querySelector(`[data-o="${q.o}"]`)?.focus({preventScroll:true})}
 else if(q.m){const c=t.closest('.r').dataset.c;mode[c]=q.m;t.closest('.tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));draw()}
-else if(q.rm){del(q.rm);mine()}});
+else if(q.rm){del(q.rm);cur==='wat'?wat():mine()}else if(q.wa){const z=ST[+q.wa];wadd(z.c,z.d,z.x)}});
 root.addEventListener('change',e=>{const t=e.target,c=t.dataset.k||t.dataset.n;if(!L)return;if(t.id.startsWith('f-')){list();return}if(!c)return;const k=id(day,c),x=D().l.find(y=>y.c===c);
 if(t.dataset.k){if(!t.checked)del(k);else if(!put(k,mk(c,x,$('n-'+c)?.value.trim())))t.checked=false}
 else{const v=t.value.trim();if(!v&&!on(k))return;put(k,{...(on(k)?P[k]:mk(c,x)),n:v});const b=$('k-'+c);if(b)b.checked=!!on(k)}});
+$('wf').addEventListener('submit',async e=>{e.preventDefault();const c=$('wc').value.trim(),d=$('wd').value;if(!L||!/^\d{4}$/.test(c)||!d)return;if(await wadd(c,d,$('wn').value.trim())){$('wc').value='';$('wn').value=''}});
 $('addf').addEventListener('submit',async e=>{e.preventDefault();const c=$('addc').value.trim();if(!L)return;await prices();const ld=L.dates.at(-1);if(!at(c,ld)){say('找不到這個代號，或 '+md(ld)+' 沒有收盤價。');return}const k=id(ld,c),x=L.days.at(-1).l.find(y=>y.c===c);if(on(k)){say(E(c)+' 這天已經勾過了。');return}
 if(put(k,{d:ld,c,p:at(c,ld),z:x?x.z:'x',n:''})){$('addc').value='';say(`已加入 ${nm(c)}。${x?'它其實在名單裡。':''}`)}mine()});
 

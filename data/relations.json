@@ -151,6 +151,7 @@
   "Fortinet": "(?<![A-Za-z])Fortinet(?![A-Za-z])"
  },
  "s": {
+  "2486": [["輝達", "散熱元件", "經濟日報標題稱已打入，公司只說 AI 伺服器龍頭", "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockNews&data_id=2486&start_date=2025-12-17", "2025-12"], ["Google", "散熱元件", "經濟日報標題稱已打入，公司未點名", "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockNews&data_id=2486&start_date=2025-12-17", "2025-12"]],
   "3189": [["輝達", "ABF 載板", "報導稱獲輝達逾 10 億美元投資，用於擴產", "https://www.ctee.com.tw/news/20261225700196-439901", "2026-12"]],
   "8299": [["鎧俠", "NAND 控制晶片、儲存方案", "報導稱合作緊密", "https://money.udn.com/money/story/5607/9145697", "2025-11"]],
   "8996": [["Bloom Energy", "燃料電池 Hot Box", "主要供應商之一；法人估熱能產品占今年營收約 35%", "https://wantrich.chinatimes.com/news/20261201900325-420101", "2026-12"]],

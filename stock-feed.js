@@ -27,6 +27,13 @@ const KK=K.slice(0,8),G=[];(groups||[]).forEach(g=>{let re=null;try{re=TWD[g]?ne
 return TC[c]={D,K:KK,G:uq(G.sort((a,b)=>a.d<b.d?1:-1),3),cnt}}
 /* 全部股名：避免「中菲行」被算成「中菲」 */
 const names=()=>new Promise(ok=>{const go=()=>{NMS=Object.values((window.CK||{}).S||{}).map(x=>String(x[0]).replace(/\*$/,''));ok()};if(window.CK)return go();const s=document.createElement('script');s.src='chips-data.js';s.onload=s.onerror=go;document.body.append(s)});
+/* 一看就懂的利多：外行人看標題就知道很好的字眼。plain(文字) → 種類清單；strong() → 近 14 天有兩種以上（或翻倍、大幅成長）的個股消息 */
+const PLW=[['翻倍',/翻倍|倍增|倍數成長|翻[一二兩三四五\d]+倍|(成長|增)[^，。；]{0,6}[\d兩三四五]倍/],['大幅成長',/(年增|年成長|增長|成長|拚增|暴增|大增|飆升|增)[^，。；\d]{0,8}([5-9]\d|\d{3,})(\.\d+)?\s*[%％]|三位數/],['訂單滿',/供不應求|產能滿載|滿載|訂光|訂滿|預訂一空|售罄|搶購一空|(排|看|訂|滿)到\s*20\d\d|缺貨/],['獨家',/獨家(?!專訪|報導|揭|新聞|》)|唯一供應/],['創新高',/創(下)?(同期|歷史|單月|單季|歷年|史上|近)?[^，。；]{0,4}新高/],['漲價',/漲價|調漲|報價[^，。；]{0,4}漲/],['大單',/大單|億(美)?元[^，。；]{0,6}(訂單|合約)|(訂單|合約)[^，。；]{0,10}億/],['上修',/上修|調高財測|調高展望/],['打入大客戶',/(切入|打入|入列)[^，。；]{0,14}(供應鏈|輝達|台積|蘋果|特斯拉|Google|AWS)/]],
+PLN=/[？?]|以外|下修|衰退|年減|月減|下滑|虧損擴大|取消|延後|火警|火災|減產|違約|疑慮|股價|盤中|漲停|跌停|目標價|指數|類股|賣超|買超|跌/;
+const plain=t=>PLW.filter(x=>x[1].test(t)).map(x=>x[0]);
+function strong(){if(!FEED)return null;const S=Object.entries((window.CK||{}).S||{}).filter(([c])=>/^[1-9]\d{3}$/.test(c)).map(([c,x])=>[c,String(x[0]).replace(/\*$/,'').replace(/-?KY.*$/,'')]).filter(x=>x[1].length>1&&!(TWD._stop||[]).includes(x[1])).sort((a,b)=>b[1].length-a[1].length),o=[],seen=new Set();
+for(const x of FEED){if(!(x.k||x.n||x.c))continue;for(const q of x.t.split(/[。；;]/)){let t=((x.h&&!q.includes(x.h)?x.h+'：':'')+q).trim();const w=plain(t);if(!w.length||PLN.test(t)||(w.length<2&&!/翻倍|大幅成長/.test(w[0])))continue;let r=t;(TWD._skip||[]).forEach(z=>r=r.split(z).join('　'));const cs=x.c?[x.c]:[];if(!x.c)for(const[c,n]of S)if(r.includes(n)){cs.push(c);r=r.split(n).join('　')}
+if(!cs.length||cs.length>2)continue;for(const c of cs){if(!x.c&&t.indexOf(((window.CK||{}).S||{})[c]?.[0]?.replace(/\*$/,'').replace(/-?KY.*$/,''))>14)continue;const k=c+x.d;if(seen.has(k))continue;seen.add(k);o.push({...x,c,x:t,w})}}}return o}
 /* 找某個詞（例如大客戶名）的消息：整理過的主題和新聞標題，近 14 天 */
 const find=(src,n)=>{if(!FEED)return null;let re;try{re=new RegExp(src,'i')}catch(e){return[]}const seen=new Set(),o=[];for(const x of FEED){if(!(x.k||x.n)||!re.test(x.h+' '+x.t))continue;const t=cut(x,re),k=t.replace(/[\s「」，、：]/g,'').slice(0,16);if(seen.has(k)||!re.test(t))continue;seen.add(k);o.push({...x,x:t});if(o.length>=n)break}return o};
-return{find,load:()=>PM||(PM=names().then(feed).catch(()=>{FEED=FEED||[]})),ready:()=>!!FEED,theme,kws,setK(c,a){const m=MKW();m[c]=a;try{localStorage.setItem('my-kw',JSON.stringify(m))}catch(e){}delete TC[c]}}})();
+return{find,plain,strong,load:()=>PM||(PM=names().then(feed).catch(()=>{FEED=FEED||[]})),ready:()=>!!FEED,theme,kws,setK(c,a){const m=MKW();m[c]=a;try{localStorage.setItem('my-kw',JSON.stringify(m))}catch(e){}delete TC[c]}}})();
