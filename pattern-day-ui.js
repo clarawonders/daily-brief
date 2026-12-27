@@ -3,7 +3,7 @@
 window.PDUI=host=>{
 if(host.shadowRoot)return;const root=host.attachShadow({mode:'open'}),RT=document.documentElement,dk=()=>host.toggleAttribute('dk',RT.dataset.t==='dark');dk();const mo=new MutationObserver(dk);mo.observe(RT,{attributes:true,attributeFilter:['data-t']});
 root.innerHTML=`<style>
-:host{display:block;--ink:var(--tx);--ma:light-dark(#c07a00,#f0b440);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
+:host{display:block;--ink:var(--tx);--ma:light-dark(#c07a00,#f0b440);--yr:light-dark(#a13fb0,#e58af2);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
 :host([dk]){color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0 solid;min-height:44px;padding:0}
@@ -83,7 +83,7 @@ const ln=(j)=>a.map((x,i)=>x&&x[j]!=null?X(i)+','+Y(x[j]):'').filter(Boolean).jo
 return`<polyline points="${ln(6)}" fill="none" stroke="var(--ma)" stroke-width="1.3"/><polyline points="${ln(3)}" fill="none" stroke="var(--ac)" stroke-width="1.8"/>`}
 
 function chart(el,c,st){const k=K?.[c],wk=mode[c]==='w';if(!k){el.innerHTML='';return}
-const W=el.clientWidth||320,H=el.clientHeight||270,a=wk?k.w:k.d,n=a.length,pr=46,ch=wk?H-20:H-72,v=[];a.forEach(x=>{if(x)v.push(x[1],x[2]);if(x&&!wk){if(x[6]!=null)v.push(x[6])}});if(st)v.push(st);
+const W=el.clientWidth||320,H=el.clientHeight||270,a=wk?k.w:k.d,n=a.length,pr=46,ch=wk?H-20:H-72,v=[];a.forEach(x=>{if(x)v.push(x[1],x[2]);if(x&&!wk){if(x[6]!=null)v.push(x[6]);if(x[7]!=null)v.push(x[7])}});if(st)v.push(st);
 const lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.05||1,Y=p=>6+(hi+pad-p)/(hi-lo+2*pad)*(ch-6),s=(W-pr)/n,X=i=>s*(i+.5),bw=Math.max(1.4,s*.62),mv=wk?1:Math.max(1,...a.map(x=>x?x[4]:0));
 let g='';for(let i=1;i<4;i++){const p=lo+(hi-lo)*i/4;g+=`<line x1="0" x2="${W-pr}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--ln)"/><text x="${W-pr+6}" y="${Y(p)+4}" font-size="12" fill="var(--mu)">${p>=100?Math.round(p):p.toFixed(1)}</text>`}
 const ds=wk?L.wd:L.kd;let pm='';ds.forEach((d,i)=>{const m=wk?d.slice(0,4)+(+d.slice(5,7)>6?'b':'a'):d.slice(0,7);if(m!==pm){if(pm&&X(i)<W-pr-26)g+=`<text x="${X(i)}" y="${H-4}" font-size="12" fill="var(--mu)">${wk?d.slice(2,4)+'/'+ +d.slice(5,7):+d.slice(5,7)+'月'}</text>`;pm=m}});
@@ -91,10 +91,10 @@ a.forEach((x,i)=>{if(!x)return;const pc=a[i-1]?.[3],o=x[0],up=o!=null?x[3]>=o:(p
 if(o!=null)g+=`<rect x="${X(i)-bw/2}" y="${Y(Math.max(o,x[3]))}" width="${bw}" height="${Math.max(1,Math.abs(Y(o)-Y(x[3])))}" fill="${col}"/>`;else g+=`<line x1="${X(i)-bw/2}" x2="${X(i)+bw/2}" y1="${Y(x[3])}" y2="${Y(x[3])}" stroke="${col}" stroke-width="2"/>`;
 if(!wk)g+=`<rect x="${X(i)-bw/2}" y="${H-20-x[4]/mv*42}" width="${bw}" height="${x[4]/mv*42}" fill="${col}" opacity=".45"/>`});
 const ln=(j,col)=>`<polyline points="${a.map((x,i)=>x&&x[j]!=null?X(i).toFixed(1)+','+Y(x[j]).toFixed(1):'').filter(Boolean).join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/>`;
-if(!wk)g+=ln(5,'var(--ac)')+ln(6,'var(--ma)');else for(const[w,col]of[[20,'var(--ac)'],[60,'var(--ma)']]){const p=[];a.forEach((_,i)=>{const q=a.slice(Math.max(0,i-w+1),i+1).filter(Boolean);if(i>=w-1&&q.length)p.push(X(i).toFixed(1)+','+Y(q.reduce((t,x)=>t+x[3],0)/q.length).toFixed(1))});g+=`<polyline points="${p.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/>`}
+if(!wk)g+=ln(7,'var(--yr)')+ln(5,'var(--ac)')+ln(6,'var(--ma)');else for(const[w,col]of[[20,'var(--ac)'],[60,'var(--ma)']]){const p=[];a.forEach((_,i)=>{const q=a.slice(Math.max(0,i-w+1),i+1).filter(Boolean);if(i>=w-1&&q.length)p.push(X(i).toFixed(1)+','+Y(q.reduce((t,x)=>t+x[3],0)/q.length).toFixed(1))});g+=`<polyline points="${p.join(' ')}" fill="none" stroke="${col}" stroke-width="1.6"/>`}
 if(st)g+=`<line x1="0" x2="${W-pr}" y1="${Y(st)}" y2="${Y(st)}" stroke="var(--ink)" stroke-dasharray="5 4"/><text x="4" y="${Y(st)-5}" font-size="12" fill="var(--ink)">停損 ${st}</text>`;
 el.setAttribute('viewBox',`0 0 ${W} ${H}`);el.innerHTML=g;
-const ro=el.parentNode.querySelector('.ro'),base=wk?'藍 20 週線　橘 60 週線':'藍 20 日線　橘 季線';ro.textContent=base;
+const ro=el.parentNode.querySelector('.ro'),base=wk?'藍 20 週線　橘 60 週線':'藍 20 日線　橘 季線　紫 年線';ro.textContent=base;
 el.onpointermove=e=>{const b=el.getBoundingClientRect(),i=Math.min(n-1,Math.max(0,Math.floor((e.clientX-b.left)/s))),x=a[i];if(x)ro.textContent=`${ds[i].slice(5).replace('-','/')}　高 ${x[1]}　低 ${x[2]}　收 ${x[3]}`};el.onpointerleave=()=>ro.textContent=base}
 
 function row(x){const k=id(day,x.c),op=open[x.c],f=fu(x.c),s=x.st[2],w=x.a===0?'今天放量':x.a?`${x.a} 天前放量`:`量剩 ${x.v}%`;
@@ -161,9 +161,10 @@ const ro=new ResizeObserver(()=>{if(L&&cur==='list')draw()});ro.observe(host);
 /* 解密：同 pattern.html（PBKDF2＋AES-GCM＋gzip），密碼記在 pat-pw */
 const b2=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dec(pw,X){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']),key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2(X.s),iterations:X.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']),x=await crypto.subtle.decrypt({name:'AES-GCM',iv:b2(X.i)},key,b2(X.c));return new Response(new Blob([x]).stream().pipeThrough(new DecompressionStream('gzip'))).json()}
-/* K 線是整數差值（格式見 scripts/pattern_day.py），還原成 [開,高,低,收,量,20日線,季線] */
+/* K 線是整數差值（格式見 scripts/pattern_day.py），還原成 [開,高,低,收,量,20日線,季線,年線] */
 function unk(x){const u=x.u,r=v=>Math.round(v*100)/100/u;let a=0;const c=x.c.map(v=>a+=v),n=x.k.length,o=c.length-n,ma=(i,w)=>{const s=c.slice(i-w+1,i+1).filter(v=>v>0);return s.length?s.reduce((p,q)=>p+q,0)/s.length/u:null};
-const d=x.k.map((k,i)=>{if(!k)return null;const z=c[o+i],q=k[0]==null?z:z+k[0];return[k[0]==null?null:r(q),r(Math.max(q,z)+k[1]),r(Math.min(q,z)-k[2]),r(z),k[3],ma(o+i,20),ma(o+i,60)]});let p=0;
+let ya=0;const y=(x.y||[]).slice(1).map(v=>(ya+=v)/u),y0=x.y?x.y[0]:0;
+const d=x.k.map((k,i)=>{if(!k)return null;const z=c[o+i],q=k[0]==null?z:z+k[0];return[k[0]==null?null:r(q),r(Math.max(q,z)+k[1]),r(Math.min(q,z)-k[2]),r(z),k[3],ma(o+i,20),ma(o+i,60),y[i-y0]??null]});let p=0;
 const w=x.w.map(k=>{if(!k)return null;p+=k[0];const q=p+k[1];return[r(q),r(Math.max(p,q)+k[2]),r(Math.min(p,q)-k[3]),r(p)]});return{d,w}}
 const no=t=>{$('app').hidden=true;$('no').textContent=t};
 (async()=>{if(typeof PDAY==='undefined')return no('名單還沒有產生，等下一次盤後更新。');let s=null;try{s=localStorage.getItem('pat-pw')}catch(e){}
