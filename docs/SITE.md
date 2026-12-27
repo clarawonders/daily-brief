@@ -121,6 +121,8 @@
 - **今日一句話**（首頁）：第一版 py 覺得像公開喊盤，沒有定案，不要自己加。
 - **藏經閣首頁風格備案**：應在 `docs/styles/cangjingge/`，但 repo 裡沒有，要問 py 是否還有檔案。
 - 綜合選股加「雙率雙升」：要先回測。
+- **處置股標籤**：12/27 先上抓取程式（`scripts/punish.py`、`punish.yml`，台北 21:40、07:20），輸出 `data/punish.json`（處置中、恢復日、快被處置）和 `data/punish-log.json`（8/10 新制以來的紀錄）。試抓成功後才改頁面：不開新頁，只在我的自選、個股總覽、交易日誌持股的股票名稱旁加小標籤，只寫事實。`src` 的 `ok` 是 false 時要寫出資料日期，不能當成沒有處置股。累積幾個月再看出關前後的表現。
+- **合約負債（訂單能見度）**：12/27 py 同意排入。財報彙總表沒有這一欄，要逐家抓資產負債表，所以只抓會收訂金的公司（設備、廠務、工業電腦、伺服器）和自選股（名單不可寫進公開檔案），約 100～150 家，每季一次、放慢速度、要有進度顯示。先拿弘塑、漢唐、聖暉試抓，確認流動和非流動都對得上再擴大。用途是選股，看「合約負債連增、營收還沒跟上」，不拿來抓進場時間；上線前先回測。
 - py 還沒說要做：每天自動記下 10:00、11:00、收盤最強的兩個主流，再對照隔天、3 天後的表現；盤前的事件主流清單接進戰情室排強弱。
 - 可以清掉（先問 py）：根目錄和 `scripts/` 內容不同的舊程式（`digest.py`、`screener.py`、`update_revenue.py`、`update_sector_index.py`、`intraday_record.py`）；`.github/workflows/` 裡多傳的 `digest.py`、`jpkr_hot.py`、`index.html`；根目錄的舊版 `SITE.md`、`docs/changelog.js`；試看頁 `index-new.html`、`index-gold.html`、`index-zhongnan.html`、`sector-new.html`。
 
