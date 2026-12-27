@@ -27,4 +27,6 @@ const KK=K.slice(0,8),G=[];(groups||[]).forEach(g=>{let re=null;try{re=TWD[g]?ne
 return TC[c]={D,K:KK,G:uq(G.sort((a,b)=>a.d<b.d?1:-1),3),cnt}}
 /* 全部股名：避免「中菲行」被算成「中菲」 */
 const names=()=>new Promise(ok=>{const go=()=>{NMS=Object.values((window.CK||{}).S||{}).map(x=>String(x[0]).replace(/\*$/,''));ok()};if(window.CK)return go();const s=document.createElement('script');s.src='chips-data.js';s.onload=s.onerror=go;document.body.append(s)});
-return{load:()=>PM||(PM=names().then(feed).catch(()=>{FEED=FEED||[]})),ready:()=>!!FEED,theme,kws,setK(c,a){const m=MKW();m[c]=a;try{localStorage.setItem('my-kw',JSON.stringify(m))}catch(e){}delete TC[c]}}})();
+/* 找某個詞（例如大客戶名）的消息：整理過的主題和新聞標題，近 14 天 */
+const find=(src,n)=>{if(!FEED)return null;let re;try{re=new RegExp(src,'i')}catch(e){return[]}const seen=new Set(),o=[];for(const x of FEED){if(!(x.k||x.n)||!re.test(x.h+' '+x.t))continue;const t=cut(x,re),k=t.replace(/[\s「」，、：]/g,'').slice(0,16);if(seen.has(k)||!re.test(t))continue;seen.add(k);o.push({...x,x:t});if(o.length>=n)break}return o};
+return{find,load:()=>PM||(PM=names().then(feed).catch(()=>{FEED=FEED||[]})),ready:()=>!!FEED,theme,kws,setK(c,a){const m=MKW();m[c]=a;try{localStorage.setItem('my-kw',JSON.stringify(m))}catch(e){}delete TC[c]}}})();
