@@ -53,7 +53,7 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 <div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button></div>
 
 <div id="v-list">
-<div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
+<div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
 <div id="grp"></div>
 <div class="two"><section class="z"><h2>放量轉強<small id="n-h"></small></h2><p class="why">近 5 日有放量長紅</p><div id="z-h"></div></section>
 <section class="z"><h2>量縮等待<small id="n-q"></small></h2><p class="why">近 3 日均量低於 50 日均量</p><div id="z-q"></div></section></div>
@@ -74,7 +74,7 @@ const nm=c=>L.nm[c]?.[0]||PX?.n[c]?.[4]||c,ind=c=>L.nm[c]?.[1]||'',md=d=>+d.slic
 const id=(d,c)=>d+'_'+c,last=c=>{const a=PX?.c[c];return a?a[PX.dates.length-1]||null:null},at=(c,d)=>PX?.c[c]?.[PX.dates.indexOf(d)]||null;
 const D=()=>L.days.find(x=>x.d===day);
 const near=x=>!$('f-near').checked||x.di<=10;
-const pass=x=>near(x)&&(!$('f-y3').checked||x.d3==null||x.d3>0)&&(!$('f-base').checked||x.wb>=40)&&(!$('f-stop').checked||x.st[2]>=-5);
+const pass=x=>near(x)&&(!$('f-wq').checked||!x.wq||x.wq.length<3||x.wq[2]<=40&&!(x.wq[0]<-18&&x.wq[1]<-1))&&(!$('f-y3').checked||x.d3==null||x.d3>0)&&(!$('f-base').checked||x.wb>=40)&&(!$('f-stop').checked||x.st[2]>=-5);
 const FU={r:'籌資公告中',y:'籌資留意',w:'財務資料不足'};
 const fu=c=>{const f=L.fu[c];if(!f)return null;return f[0]==='r'?FU.r:f[0]==='w'?FU.w:f[1].length>=5?'籌資風險高':FU.y};
 
@@ -98,9 +98,9 @@ const ro=el.parentNode.querySelector('.ro'),base=wk?'藍 20 週線　橘 60 週�
 el.onpointermove=e=>{const b=el.getBoundingClientRect(),i=Math.min(n-1,Math.max(0,Math.floor((e.clientX-b.left)/s))),x=a[i];if(x)ro.textContent=`${ds[i].slice(5).replace('-','/')}　高 ${x[1]}　低 ${x[2]}　收 ${x[3]}`};el.onpointerleave=()=>ro.textContent=base}
 
 function row(x){const k=id(day,x.c),op=open[x.c],f=fu(x.c),s=x.st[2],w=x.a===0?'今天放量':x.a?`${x.a} 天前放量`:`量剩 ${x.v}%`;
-return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}</span></button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div></div>${op?det(x):''}</div>`}
+return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}${x.wq?.[3]>16?'・波動偏高':''}</span></button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div></div>${op?det(x):''}</div>`}
 function det(x){const kk=K[x.c],f=L.fu[x.c],p=on(id(day,x.c))&&P[id(day,x.c)];return`<div class="x">${kk?`<div class="tg"><span><button data-m="d" aria-pressed="${mode[x.c]!=='w'}">日線</button><button data-m="w" aria-pressed="${mode[x.c]==='w'}">週線</button></span><span class="ro"></span></div><svg data-g="${x.c}" role="img" aria-label="${E(nm(x.c))} K 線圖"></svg>`:'<p class="mu" style="margin:4px 0 8px;font-size:14px">K 線只附最新一天名單、離季線 10% 內的股票</p>'}
-<dl><div><dt>收盤</dt><dd>${x.p}　<span class="${cl(x.g)}">${sg(x.g)}</span></dd></div><div><dt>停損（${x.st[1]}）</dt><dd>${x.st[0]}</dd></div><div><dt>離季線</dt><dd>${sg(x.di)}</dd></div><div><dt>離年線</dt><dd>${sg(x.dy,0)}</dd></div><div><dt>離 720 日線</dt><dd>${x.d3==null?'上市不滿三年':sg(x.d3)}</dd></div><div><dt>拉回幅度</dt><dd>${x.dd[0]}% → ${x.dd[1]}%</dd></div><div><dt>比多少股票強</dt><dd>${x.rs}%</dd></div><div><dt>週線打底</dt><dd>${x.wb?x.wb+' 週':'不符合'}</dd></div></dl>
+<dl><div><dt>收盤</dt><dd>${x.p}　<span class="${cl(x.g)}">${sg(x.g)}</span></dd></div><div><dt>停損（${x.st[1]}）</dt><dd>${x.st[0]}</dd></div><div><dt>離季線</dt><dd>${sg(x.di)}</dd></div><div><dt>離年線</dt><dd>${sg(x.dy,0)}</dd></div><div><dt>離 720 日線</dt><dd>${x.d3==null?'上市不滿三年':sg(x.d3)}</dd></div><div><dt>拉回幅度</dt><dd>${x.dd[0]}% → ${x.dd[1]}%</dd></div>${x.wq?.length>2?`<div><dt>20 週線方向</dt><dd>${x.wq[1]>=.5?'往上':x.wq[1]>=-1?'走平':'往下'} ${sg(x.wq[1])}</dd></div><div><dt>最深跌破 20 週線</dt><dd>${x.wq[0]<0?x.wq[0]+'%':'沒跌破'}</dd></div>${x.wq[3]!=null?`<div><dt>平均每週漲跌</dt><dd>${x.wq[3]}%</dd></div>`:''}`:''}<div><dt>比多少股票強</dt><dd>${x.rs}%</dd></div><div><dt>週線打底</dt><dd>${x.wb?x.wb+' 週':'不符合'}</dd></div></dl>
 ${f&&f[1].length?`<p style="margin:0 0 10px;font-size:15px"><em class="u" style="font-style:normal;font-weight:700">${fu(x.c)}</em>　${f[1].map(E).join('、')}</p>`:''}
 <input class="tx" id="n-${x.c}" data-n="${x.c}" value="${E(p?.n||'')}" placeholder="看上它的理由（打字就會一起勾選）" aria-label="理由"></div>`}
 
