@@ -56,7 +56,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 <section class="card" id="box"></section>
 <footer>藏金閣</footer>
 </main>
-<script src="screener-data.js"></script><script src="chips-data.js"></script><script src="calendar-auto.js"></script><script src="watch.js"></script>
+<script src="screener-data.js"></script><script src="chips-data.js"></script><script src="calendar-auto.js"></script><script src="watch.js"></script><script src="punish.js"></script>
 <script>
 /* 自選清單存在 localStorage「chips-my」（代號陣列），和綜合選股、個股總覽、法人排行共用同一份 */
 const D0=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)D0.dataset.t=s}catch(e){}
@@ -89,7 +89,7 @@ const val=(c,k)=>{const p=PX[c]||{},r=RW[c]||[];return k==='dy'?p.dy:k==='r20'?p
 const near=c=>{const v=val(c,'d60');return v!=null&&Math.abs(v)<=5},weak=c=>{const p=PX[c]||{};return p.x20<0||p.x60<0||p.l},strong=c=>{const p=PX[c]||{};return p.x20>0||p.x60>0||p.h||p.h1};
 const FS=[['w','剛轉弱','跌破月線、季線或 60 日低點',weak,'--dn'],['s','剛轉強','站回均線或創 60 日新高',strong,'--up'],['n','靠近季線','離季線 5% 以內',near,'--ac'],['e','7 天內有事','法說會、事件日曆',c=>evs(c).length>0,'--or']];
 function tags(c){const p=PX[c]||{},r=RW[c]||[],o=[],t=(x,v)=>o.push('<span class="tg" style="--c:var('+v+')">'+esc(x)+'</span>');
-if(p.x60<0)t('跌破季線','--dn');if(p.x20<0)t('跌破月線','--dn');if(p.l)t('60 日新低','--dn');if(p.x60>0)t('站回季線','--up');if(p.x20>0)t('站回月線','--up');if(p.h1)t('一年新高','--up');else if(p.h)t('60 日新高','--up');
+const z=PUN.tag(c);if(z)o.push(z);if(p.x60<0)t('跌破季線','--dn');if(p.x20<0)t('跌破月線','--dn');if(p.l)t('60 日新低','--dn');if(p.x60>0)t('站回季線','--up');if(p.x20>0)t('站回月線','--up');if(p.h1)t('一年新高','--up');else if(p.h)t('60 日新高','--up');
 evs(c).slice(0,1).forEach(e=>t((+e.d.slice(5,7))+'/'+(+e.d.slice(8))+' '+(e.k==='法說會'?'法說會':String(e.t).length>14?String(e.t).slice(0,13)+'…':e.t),'--or'));
 const q=((window.SM||{}).sq||{})[c];if(q&&q.slice(-5).includes('1'))t('◆ 抗跌＋法人買','--ac');
 [[21,'投信'],[20,'外資']].forEach(([i,n])=>{if(r[i]>=3)t(n+'連買 '+r[i],'--ac');else if(r[i]<=-3)t(n+'連賣 '+-r[i],'--mu')});if(r[8])t('營收新高','--or');return o.length?'<div class="tgs">'+o.join('')+'</div>':''}
@@ -208,7 +208,7 @@ if(!a.length&&pn)return say('連結裡有 '+pn+' 檔的價位和這台不同，�
 if(!a.length)return say('連結裡的股票都已經在自選裡了。');say('要把這 '+a.length+' 檔加入自選嗎？'+esc(a.slice(0,8).map(NM).join('、'))+(a.length>8?'…':''),[['加入',()=>{pt();add(a)},1],['不用',()=>{}]])}
 addEventListener('hashchange',incoming);
 const sync=()=>{const n=load();if(n.join()!==my.join()){my=n;show=n.slice();render();fetchAll()}};/* 在個股總覽改過價位，回來要重讀 */const rePl=()=>{try{PL=JSON.parse(localStorage.getItem('my-plan')||'{}')||{};ST=JSON.parse(localStorage.getItem('my-stage')||'{}')||{}}catch(e){}render()};addEventListener('storage',e=>{if(e.key==='chips-my')sync();if(e.key==='my-plan')rePl()});addEventListener('pageshow',e=>{if(e.persisted){sync();rePl()}});
-render();fetchAll();incoming();
+render();fetchAll();incoming();PUN.load(()=>{render();const n=PUN.note();if(n){const p=document.createElement('p');p.className='note';p.style.cssText='font-size:12.5px;margin:10px 2px 0';p.textContent=n;$('box').after(p)}});
 /* ◆ 抗跌標記檔案較大，最後才載 */
 {const s=document.createElement('script');s.src='sector-marks.js';s.onload=()=>{if(show.length)render()};document.body.append(s)}
 </script><script src="site-footer.js" defer></script>

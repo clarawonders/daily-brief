@@ -149,6 +149,7 @@ label,fieldset{display:grid;gap:6px;font-weight:500}fieldset{border:0;padding:0;
 <div id="plc"></div><p id="ple" role="alert" style="color:var(--up);font-weight:700"></p><div class="ft"><button type="button" id="plx">關閉</button><button class="p">加入名單</button></div></form></dialog>
 <dialog id="xan" aria-labelledby="xah"><form id="xaf" method="dialog"><div id="xab"></div><div class="ft"><button class="p">看完了</button></div></form></dialog>
 <div id="toast" role="status" hidden></div>
+<script src="punish.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -272,7 +273,7 @@ const row=t=>{const c=calc(t),o=t.out,A=o?null:adv(t);
  :`<span class="n ${A.C?cls(pl):'mu'}">${A.C?yuan(pl):'—'}</span><span class="s mu">${num(c.q,0)} 股・${dy(days(today()))}${tag(t.pat)}</span><span class="s r ${A.C?cls(pl):'mu'}">${A.C?pc(pl):'帳面損益'}</span><div class="px"><span><small>均價</small>${num(c.avg)}</span><span><small>${X?esc(X.t)+' 現價':A.C?md(A.day)+' 收盤':'收盤'}</small>${A.C?num(P1):'—'}</span><span><small>13:20 守價</small>${A.ad?num(A.ad.p)+'<small>加碼 '+num(A.ad.q,0)+' 股</small>':''}${num(Math.max(c.stop,A.g||0))}${A.ad?'<small>底倉 '+num(c.q-A.ad.q,0)+' 股</small>':''}</span></div><div class="ad">${A.e?`<span class="mu">${esc(A.e)}</span>`:`<b class="${A.k}">${A.k=='sell'?'該賣':A.k=='act'?'要調整':'續抱'}</b>${esc(A.head)}${A.k!='sell'&&A.C?`<span class="mu">，離${A.g>c.stop?'守價':'出場價'} ${num(Math.abs(1-Math.max(c.stop,A.g||0)/P1)*100,1)}%</span>`:''}`}</div>${big?`<div class="ov">買進成本 ${W1(big.cb)}，占資金 ${num(big.pct,0)}%，超過現在的單檔上限 ${num(big.lim,1)}%（${W1(big.cap)}）。不要再加碼${A.k=='sell'&&!A.cut?'':'，減 '+num(big.cut,0)+' 股才回到上限'}。</div>`:''}`;
  const ev=(t.ev||[]).map(e=>`${esc(e.d)}　${EV[e.t]||''}${e.p?' '+num(e.p):''}${e.s?'（'+num(e.s)+' 股）':''}${e.lo?'，長紅低點 '+num(e.lo):''}${e.dq?' '+sg(e.dq,0)+' 股'+(e.c?'，每股退 '+num(e.c)+' 元':''):''}${e.n?'：'+esc(e.n):''}`).join('<br>');
  const f=n=>t['f'+n]==null?esc(after(o.d,n))+' 後回填':num(t['f'+n])+`（<span class="${cls(t['f'+n]-o.p)}">${sg((t['f'+n]/o.p-1)*100,1)}%</span>）`;
- return `<details data-id="${esc(t.id)}" ${opened.has(t.id)?'open':''}><summary><b>${esc(nm(t))}${t.short?' <span class="s mu">融券</span>':''}${t.imp?'':t.old?' <span class="s mu">回填</span>':''}</b>${head}</summary><div class="bd">${A&&!A.e?`<div class="why"><b>依 ${esc(A.day)} 收盤 ${num(A.C)} 元，帳面 <span class="${cls(A.pl)}">${yuan(A.pl)}</span></b><ul>${A.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${A.up?`<button data-a="up" data-p="${A.up}" data-w="${esc(A.n)}">照建議上調</button>`:''}</div>`:''}<dl>
+ return `<details data-id="${esc(t.id)}" ${opened.has(t.id)?'open':''}><summary><b>${esc(nm(t))}${t.short?' <span class="s mu">融券</span>':''}${t.imp?'':t.old?' <span class="s mu">回填</span>':''}${o||!window.PUN?'':(z=>z?' '+z:'')(PUN.tag(code(t.name)))}</b>${head}</summary><div class="bd">${A&&!A.e?`<div class="why"><b>依 ${esc(A.day)} 收盤 ${num(A.C)} 元，帳面 <span class="${cls(A.pl)}">${yuan(A.pl)}</span></b><ul>${A.why.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>${A.up?`<button data-a="up" data-p="${A.up}" data-w="${esc(A.n)}">照建議上調</button>`:''}</div>`:''}<dl>
  ${dd('買進理由',esc(t.why))}${dd(t.short?'放空':'買進',num(t.price)+' 元 × '+num(t.shares)+' 股，'+esc(t.how))}${dd('大盤',esc(t.mkt))}${dd('原訂出場價',num(t.stop)+' 元')}
  ${o?'':dd('目前持股',num(c.q)+' 股，均價 '+num(c.avg))+(net?dd('打平價',num(Math.ceil(c.even*100-1e-6)/100)+' 元'):'')+dd('到出場價',`<span class="${cls(c.atStop)}">${yuan(c.atStop)}</span>`)}${dd('持有中',ev)}
  ${o?dd(t.short?'回補':'賣出',num(o.p)+' 元，'+esc(o.why))+dd('損益',`<span class="${cls(c.pnl)}">${yuan(c.pnl)}</span>`)+(o.ok!==false?'':dd('違反',esc(o.broke)))+dd('教訓',esc(o.lesson))+(t.short?'':dd('賣出 20 日',f(20))+dd('賣出 60 日',f(60))):''}</dl>
@@ -586,7 +587,7 @@ const draw=()=>{document.body.dataset.v=view;$('c0').setAttribute('aria-pressed'
  $('todo').innerHTML='<b>可以回填賣出後的股價了</b><div>'+D.slice(0,6).map(x=>`<button data-f="${esc(x.t.id)}">${esc(x.t.name)}（${x.n} 日）</button>`).join('')+(D.length>6?'還有 '+(D.length-6)+' 筆':'')+'</div>';
  const O=T.filter(t=>!t.out).sort((a,b)=>(x=>x(a)-x(b))(t=>({sell:0,act:1})[adv(t).k]??2)||b.date.localeCompare(a.date)||b.at-a.at),C=closed(),list=a=>'<div class="list">'+a.map(row).join('')+'</div>';
  $('view').innerHTML=view=='rule'?rulePage():view=='fut'?futPage():view=='review'?review():view=='year'?year():view=='closed'?(C.length?sold():empty('還沒有賣出的交易','<p class="mu">賣出時記原因和有沒有照計畫，約 1 分鐘。</p>'))
- :O.length?'<h2 class="hh">持有中</h2>'+holdTop(O)+list(O)+'<p class="s mu" style="margin-top:12px">建議照固定規則用收盤價算，看不到盤中低點和除權息，不是投資建議。</p>':empty(T.length?'目前沒有持股':'從下一筆交易開始記','<ol><li>買進前寫型態、理由和出場價</li><li>持有中有事才記，出場價只能往上調</li><li>賣出後寫有沒有照計畫</li></ol>','<div class="ac"><button class="p" data-n="0">記一筆買進</button><button data-n="1">回填舊交易</button></div>');if(view=='year')curve();if(view=='rule')ruleFill()};
+ :O.length?'<h2 class="hh">持有中</h2>'+holdTop(O)+list(O)+(window.PUN&&PUN.note()?'<p class="s mu" style="margin-top:12px">'+PUN.note()+'</p>':'')+'<p class="s mu" style="margin-top:12px">建議照固定規則用收盤價算，看不到盤中低點和除權息，不是投資建議。</p>':empty(T.length?'目前沒有持股':'從下一筆交易開始記','<ol><li>買進前寫型態、理由和出場價</li><li>持有中有事才記，出場價只能往上調</li><li>賣出後寫有沒有照計畫</li></ol>','<div class="ac"><button class="p" data-n="0">記一筆買進</button><button data-n="1">回填舊交易</button></div>');if(view=='year')curve();if(view=='rule')ruleFill()};
 
 // 表單
 const V=(v,k)=>esc(v[k]??''),chips=(n,l,o,v)=>`<fieldset><legend>${l}</legend><div class="ch">${o.map((x,i)=>`<label><input type="radio" name="${n}" id="${n}${i}" value="${x}" ${v[n]==x?'checked':''}><span>${x}</span></label>`).join('')}</div></fieldset>`;
@@ -660,6 +661,7 @@ $('view').addEventListener('click',async e=>{const b=e.target.closest('button');
   try{await navigator.clipboard.writeText(tx);toast('已複製 '+L.length+' 筆')}catch{toast('瀏覽器不允許複製')}return}
  const a=b.dataset.a,id=b.closest('details')?.dataset.id;if(!a)return;
  if(a=='up')return open('ev',id,{t:'上調出場價',p:b.dataset.p,n:b.dataset.w,d:today()});if(a=='del'){const t=T.find(x=>x.id==id);try{await db.doc('trades/'+id).delete();toast('已刪除 '+t.name,()=>save(t).catch(()=>toast('復原失敗')))}catch{toast('刪除失敗，請再試一次')}}else open(a,id)});
+window.PUN&&PUN.load(()=>{if(T.length)draw()});
 const route=()=>{const h=location.hash.slice(1);view=['closed','review','year','fut','rule'].includes(h)?h:'open';draw()};addEventListener('hashchange',route);new ResizeObserver(()=>{if(view=='year'&&$('cv')&&$('cv').clientWidth!=cvW)curve()}).observe($('view'));
 
 // 資料：先存這台瀏覽器，再同步到私人 repo。每筆以最後修改時間為準。

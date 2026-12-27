@@ -43,7 +43,9 @@ def get(url, params=None):
 
 
 def clean(v):
-    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", str(v if v is not None else ""))).strip()
+    """去掉標籤，和櫃買接在股名後面的連結（../../mainboard/…）"""
+    s = re.sub(r"\(\.\./[^)]*\)", "", re.sub(r"<[^>]+>", "", str(v if v is not None else "")))
+    return re.sub(r"\s+", " ", s).strip()
 
 
 def table(j):
@@ -128,7 +130,7 @@ def warn(rows, mk):
         c = pick(x, F["c"])
         if stock(c):
             t = max((v for v in x.values() if re.search(r"次|連續|累計", v)), key=len, default="")
-            out[c] = {"c": c, "n": pick(x, F["n"]), "m": mk, "t": t[:120]}
+            out[c] = {"c": c, "n": pick(x, F["n"]), "m": mk, "t": re.sub(r"(次)(?=\d{2,3}年)", r"\1；", t)[:120]}
     return list(out.values())
 
 
@@ -159,7 +161,7 @@ def tpex_paths():
 
 def main():
     now = dt.datetime.now(TPE); T = now.date(); at = now.strftime("%Y-%m-%d %H:%M"); hol = holidays()
-    old = jload(OUT, {}); log = jload(LOG, {}); src = {}; P, W = [], []
+    old = jload(OUT, {}); log = {k: {**x, "n": clean(x["n"])} for k, x in jload(LOG, {}).items()}; src = {}; P, W = [], []
     osrc = old.get("src") or {}
     td, tw = tpex_paths()
 
