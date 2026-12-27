@@ -1,0 +1,32 @@
+name: 見報則數測試（一次性）
+on:
+  workflow_dispatch:             # 沒抓完再按一次，會接著抓
+permissions:
+  contents: write
+concurrency:
+  group: news-count-test
+  cancel-in-progress: false
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - name: 抓見報則數（看這裡的進度條）
+        env:
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python -u scripts/news_count_test.py
+      - name: 存結果
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          [ -f data/news-count-test.json ] || exit 0
+          git add data/news-count-test.json
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git stash push -k -u -q -m leftovers || true
+          bash scripts/push_retry.sh "見報則數測試結果" theirs
