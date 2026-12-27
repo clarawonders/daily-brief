@@ -343,6 +343,8 @@ def build():
                 rad.append({"d": D[t], "k": k, "q": GQ.get(k, k + "概念股"), "new": not any(red[u] & set(ix) for u in range(t - 10, t)), "n": len(ix), "up": round(float(np.nanmean(rr[t, ix]) * 100), 1),
                             "m": [[C[i], round(float(rr[t, i] * 100), 1), round(float(VO[t, i] / v50[t, i]), 1)] for i in m], "a": [C[i] for i in ix]})
     rad.sort(key=lambda x: (not x["new"], -len(x["m"]), -x["up"]))
+    with open(os.environ.get("RAD_FILE") or f"{R}/data/ohl/day/radar.json", "w", encoding="utf-8") as f:        # 公開版，給盤後整理和盤前速覽：只有漲幅和量，不可以放核心策略名單
+        f.write(json.dumps([{"d": x["d"], "k": x["k"], "new": x["new"], "m": [[c, NM.get(c, c), g, v] for c, g, v in x["m"]]} for x in rad], ensure_ascii=False, separators=(",", ":")))
     print(f"題材雷達：{'、'.join(d[5:] + ' ' + str(sum(x['d'] == d for x in rad)) for d in D[-DAYS:])} 個題材", flush=True)
 
     # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線

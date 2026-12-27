@@ -410,10 +410,20 @@ def focus_part(o):
         k = th[0] if t0 > 0 else th[-1]
         fr = [(0, f"{short(k)}{'漲' if t0 > 0 else '跌'}最多（{abs(chg(k)):.1f}%）")]
     h = "加權" + ud(t0) + ("，" + "，".join(z[1] for z in fr) if fr else "，今天沒有明顯變化")
-    e = [[z[2], z[3]] for k in ("廣度", "高低") for z in c if z[2] == k]   # 佐證固定三條：廣度、高低、族群
+    e = [[z[2], z[3]] for k in ("廣度", "高低") for z in c if z[2] == k]   # 佐證：廣度、高低、族群，有長紅題材時再加題材
     if len(th) >= 6:
         e.append(["族群", f"{len(th)} 個概念股族群有 {sum(chg(k) > 0 for k in th)} 個上漲；最強是"
                   + "、".join(f"{short(k)} {pc(chg(k))}" for k in th[:1]) + "，最弱是" + "、".join(f"{short(k)} {pc(chg(k))}" for k in th[-1:])])
+
+    # 題材：有成分股漲 7% 以上、量兩倍長紅的題材（pattern_day.py 的 radar.json，只留近 5 天）
+    try:
+        rd = [x for x in json.load(open(f"{R}/data/ohl/day/radar.json", encoding="utf-8")) if x["d"] == day]
+        if rd:
+            top = max(rd, key=lambda x: len(x["m"])); nw = [short(x["k"]) for x in rd if x["new"]]
+            tx = f"{len(rd)} 個題材有放量長紅" + (f"，{short(top['k'])}最多（{'、'.join(m[1] for m in top['m'][:3])}{' 等 ' + str(len(top['m'])) + ' 檔' if len(top['m']) > 3 else ''}）" if len(top["m"]) > 1 else "：" + "、".join(f"{short(x['k'])}（{x['m'][0][1]}）" for x in rd[:4]))
+            e.append(["題材", tx + (f"；近兩週第一次出現的是{'、'.join(nw[:3])}" if nw else "")])
+    except Exception as ex:
+        print("[提醒] 題材長紅讀取失敗：", type(ex).__name__, ex)
 
     # 主流今天：同一批領頭股的族群只留一個（概念股優先），還亮著的排前面
     up = {g[0]: [g[2], g[3]] for g in (o.get("bd") or {}).get("g", [])} if (o.get("bd") or {}).get("d") == day else {}
