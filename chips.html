@@ -19,7 +19,7 @@ h1{font-size:26px;margin:10px 0 2px;font-weight:800}.sub{color:var(--mu);font-si
 .u{color:var(--up)}.d{color:var(--dn)}.mu{color:var(--mu)}
 .kp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.kp div{background:var(--alt);border:1px solid var(--ln);border-radius:10px;padding:7px 10px;font-size:13px}.kp div b{display:block;font-size:16px}
 .chart{position:relative;margin-top:6px}svg{width:100%;height:auto;display:block;touch-action:pan-y}.ct{font-size:14px;font-weight:700;margin:12px 0 0}.ct small{font-weight:400;color:var(--mu);margin-left:6px}
-.tip{position:absolute;pointer-events:none;background:var(--pn);border:1px solid var(--ln);border-radius:10px;padding:6px 10px;font-size:12.5px;box-shadow:var(--sh);z-index:3;white-space:nowrap}
+.tip{display:flex;flex-wrap:wrap;gap:0 12px;font-size:13.5px;line-height:1.6;min-height:22px;color:var(--mu)}.tip[hidden]{display:none}.tip b{color:var(--tx)}.tip .tpe{display:none}.tpb{font-size:13.5px;line-height:1.6;padding:6px 0 0}.tpb .tpe{border:0;margin:0;padding:0;white-space:normal;max-width:none}
 .lg{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:12.5px;color:var(--mu);margin-top:4px}.lg i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}
 table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 5px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}th{font-weight:600;color:var(--mu);font-size:12.5px}th:first-child,td:first-child{text-align:left}td:first-child{white-space:normal}td small{color:var(--mu);margin-left:4px}tr.r{cursor:pointer}tr.r:hover{background:var(--alt)}
 .rk{display:inline-block;min-width:20px;color:var(--mu);font-size:12px}
@@ -101,7 +101,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 .vt{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;border-top:1px solid var(--ln);padding:0 14px}.vt button{flex:none;border:0;background:none;color:var(--mu);font:700 15.5px/1 inherit;font-family:inherit;min-height:48px;padding:0 13px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap}.vt button[aria-selected=true]{color:var(--ac);border-color:var(--ac)}
 #det:not([data-v=all]):not([data-v=pos]) .hbody,#det:not([data-v=all]):not([data-v=cr]) #s-cr,#det:not([data-v=all]):not([data-v=news]) :is(#s-news,#s-thm),#det:not([data-v=all]):not([data-v=rev]) #s-rev,#det:not([data-v=all]):not([data-v=fin]) #s-fin,#det:not([data-v=all]):not([data-v=chip]) #s-chip{display:none!important}#det:not([data-v=all]) .two{grid-template-columns:1fr}
 #det[data-v=cr] #s-cr[hidden],#det[data-v=fin] #s-fin>[hidden]:first-child{display:block!important}#det[data-v=cr] #s-cr[hidden]::after,#det[data-v=fin] #s-fin>[hidden]:first-child::after{content:'這檔沒有資料';color:var(--mu)}.mini a.on{background:var(--alt);color:var(--ac)}
-@media(max-width:640px){.vt{gap:0;padding:0 6px}.vt button{padding:0 9px;font-size:15px}}
+@media(max-width:640px){.vt{gap:0;padding:0 4px}.vt button{flex:1 0 auto;padding:0 4px;font-size:15px}.tip{gap:0 8px;font-size:12.5px}}
 .c23{display:grid;grid-template-columns:1fr 1fr;gap:20px 30px;margin-top:20px}.c23>div{min-width:0}
 @media(min-width:821px){.two:has(#nws>.no:first-child){grid-template-columns:1fr}.two:has(#nws>.no:first-child)>#s-news{flex-direction:row;align-items:center;gap:20px;padding:14px 20px}#s-news:has(.no:first-child) .sh{margin:0}#s-news .no{padding:0}.two:has(#nws>.no:first-child) .rv{flex:none;height:190px}}
 @media(max-width:820px){.htop,.hbody,.cg,.c23{grid-template-columns:1fr}.htop{gap:12px}.yr p{margin-bottom:34px}.two .rv{height:210px;flex:none}.vd{grid-template-columns:1fr}.vd>div+div{border-left:0;border-top:1px solid var(--ln)}}
@@ -349,10 +349,13 @@ g.mk('text',{x:side==='l'?L-5:W-Rr+5,y:y+4,'text-anchor':side==='l'?'end':'start
 const kfmt=v=>{const a=Math.abs(v);return a>=1e4?(v/1e4).toFixed(a>=1e5?0:1)+'萬':Math.round(v).toString()};
 function xlab(g,ds,X){const n=ds.length-1;[...new Set(n<2?[0,n]:[0,Math.floor(n/2),n])].forEach((i,j)=>{if(ds[i]!=null)g.mk('text',{x:X(i),y:g.H-6,'text-anchor':j==0?'start':j==2?'end':'middle','font-size':g.FS,fill:cv('--mu')}).textContent=String(ds[i]).replace(/^\d{4}-?/,'').replace(/^(\d\d)(\d\d)$/,'$1-$2')})}
 function line(g,X,Y,arr,stroke,w,dash){let d='',on=false;arr.forEach((v,i)=>{if(v==null){on=false;return}d+=(on?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1);on=true});if(d)g.mk('path',{d,fill:'none',stroke,'stroke-width':w||2,'stroke-dasharray':dash||'none','stroke-linejoin':'round'})}
-function hover(g,tipId,n,X,html){const tip=$(tipId),cr=g.svg,cur=g.mk('line',{y1:g.T,y2:g.H-g.B,stroke:cv('--mu'),visibility:'hidden'});
+function hover(g,tipId,n,X,html){/* 數值寫在圖的上方一行，不蓋住線；平常顯示最新一天，移動時換成那一天。事件說明（.tpe）放圖的下方，才不會把圖往下推 */
+const tip=$(tipId),cr=g.svg,box=cr.parentNode,cur=g.mk('line',{y1:g.T,y2:g.H-g.B,stroke:cv('--mu'),visibility:'hidden'});
 const f=ev=>{const r=cr.getBoundingClientRect();let i=Math.round(((ev.clientX-r.left)/r.width*g.W-g.L)/(g.W-g.L-g.Rr)*(n-1));i=Math.max(0,Math.min(n-1,i));cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
-tip.innerHTML=html(i);tip.hidden=false;const pw=cr.parentNode.clientWidth,tw=tip.offsetWidth;let x=X(i)/g.W*pw+12;if(x+tw>pw)x=X(i)/g.W*pw-tw-12;tip.style.left=Math.max(0,x)+'px';tip.style.top='4px'};
-cr.onpointermove=f;cr.onpointerdown=f;cr.onpointerleave=ev=>{if(ev.pointerType==='mouse'){tip.hidden=true;cur.setAttribute('visibility','hidden')}}}
+put(i,1)};
+cr.onpointermove=f;cr.onpointerdown=f;cr.onpointerleave=ev=>{if(ev.pointerType==='mouse'){cur.setAttribute('visibility','hidden');put(n-1)}};
+if(box.firstChild!==tip)box.prepend(tip);let bt=box.querySelector('.tpb');if(!bt){bt=document.createElement('div');bt.className='tpb';box.append(bt)}tip.style.minHeight='';
+function put(i,on){tip.innerHTML=html(i);tip.querySelectorAll(':scope>br').forEach(z=>z.replaceWith('　'));tip.hidden=false;const e=on?[...tip.querySelectorAll('.tpe')]:[];bt.replaceChildren(...e);bt.hidden=!e.length;const h=tip.offsetHeight;if(h>(parseFloat(tip.style.minHeight)||0))tip.style.minHeight=h+'px'}put(n-1)}
 function drawAll(){if(!DT)return;drawPx();finDraw();const d=DT.d,n=d.length;
 /* 1 法人 */
 {const g=geo('c1',310),v=d.map((_,i)=>{const f=DT.f[i],t=DT.i[i];if(WHO==='f')return f;if(WHO==='i')return t;return f==null&&t==null?null:(f||0)+(t||0)});
