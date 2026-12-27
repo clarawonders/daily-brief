@@ -30,7 +30,7 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 .h{display:grid;grid-template-columns:34px minmax(0,1fr) 96px 78px;gap:0 10px;align-items:center;padding:9px 0}
 .ck{display:grid;place-items:center start;min-height:44px;cursor:pointer}
 .nm{display:block;width:100%;text-align:left;padding:0;line-height:1.35}.nm b{font-size:17px}.nm i{font-style:normal;color:var(--mu);font-size:14px;margin-left:6px}.nm span{display:block;font-size:14px;color:var(--mu)}
-.nm em{font-style:normal;color:var(--up);font-weight:700}
+.nm span span.u{color:var(--up)}.nm span span.d{color:var(--dn)}.nm em{font-style:normal;color:var(--up);font-weight:700}
 .h svg{width:96px;height:40px;display:block}
 .sl{text-align:right;line-height:1.25;font-size:13px;color:var(--mu)}.sl b{display:block;font-size:18px;color:var(--ink)}.sl b.far{color:var(--mu);font-weight:400}
 .hl{grid-column:2/-1;margin:2px 0 0;font-size:14px;color:var(--mu);line-height:1.45;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.hl b{color:var(--ac);font-weight:700}.nw{margin:0 0 14px;font-size:15px}.nw h4{margin:0 0 4px;font-size:15px}.nw ul{margin:0 0 10px;padding:0;list-style:none}.nw li{padding:4px 0;line-height:1.5}.nw a{color:inherit}.nw small{color:var(--mu);font-size:13px}.nw p{margin:0 0 10px;color:var(--mu)}.x{padding:0 0 14px}.x svg{width:100%;height:270px;display:block;touch-action:pan-y}
@@ -55,7 +55,7 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 <div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-wat" aria-selected="false">法說觀察</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button><button role="tab" id="t-rad" aria-selected="false">題材雷達</button></div>
 
 <div id="v-list">
-<div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
+<div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-rv">營收沒衰退</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
 <div id="grp"></div>
 <div class="two"><section class="z"><h2>放量轉強<small id="n-h"></small></h2><p class="why">近 5 日有放量長紅</p><div id="z-h"></div></section>
 <section class="z"><h2>量縮等待<small id="n-q"></small></h2><p class="why">近 3 日均量低於 50 日均量</p><div id="z-q"></div></section></div>
@@ -84,7 +84,9 @@ const nm=c=>L.nm[c]?.[0]||PX?.n[c]?.[4]||c,ind=c=>L.nm[c]?.[1]||'',md=d=>+d.slic
 const id=(d,c)=>d+'_'+c,last=c=>{const a=PX?.c[c];return a?a[PX.dates.length-1]||null:null},at=(c,d)=>PX?.c[c]?.[PX.dates.indexOf(d)]||null;
 const D=()=>L.days.find(x=>x.d===day);
 const near=x=>!$('f-near').checked||x.di<=10;
-const pass=x=>near(x)&&(!$('f-wq').checked||!x.wq||x.wq.length<3||x.wq[2]<=40&&!(x.wq[0]<-18&&x.wq[1]<-1))&&(!$('f-y3').checked||x.d3==null||x.d3>0)&&(!$('f-base').checked||x.wb>=40)&&(!$('f-stop').checked||x.st[2]>=-5);
+const rvb=c=>L.rv?.[c]&&L.rv[c][0]<0,rvt=c=>{const r=L.rv?.[c];if(!r)return'';const v=r[0];return v<0?`<span class="d" style="display:inline">營收衰退 ${Math.round(-v)}%</span>`:`<span${v>=15?' class="u"':''} style="display:inline">營收 +${v>=1000?'999':Math.round(v)}%</span>${r[2]>=3?`，連 ${r[2]} 月成長`:''}${r[1]>=5&&v>=15?'、加速':''}${r[3]?'、創新高':''}`};
+const pass=x=>(!$('f-rv').checked||!rvb(x.c))&&pas0(x);
+const pas0=x=>near(x)&&(!$('f-wq').checked||!x.wq||x.wq.length<3||x.wq[2]<=40&&!(x.wq[0]<-18&&x.wq[1]<-1))&&(!$('f-y3').checked||x.d3==null||x.d3>0)&&(!$('f-base').checked||x.wb>=40)&&(!$('f-stop').checked||x.st[2]>=-5);
 const FU={r:'籌資公告中',y:'籌資留意',w:'財務資料不足'};
 const fu=c=>{const f=L.fu[c];if(!f)return null;return f[0]==='r'?FU.r:f[0]==='w'?FU.w:f[1].length>=5?'籌資風險高':FU.y};
 
@@ -109,7 +111,7 @@ el.onpointermove=e=>{const b=el.getBoundingClientRect(),i=Math.min(n-1,Math.max(
 
 const cp=(c,n)=>typeof CPX!=='undefined'?CPX.line(c,n):'',cpx=n=>typeof CPX!=='undefined'?CPX.px(n):'';
 function row(x){const k=id(day,x.c),op=open[x.c],f=fu(x.c),s=x.st[2],w=x.a===0?'今天放量':x.a?`${x.a} 天前放量`:`量剩 ${x.v}%`;
-return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}${x.wq?.[3]>16?'・波動偏高':''}</span></button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div>${cp(x.c)?`<div class="hl">${cp(x.c)}</div>`:''}<div class="hl" data-hl="${x.c}" hidden></div></div>${op?det(x):''}</div>`}
+return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}${x.wq?.[3]>16?'・波動偏高':''}</span>${rvt(x.c)?`<span>${rvt(x.c)}</span>`:''}</button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div>${cp(x.c)?`<div class="hl">${cp(x.c)}</div>`:''}<div class="hl" data-hl="${x.c}" hidden></div></div>${op?det(x):''}</div>`}
 function det(x){const kk=K[x.c],f=L.fu[x.c],p=on(id(day,x.c))&&P[id(day,x.c)];return`<div class="x">${kk?`<div class="tg"><span><button data-m="d" aria-pressed="${mode[x.c]!=='w'}">日線</button><button data-m="w" aria-pressed="${mode[x.c]==='w'}">週線</button></span><span class="ro"></span></div><svg data-g="${x.c}" role="img" aria-label="${E(nm(x.c))} K 線圖"></svg>`:'<p class="mu" style="margin:4px 0 8px;font-size:14px">K 線只附最新一天名單、離季線 10% 內的股票</p>'}
 <dl><div><dt>收盤</dt><dd>${x.p}　<span class="${cl(x.g)}">${sg(x.g)}</span></dd></div><div><dt>停損（${x.st[1]}）</dt><dd>${x.st[0]}</dd></div><div><dt>離季線</dt><dd>${sg(x.di)}</dd></div><div><dt>離年線</dt><dd>${sg(x.dy,0)}</dd></div><div><dt>離 720 日線</dt><dd>${x.d3==null?'上市不滿三年':sg(x.d3)}</dd></div><div><dt>拉回幅度</dt><dd>${x.dd[0]}% → ${x.dd[1]}%</dd></div>${x.wq?.length>2?`<div><dt>20 週線方向</dt><dd>${x.wq[1]>=.5?'往上':x.wq[1]>=-1?'走平':'往下'} ${sg(x.wq[1])}</dd></div><div><dt>最深跌破 20 週線</dt><dd>${x.wq[0]<0?x.wq[0]+'%':'沒跌破'}</dd></div>${x.wq[3]!=null?`<div><dt>平均每週漲跌</dt><dd>${x.wq[3]}%</dd></div>`:''}`:''}<div><dt>比多少股票強</dt><dd>${x.rs}%</dd></div><div><dt>週線打底</dt><dd>${x.wb?x.wb+' 週':'不符合'}</dd></div></dl>
 ${f&&f[1].length?`<p style="margin:0 0 10px;font-size:15px"><em class="u" style="font-style:normal;font-weight:700">${fu(x.c)}</em>　${f[1].map(E).join('、')}</p>`:''}
@@ -123,7 +125,7 @@ $('grp').innerHTML=gs.length?'<span class="mu">同產業成群　</span>'+gs.sli
 const rank=x=>{const g=ind(x.c),i=gs.slice(0,6).indexOf(g);return[i<0?9:i,x.wb>=40?0:1,x.st[2]>=-5?0:1,-x.rs]};
 const so=(x,y)=>{const p=rank(x),q=rank(y);for(let i=0;i<4;i++)if(p[i]!==q[i])return p[i]-q[i];return 0};
 for(const z of['h','q']){const r=a.filter(x=>x.z===z&&(!grp||ind(x.c)===grp)).sort(so),n=all[z]?r.length:8;$('n-'+z).textContent=r.length+' 檔';$('z-'+z).innerHTML=(r.slice(0,n).map(row).join('')||'<div class="none">這天沒有符合的股票</div>')+(r.length>n?`<button class="more" data-all="${z}">再看 ${r.length-n} 檔</button>`:'')}
-const o=a.filter(x=>x.z==='o');$('oth').textContent=o.length?`另有 ${o.length} 檔型態符合，但量沒有放大也沒有縮：${o.map(x=>nm(x.c)+(x.wq?.[3]>16?'（波動偏高）':'')).join('、')}`:'';
+const hid=$('f-rv').checked?d.l.filter(x=>rvb(x.c)&&pas0(x)):[],o=a.filter(x=>x.z==='o');$('oth').textContent=o.length?`另有 ${o.length} 檔型態符合，但量沒有放大也沒有縮：${o.map(x=>nm(x.c)+(x.wq?.[3]>16?'（波動偏高）':'')).join('、')}`:'';if(hid.length)$('oth').textContent+=`${o.length?'。':''}營收衰退、先不列的 ${hid.length} 檔：${hid.map(x=>nm(x.c)).join('、')}`;
 $('days').innerHTML=L.dates.map(x=>`<button data-d="${x}" aria-pressed="${x===day}">${md(x)}</button>`).join('');
 const b=d.tw>=d.q;$('mk').innerHTML=`${md(d.d)} 加權 <b>${Math.round(d.tw).toLocaleString()}</b> <span class="${cl(d.chg)}">${sg(d.chg,2)}</span>　<b class="${b?'u':'d'}" style="font-size:16px">季線${b?'上':'下'}</b>　離 60 日高 ${d.hi}%`;
 draw()}

@@ -18,6 +18,8 @@
   「剛大跌完、整理不夠久」（60 日內跌逾 25% 且低點在 30 日內）前後兩段相反（-1.7／+1.7 點），不要做成條件。
   長期被壓（180 日有 75% 在季線下）後站上季線：60 日後少 2.8／2.8 點；等站穩、再出長紅、碰到半年線才買也都輸，不要做成買進名單。
   RS 排名單獨用、VCP（拉回遞減＋量縮後突破）、只看季線的慣性改變，都測過沒有優勢，不要做成名單。
+營收（12/27 加，py：買的幾乎都是營收明顯成長、展望好，不然就是有強題材）：每檔標近 3 個月平均年增；「營收沒衰退」是可勾的篩選，預設不勾，因為她說大部分是、不是百分之百（確認過符合的禾榮科，2026/12 營收就是衰退的）。
+  這是照她的選股習慣放的，不是因為回測有效：用季報試過（2023/4 起，60 日比股票池），核心策略加「年增 15% 以上」2023～2024 年 -0.7 點（不加是 +0.9）、2025～2026 年 +1.5 點（不加也是 +1.5），前後不一致，所以不要拿來排名或當加分。月營收和新聞展望還沒有夠長的歷史可以測。
 題材雷達（12/27 加）：groups.json 的題材裡，有成分股當天漲 7% 以上、量 ≥ 前 50 日均量 2 倍、收盤不低於開盤（均成交值 ≥ 0.5 億），就列出那個題材，附 Google 趨勢連結讓人自己看熱度。前 10 個交易日沒出現過的標「新」。
   個股還在季線下的會標出來：60 日內翻倍的 2026 年 0／31、2018～2025 年 0.7%，站在季線上的是 13.3%、4.1%。大盤在季線下 2026 年 21 次平均 -5.9%，但 2018～2025 年和季線上差不多，所以不擋。
   只是提醒該研究哪個題材，不是買點：看到就隔天買整個題材，20 日只比大盤多 1.3 點。測過漲停才算太嚴（26 次熱度跳高只提醒到 19 次，7% 是 24 次），5% 沒有多抓到。
@@ -262,6 +264,16 @@ def build():
         f = FU["f"].get(c)
         return [f["l"], f["h"]] if f and f["l"] else None if c in FA else ["w", []]
 
+    # 月營收：[近 3 個月平均年增 %, 比再前 3 個月多幾點, 連續成長幾個月, 是否 13 個月新高]
+    RV = {}
+    try:
+        s_ = open(f"{R}/revenue-data.js", encoding="utf-8").read(); k_ = "const D="
+        for z in json.JSONDecoder().raw_decode(s_[s_.index(k_) + len(k_):].lstrip())[0]["all"]:
+            if z.get("c3") is not None:
+                RV[z["c"]] = [z["c3"], z.get("d3") or 0, z.get("s") or 0, 1 if z.get("hi") else 0]
+    except Exception as e:
+        print("[提醒] 讀不到月營收：", type(e).__name__, e, flush=True)
+
     weeks = lambda t: WB.week_ends(D[:t + 1])
 
     def base(t, i):
@@ -402,7 +414,7 @@ def build():
             mem[IND[c]] = mem.get(IND[c], 0) + 1
     seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]}
     return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "clu": clu, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
-            "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
+            "rv": {c: RV[c] for c in sorted(seen) if c in RV}, "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
 
 
 def main():
