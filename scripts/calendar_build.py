@@ -6,6 +6,7 @@
 漲跌算法：基準＝事件前最後一個收盤。「當天」＝第一個能反應的交易日，「5 日」＝連當天算第 5 個交易日的收盤。
 台股收盤後才發生的事（美國數據、美國聽證、下午的法說會）從下一個交易日算起。"""
 import datetime as dt, glob, json, os, re, subprocess
+import story                                       # 追蹤主線的關鍵日期（data/storylines.json）
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,7 +24,7 @@ GROUPS = [
     (r"航空", "航空"), (r"金控|金融|銀行", "金控"), (r"營建", "營建"), (r"鋼鐵", "鋼鐵"), (r"塑化|台塑", "塑化"), (r"生技|新藥", "新藥生技"),
 ]
 KIND = [(r"FOMC|聯準會利率", "FOMC"), (r"CPI", "美國 CPI"), (r"非農", "美國非農"), (r"台指期.*結算", "台指期結算"), (r"月營收公布", "月營收"),
-        (r"法說|法人說明會|投資人座談", "法說會"), (r"休市", "休市"), (r"財報", "財報"), (r"CES|COMPUTEX|電腦展|GTC|MWC|SEMICON|半導體展", "展會"), (r"出口管制|法案|聽證|授權審查|問詢|關稅", "政策")]
+        (r"法說|法人說明會|投資人座談", "法說會"), (r"休市", "休市"), (r"財報", "財報"), (r"CES|COMPUTEX|電腦展|GTC|MWC|SEMICON|半導體展", "展會"), (r"出口管制|設備管制|稀土管制|遠端存取|貿易休戰|法案|聽證|授權審查|問詢|關稅", "政策")]
 # 美股財報：公司 → (大約台北日期，之後每季 +91 天；標題裡的寫法；相關族群；1＝美股開盤前公布)
 USE = {"ASML": ("2027-01-27", r"ASML|阿斯麥|艾司摩爾", "晶圓代工", 1), "微軟": ("2027-01-28", r"微軟|Microsoft", "AI 伺服器", 0), "Meta": ("2027-01-28", r"Meta", "AI 伺服器", 0),
        "特斯拉": ("2027-01-28", r"特斯拉|Tesla", "機器人", 0), "蘋果": ("2027-01-29", r"蘋果|Apple", "光學鏡頭", 0), "超微": ("2027-02-03", r"超微(?!電腦)|AMD", "AI 伺服器", 0),
@@ -272,6 +273,7 @@ def main():
             o.clear(); o.update(e); o["from"] = keep
         else:
             A.append(e)
+    F = F + [{"k": kind(e["t"]), **e} for e in story.dates()]
     F = F + us_earnings(A, (dt.datetime.utcnow() + dt.timedelta(hours=8)).date())
     px = Px()
     M, evs, used = {}, [], set()
@@ -288,7 +290,7 @@ def main():
         M[eid(e)] = k
         evs.append(x)
     auto = [x for x in F if eid(x) not in used]
-    auto = [{**x, "s": "固定"} for x in auto]
+    auto = [{**x, "s": x.get("s") or "固定"} for x in auto]
     for e in A:
         if any(same(e, x) for x in W) or (not e.get("c0") and any(same(e, x) for x in F)):
             continue

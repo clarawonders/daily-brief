@@ -11,6 +11,7 @@
 import datetime as dt, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brief_auto as A
+import story
 from zoneinfo import ZoneInfo
 
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -247,7 +248,10 @@ P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「
 昨天已經寫過的：
 {OLD}
 
-只輸出 JSON：{{"ev":[{{"ids":["N12","F3"],"lv":2,"tw":1,"c":"分類（2～6 字，例如：記憶體、AI 算力、晶圓代工、ABF 載板、總經、大盤、光通訊、PQC 資安）"}}]}}
+lv 是 3 的再加 q：1～3 個搜尋字（3～10 字，要能專指這件事，例如「晶片管制法」；不要只寫公司名或「AI」「財報」），之後每天會用它追後續。
+標了（主線）的是還沒結束的大事：只要今天有新進展（時程、細節、各方回應、台廠影響），就算昨天寫過也要挑一件，標題寫新進展。
+
+只輸出 JSON：{{"ev":[{{"ids":["N12","F3"],"lv":2,"q":[],"tw":1,"c":"分類（2～6 字，例如：記憶體、AI 算力、晶圓代工、ABF 載板、總經、大盤、光通訊、PQC 資安）"}}]}}
 
 新聞（編號｜時間｜標題）：
 {NEWS}"""
@@ -402,20 +406,29 @@ def build():
             IT[f"P{i}"] = {"t": tw(x["t"]), "u": x["u"], "ts": x["ts"], "src": x.get("src"), "_p": 1}
         for i, (t, u, s) in enumerate([x for x in F if not re.search(r"TOP\s*20|週末讀物|牛股|短視頻", x[0])], 1):
             IT[f"F{i}"] = {"t": tw(t), "u": u, "ts": s or now.timestamp()}
-        TWN = tw_words()
+        TWN = tw_words(); SL = story.active(day)
         prev = sorted(f[:10] for f in os.listdir("brief") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f) and f[:10] < (nd if TEST else day))
         OB = load(f"brief/{prev[-1]}.json", {}) if prev else {}
-        line = lambda k, x: f"{k}｜{dt.datetime.fromtimestamp(x['ts'], TPE):%m/%d %H:%M}｜{x['t'][:110]}" + (f"（{x['c']} 家報導）" if x.get("c") else "") + ("（編輯精選）" if k[0] == "F" else "") + ("（台股）" if TWN.search(x["t"]) or TWX.search(x["t"]) else "")
+        line = lambda k, x: f"{k}｜{dt.datetime.fromtimestamp(x['ts'], TPE):%m/%d %H:%M}｜{x['t'][:110]}" + (f"（{x['c']} 家報導）" if x.get("c") else "") + ("（編輯精選）" if k[0] == "F" else "") + ("（台股）" if TWN.search(x["t"]) or TWX.search(x["t"]) else "") + ("（主線）" if story.hit(x["t"], SL) else "")
         r = ask(P1.format(N=PICK, OLD="\n".join("- " + e["t"] for e in OB.get("ev", [])) or "（沒有）", NEWS="\n".join(line(k, x) for k, x in IT.items())), "挑選")
         EV, used = [], set()
         for e in r.get("ev", []):
             ids = [i for i in e.get("ids", []) if i in IT and i not in used][:6]
             if ids:
                 used.update(ids); EV.append({"ids": ids, "c": txt(e.get("c"), 8), "tw": str(e.get("tw")) in ("1", "True"),
-                           "lv": int(e["lv"]) if str(e.get("lv")) in ("1", "2", "3") else 2 if len(EV) < 10 else 1})   # AI 沒標重要度時，前 10 件當作重要
+                           "q": e.get("q") if isinstance(e.get("q"), list) else [], "lv": int(e["lv"]) if str(e.get("lv")) in ("1", "2", "3") else 2 if len(EV) < 10 else 1})   # AI 沒標重要度時，前 10 件當作重要
         EV = EV[:PICK]
         if len(EV) < 3:
             raise RuntimeError(f"只挑到 {len(EV)} 件")
+        for s, ids in story.missed(SL, IT, [e["ids"] for e in EV]):     # 漏網檢查：主線有新報導卻沒挑到，補一則
+            print(f"   漏網補上：{s['n']}（{len(ids)} 則）", flush=True)
+            EV.insert(min(3, len(EV)), {"ids": ids, "c": txt(s["n"], 8), "tw": False, "q": [], "lv": 2})
+        if not TEST:
+            try:                                             # 必看的事自動追 14 天（重點追蹤的不寫進公開檔）
+                L = story.learn(day, [(IT[e["ids"][0]]["t"], e["q"]) for e in EV if e["lv"] == 3 and not any(IT[k].get("_p") for k in e["ids"])])
+                print("   自動追蹤：" + ("、".join(x["n"] for x in L) or "沒有"), flush=True)
+            except Exception as err:
+                print(f"   自動追蹤失敗（不影響速覽）：{type(err).__name__} {err}", flush=True)
         # 3
         print(f"[3/6] 讀內文：{len(EV)} 件", flush=True); t0 = time.time()
         for i, e in enumerate(EV, 1):
@@ -466,7 +479,7 @@ def build():
             k, keep = k or "只讀到標題", ["這一則只讀到標題，細節請點出處。"]; e["h"] = 1
         out.append({"c": e["c"], "t": t, "k": k, "b": keep, "src": e["src"], **({"h": 1} if e.get("h") else {}),
                     **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
-    out = choose(out)                                        # 只讀到標題的不往後排，照重要性
+    out = choose(story.dedupe(out))                                        # 只讀到標題的不往後排，照重要性
     if sum(not x.get("h") for x in out) < min(3, (len(out) + 1) // 2):
         raise RuntimeError("幾乎都讀不到內文")
     print(f"   完成 {len(out)} 件（必看 {sum(x['_l'] == 3 for x in out)}、重要 {sum(x['_l'] == 2 for x in out)}、可看 {sum(x['_l'] == 1 for x in out)}），直接影響台股 {sum(bool(x.get('tw')) for x in out)} 件，只有標題的 {sum(bool(x.get('h')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
@@ -534,7 +547,7 @@ def build():
         x.pop("_a", None); x.pop("_c", None); x.pop("_l", None)
     return {"v": 2, "d": nd if TEST else day, "src": "auto", "at": now.strftime("%H:%M"), "title": "週末整理" if now.weekday() > 4 else "盤前速覽", "one": one,
             "us": [[k, us[k]] for k in ("那斯達克", "費半", "台積電 ADR", "輝達", "美光", "超微", "博通", "標普 500") if k in us][:8], "ev": out,
-            **({"top": top} if top else {}), "gd": M.d, "gr": gr[:6], **({"rb": rb} if rb else {}), "st": st[:8], "cal": merge_cal(cal, OB.get("cal") or [], now.date()), "mk": mk}
+            **({"top": top} if top else {}), "gd": M.d, "gr": gr[:6], **({"rb": rb} if rb else {}), "st": st[:8], "cal": merge_cal(story.soon(now.date()) + cal, OB.get("cal") or [], now.date()), "mk": mk}
 
 
 def main():

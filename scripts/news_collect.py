@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import news_mops                    # 公司公告（證交所、櫃買中心重大訊息）
 import news_watch                   # 追蹤的字：文字雲、X 風向雲裡新冒出來的題材，連續搜尋找新出現的公司
 import news_filter                  # 篩選規則：scripts/news_filter.py＋data/news-filter.json
+import story                        # 追蹤主線：還沒結束的大事一定搜尋（data/storylines.json）
 import epi_watch                    # 疫情消息分級（疾管署、WHO）→ news/epi.json，戰情室用
 
 API = "https://ai-news-search.futunn.com/news_search"
@@ -248,6 +249,12 @@ def main():
     wst, watch = news_watch.words(dt.datetime.now(TPE).strftime("%Y-%m-%d"))
     print("追蹤的字：", [w for w, _ in watch], flush=True)
     groups.append(("追蹤的字", [q for _, qs in watch for q in qs]))
+    try:
+        SL = story.active(dt.datetime.now(TPE).strftime("%Y-%m-%d"))
+    except Exception as e:
+        SL = []; print(f"追蹤主線讀取失敗（不影響新聞）：{type(e).__name__} {e}", flush=True)
+    print("追蹤主線：", [s["n"] for s in SL], flush=True)
+    groups.append(("追蹤主線", [q for s in SL for q in s["q"]]))
     tags = sorted(set(K.get("tag_only", [])), key=len, reverse=True)
     jobs = [(g, kw) for g, kws in groups for kw in kws]
     now = time.time(); cut = now - HOURS * 3600
@@ -286,6 +293,9 @@ def main():
             low = title.replace(" ", "").lower()
             hit = [(g, kw) for g, kw in kwmap if kw.replace(" ", "").lower() in low]
             fk = [w for w in ken if w.replace(" ", "").lower() in low] + [w for w in kkr if w.replace(" ", "") in title.replace(" ", "")]
+            sl = story.hit(title, SL)
+            if sl:
+                hit.append(("追蹤主線", sl["n"]))
             if f.get("filter") == "kw" and not hit and not fk:
                 continue
             key = it["url"] or title
@@ -391,7 +401,7 @@ def main():
     except Exception as e:
         print(f"公司公告失敗（不影響新聞）：{e}", flush=True)
     raw = len(pub)
-    pub, _ = news_filter.run(pub, pick=False)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
+    pub, _ = news_filter.run(pub, pick=False, story=SL)                  # 擋雜訊、無關陸股港股、純政治、喊盤；同一件事合併成一則
     fx, _ = news_filter.run(fx, log=False)         # 重點追蹤分開處理（不會混進公開清單）
     order = ai_top(pub)
     news_filter.top5(pub, order)

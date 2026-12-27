@@ -268,7 +268,7 @@ GIANT = r"台積電|TSMC|輝達|NVIDIA|美光|海力士|博通|甲骨文|微軟|
 KEYP = r"DRAM|NAND|HBM|記憶體|晶圓代工|先進製程|先進封裝|CoWoS|載板|CCL|銅箔|玻纖|MLCC|光模組|AI ?晶片|GPU|伺服器"
 IMPACT = [
     ("貨幣政策", 10, lambda t: re.search(r"央行|聯準會|\bFed\b|FOMC|日銀|日本央行", t) and re.search(r"升息|降息|半碼|[1１一]碼|按兵不動|鷹派|鴿派|縮表|利率決議|凍漲", t) or re.search(r"(CPI|PCE|PPI|非農|通膨).{0,12}(高於|低於|升|降|優於|意外)", t)),
-    ("出口管制", 10, lambda t: re.search(r"出口管制|管制.{0,4}(升級|擴大|納|放寬)|黑名單|實體清單|封殺|禁令|禁售|制裁|豁免|暫停出貨|喊卡|關稅", t) and re.search(LEAD + r"|AI|晶片|半導體|台灣|台企|台廠|台積|製程", t)),
+    ("出口管制", 10, lambda t: re.search(r"出口管制|晶片.{0,2}(管制|法案|許可|授權)|稀土.{0,6}(管制|反制)|管制.{0,4}(升級|擴大|納|放寬)|黑名單|實體清單|封殺|禁令|禁售|制裁|豁免|暫停出貨|喊卡|關稅", t) and re.search(LEAD + r"|AI|晶片|半導體|台灣|台企|台廠|台積|製程|稀土", t)),
     ("需求展望", 10, lambda t: re.search(LEAD + r"|中國三大|中國科技大廠|雲端|CSP", t) and re.search(r"指引|財測|展望|(台積電|美光|輝達|海力士|三星|博通|甲骨文|微軟|廣達|鴻海).{0,6}示警|降溫|砍單|減量|降價|下修|上修|上調|下調|延期|延後|延誤|售罄|供不應求|供過於求|長約|資本支出|資本開支|供需", t)),
     ("價格供需", 8, lambda t: re.search(KEYP, t) and re.search(r"漲價|降價|跌價|缺貨|供不應求|供過於求|轉跌|轉漲|翻倍|合約價|均價|拉長|售罄|飆漲", t)),
     ("規範・換機", 8, lambda t: re.search(TERM2, t) and re.search(r"新規|規範|標準|強制|期限|提前.{0,6}20\d\d|淘汰|汰換|換機|上路|採購令", t)),
@@ -337,11 +337,13 @@ def top5(items, order=None):
     return out
 
 
-def run(items, log=True, pick=True):
+def run(items, log=True, pick=True, story=()):
     F = Filter(); keep, cut = [], {}
     for x in items:
         x["t"] = F.norm(x["t"])
         w = F.focus(x["t"]) if x.get("f") else F.why(x["t"], x.get("src"), x.get("p"))
+        if w and w.split("：")[0] in ("純政治", "跟台股無關", "評論猜測") and any(s["rx"].search(x["t"]) for s in story):
+            w = None                              # 追蹤主線的新聞不當成無關消息擋掉（雜訊、喊盤照擋）
         if w:
             cut.setdefault(w.split("：")[0], []).append(x)
         else:
