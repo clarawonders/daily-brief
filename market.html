@@ -393,8 +393,7 @@ document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&e.target
 })();
 
 /* 提示框不超出螢幕：每次指標移動後，把顯示中的提示框推回可視範圍內 */
-(function(){function fit(){document.querySelectorAll('.tip').forEach(t=>{if(t.hidden)return;const r=t.getBoundingClientRect(),M=(document.querySelector('main')||document.body).getBoundingClientRect(),lo=Math.max(4,M.left+2),hi=Math.min(M.right-2,document.documentElement.clientWidth-2);let dx=0;if(r.right>hi)dx=hi-r.right;if(r.left+dx<lo)dx=lo-r.left;if(dx)t.style.left=((parseFloat(t.style.left)||0)+dx)+'px'})}
-['pointermove','pointerdown'].forEach(ev=>document.addEventListener(ev,()=>{setTimeout(fit,0)},true))})();
+/* 數值框位置：tip-top.js */
 </script>
 <script>
 /* 大盤轉折檢核卡：資料 data/signals-long.json（2021 起每日大盤廣度，每天自動接上） */
@@ -434,4 +433,4 @@ document.getElementById('tc').hidden=false}).catch(()=>{})})();
 </script>
 <script>if(location.hash==="#cr")location.replace("crash.html")</script>
 <script src="site-footer.js" defer></script>
-</body></html>
+<script src="tip-top.js"></script></body></html>

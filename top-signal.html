@@ -115,4 +115,4 @@ $('wt').onclick=ev=>{if(ev.target.dataset.w){w=ev.target.dataset.w;tab()}};
 const rg=()=>[...$('rg').children].forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===span));$('rg').onclick=ev=>{if(ev.target.dataset.n!=null){span=+ev.target.dataset.n;rg();go()}};
 $('ob').onclick=$('nw').onclick=()=>{k=N-1;go()};$('pv').onclick=()=>{if(k>0){k--;go(1)}};$('nx').onclick=()=>{if(k<N-1){k++;go(1)}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>go(1),120)});$('up').textContent='資料更新：'+T.updated;rg();tab();go()})();
-</script><script src="rebound.js"></script><script src="owl.js"></script><style>.th{stroke:var(--am)!important}</style></body></html>
+</script><script src="rebound.js"></script><script src="owl.js"></script><style>.th{stroke:var(--am)!important}</style><script src="tip-top.js"></script></body></html>

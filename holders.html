@@ -195,4 +195,4 @@ let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(V==
 function hs(){const h=decodeURIComponent(location.hash.slice(1));if(/^\d{4}$/.test(h)){CODE=h;V='one'}else if(h==='grp')V='grp';else if(/^flt(=\d)?$/.test(h)){V='flt';const z=PS[+h.slice(4)];if(h.length>3&&z){Q={...z[3]};N=Math.min(z[2],W.length-1);FS=['v',z[3].d<0?1:-1]}}else if(h.startsWith('g=')){GRP=h.slice(2);V='rank'}}
 addEventListener('hashchange',()=>{hs();go()});
 fetch('data/tdcc.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{T=j;W=Object.keys(T).sort();N=Math.min(11,W.length-1);$('sub').textContent='集保每週股權分散表・最新 '+W[W.length-1].replace(/(\d{4})(\d\d)(\d\d)/,'$1/$2/$3')+'・共 '+W.length+' 週';week();hs();go()}).catch(()=>{$('sub').textContent='集保資料讀取失敗，請稍後重新整理。'});
-</script><script src="site-footer.js" defer></script></body></html>
+</script><script src="site-footer.js" defer></script><script src="tip-top.js"></script></body></html>
