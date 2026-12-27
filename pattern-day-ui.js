@@ -48,10 +48,11 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 .pk{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.pk b{font-size:17px}.pk .n{font-size:14px;color:var(--mu)}.pk .pc{font-size:19px;font-weight:700;text-align:right}.pk .pc small{display:block;font-size:13px;font-weight:400;color:var(--mu)}.pk .rm{color:var(--mu);font-size:14px}
 .wf{flex-wrap:wrap}.wf #wc{width:84px;flex:none}.wf #wd{width:150px;flex:none}.wf #wn{flex:1 1 240px}.wt{padding:12px 0;border-top:1px solid var(--ln)}.wt .a{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.wt b{font-size:17px}.wt .s{font-weight:700;font-size:15px;white-space:nowrap}.wt .s.g{color:var(--ac)}.wt p{margin:3px 0;font-size:15px;line-height:1.5}.wt .m{font-size:14px;color:var(--mu)}.wt i{font-style:normal;font-size:13px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:6px;padding:1px 7px;margin-right:5px;white-space:nowrap}.wt button{white-space:nowrap;flex:none;color:var(--mu);font-size:14px;min-height:32px}.wt button.k{color:var(--ac);font-weight:700}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;border-top:1px solid var(--ln);width:100%;text-align:left}.hb b{font-size:17px}.hb span{font-size:14px;color:var(--mu)}.hb .pc{font-size:18px;text-align:right}
-
+.tb{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.tb button{flex:none;white-space:nowrap}
+.rd{padding:12px 0;border-top:1px solid var(--ln)}.rd .a{display:flex;justify-content:space-between;gap:0 12px;align-items:center;flex-wrap:wrap}.rd b{font-size:17px}.rd .nw1{color:var(--up);font-weight:700;font-size:14px;margin-left:8px}.rd p{margin:3px 0;font-size:15px;line-height:1.55}.rd .g{display:flex;gap:14px;font-size:14px;color:var(--mu);align-items:center}.rd .g a{color:var(--ac);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 </style><p id="no" class="mu">讀取名單…</p><div id="app" hidden>
 <p id="mk"></p>
-<div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-wat" aria-selected="false">法說觀察</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button></div>
+<div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-wat" aria-selected="false">法說觀察</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button><button role="tab" id="t-rad" aria-selected="false">題材雷達</button></div>
 
 <div id="v-list">
 <div class="bar"><div class="days" id="days"></div><div class="fl"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
@@ -74,6 +75,8 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 <section class="z"><h2>一看就懂的利多<small id="n-str"></small></h2><p class="why">近 14 天的新聞和公告裡，標題有翻倍、訂單滿、大幅成長這類字眼的。只看字面，真假和漲多了沒要自己判斷</p><div id="str"></div></section></div>
 
 <div id="v-hab" hidden><section class="z"><h2>近 5 日站上長均線</h2><p class="why">過去一年擋過它至少兩次的那條線。兩年線、RS 過半的排前面，成績和型態名單分開算</p><div id="hab"></div></section></div>
+
+<div id="v-rad" hidden><div class="days" id="rdays" style="margin-bottom:10px"></div><section class="z"><h2>題材雷達<small id="n-rad"></small></h2><p class="why">題材裡有股票漲 7% 以上、量兩倍的長紅。點「一年」看搜尋熱度有沒有明顯高過平常，有才值得研究。這不是買點，買點還是看型態</p><div id="rad"></div></section></div>
 </div>`;
 const $=i=>root.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),sg=(v,n=1)=>(v>0?'+':'')+v.toFixed(n)+'%',cl=v=>v>0?'u':v<0?'d':'';
 let L,K=null,PX=null,PXT='',day,grp='',open={},mode={},all={},cur='list';
@@ -138,7 +141,13 @@ const f=v=>v==null?'—':`<span class="${cl(v)}">${sg(v)}</span>`;
 $('sum').innerHTML=`<div><b>${f(av(old.map(rt)))}</b>我勾的平均</div><div><b>${f(la)}</b>同一天整份名單</div><div><b>${f(tw)}</b>同期加權</div>`;
 $('mine').innerHTML=a.length?a.map(x=>`<div class="pk"><div><b>${E(nm(x.c))}</b>${nm(x.c)===x.c?'':` <span class="mu">${E(x.c)}</span>`}<div class="n">${md(x.d)} 勾，${x.p} 元・${x.z==='h'?'放量轉強':x.z==='q'?'量縮等待':'程式沒列'}${x.n?'・'+E(x.n):''}</div></div><div class="pc">${x.d<ld&&last(x.c)?f(rt(x)):'—'}<small>${last(x.c)??''}</small></div><button class="rm" data-rm="${E(id(x.d,x.c))}" aria-label="移除 ${E(nm(x.c))}">移除</button></div>`).join(''):`<div class="none" style="border:0">還沒有勾選。到「名單」把看上的打勾，隔天起這裡會開始算漲跌。</div>`}
 function hab(){$('hab').innerHTML=L.hab.map(x=>{const v=(x.p/x.p0-1)*100;return`<div class="hb"><div><b>${E(nm(x.c))}</b> <span>${x.c}</span><br><span>${md(x.d)} 站上${x.ln}，之前被擋 ${x.n} 次・強過 ${x.rs??'—'}% 股票${x.tv<.5?'・成交很少':''}${fu(x.c)?'・'+fu(x.c):''}</span></div><div class="pc">${x.p}<br><span>${x.on?`<span class="${cl(v)}">${sg(v)}</span>`:'已跌回線下'}</span></div></div>`}).join('')||'<div class="none">近 5 日沒有</div>'}
-function show(v){cur=v;for(const t of['list','mine','wat','hab']){$('v-'+t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}if(v==='mine'){mine();prices().then(mine)}if(v==='list')draw();if(v==='wat'){if(!$('wd').value)$('wd').value=L.dates.at(-1);wat();Promise.all([prices(),vols(),typeof SF!=='undefined'?SF.load():0]).then(wat)}}
+/* 題材雷達：資料在 pattern_day.py 算好；「符合核心策略」用名單分頁現在勾的條件。Google 熱度由人點開看，網站不抓 */
+let rday='';const gt=(q,d)=>'https://trends.google.com/trends/explore?date='+encodeURIComponent(d)+'&geo=TW&q='+encodeURIComponent(q);
+function rad(){const R=L.rad||[];rday=rday||L.dates.at(-1);$('rdays').innerHTML=L.dates.map(x=>`<button data-rd="${x}" aria-pressed="${x===rday}">${md(x)}</button>`).join('');
+const a=R.filter(x=>x.d===rday),ok=new Set((L.days.find(x=>x.d===rday)?.l||[]).filter(pass).map(x=>x.c));$('n-rad').textContent=a.length?a.length+' 個題材':'';
+$('rad').innerHTML=a.map(x=>{const c=x.a.filter(y=>ok.has(y));return`<div class="rd"><div class="a"><span><b>${E(x.k)}</b>${x.new?'<span class="nw1">新出現</span>':''}</span><span class="g">查「${E(x.q)}」<a href="${gt(x.q,'now 7-d')}" target="_blank" rel="noopener noreferrer">7 天</a><a href="${gt(x.q,'today 12-m')}" target="_blank" rel="noopener noreferrer">一年</a></span></div>
+<p>${x.m.map(m=>`${E(nm(m[0]))} <span class="u">${sg(m[1])}</span><span class="mu"> 量 ${m[2]} 倍</span>`).join('、')}</p>${c.length?`<p><span class="mu">符合核心策略：</span>${c.map(y=>E(nm(y))).join('、')}</p>`:''}</div>`}).join('')||'<div class="none">這天沒有</div>'}
+function show(v){cur=v;for(const t of['list','mine','wat','hab','rad']){$('v-'+t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}if(v==='mine'){mine();prices().then(mine)}if(v==='list')draw();if(v==='rad')rad();if(v==='wat'){if(!$('wd').value)$('wd').value=L.dates.at(-1);wat();Promise.all([prices(),vols(),typeof SF!=='undefined'?SF.load():0]).then(wat)}}
 
 /* 法說觀察：利多出來先不追。起漲價＝事件前一天收盤；量縮＝近 3 日均量 ≤ 事件後三天最大量的 35%；轉強＝先量縮、今天漲 2% 以上。回測顯示光靠走勢沒有優勢，只當等買點的提醒 */
 let VL=null;async function vols(){if(!VL)try{VL=await(await fetch('data/ohl/day/vol.json',{cache:'no-cache'})).json()}catch(e){}return VL}
@@ -177,7 +186,7 @@ const mk=(c,x,n)=>({d:day,c,p:x?x.p:last(c),z:x?x.z:'x',n:n||''});
 async function prices(){if(PX)return PX;try{const[a,b,n]=await Promise.all(['data/prices.json','data/index.json','revenue-trade.js'].map(u=>fetch(u).then(r=>r.ok?r.text():Promise.reject()).then(t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)))));PX={dates:a.dates,c:a.c,t:b.t,n:n.v||{}}}catch(e){say('收盤價讀取失敗，暫時算不出漲跌。')}return PX}
 
 root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L)return;const q=t.dataset;
-if(t.id.startsWith('t-'))show(t.id.slice(2));else if(q.d){day=q.d;all={};open={};list()}else if(q.gr){grp=grp===q.gr?'':q.gr;list()}else if(q.all){all[q.all]=1;list()}
+if(t.id.startsWith('t-'))show(t.id.slice(2));else if(q.rd){rday=q.rd;rad()}else if(q.d){day=q.d;all={};open={};list()}else if(q.gr){grp=grp===q.gr?'':q.gr;list()}else if(q.all){all[q.all]=1;list()}
 else if(q.o){open[q.o]=!open[q.o];list();$('v-list').querySelector(`[data-o="${q.o}"]`)?.focus({preventScroll:true})}
 else if(q.m){const c=t.closest('.r').dataset.c;mode[c]=q.m;t.closest('.tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));draw()}
 else if(q.rm){del(q.rm);cur==='wat'?wat():mine()}else if(q.wa){const z=ST[+q.wa];wadd(z.c,z.d,z.x)}});

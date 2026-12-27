@@ -18,6 +18,10 @@
   「剛大跌完、整理不夠久」（60 日內跌逾 25% 且低點在 30 日內）前後兩段相反（-1.7／+1.7 點），不要做成條件。
   長期被壓（180 日有 75% 在季線下）後站上季線：60 日後少 2.8／2.8 點；等站穩、再出長紅、碰到半年線才買也都輸，不要做成買進名單。
   RS 排名單獨用、VCP（拉回遞減＋量縮後突破）、只看季線的慣性改變，都測過沒有優勢，不要做成名單。
+題材雷達（12/27 加）：groups.json 的題材裡，有成分股當天漲 7% 以上、量 ≥ 前 50 日均量 2 倍、收盤不低於開盤（均成交值 ≥ 0.5 億），就列出那個題材，附 Google 趨勢連結讓人自己看熱度。前 10 個交易日沒出現過的標「新」。
+  只是提醒該研究哪個題材，不是買點：看到就隔天買整個題材，20 日只比大盤多 1.3 點。測過漲停才算太嚴（26 次熱度跳高只提醒到 19 次，7% 是 24 次），5% 沒有多抓到。
+  Google 熱度月資料「當月 ≥ 前 12 個月平均 2.5 倍、前半年沒觸發過，隔月買」26 次：60 日平均 +34%、比大盤多 23 點，但有 8 次賠、靠少數大行情；同題材改用週資料只多 8 點、11 次贏 4 次，和前 4 週或前 30 天比沒有用。樣本少、部分是運氣，不要做成買進名單。
+  搜尋詞用「○○股／○○概念股」較準，單用散熱、面板、PCB 平常就很多人搜，跳不出來。Google 擋自動抓取，不要自動化。
 輸出 pattern-day.js：用 PAGE_PASSWORD 加密，和型態篩選同一組密碼；勾選紀錄不經過這裡。
   data/ohl/day/YYYY-MM-DD.json.gz：當天全市場開高低（公開資料，每天約 15 KB），畫 K 線用；抓不到就只畫高低和收盤。
 收盤價沒有還原一般除息；單日漲跌超過 10.6% 視為除權、減資，不計。
@@ -44,6 +48,13 @@ OUT = os.environ.get("PDAY_FILE", f"{R}/pattern-day.js")
 ODIR = f"{R}/data/ohl/day"
 DAYS, KDAY, KWEEK, KEEP = 5, 90, 78, 120          # 可切換幾天、K 線根數、成績保留幾天
 LN = {60: "季線", 120: "半年線", 240: "年線", 480: "兩年線"}
+
+# 題材 → Google 搜尋詞；沒列的用「題材名＋概念股」
+GQ = {"資安軟體／服務（含 PQC）": "資安概念股", "記憶體 IC／製造": "記憶體", "記憶體模組／控制": "記憶體", "ABF 載板": "ABF載板", "CCL 銅箔基板": "銅箔基板", "玻纖布／電子材料": "玻纖布", "PCB 硬板": "PCB概念股", "軟板": "軟板概念股",
+      "光收發／光被動": "矽光子", "化合物半導體／磊晶": "化合物半導體", "矽晶圓": "矽晶圓", "晶圓代工": "晶圓代工", "封測": "封測股", "IC 設計：ASIC／IP": "ASIC概念股", "IC 設計：手機／網通／介面": "IC設計股", "先進封裝設備": "先進封裝", "探針卡／測試介面": "探針卡",
+      "廠務／無塵室工程": "廠務股", "AI 伺服器代工": "AI伺服器概念股", "工業電腦／邊緣 AI": "邊緣AI概念股", "工具機": "工具機", "機殼／導軌／機構": "伺服器機殼", "連接器／線纜": "連接器概念股", "電源供應／BBU": "BBU概念股", "被動元件": "被動元件", "網通設備": "網通股", "低軌衛星／太空": "低軌衛星",
+      "光學鏡頭": "光學股", "面板": "面板股", "重電／電力設備": "重電股", "電線電纜": "電線電纜股", "機器人／自動化": "機器人概念股", "軍工／無人機／航太": "軍工股", "汽車零組件": "汽車零組件股", "貨櫃航運": "航運股", "散裝航運": "航運股", "航空": "航空股", "金控": "金控股",
+      "營建": "營建股", "鋼鐵": "鋼鐵股", "塑化": "塑化股", "新藥生技": "生技股"}
 
 
 def gz(p):
@@ -318,6 +329,22 @@ def build():
     hab.sort(key=lambda x: (x["d"] != D[-1], not x["on"], x.pop("_k") != 480, -(x["rs"] or 0)))
     print(f"慣性改變：近 {DAYS} 日 {len(hab)} 檔", flush=True)
 
+    # 題材雷達
+    TH = {k: [ci[c] for c in v if c in ci] for k, v in json.load(open(f"{R}/groups.json", encoding="utf-8"))["themes"].items()}
+    big = live & (P >= 10) & (TV >= .5) & (rr >= .07) & (VO >= 2 * v50)
+    red = {}
+    for t in range(N - DAYS - 10, N):
+        red[t] = {i for i in np.where(big[t])[0] if (ohl(C[i], t)[0] or 0) <= P[t, i]}
+    rad = []
+    for t in range(N - DAYS, N):
+        for k, ix in TH.items():
+            m = sorted((i for i in ix if i in red[t]), key=lambda i: -rr[t, i])
+            if m:
+                rad.append({"d": D[t], "k": k, "q": GQ.get(k, k + "概念股"), "new": not any(red[u] & set(ix) for u in range(t - 10, t)), "n": len(ix), "up": round(float(np.nanmean(rr[t, ix]) * 100), 1),
+                            "m": [[C[i], round(float(rr[t, i] * 100), 1), round(float(VO[t, i] / v50[t, i]), 1)] for i in m], "a": [C[i] for i in ix]})
+    rad.sort(key=lambda x: (not x["new"], -len(x["m"]), -x["up"]))
+    print(f"題材雷達：{'、'.join(d[5:] + ' ' + str(sum(x['d'] == d for x in rad)) for d in D[-DAYS:])} 個題材", flush=True)
+
     # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
     we = weeks(N - 1); K = {}
     r2 = lambda v: int(float(f"{v:.2g}")) if v > 0 else 0
@@ -352,8 +379,8 @@ def build():
     for c in C:
         if IND.get(c) and TV[-1, ci[c]] >= .5:
             mem[IND[c]] = mem.get(IND[c], 0) + 1
-    seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab}
-    return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
+    seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]}
+    return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
             "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
 
 
