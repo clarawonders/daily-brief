@@ -592,10 +592,16 @@ def main():
         print(f"[提醒] 新版失敗：{type(e).__name__}: {str(e)[:200]}", flush=True)
         if TEST:
             raise
+        if (load(f"brief/{dt.datetime.now(TPE):%Y-%m-%d}.json", {}) or {}).get("v") == 2:   # 08:00 第二次失敗時，留著 06:30 那份
+            print("今天已經有讀內文的版本，保留不動", flush=True); return
         print("改用舊版（只看標題）", flush=True)
         return A.main()
     if not b:
         return
+    if not TEST and not b.get("top"):                        # 第二次沒抓到美股 TOP20，沿用早上那份
+        t = (load(f"brief/{b['d']}.json", {}) or {}).get("top")
+        if t:
+            b["top"] = t
     os.makedirs("brief", exist_ok=True)
     p = "brief/test.json" if TEST else f"brief/{b['d']}.json"
     json.dump(b, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
