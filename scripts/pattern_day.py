@@ -307,7 +307,7 @@ def build():
     hab.sort(key=lambda x: (x["d"] != D[-1], not x["on"], x.pop("_k") != 480, -(x["rs"] or 0)))
     print(f"慣性改變：近 {DAYS} 日 {len(hab)} 檔", flush=True)
 
-    # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]
+    # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
     we = weeks(N - 1); K = {}
     r2 = lambda v: int(float(f"{v:.2g}")) if v > 0 else 0
     for c in sorted(used):
@@ -328,7 +328,9 @@ def build():
             q = [[(x or float(P[t, i])) * float(A[t, i] / P[t, i]) * z for x in ohl(c, t)] for t in ts]; e = [float(A[t, i]) * z for t in ts]
             o1, c1 = I(q[0][0]), I(e[-1]); hi, lo = max([I(x[1]) for x in q] + [o1, c1]), min([I(x[2]) for x in q] + [o1, c1])
             w.append([c1 - pc, o1 - c1, hi - max(o1, c1), min(o1, c1) - lo]); pc = c1
-        K[c] = {"u": u, "c": [cl[0]] + [y - x for x, y in zip(cl, cl[1:])], "k": k, "w": w}
+        y = [None if m != m else I(float(m) * z) for m in MA[240][N - KDAY:, i]]; ys = [v for v in y if v is not None]        # 年線（還原到現在的價位）：[前面幾天沒有, 第一個值, 逐日差…]
+        yr = [len(y) - len(ys)] + ([ys[0]] + [b - a for a, b in zip(ys, ys[1:])] if ys else [])
+        K[c] = {"y": yr, "u": u, "c": [cl[0]] + [y - x for x, y in zip(cl, cl[1:])], "k": k, "w": w}
     mem = {}
     for c in C:
         if IND.get(c) and TV[-1, ci[c]] >= .5:
