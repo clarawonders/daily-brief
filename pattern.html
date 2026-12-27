@@ -101,6 +101,8 @@ button,select,input{font:inherit;color:var(--tx)}button{cursor:pointer}
 <script src="top100-data.js"></script>
 <script src="pattern-secret.js"></script>
 <script src="pattern-log.js"></script>
+<script src="pattern-day.js" onerror="void 0"></script>
+<script src="pattern-day-ui.js"></script>
 <script>
 (function(){
 const R=document.documentElement;try{const t=localStorage.getItem('brief-theme-v2');if(t)R.dataset.t=t}catch(e){}
@@ -315,15 +317,15 @@ function wbSec(){const G=T.wb;if(!G)return'<div class="pn"><h2>週線大底</h2>
  '<div class="pn hp"><details class="hd"><summary>買賣規則</summary><ol class="wbr"><li>只在大盤站上季線時買，尾盤再決定。</li><li>買在季線附近（−2%～+4%），優先看「已轉強」。</li><li>停損 5%，單一個股最多占資金 20%。</li><li>賺超過 10% 以後，週五收盤跌破季線才賣；平常某天收盤跌破季線 3% 以上，當天就賣。</li><li>賣掉後重新站回季線，可以再買。</li></ol></details><details class="hd"><summary>慣性線、支撐、壓力怎麼看</summary><p><b>慣性線</b>：近期幾乎都守住的那條均線。20 天漲三成以上的急漲股看 5 日、10 日線；其他先看月線，再看季線（近 30／60 天幾乎沒跌破，而且至少兩次靠近後彈開）。跌破後隔天沒站回，可以先賣一半、不再加碼。<br><b>支撐／壓力</b>：從月線、季線、半年線、年線裡，挑離現價 15% 以內、過去一年最常擋住股價的一條；均線不明顯時，改用水平的轉折價位。<br><b>限制</b>：用 2021 年以來的資料檢驗，過去守得越多次的線，下次並沒有比較守得住。這些價位適合拿來事先訂好停損和觀察點，不能當成「會守住」的依據。用收盤價計算，不含盤中高低點。</p></details><details class="hd"><summary>篩選條件與限制</summary><p>股價 30 元以上、成交值 1 億以上。底：往回數，85% 以上的週收盤落在現價 −25%～+35% 之內，至少 26 週。離兩年高點 4%～38%，近半年漲跌在 45% 以內，60 週線走平或上彎（4 週變化不低於 −3%），股價不低於 60 週線 2%、20 週線 3% 以上。「已轉強」＝站上 5 週線和 20 週線，而且這週沒跌。<br>回測 2021 年以來的同類股票，大約每 3～4 次才有 1 次賺錢，靠賺的時候賺得多來彌補；大盤在季線下時明顯較差。「盤整很窄」的那一類，2021～24 年勝率約四成，近兩年只有兩成左右。回測沒有包含已下市的股票和成交值條件，過去結果不代表以後。條件是整理者設的，股價沒有還原除權息。</p></details>'+'<details class="hd"><summary>今天新進、主流族群、抗跌怎麼標</summary><p><b>今天新進</b>：前一個交易日還不在買點區，今天進來。<b>今天轉強</b>：本來就在買點區，今天才站上 5 週線和 20 週線。只看股價，不管前一天的成交值。<br><b>族群</b>：和族群指數頁用同一份名單和標記（★ 主流、△ 轉強觀察、○ 醞釀、◇ 抗跌）。優先列概念股，沒有概念股才列細產業。<br><b>抗跌</b>：近 20 日加權跌 1% 以上的日子至少 3 天，其中七成以上贏過加權、平均多贏 0.5% 以上，而且股價相對加權的強弱線在 60 日新高的 2% 以內。這是族群指數頁 ◆ 的股價條件，不看法人買賣超。「大跌日」的數字是平均每天多贏加權幾 %。抗跌是觀察用，不代表之後會漲。</p></details>'+fzNote()+'</div>'}
 const up3=r=>r.r5!=null&&r.r20!=null&&r.r60!=null&&r.r5>0&&r.r20>0&&r.r60>0;
 /* 分頁 */
-const TB=[['wb','週線大底'],['ma','均線糾結'],['pos','低基期轉強'],['log','篩選紀錄']];
-let TAB=TB.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):LK?'pos':'wb';if(LK)TAB='pos';
+const TB=[['day','核心策略'],['wb','週線大底'],['ma','均線糾結'],['pos','低基期轉強'],['log','篩選紀錄']];
+let TAB=TB.some(t=>t[0]===location.hash.slice(1))?location.hash.slice(1):LK?'pos':'day';if(LK)TAB='pos';
 const cnts=LK?{}:{wb:T.wb?T.wb.rows.filter(r=>r.g==='b').length:null,ma:maAll().length,log:T.log?T.log.e.length:null};cnts.pos=posInfo().A.filter(r=>zn(r)<2).length;
 const cb=T.rows.filter(chBoth).length;
 $('sub').textContent='資料日 '+T.d+'，每個交易日收盤後更新';
 $('body').innerHTML=(LK?'':'<div class="tabs"><div class="sg" role="tablist">'+TB.map(t=>'<button type="button" role="tab" data-tb="'+t[0]+'">'+t[1]+(cnts[t[0]]==null?'':'<em>'+cnts[t[0]]+'</em>')+'</button>').join('')+'</div></div>')+
-(LK?'':'<section data-tp="wb">'+wbSec()+'</section><section data-tp="ma">'+baseSec()+'</section><section data-tp="log">'+logSec()+'</section>')+
+(LK?'':'<section data-tp="wb">'+wbSec()+'</section><section data-tp="day"><div class="pn"><h2>核心策略</h2><p class="hint">低點墊高、拉回變淺、比七成股票強，而且離年線不遠。打勾記下看上的，之後和整份名單比漲跌。</p><div id="pday"></div></div></section><section data-tp="ma">'+baseSec()+'</section><section data-tp="log">'+logSec()+'</section>')+
 '<section data-tp="pos"><div class="pn"><h2>位階與動能：誰從低基期轉強</h2><p class="hint">成交值前 100 名。越左邊，一年來漲得越少；越上面，最近一季越強。紅點＝一週、一月、一季都在漲。前 100 名裡，外資和投信近 20 日都買超的有 '+cb+' 檔。</p><div class="qbox"><div id="pwrap"></div><div id="ptip" class="qtip"></div></div></div>'+plists()+'</section>';
-function show(t,first){TAB=t;document.querySelectorAll('[data-tp]').forEach(x=>x.hidden=x.dataset.tp!==t);document.querySelectorAll('[data-tb]').forEach(b=>{const on=b.dataset.tb===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('hm').hidden=LK||!T.wb||t!=='wb';if(t==='wb'&&T.wb&&!LK&&!first)map();if(!first)try{history.replaceState(null,'','#'+t)}catch(e){}drawQ()}
+function show(t,first){TAB=t;document.querySelectorAll('[data-tp]').forEach(x=>x.hidden=x.dataset.tp!==t);document.querySelectorAll('[data-tb]').forEach(b=>{const on=b.dataset.tb===t;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});$('hm').hidden=LK||!T.wb||t!=='wb';if(t==='wb'&&T.wb&&!LK&&!first)map();if(!first)try{history.replaceState(null,'','#'+t)}catch(e){}if(t==='day'&&window.PDUI)PDUI($('pday'));drawQ()}
 hero();if(T.wb&&!LK){wbList();$('wso').onchange=e=>{WK=e.target.value;wbList()}}
 $('body').onsubmit=e=>{const c=e.target.dataset&&e.target.dataset.kf;if(!c)return;e.preventDefault();const v=e.target.querySelector('input').value.trim(),K=SF.kws(c);if(v.length>1&&!K.includes(v)){SF.setK(c,K.concat(v));nwFill()}};
 $('body').onclick=e=>{const b=e.target.closest('button');if(!b){const m=e.target.closest('tr[data-mo]');if(m&&!e.target.closest('a')){MO=MO===m.dataset.mo?'':m.dataset.mo;maTab()}return}const d=b.dataset;
