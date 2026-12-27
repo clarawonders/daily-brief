@@ -1,32 +1,52 @@
 name: 訂單能見度（合約負債＋存貨）
 on:
-  workflow_dispatch:             # 還在試，先手動；確定要用再加每季排程
-    inputs:
-      all:
-        description: "填 1＝抓全部名單；留空＝只抓弘塑、漢唐、聖暉"
-        required: false
-        default: ""
+  schedule:                      # 每季財報期限後各跑兩次，第二次補晚到的（台北 22:23）
+    - cron: "23 14 16,23 5 *"
+    - cron: "23 14 15,22 8 *"
+    - cron: "23 14 15,22 11 *"
+    - cron: "23 14 1,8 4 *"
+  workflow_dispatch:             # 第一次約 1,000 家。沒抓完再按一次，會接著抓
 permissions:
   contents: write
+concurrency:
+  group: orders
+  cancel-in-progress: false
 jobs:
   orders:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install -q requests
+      - name: 讀回上次進度
+        uses: actions/cache/restore@v4
+        with:
+          path: .cache/orders.json
+          key: orders-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: orders-
       - name: 抓資料（看這裡的進度條）
+        id: get
         env:
-          ORDERS_ALL: ${{ inputs.all }}
           FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
         run: python -u scripts/orders.py
+      - name: 存進度
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache/orders.json
+          key: orders-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: 回測（全部抓完才跑）
+        if: steps.get.outputs.done == '1'
+        run: python -u scripts/orders_bt.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/orders.json
+          [ -f data/orders-bt.json ] && git add data/orders-bt.json
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git stash push -k -u -q -m leftovers || true
           bash scripts/push_retry.sh "更新訂單能見度" theirs
