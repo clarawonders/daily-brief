@@ -58,7 +58,12 @@
   "networking",
   "Wi-Fi 8",
   "Starlink",
-  "MLCC"
+  "MLCC",
+  "晶片",
+  "半導體",
+  "關稅",
+  "出口管制",
+  "稀土"
  ],
  "kw_kr": [
   "반도체",
@@ -126,6 +131,30 @@
   {
    "name": "自由時報財經",
    "url": "https://news.ltn.com.tw/rss/business.xml",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "中央社・財經",
+   "url": "https://feeds.feedburner.com/rsscna/finance",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "中央社・國際",
+   "url": "https://feeds.feedburner.com/rsscna/intworld",
+   "group": "台灣財經",
+   "filter": "kw"
+  },
+  {
+   "name": "經濟日報・國際",
+   "url": "https://money.udn.com/rssfeed/news/1001/5588?ch=money",
+   "group": "台灣財經",
+   "filter": "all"
+  },
+  {
+   "name": "經濟日報・產業",
+   "url": "https://money.udn.com/rssfeed/news/1001/5591?ch=money",
    "group": "台灣財經",
    "filter": "all"
   },
