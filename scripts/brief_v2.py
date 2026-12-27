@@ -2,7 +2,7 @@
 """盤前速覽（自動新版，資料格式 v2，brief2.html 顯示）。和舊版 brief_auto.py 的差別：會讀內文，不是只看標題。
 步驟：
   1 富途「要聞」頁＋「成交額 TOP20」全文（用瀏覽器讀，不需登入）
-  2 和當天的盤前新聞清單合併，請 Gemini 挑 14 件（看對台股供應鏈的影響、是不是新消息、有沒有具體數字；人名不加分）
+  2 和當天的盤前新聞清單合併，請 Gemini 挑最多 18 件並標重要度；重要的全留、不重要的不湊，每天約 6～15 件，不分國內外（看對台股供應鏈的影響、是不是新消息、有沒有具體數字；人名不加分）
   3 去讀這些新聞的內文
   4 請 Gemini 依內文寫重點。寫出來的每個數字都要在原文找得到，找不到的那一句直接刪掉；只讀到標題的會註明
   5 族群漲跌、營收年增、股價由程式用網站自己的資料計算，不讓 AI 填
@@ -16,7 +16,9 @@ from zoneinfo import ZoneInfo
 TPE = dt.timezone(dt.timedelta(hours=8))
 TEST = os.environ.get("BRIEF_TEST") == "1"
 MAIN = "https://news.futunn.com/hk/main"
-PICK, SHOW, BODY = 14, 10, 2600          # 先挑幾件、最後留幾件、每篇內文最多幾個字
+PICK, SHOW, BODY = 18, 15, 2600          # 先挑幾件、最多留幾件（實際幾件看當天，見 choose()）、每篇內文最多幾個字
+LEAST = 6                                # 再平淡的日子也至少留幾件
+TWMIN = 3                                # 直接影響台股的不到這個數，就把剩下的台股消息補在後面（不換掉別的，當天沒有就算了）
 W7 = "一二三四五六日"
 
 
@@ -225,7 +227,7 @@ def ask(p, tag):
     return r
 
 
-P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「台股接下來的盤勢與供應鏈」最重要的 {N} 件事，依重要性排序。
+P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「台股接下來的盤勢與供應鏈」最重要的事，依重要性排序，最多 {N} 件。幾件看當天的新聞，沒那麼多就少挑，不要湊數。
 同一件事的多則標題要合併成一件（ids 把編號都列出來，內容最具體的放最前面）。
 
 評分看三件事：
@@ -235,12 +237,17 @@ P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「
 
 不要挑：單純的漲跌收盤行情、喊盤與股價預測、投顧名嘴看法、除權息、和台股供應鏈無關的政治或人物新聞、沒有台股關聯的陸股港股、週末讀物與長文預測、一般消費新聞。
 不要因為標題有川普、馬斯克、黃仁勳就加分，要看事情本身。
-涵蓋面要夠：總經與大盤最多 3 件，同一個族群最多 3 件。台灣公司的重要消息也要考慮。
+涵蓋面要夠：總經與大盤最多 3 件，同一個族群最多 3 件。
+排序只看對台股的影響大小，不分國內外：會牽動整體市場的國際大事（聯準會、關稅、出口管制、美國大廠財報與資本支出）該排前面就排前面，不要為了放台灣公司而往後排。
+排完之後檢查一次：裡面最好有 5 件以上直接影響台灣上市櫃公司或台股族群（公司本身的營收、法說財測、訂單、擴產、漲價，或主要客戶、競爭對手的動作會直接改變台廠生意）。看內容，不看是哪家媒體報的。標了（台股）的是標題提到台灣公司的。真的不夠就少挑，不要拿不重要的湊數。
+只有標題、沒有內文的也可以挑，一樣照重要性排。
+每件加上 tw：直接影響台股寫 1，不是寫 0。
+每件加上 lv（重要度，要從嚴）：3＝必看，可能改變大盤或一個大族群的走勢，平常的日子 1～3 件，沒有就不要給；2＝重要，有具體的新事實，會影響某個族群或龍頭公司的生意；1＝可看，影響小、還很遠、或只是延續舊消息。
 
 昨天已經寫過的：
 {OLD}
 
-只輸出 JSON：{{"ev":[{{"ids":["N12","F3"],"c":"分類（2～6 字，例如：記憶體、AI 算力、晶圓代工、ABF 載板、總經、大盤、光通訊、PQC 資安）"}}]}}
+只輸出 JSON：{{"ev":[{{"ids":["N12","F3"],"lv":2,"tw":1,"c":"分類（2～6 字，例如：記憶體、AI 算力、晶圓代工、ABF 載板、總經、大盤、光通訊、PQC 資安）"}}]}}
 
 新聞（編號｜時間｜標題）：
 {NEWS}"""
@@ -289,6 +296,29 @@ P4 = """你是台股盤前研究助理。根據今天的重點與公司公告，
 
 公司公告：
 {MO}"""
+
+
+TWX = re.compile(r"台股|台灣|臺灣|台廠|台商|台系|國內(?:廠商|業者)|經濟部|外銷訂單|加權指數|櫃買")
+
+
+def tw_words():
+    """台灣上市櫃公司名稱：3 個字以上的全部，兩個字的只收族群名單裡不容易混淆的"""
+    try:
+        import news_filter as F
+        W = {w for w in F.tw_names() | F.tw_short() if len(w) >= 2}
+        return re.compile("|".join(map(re.escape, sorted(W, key=len, reverse=True)))) if W else TWX
+    except Exception as e:
+        print(f"   台股公司名單讀取失敗：{e}", flush=True)
+        return TWX
+
+
+def choose(L):
+    """則數看當天：重要度 3（必看）、2（重要）全留，最多 SHOW 件；1（可看）只在不到 LEAST 件、或台股消息不到 TWMIN 件時補。順序照重要性"""
+    a = [x for x in L if x["_l"] >= 2][:SHOW]
+    for x in L:
+        if x not in a and len(a) < SHOW and (len(a) < LEAST or (x.get("tw") and sum(bool(y.get("tw")) for y in a) < TWMIN)):
+            a.append(x)
+    return sorted(a, key=lambda x: (-x["_l"], L.index(x)))
 
 
 def src_name(x):
@@ -372,17 +402,19 @@ def build():
             IT[f"P{i}"] = {"t": tw(x["t"]), "u": x["u"], "ts": x["ts"], "src": x.get("src"), "_p": 1}
         for i, (t, u, s) in enumerate([x for x in F if not re.search(r"TOP\s*20|週末讀物|牛股|短視頻", x[0])], 1):
             IT[f"F{i}"] = {"t": tw(t), "u": u, "ts": s or now.timestamp()}
+        TWN = tw_words()
         prev = sorted(f[:10] for f in os.listdir("brief") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f) and f[:10] < (nd if TEST else day))
         OB = load(f"brief/{prev[-1]}.json", {}) if prev else {}
-        line = lambda k, x: f"{k}｜{dt.datetime.fromtimestamp(x['ts'], TPE):%m/%d %H:%M}｜{x['t'][:110]}" + (f"（{x['c']} 家報導）" if x.get("c") else "") + ("（編輯精選）" if k[0] == "F" else "")
+        line = lambda k, x: f"{k}｜{dt.datetime.fromtimestamp(x['ts'], TPE):%m/%d %H:%M}｜{x['t'][:110]}" + (f"（{x['c']} 家報導）" if x.get("c") else "") + ("（編輯精選）" if k[0] == "F" else "") + ("（台股）" if TWN.search(x["t"]) or TWX.search(x["t"]) else "")
         r = ask(P1.format(N=PICK, OLD="\n".join("- " + e["t"] for e in OB.get("ev", [])) or "（沒有）", NEWS="\n".join(line(k, x) for k, x in IT.items())), "挑選")
         EV, used = [], set()
         for e in r.get("ev", []):
             ids = [i for i in e.get("ids", []) if i in IT and i not in used][:6]
             if ids:
-                used.update(ids); EV.append({"ids": ids, "c": txt(e.get("c"), 8)})
+                used.update(ids); EV.append({"ids": ids, "c": txt(e.get("c"), 8), "tw": str(e.get("tw")) in ("1", "True"),
+                           "lv": int(e["lv"]) if str(e.get("lv")) in ("1", "2", "3") else 2 if len(EV) < 10 else 1})   # AI 沒標重要度時，前 10 件當作重要
         EV = EV[:PICK]
-        if len(EV) < 5:
+        if len(EV) < 3:
             raise RuntimeError(f"只挑到 {len(EV)} 件")
         # 3
         print(f"[3/6] 讀內文：{len(EV)} 件", flush=True); t0 = time.time()
@@ -412,7 +444,7 @@ def build():
         e["src"] = (good or [s for _, s in e["src"]])[:3]
     R2 = {}
     full = [i for i, e in enumerate(EV, 1) if e["x"]]
-    for part in (full[:7], full[7:]):
+    for part in (full[:7], full[7:14], full[14:]):
         if part:
             blk = "\n\n".join(f"===== 第 {i} 件 =====\n標題：" + "；".join(EV[i - 1]["tt"][:3]) + "\n內文：\n" + "\n---\n".join(EV[i - 1]["x"]) for i in part)
             try:
@@ -432,11 +464,12 @@ def build():
             k = ""; cutn += 1
         if not keep:
             k, keep = k or "只讀到標題", ["這一則只讀到標題，細節請點出處。"]; e["h"] = 1
-        out.append({"c": e["c"], "t": t, "k": k, "b": keep, "src": e["src"], **({"h": 1} if e.get("h") else {}), "_a": e["all"]})
-    out = out[:SHOW] if sum(not x.get("h") for x in out[:SHOW]) >= 7 else sorted(out, key=lambda x: bool(x.get("h")))[:SHOW]
-    if sum(not x.get("h") for x in out) < 3:
+        out.append({"c": e["c"], "t": t, "k": k, "b": keep, "src": e["src"], **({"h": 1} if e.get("h") else {}),
+                    **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
+    out = choose(out)                                        # 只讀到標題的不往後排，照重要性
+    if sum(not x.get("h") for x in out) < min(3, (len(out) + 1) // 2):
         raise RuntimeError("幾乎都讀不到內文")
-    print(f"   完成 {len(out)} 件，只有標題的 {sum(bool(x.get('h')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
+    print(f"   完成 {len(out)} 件（必看 {sum(x['_l'] == 3 for x in out)}、重要 {sum(x['_l'] == 2 for x in out)}、可看 {sum(x['_l'] == 1 for x in out)}），直接影響台股 {sum(bool(x.get('tw')) for x in out)} 件，只有標題的 {sum(bool(x.get('h')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
     # TOP20
     print("[5/6] 美股 TOP20、族群、公司動態、日程", flush=True)
     if rows and top:
@@ -487,14 +520,21 @@ def build():
     if not one or not backed(one, " ".join(x["_a"] for x in out) + " " + head):
         one = "；".join(x["t"] for x in out[:2])
     print(f"   族群 {len(gr)}、公司 {len(st)}、日程 {len(cal)}（新）", flush=True)
+    rb = None
+    try:                                                     # 反彈後的強勢名單：大跌後隔天收紅才有
+        from reverse_check import rebound
+        rb = rebound()
+        print("   反彈名單：" + ("、".join(x["k"] for x in rb["g"]) if rb else "條件不符，不放"), flush=True)
+    except Exception as e:
+        print(f"   反彈名單失敗（不影響其他）：{type(e).__name__} {e}", flush=True)
     print("[6/6] 美股與台股指數", flush=True)
     us = {("費半" if n == "費城半導體" else n): v for n, v in A.us_moves()}
     mk = [{"n": x["n"].replace("指數", ""), "v": x["v"].split(".")[0] if "加權" in x["n"] else x["v"], "p": x["p"]} for x in A.tw_close()]
     for x in out + st:
-        x.pop("_a", None); x.pop("_c", None)
+        x.pop("_a", None); x.pop("_c", None); x.pop("_l", None)
     return {"v": 2, "d": nd if TEST else day, "src": "auto", "at": now.strftime("%H:%M"), "title": "週末整理" if now.weekday() > 4 else "盤前速覽", "one": one,
             "us": [[k, us[k]] for k in ("那斯達克", "費半", "台積電 ADR", "輝達", "美光", "超微", "博通", "標普 500") if k in us][:8], "ev": out,
-            **({"top": top} if top else {}), "gd": M.d, "gr": gr[:6], "st": st[:8], "cal": merge_cal(cal, OB.get("cal") or [], now.date()), "mk": mk}
+            **({"top": top} if top else {}), "gd": M.d, "gr": gr[:6], **({"rb": rb} if rb else {}), "st": st[:8], "cal": merge_cal(cal, OB.get("cal") or [], now.date()), "mk": mk}
 
 
 def main():

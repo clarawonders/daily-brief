@@ -3,6 +3,7 @@
 - a 早上沒寫到，卻最強（前 3 名，要上漲且贏加權）　b 寫偏多，也贏加權　c 寫偏多，卻輸加權　x 寫偏空，卻贏加權
 - t 前一日加權跌 1.5% 以上時才有：兩天合計仍上漲的族群
 - 用領漲股、重挫股的名字搜新聞（Yahoo股市個股 RSS、富途公開搜尋）。只放標題和出處，不推論原因；沒有就寫沒查到。
+- rebound() 反彈後的強勢名單（盤前速覽用）、leaders() 盤前新聞要多搜的領漲股；digest/rebound.json 記錄名單之後 5 天的表現
 - digest/score.json：每天盤前速覽寫的方向和當天結果，累積之後才看得出哪類消息有用。
 單獨測試：python -u scripts/reverse_check.py 2026-12-24（只印結果，不寫檔；加 --no-news 不搜新聞）"""
 import datetime as dt, json, os, re, sys, time
@@ -124,6 +125,69 @@ def news(day, prev, todo):
     return out
 
 
+def groups_ret(B):
+    """(取某幾天報酬的函式, 可用的族群)：族群報酬＝成員平均，至少 3 檔有價"""
+    C = B["C"]
+
+    def r(c, x, y):
+        v = C.get(c)
+        return (v[y] / v[x] - 1) * 100 if v and v[x] and v[y] else None
+
+    def g(cs, x, y):
+        a = [z for z in (r(c, x, y) for c in cs) if z is not None]
+        return sum(a) / len(a) if len(a) >= 3 else None
+    return r, g
+
+
+def rebound(B=None, i=None):
+    """反彈後的強勢名單：前一日加權跌 1.5% 以上、當天收紅時，兩天合計最強的 3 個族群；條件不符回傳 None。
+    預設看最近一個交易日。只列事實，不是買賣訊號。"""
+    B = B or base(); ds, ix = B["ds"], B["ix"]; r, g = groups_ret(B)
+    i = len(ds) - 1 if i is None else i
+    if i < 2 or any(d not in ix for d in ds[i - 2:i + 1]):
+        return None
+    ch = lambda a, b: (ix[ds[b]] / ix[ds[a]] - 1) * 100
+    if ch(i - 2, i - 1) > -1.5 or ch(i - 1, i) <= 0:
+        return None
+    W = {k: g(cs, i - 2, i) for k, cs in B["T"].items()}
+    top = sorted((k for k in W if W[k] is not None), key=lambda k: -W[k])[:3]
+    out = []
+    for k in top:
+        cs = sorted((c for c in B["T"][k] if r(c, i - 2, i) is not None), key=lambda c: -r(c, i - 2, i))[:3]
+        out.append({"k": short(k), "w": round(W[k], 1), "p": round(g(B["T"][k], i - 2, i - 1) or 0, 1), "c": round(g(B["T"][k], i - 1, i) or 0, 1),
+                    "s": [[B["nm"].get(c, c), round(r(c, i - 2, i), 1)] for c in cs]})
+    return {"d": [ds[i - 1], ds[i]], "i": [round(ch(i - 2, i - 1), 1), round(ch(i - 1, i), 1), round(ch(i - 2, i), 1)], "g": out}
+
+
+def rebound_log():
+    """digest/rebound.json：每次反彈名單和之後 5 個交易日的表現（v＝比族群平均多漲幾個百分點，還沒滿 5 天是 null）"""
+    B, S = base(), load("digest/rebound.json", {}); r, g = groups_ret(B); n = len(B["ds"])
+    for i in range(2, n):
+        z = rebound(B, i)
+        if not z:
+            continue
+        o = S.setdefault(z["d"][1], {"g": [x["k"] for x in z["g"]], "v": None})
+        if o["v"] is None and i + 5 < n:
+            F = {short(k): g(cs, i, i + 5) for k, cs in B["T"].items()}; F = {k: v for k, v in F.items() if v is not None}
+            t = [F[k] for k in o["g"] if k in F]
+            if t:
+                o["v"] = round(sum(t) / len(t) - sum(F.values()) / len(F), 2)
+    json.dump(S, open(f"{R}/digest/rebound.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    v = [o["v"] for o in S.values() if o["v"] is not None]
+    print(f"反彈名單紀錄 {len(S)} 次，滿 5 天 {len(v)} 次，贏族群平均 {sum(x > 0 for x in v)} 次")
+
+
+def leaders(hide=()):
+    """盤前新聞要多搜的台股：最近一個交易日最強 3 個族群的領漲股各 2 檔，加上反彈名單的第一檔。[(代號, 名稱)]"""
+    B = base(); r, g = groups_ret(B); i = len(B["ds"]) - 1
+    A = {k: g(cs, i - 1, i) for k, cs in B["T"].items()}
+    code = {n: c for c, n in B["nm"].items()}; L = []
+    for k in sorted((k for k in A if A[k] is not None), key=lambda k: -A[k])[:3]:
+        L += sorted((c for c in B["T"][k] if r(c, i - 1, i) is not None), key=lambda c: -r(c, i - 1, i))[:2]
+    L += [code[x["s"][0][0]] for x in (rebound(B) or {"g": []})["g"] if x["s"]]
+    return [(c, B["nm"].get(c, c)) for c in dict.fromkeys(L) if not any(w and w.lower() in (c, B["nm"].get(c, "").lower()) for w in hide)][:9]
+
+
 def reverse_part(day, search=True, old=None):
     """回傳盤面反查；old＝同一天上一次的結果（21:30、22:30 重跑時，這次沒查到就沿用）"""
     B = base()
@@ -162,6 +226,7 @@ def score():
     L = [(g[1], g[2] > v["i"]) for v in S.values() for g in v["g"]]
     n = [w for d, w in L if d == "偏多"]
     print(f"盤前速覽紀錄 {len(S)} 天：寫偏多 {len(n)} 次、贏加權 {sum(n)} 次；最強前三 {sum(len(v['t']) for v in S.values())} 個、早上有寫到 {sum(t[2] for v in S.values() for t in v['t'])} 個")
+    rebound_log()
 
 
 if __name__ == "__main__":

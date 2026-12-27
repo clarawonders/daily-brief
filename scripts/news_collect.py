@@ -303,6 +303,34 @@ def main():
             fail += 1
         time.sleep(1)
 
+    # 昨日強勢族群的領漲股：Yahoo股市個股 RSS（個人非商業使用，保留出處）。補台股個股新聞；失敗不影響其他
+    try:
+        from reverse_check import leaders
+        LD = leaders(focus); bad = 0
+        for n, (c, nm) in enumerate(LD, 1):
+            data = None
+            for sfx in ("TW", "TWO"):                   # 上市 .TW、上櫃 .TWO
+                d = rss(f"https://tw.stock.yahoo.com/rss?s={c}.{sfx}")
+                data = d if d is not None else data
+                if d:
+                    break
+            cnt = 0
+            for it in data or []:
+                title = clean(it["title"])
+                if it["ts"] < cut or nm not in title:
+                    continue
+                x = items.setdefault(it["url"] or title, {"t": title, "u": it["url"], "ts": int(it["ts"]), "g": [], "k": [], "src": "Yahoo股市・個股"})
+                if "昨日強勢股" not in x["g"]: x["g"].append("昨日強勢股")
+                if nm not in x["k"]: x["k"].append(nm)
+                cnt += 1
+            print(f"[昨日強勢股 {n}/{len(LD)}] {n*100//len(LD)}%  {nm}：{'連不上' if data is None else str(cnt) + ' 則'}（累計 {len(items)} 則）", flush=True)
+            bad += data is None
+            if bad >= 2 and bad == n:
+                print("Yahoo股市個股 RSS 連不上，先停", flush=True); break
+            time.sleep(1)
+    except Exception as e:
+        print(f"昨日強勢股新聞失敗（不影響其他）：{type(e).__name__} {e}", flush=True)
+
     # 標題幾乎一樣的（同一則新聞不同來源／簡繁）只留一則
     seen = {}; out = []
     for x in sorted(items.values(), key=lambda x: -x["ts"]):
