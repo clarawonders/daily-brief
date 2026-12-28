@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant" data-theme="light"><head>
-<script>/* 2026-12-25：台股休市日當週末處理（tpe() 的 wd＝0）：不清盤、不等開盤，直接顯示最近一個交易日的收盤。
+<script src="gate.js"></script><script>/* 2026-12-25：台股休市日當週末處理（tpe() 的 wd＝0）：不清盤、不等開盤，直接顯示最近一個交易日的收盤。
    名單先寫在這裡讓第一眼就對，再用 data/calendar-fixed.json 補（每年 12 月補下一年）。颱風假不在名單上，由 pull() 判斷：9:06 後快照夠新、卻沒有任何一檔是今天的報價，就記進 HOLA */
 /* 播放／停止／聲音的線條圖示，和頁首按鈕同一種畫法 */
 window.LVI=k=>'<svg class="lvi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+{p:'<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.3a8 8 0 0 1 0 11.4"/>',s:'<rect x="6" y="6" width="12" height="12" rx="2"/>',v:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/>'}[k]+'</svg>';

@@ -164,6 +164,8 @@ def watch(clock=hm, nap=time.sleep, chrome=None, hook=None):
     with sync_playwright() as p:
         b = p.chromium.launch(**(chrome or {"channel": "chrome"}))
         c = b.new_context(viewport={"width": 1600, "height": 900}, service_workers="block", timezone_id="Asia/Taipei", locale="zh-TW")
+        if os.environ.get("WAR_PASS", "").strip():           # 戰情室上鎖後，先放好密碼（gate.js 會讀）；只放在自己的網站
+            c.add_init_script("if(location.hostname===%s)try{localStorage.setItem('war-key',%s)}catch(e){}" % (json.dumps(SITE.split("/")[2]), json.dumps(os.environ["WAR_PASS"].strip())))
         g = c.new_page()
         if hook:
             hook(g)

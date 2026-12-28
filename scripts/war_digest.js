@@ -14,7 +14,7 @@ const r1 = v => v == null ? null : Math.round(v * 10) / 10, r2 = v => v == null 
 async function get(u) {
   for (let k = 1; k <= 3; k++) {
     try {
-      const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (daily-brief)' }, signal: AbortSignal.timeout(30000) });
+      const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (daily-brief)', ...((process.env.WAR_PASS || '').trim() ? { 'x-key': process.env.WAR_PASS.trim() } : {}) }, signal: AbortSignal.timeout(30000) });
       if (!r.ok) throw new Error('HTTP ' + r.status); return await r.json();
     } catch (e) { console.log(`  第 ${k} 次讀取失敗 ${u.slice(0, 70)}：${e.message}`); await new Promise(s => setTimeout(s, 3000)) }
   }

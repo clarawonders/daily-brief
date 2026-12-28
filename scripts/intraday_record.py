@@ -45,7 +45,7 @@ def main():
     else:
         print(f"讀取 {SNAP}/day?d={today} …", flush=True)
         # 要帶瀏覽器 User-Agent，Python 預設的會被 Cloudflare 擋（403）
-        with urllib.request.urlopen(urllib.request.Request(f"{SNAP}/day?d={today}", headers={"User-Agent": "Mozilla/5.0 (daily-brief)"}), timeout=60) as r:
+        with urllib.request.urlopen(urllib.request.Request(f"{SNAP}/day?d={today}", headers={"User-Agent": "Mozilla/5.0 (daily-brief)", **({"x-key": os.environ["WAR_PASS"].strip()} if os.environ.get("WAR_PASS", "").strip() else {})}), timeout=60) as r:
             D = json.load(r)
     if not D.get("b") or not D.get("f"):
         print("今天沒有盤中軌跡（休市、Worker 還沒更新，或排程沒跑），跳過")
