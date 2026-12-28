@@ -13,15 +13,15 @@
 
 資料來源（都是官方公開資料，GitHub Actions 上抓得到）：
   證交所／櫃買中心開放資料：資產負債表（一般業）、每日重大訊息
-  公開資訊觀測站：現金流量表彙總（抓不到時，1、2、5 項略過，其餘照算）
+  data/fin/年Q季.json（fin.py 存的）：損益、現金流。開放資料沒有現金流量表，115Q3 之後沒有現金流時，1、2、5 項略過，其餘照算
+  （2026-12-28 起不再抓公開資訊觀測站網頁：robots.txt 和證交所使用條款不允許未經同意的自動下載）
 輸出：
   funding-data.js            var FUND={...}（pattern.html 讀這個；只有財報指標，不含個人篩選名單）
   data/funding-events.json   每天重大訊息中的籌資公告（持續累積，保留 3 年）
   data/funding-bs.json       每季資產負債摘要（持續累積，用來看股本與負債比變化）
-本機測試：BS_TWSE_FILE / BS_TPEX_FILE / NEWS_TWSE_FILE / NEWS_TPEX_FILE / CF_FILE 指到檔案就不連網。
+本機測試：BS_TWSE_FILE / BS_TPEX_FILE / NEWS_TWSE_FILE / NEWS_TPEX_FILE 指到檔案就不連網。
 """
 import datetime as dt
-import html as _h
 import json
 import os
 import re
@@ -35,7 +35,7 @@ SRC = {
     "news_twse": ("NEWS_TWSE_FILE", "https://openapi.twse.com.tw/v1/opendata/t187ap04_L"),
     "news_tpex": ("NEWS_TPEX_FILE", "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap04_O"),
 }
-MOPS_HOSTS = ("https://mopsov.twse.com.tw", "https://mops.twse.com.tw")
+FIN = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "fin")
 OUT = os.environ.get("FUND_OUT", "funding-data.js")
 EVENTS = os.environ.get("FUND_EVENTS", "data/funding-events.json")
 BSHIST = os.environ.get("FUND_BS", "data/funding-bs.json")
@@ -112,107 +112,24 @@ def load_bs():
     return yq, out
 
 
-# ---------- 現金流量表彙總（公開資訊觀測站） ----------
-def _cells(tr):
-    return [re.sub(r"\s+", "", _h.unescape(re.sub(r"<[^>]+>", "", c)))
-            for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, flags=re.S | re.I)]
-
-
-def parse_cf(text):
-    """解析彙總表：每個產業一張表，表頭找「營業活動」「投資活動」欄位。回傳 {代號: (營業, 投資)}，單位千元。"""
-    out = {}
-    for tb in re.findall(r"<table[^>]*>.*?</table>", text, flags=re.S | re.I):
-        trs = re.findall(r"<tr[^>]*>.*?</tr>", tb, flags=re.S | re.I)
-        io = ii = None
-        for tr in trs:
-            cs = _cells(tr)
-            if io is None:
-                for j, c in enumerate(cs):
-                    if "營業活動" in c and io is None:
-                        io = j
-                    if "投資活動" in c and ii is None:
-                        ii = j
-                continue
-            if cs and re.fullmatch(r"\d{4}", cs[0]) and len(cs) > max(io, ii or 0):
-                op = num(cs[io])
-                inv = num(cs[ii]) if ii is not None else None
-                if op is not None:
-                    out[cs[0]] = (op, inv)
-    return out
+# ---------- 損益、現金流（fin.py 存的每季累計，百萬元） ----------
+def load_fin(y, q):
+    try:
+        return json.load(open(f"{FIN}/{y}Q{q}.json", encoding="utf-8"))
+    except Exception:
+        return {}
 
 
 def load_cf(y, q):
-    if os.environ.get("CF_FILE"):
-        raw = open(os.environ["CF_FILE"], "rb").read()
-        return parse_cf(raw.decode("utf-8", errors="replace"))
-    out = {}
-    for typek, label in (("sii", "上市"), ("otc", "上櫃")):
-        got = False
-        for host in MOPS_HOSTS:
-            url = f"{host}/mops/web/ajax_t163sb20"
-            data = dict(encodeURIComponent=1, step=1, firstin=1, off=1, isQuery="Y", TYPEK=typek, year=y, season=f"{q:02d}")
-            try:
-                r = requests.post(url, data=data, headers={**HDR, "Referer": f"{host}/mops/web/t163sb20"}, timeout=(15, 90))
-                t = r.content.decode("utf-8", errors="replace")
-                if "營業活動" not in t:
-                    t = r.content.decode("big5hkscs", errors="replace")
-                part = parse_cf(t)
-                print(f"[現金流] {label} {y}Q{q} {url} -> HTTP {r.status_code}，解析 {len(part)} 家")
-                if part:
-                    out.update(part)
-                    got = True
-                    break
-                print("[現金流] 開頭內容：", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:150])
-            except Exception as e:
-                print(f"[現金流] {label} {url} 失敗：{type(e).__name__}: {str(e)[:100]}")
-        if not got:
-            print(f"[提醒] {label} 現金流量表沒抓到，這個市場的第 1、2、5 項略過")
-    return out
-
-
-# ---------- 綜合損益表彙總：最近一季有沒有虧損 ----------
-def parse_is(text):
-    """每個產業一張表，表頭找「歸屬於母公司業主」的淨利（找不到才用本期淨利）。回傳 {代號: 今年累計淨利（千元）}"""
-    out = {}
-    for tb in re.findall(r"<table[^>]*>.*?</table>", text, flags=re.S | re.I):
-        ix = None
-        for tr in re.findall(r"<tr[^>]*>.*?</tr>", tb, flags=re.S | re.I):
-            cs = _cells(tr)
-            if ix is None:
-                own = [j for j, c in enumerate(cs) if "母公司業主" in c and "綜合損益" not in c and "淨利" in c]
-                net = [j for j, c in enumerate(cs) if c.startswith("本期") and "淨利" in c]
-                if own or net:
-                    ix = (own or net)[0]
-                continue
-            if cs and re.fullmatch(r"\d{4}", cs[0]) and len(cs) > ix:
-                v = num(cs[ix])
-                if v is not None:
-                    out[cs[0]] = v
+    """{代號: (營業, 投資)}，今年累計、千元"""
+    out = {c: (v[5] * 1000, None if v[6] is None else v[6] * 1000) for c, v in load_fin(y, q).items() if len(v) > 6 and v[5] is not None}
+    print(f"[現金流] {y}Q{q}：{len(out)} 家" + ("" if out else "，第 1、2、5 項略過"))
     return out
 
 
 def load_is(y, q):
-    """某一季的今年累計淨利，上市＋上櫃"""
-    if os.environ.get("IS_FILE"):
-        return parse_is(open(os.environ["IS_FILE"].format(y=y, q=q), encoding="utf-8").read())
-    out = {}
-    for typek, label in (("sii", "上市"), ("otc", "上櫃")):
-        for host in MOPS_HOSTS:
-            data = dict(encodeURIComponent=1, step=1, firstin=1, off=1, isQuery="Y", TYPEK=typek, year=y, season=f"{q:02d}")
-            try:
-                r = requests.post(f"{host}/mops/web/ajax_t163sb04", data=data, headers={**HDR, "Referer": f"{host}/mops/web/t163sb04"}, timeout=(15, 90))
-                t = r.content.decode("utf-8", errors="replace")
-                if "營業毛利" not in t:         # 網頁上「公司代號」中間有換行，找它會誤判成 Big5
-                    t = r.content.decode("big5hkscs", errors="replace")
-                part = parse_is(t)
-                print(f"[損益表] {label} {y}Q{q} -> HTTP {r.status_code}，解析 {len(part)} 家", flush=True)
-                if part:
-                    out.update(part)
-                    break
-                print("[損益表] 開頭內容：", re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t))[:150])
-            except Exception as e:
-                print(f"[損益表] {label} 失敗：{type(e).__name__}: {str(e)[:100]}")
-    return out
+    """某一季的今年累計淨利 {代號: 千元}"""
+    return {c: v[3] * 1000 for c, v in load_fin(y, q).items() if v[3] is not None}
 
 
 def quarter_loss(y, q):
@@ -220,7 +137,7 @@ def quarter_loss(y, q):
     now = load_is(y, q)
     before = load_is(y, q - 1) if q > 1 and now else {}
     if not now or (q > 1 and not before):
-        print("[提醒] 損益表沒抓齊，這次不更新「最近一季虧損」標籤")
+        print("[提醒] 損益表還沒齊，這次不更新「最近一季虧損」標籤")
         return None
     one = {c: v - before[c] if q > 1 else v for c, v in now.items() if q == 1 or c in before}
     loss = {c: round(v / 1e5, 2) for c, v in one.items() if v < 0}
