@@ -99,6 +99,7 @@ window.CL = [
   { d: "2026-12-06", top: "新增月營收、股價創高", it: [["新增", "月營收、股價創高"]] },
   { d: "2026-12-01", top: "網站上線", it: [["新增", "網站上線：每日盤前速覽"]] }
 ];
+if (window.DOOR) window.CL = DOOR.log(window.CL);   /* 沒解鎖的裝置不列戰情室、型態篩選的項目（door.js） */
 /* 首頁頁尾：#ftu 是現在的版面（按鈕由 guide.js 接上抽屜）；#cgl 是舊試看頁的一行字。有還沒看過的更新才標「新」 */
 (function () {
   var L = window.CL[0], v = L.d + "/" + L.it.length, box = document.getElementById("cgl"), fu = document.getElementById("ftu"), mark;
