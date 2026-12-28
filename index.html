@@ -889,7 +889,7 @@ if(H.rev)F+='<div class="fc"><h4>月營收</h4><span class="rvx">'+H.rev.lbl+' �
 const EK={權值:'--ac',爆量:'--or2',新高:'--up',新低:'--dn',法人:'--ac2',重訊:'--rs2'};let E='';
 
 let NW='';if(H.news&&H.news.items&&H.news.items.length){NW='<div class="evx nwx"><h4>今日新聞標題<small>與今日事件相關的排最前・來源 '+H.news.src+'</small></h4><div class="nwl">'+H.news.items.map(x=>'<a class="nwr" href="'+x.u+'" target="_blank" rel="noopener"><span class="nwt">'+x.tm+'</span><span class="nwh">'+(x.k?'<span class="ekb" style="--c:var('+(EK[x.k]||'--mu')+');margin-right:6px">'+x.k+'</span>':'')+x.t.replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]))+'</span><span class="nws">'+x.s+'</span></a>').join('')+'</div></div>'}
-const MO='<a class="jkmo" href="close.html?d='+H.d+'"><span>完整盤後整理</span><small>當日公告與新聞・新主流表現・盤面反查・籌碼</small><b>→</b></a>';
+const MO='<a class="jkmo" href="close.html?d='+H.d+'"><span>完整盤後整理</span><small>收盤後新聞・新主流表現・盤面反查・籌碼</small><b>→</b></a>';
 let h='<div class="hero">'+L+Rr+E+NW+F+MO+'</div>';el.className='hdx';
 el.innerHTML=h;el.hidden=false;hdSel(H.d);try{renderJK(H)}catch(e){}}
 let DGL=[];window.DGS=new Set();

@@ -286,3 +286,4 @@
 - 2026-12-28 晚：回首頁、深淺色按鈕改成和分組切換同款的灰底小按鈕、高 34（py：漸層圓徽不難看但跟版面不搭、太大）。`gnav.js` 的 `.ui-hm`／`.ui-b` 和 `live.html` 的 `.wbk` 要一起改。
 - 2026-12-28 晚：py 決定「有疑慮的資料來源不用」。證交所使用條款禁止未經同意用自動程式下載網站資料，公開資訊觀測站 robots.txt 也擋；政府開放資料（openapi.twse.com.tw、tpex openapi）可以用。已改：`fin.py` 損益改用開放資料 `t187ap06`（只有最新一季，舊的季用 `data/fin` 已存的）；`funding.py` 的損益、現金流改讀 `data/fin`。開放資料沒有現金流量表，現金流到 115Q3 為止，年報那季起會空白，籌資風險第 1、2、5 項略過。下次抓財報是 2027/3/6 之後。還沒改：`update_revenue.py`、`rev_long.py` 仍抓觀測站網頁；其他抓證交所／櫃買網站（非 openapi）和即時報價的程式，等 py 決定。
 - 2026-12-28 晚：加造訪統計 `stats.js`（Cloudflare Web Analytics，py 的帳號）。由 `gnav.js` 載入；沒有 `gnav.js` 的 `index.html`、`live.html`、`x-hotwords.html` 和風向雲樣板直接放標籤。裝置開 `index.html?count=0` 就不計算自己。`journal.html` 不可以載入（有 GitHub 權杖和交易紀錄）。
+- 2026-12-28 晚：盤後整理詳情頁拿掉「公司公告」「處置股」（py：不重要），當日重要訊息只剩收盤後新聞和下個交易日；`day_news.py` 不再挑公告。上面同一天寫到公告、處置股的說明作廢。
