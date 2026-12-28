@@ -180,7 +180,7 @@ function quad(){
  add(rows.filter(r=>rx(r)>0&&r.cv<=0).sort((a,b)=>a.cv-b.cv).slice(0,3));
  add(rows.filter(r=>rx(r)>0&&r.cv>0).sort((a,b)=>b.cv-a.cv).slice(0,2));
  const fs=sm?11:12,cw=fs;let n=0;
- pri.forEach(r=>{if(n>=(sm?9:13))return;const cl=Math.abs(rx(r))>xm||Math.abs(r.cv)>ym;const t=r.n+(cl?' '+sg(rx(r),1)+'%':'');const w=t.length*cw*(cl?.8:1)+6,h=fs+4,cx=X(rx(r)),cy=Y(r.cv),rr=rad(r);
+ pri.forEach(r=>{if(n>=(sm?9:13))return;const cl=Math.abs(rx(r))>xm||Math.abs(r.cv)>ym;const t=r.n+(Math.abs(rx(r))>xm?' '+sg(rx(r),1)+'%':'')+(Math.abs(r.cv)>ym?' 均價差 '+sg(r.cv,1)+'%':'');const w=t.length*cw*(cl?.8:1)+6,h=fs+4,cx=X(rx(r)),cy=Y(r.cv),rr=rad(r);
   const opts=[[cx+rr+3,cy-h/2+1],[cx-rr-3-w,cy-h/2+1],[cx-w/2,cy-rr-h-1],[cx-w/2,cy+rr+2]];
   for(const o of opts){const bx=o[0],by=o[1];if(bx<L||bx+w>W-Rr||by<Tp||by+h>Ht-B)continue;if(placed.some(p=>bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+p[3]&&by+h>p[1]))continue;placed.push([bx,by,w,h]);n++;g+='<text class="ql" style="font-size:'+fs+'px" x="'+(bx+3)+'" y="'+(by+h-4)+'">'+t+'</text>';break}});
  return '<svg class="qd" viewBox="0 0 '+W+' '+Ht+'" role="img" aria-label="前 100 名四象限圖">'+g+'</svg>'}
