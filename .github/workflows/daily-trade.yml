@@ -92,6 +92,9 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
         run: python scripts/digest.py
+      - name: 每檔股票影響加權幾點（戰情室「拉指數／拖指數」用；失敗就沿用舊檔）
+        continue-on-error: true
+        run: python scripts/ixw.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
@@ -119,6 +122,7 @@ jobs:
           git add data/events.json data/tv-history.json || true
           git add top-signal-new.js data/tv || true
           git add home-digest.js digest || true
+          git add data/ixw.json || true
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git commit -q -m "更新成交值與成交量"
           git stash push -u -q -m leftovers || true
