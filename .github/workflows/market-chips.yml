@@ -39,6 +39,7 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
+          WAR_PASS: ${{ secrets.WAR_PASS }}                  # 戰情室密碼（Worker 上鎖後才需要；沒設就照沒上鎖跑）
         run: python scripts/digest.py
       - name: 有變動才提交（遇到衝突會自動以新資料為準並重試）
         run: |

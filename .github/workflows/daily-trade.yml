@@ -16,6 +16,8 @@ jobs:
       - run: pip install requests cryptography openpyxl numpy
       - name: 盤中軌跡紀錄（要在族群指數更新前跑；當天已有就跳過；失敗不影響其他更新）
         continue-on-error: true
+        env:
+          WAR_PASS: ${{ secrets.WAR_PASS }}                  # 戰情室密碼（Worker 上鎖後才需要；沒設就照沒上鎖跑）
         run: python -u scripts/intraday_record.py
       - run: python scripts/update_trade.py
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
@@ -100,6 +102,7 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
+          WAR_PASS: ${{ secrets.WAR_PASS }}                  # 戰情室密碼（Worker 上鎖後才需要；沒設就照沒上鎖跑）
         run: python scripts/digest.py
       - name: 每檔股票影響加權幾點（戰情室「拉指數／拖指數」用；失敗就沿用舊檔）
         continue-on-error: true

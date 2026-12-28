@@ -31,5 +31,6 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
           TG_CHAT_ID: ${{ secrets.TG_CHAT_ID }}
+          WAR_PASS: ${{ secrets.WAR_PASS }}                  # 戰情室密碼（Worker 上鎖後才需要；沒設就照沒上鎖跑）
           TG_MODE: ${{ inputs.mode || 'watch' }}
         run: python -u scripts/tg_watch.py
