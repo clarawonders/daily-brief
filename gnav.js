@@ -30,9 +30,9 @@
   ];
   var st0 = document.createElement("script"); st0.src = "stats.js"; document.head.appendChild(st0);   /* 造訪統計 */
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
-  /* 戰情室、型態篩選只在解鎖過的裝置出現（條件同 door.js）；人就在那一頁時照樣顯示 */
+  /* 戰情室、亞股盤後、型態篩選只在解鎖過的裝置出現（條件同 door.js）；人就在那一頁時照樣顯示 */
   var ls = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, me = ls("door") === "1";
-  G.forEach(function (g) { g.p = g.p.filter(function (p) { return p[0] === cur || me || (p[0] === "live.html" ? ls("war-key") : p[0] === "pattern.html" ? ls("pat-pw") : true); }); });
+  G.forEach(function (g) { g.p = g.p.filter(function (p) { return p[0] === cur || me || (p[0] === "live.html" || p[0] === "asia.html" ? ls("war-key") : p[0] === "pattern.html" ? ls("pat-pw") : true); }); });
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
   /* 返回上一頁時回到原樣（瀏覽器沒留住整頁、得重新載入時才用到）：
      1. 捲動位置：全部有切換列的頁面共用；holders.html 自己記，不重複。

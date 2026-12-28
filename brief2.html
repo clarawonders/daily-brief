@@ -92,7 +92,7 @@ function clash(b,H){const o=[],yi=v=>Math.round(Math.abs(v)).toLocaleString()+' 
  const g=m.mg||{},f=m.fut||{},c=m.spot||{};
  if(tw!=null&&tw<=-1.5&&g.chg>=0)add(5,'指數 vs 融資','加權 '+sg(tw),'融資沒有減少（+'+g.chg.toFixed(1)+' 億）','融資餘額 '+Math.round(g.loan).toLocaleString()+' 億、維持率 '+g.r.toFixed(1)+'%');
  if(c.f!=null&&f.chg!=null&&c.d===f.d&&Math.abs(c.f)>=100&&Math.abs(f.chg)>=2000&&(c.f>0)!==(f.chg>0))add(4.5,'外資現貨 vs 期貨','現貨'+(c.f>0?'買':'賣')+'超 '+yi(c.f),'台指期淨部位往'+(f.chg>0?'多':'空')+'方 '+Math.abs(f.chg).toLocaleString()+' 口',md(c.d)+'，目前淨'+(f.n<0?'空':'多')+' '+Math.abs(f.n).toLocaleString()+' 口');
- const G={};((H.jk||{}).st||[]).forEach(x=>{if(x[4]!=null)(G[x[3]]=G[x[3]]||[]).push(x)});
+ const G={};(window.DOOR&&!DOOR.w?[]:(H.jk||{}).st||[]).forEach(x=>{if(x[4]!=null)(G[x[3]]=G[x[3]]||[]).push(x)});
  Object.keys(G).forEach(k=>{const L=G[k],a=L.reduce((t,x)=>t+x[2],0)/L.length,q=L[0][4];if(L.length>1&&Math.abs(a-q)>=5)add(Math.abs(a-q)/1.5,'台股 vs 亞股同業','台股'+k+' '+sg(q),'亞股同業平均 '+sg(a),L.slice(0,4).map(x=>x[0]+' '+sg(x[2])).join('、'))});
  if(tw!=null&&tw<=-1.5){const n=((H.nm||{}).big||[]).filter(x=>x.d===H.d);if(n.length)add(5.5,'大盤 vs 主流','加權 '+sg(tw),n.map(x=>x.k).join('、')+' 當天出現★','代表股：'+[...new Set(n.flatMap(x=>x.who||[]))].join('、'))}
  const N={};return o.sort((x,y)=>y.w-x.w).filter(x=>(N[x.k]=(N[x.k]||0)+1)<=2).slice(0,6)}
