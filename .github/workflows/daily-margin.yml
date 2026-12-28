@@ -46,7 +46,6 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
-          WAR_PASS: ${{ secrets.WAR_PASS }}                  # 戰情室密碼（Worker 上鎖後才需要；沒設就照沒上鎖跑）
         run: |
           python scripts/events.py
           python scripts/digest.py
@@ -61,5 +60,4 @@ jobs:
           git add data/chip-history.json hp-data.js data/hp-chips-hist.json screener-data.js || true
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
-          git add data/intraday || true                    # digest.py 會順便跑 war_digest.js 更新戰情室收盤結果
           git diff --cached --quiet || (git commit -m "更新大盤融資" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)
