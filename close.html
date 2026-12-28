@@ -384,16 +384,16 @@ a.hxv:hover{border-color:var(--ac)}
 .an{display:block}.an summary{cursor:pointer;list-style:none;padding:4px 0}.an summary::-webkit-details-marker{display:none}.an summary::after{content:"▾";color:var(--mu);margin-left:6px;font-size:12px}.an[open] summary::after{content:"▴"}.an pre{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 inherit;font-family:inherit;color:var(--mu);margin:0 0 8px;padding:9px 12px;background:var(--alt);border-radius:9px}
 .ty{display:inline-block;font-size:12px;font-weight:700;color:var(--mu);border:1px solid var(--ln);border-radius:6px;padding:0 6px;margin-right:7px;line-height:1.55}
 .mo summary{cursor:pointer;color:var(--ac2);font-size:13px;font-weight:700;padding:5px 0}
-.nl a{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--ln);line-height:1.6}.nl a:last-child{border:0}.nl time em{font-style:normal;margin-right:4px}.nl time{font:12.5px var(--mono);color:var(--mu)}.nl small{color:var(--mu);font-size:12px;white-space:nowrap}
+.nl a{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:10px;align-items:baseline;padding:5px 0;border-bottom:1px dashed var(--ln);line-height:1.6}.nl a:last-child{border:0}.nl time{font:12.5px var(--mono);color:var(--mu)}.nl small{color:var(--mu);font-size:12px;white-space:nowrap}
 .cx{display:grid;grid-template-columns:1fr 1fr;gap:0 34px}#hd .fom{margin-top:0}#hd .cx .fod{margin:0;padding:0;border:0}#hd .rv{border:0;margin:0;padding:0}
 #hd .evx .fom h4,#hd .evx .fod h4,#hd .evx .rv h4{font-size:12.5px;color:var(--mu);font-weight:700}
 .chg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.chg h5{margin:0 0 4px;font-size:13px;color:var(--mu)}.chg a{display:flex;justify-content:space-between;color:var(--tx);text-decoration:none;font-size:14.5px;padding:3px 0}.chg b{font:700 14px/1.7 var(--mono)}
-@media(max-width:760px){.cx{grid-template-columns:minmax(0,1fr);gap:20px}.chg{grid-template-columns:1fr 1fr;gap:14px 20px}#hd .evx{padding:16px 16px 14px}.row{grid-template-columns:minmax(0,1fr);gap:2px}.nl a{grid-template-columns:42px minmax(0,1fr)}.nl time em{display:block}.nl small{display:none}#hd .fohide{display:block}}
+@media(max-width:760px){.cx{grid-template-columns:minmax(0,1fr);gap:20px}.chg{grid-template-columns:1fr 1fr;gap:14px 20px}#hd .evx{padding:16px 16px 14px}.row{grid-template-columns:minmax(0,1fr);gap:2px}.nl a{grid-template-columns:42px minmax(0,1fr)}.nl small{display:none}#hd .fohide{display:block}}
 </style></head><body><div class="w">
 <div class="ab"><a class="bk" href="index.html">首頁</a><h1>盤後整理</h1><select id="ds" aria-label="選擇日期"></select><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
 <div id="hd"><p class="sub">載入中…</p></div>
-<footer>公司公告來自證交所、櫃買中心開放資料，隔天早上才會給齊；新聞為標題整理，點了看原文。僅供參考，不構成投資建議。紅漲綠跌。</footer></div>
+<footer>公司公告：當晚取自 Yahoo股市 RSS，可能不齊全；隔天早上換成證交所、櫃買中心的完整清單。新聞為標題整理，點了看原文。僅供參考，不構成投資建議。紅漲綠跌。</footer></div>
 <script src="calendar-auto.js"></script>
 <script>
 /* 盤面反查：scripts/reverse_check.py 的 rv；預設只露一句結論，點開看族群，再點看個股 */
@@ -411,27 +411,26 @@ const AO=['投資・擴產','重大事件','併購','籌資','庫藏股・減資
 let DL=[],ND=null,PU,seq=0;
 /* 次要的公告（代子公司、更正補充、例行的）收在後面 */
 const LOW=x=>/代.{0,4}子公司|更正|補充|注意標準|衍生性|簡歷/.test(x.t)?1:0,cln=t=>ae(String(t||'').replace(/[\uE000-\uF8FF]/g,''));
-/* 公告、新聞：隔天早上的盤前新聞檔（news/日期.json）有前一天的官方公告和整晚的新聞；當天晚上先用 digest 的 dn */
-async function extra(H){const d=H.d,next=DL[DL.indexOf(d)-1]||null;if(!ND)ND=((await J('news/index.json'))||{}).days||[];
- const fs=ND.filter(x=>x>d&&x<=plus(d,5)).sort().slice(0,3),N=(await Promise.all(fs.map(x=>J('news/'+x+'.json')))).filter(Boolean);
- const an=[],k1=new Set();N.forEach(n=>(n.mo||[]).forEach(x=>{const k=x.c0+x.y+x.t;if(x.ts&&tpe(x.ts).slice(0,10)===d&&!k1.has(k)){k1.add(k);an.push(x)}}));
- const a=Date.parse(d+'T13:30:00+08:00')/1000,b=a+16.5*3600,TW=/Yahoo|經濟日報|自由時報|中央社|TechNews/,ab=/台股|台灣|台積|台廠|台企|外資|投信|央行/;
- let ns=N.length?(N[0].items||[]).filter(x=>x.ts>=a&&x.ts<=b&&(x.top||((TW.test(x.src||'')||ab.test(x.t))&&((x.z||[]).length||ab.test(x.t))))):[];
- const early=!N.length;if(!ns.length)ns=((H.dn||{}).news||[]);
- const rk=x=>(x.top?100-x.top:0)+Math.min(x.c||1,8)*2+(x.z||[]).length+(ab.test(x.t)?2:0);ns=ns.slice().sort((x,y)=>rk(y)-rk(x)||y.ts-x.ts).slice(0,8).sort((x,y)=>y.ts-x.ts);
+/* 當天晚上用 digest 的 dn（scripts/day_news.py）；隔天早上盤前速覽出來後，公告改用官方完整清單（news/日期.json 的 mo），新聞交給速覽，不重複列 */
+async function extra(H){const d=H.d,dn=H.dn||{};if(!ND)ND=((await J('news/index.json'))||{}).days||[];
+ const fs=ND.filter(x=>x>d&&x<=plus(d,5)).sort().slice(0,3),N=(await Promise.all(fs.map(x=>J('news/'+x+'.json')))).filter(Boolean),early=!N.length;
+ let an=[];const k1=new Set();N.forEach(n=>(n.mo||[]).forEach(x=>{const k=x.c0+x.y+x.t;if(x.ts&&tpe(x.ts).slice(0,10)===d&&!k1.has(k)){k1.add(k);an.push(x)}}));if(!an.length)an=(dn.ann||[]).slice();
+ const ab=/台股|台灣|台積|台廠|台企|外資|投信|央行/,rk=x=>Math.min(x.c||1,8)*2+(x.z||[]).length+(ab.test(x.t)?2:0),ns=early?(dn.news||[]).slice().sort((x,y)=>rk(y)-rk(x)||y.ts-x.ts).slice(0,8).sort((x,y)=>y.ts-x.ts):[];
  if(PU===undefined)PU=await J('data/punish.json');
- return{an:an.sort((x,y)=>LOW(x)-LOW(y)||AO.indexOf(x.y)-AO.indexOf(y.y)),ns,early,next}}
+ return{an:an.sort((x,y)=>LOW(x)-LOW(y)||AO.indexOf(x.y)-AO.indexOf(y.y)),ns,early,at:dn.at,bf:fs[0]||'',next:DL[DL.indexOf(d)-1]||null}}
 function msg(H,X){const d=H.d,R=(l,h)=>'<div class="row"><i>'+l+'</i><div>'+h+'</div></div>',co=x=>'<a href="chips.html#'+ae(x.c)+'">'+ae(x.n)+'</a>';let s='';
  const an1=x=>{const t='<span class="ty">'+ae(x.y)+'</span>'+cln(x.t);return x.dx?'<details class="an"><summary>'+t+'</summary><pre>'+cln(x.dx)+'</pre></details>':'<p>'+t+'</p>'},A1=X.an.filter(x=>x.y!=='法說會'),AL=X.an.filter(x=>x.y==='法說會'),hi=A1.filter(x=>!LOW(x)).slice(0,6),re=A1.filter(x=>!hi.includes(x));
- s+=R('公司公告',X.an.length?hi.map(an1).join('')+(AL.length?'<p><span class="ty">法說會</span>'+AL.map(x=>ae(x.t.split('：')[0])+(x.dd?' '+ae(x.dd):'')).join('、')+'</p>':'')+(re.length?'<details class="mo"'+(hi.length||AL.length?'':' open')+'><summary>其他 '+re.length+' 則（子公司、更正、例行公告）</summary>'+re.map(an1).join('')+'</details>':''):'<p class="mut">'+(X.early?'官方資料隔天早上約 6:30 才會給齊，到時自動補上。':'這天沒有追蹤公司的重要公告。')+'</p>');
- s+=R('收盤後新聞',X.ns.length?'<div class="nl">'+X.ns.map(x=>'<a href="'+url(x.u)+'" target="_blank" rel="noopener"><time>'+(tpe(x.ts).slice(0,10)>d?'<em>隔日</em>':'')+hm(x.ts)+'</time><span>'+ae(x.t)+'</span><small>'+ae((x.src||'富途').split('・')[0])+'</small></a>').join('')+'</div>':'<p class="mut">'+(X.early?'晚上 9:30 左右更新。':'這天沒有整理到新聞。')+'</p>');
+ s+=R('公司公告',X.an.length?hi.map(an1).join('')+(AL.length?'<p><span class="ty">法說會</span>'+AL.map(x=>ae(x.t.split('：')[0])+(x.dd?' '+ae(x.dd):'')).join('、')+'</p>':'')+(re.length?'<details class="mo"'+(hi.length||AL.length?'':' open')+'><summary>其他 '+re.length+' 則（子公司、更正、例行公告）</summary>'+re.map(an1).join('')+'</details>':''):'<p class="mut">'+(X.early?(X.at?'到 '+ae(X.at)+' 還沒看到重要公告。':'晚上 9:30 左右更新。'):'這天沒有整理到公司公告。')+'</p>');
+ s+=R('收盤後新聞',X.ns.length?'<div class="nl">'+X.ns.map(x=>'<a href="'+url(x.u)+'" target="_blank" rel="noopener"><time>'+hm(x.ts)+'</time><span>'+ae(x.t)+'</span><small>'+ae((x.src||'富途').split('・')[0])+'</small></a>').join('')+'</div>':X.early?'<p class="mut">'+(X.at?'到 '+ae(X.at)+' 沒有整理到新聞。':'晚上 9:30 左右更新。')+'</p>':'<p><a href="brief2.html?d='+X.bf+'">已收進 '+md(X.bf)+' 盤前速覽 →</a></p>');
  if(PU&&Array.isArray(PU.p)){const nw=PU.p.filter(x=>x.a===d),bk=PU.p.filter(x=>x.e===d),w=(PU.at||'').slice(0,10)===d||(X.early&&!X.next)?(PU.w||[]):[],o=[];
   if(nw.length)o.push('<p>新公布：'+nw.map(x=>co(x)+' <span class="mut">'+md(x.s)+'～'+md(x.e)+(x.x?'，每 '+x.x+' 分鐘撮合':'')+'</span>').join('、')+'</p>');
   if(bk.length)o.push('<p>今天最後一天，'+md(bk[0].o)+' 恢復：'+bk.map(co).join('、')+'</p>');
   if(w.length)o.push('<p>快達處置標準：'+w.map(co).join('、')+'</p>');
   if(o.length)s+=R('處置股',o.join(''))}
- const E=((window.CAL||{}).e||[]).filter(e=>e.d&&e.d.length===10&&e.d>d&&e.d<=plus(d,8)),G={},K=new Set();E.forEach(e=>{const k=e.d+(e.k==='法說會'?e.t:String(e.t).replace(/\s/g,'').slice(0,2)+(e.g||''));if(K.has(k))return;K.add(k);(G[e.d]=G[e.d]||[]).push(e)});
- const ds=Object.keys(G).sort().slice(0,6);if(ds.length)s+=R('接下來',ds.map(x=>{const f1=G[x].filter(e=>e.k==='法說會').map(e=>ae(String(e.g||e.t).replace(' 法說會',''))),o=G[x].filter(e=>e.k!=='法說會').map(e=>(e.tm?ae(e.tm)+' ':'')+ae(e.t));if(f1.length)o.push('法說會：'+f1.join('、'));return '<p><b>'+md(x)+'（'+wk(x)+'）</b> '+o.join('；')+'</p>'}).join('')+'<p><a class="mut" href="calendar.html">事件日曆 →</a></p>');
+ /* 下一個交易日的事；更後面的看事件日曆 */
+ const CE=(window.CAL||{}).e||[],shut=x=>{const w=new Date(x+'T00:00:00Z').getUTCDay();return w===0||w===6||CE.some(e=>e.d===x&&/台股休市/.test(e.t))};let nx=plus(d,1);for(let i=0;i<14&&shut(nx);i++)nx=plus(nx,1);
+ const K=new Set(),G=CE.filter(e=>e.d===nx).filter(e=>{const k=e.k==='法說會'?e.t:String(e.t).replace(/\s/g,'').slice(0,2)+(e.g||'');return K.has(k)?0:K.add(k)}),f1=G.filter(e=>e.k==='法說會').map(e=>ae(String(e.g||e.t))),o=G.filter(e=>e.k!=='法說會').map(e=>(e.tm?ae(e.tm)+' ':'')+ae(e.t));
+ if(f1.length)o.push('法說會：'+f1.join('、'));s+=R('下個交易日','<p><b>'+md(nx)+'（'+wk(nx)+'）</b> '+(o.join('；')||'<span class="mut">沒有排定的事件</span>')+'　<a class="mut" href="calendar.html">事件日曆 →</a></p>');
  return s}
 function draw(H){const F=H.fo,A=H.ai,M=H.mkt||{},sp=M.spot,br=M.br,ch=H.chip||{};
  let L='<div class="hl"><div class="dt"><span class="tag">盤後</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+wk(H.d)+' · '+H.d.slice(0,4)+'</i><span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span></div>';
