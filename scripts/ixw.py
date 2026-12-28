@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """戰情室「拉指數／拖指數」用：每檔上市股票漲 1 元，加權大約動幾點。由 daily-trade.yml 每天收盤後執行。
 
-輸出：data/ixw.json  {"d": 權重資料日, "src": 來源, "w": {代號: 每 1 元約幾點}}
+輸出：data/ixw.json  {"d": 權重資料日, "src": 來源, "w": {代號: 每 1 元約幾點}, "ix": {近 30 個交易日: 加權收盤}}
 權重：期交所「臺股期貨標的證券市值佔大盤比重」（全部上市股票，每月底更新一次；py 12/28 給的網址）。
 算法：權重 × 資料日加權指數 ÷ 資料日股價。之後股價漲跌不影響這個數字（權重和股價同比例變），
       只有減資、分割、大量增資會變：減資和分割用單日跳動超過漲跌停來校正，增資等下個月的新權重。
@@ -54,7 +54,8 @@ def build(d, W, src, full=True):
             o[c] = float(f"{k:.4g}")
     if full and len(o) < 400:
         sys.exit(f"[略過] 只算出 {len(o)} 檔，保留舊檔")
-    json.dump({"d": d0, "src": src, "w": o}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    X = sorted(ix)[-30:]                                 # 近 30 個交易日加權收盤：畫面算「扣掉台積電的大盤」要用昨收
+    json.dump({"d": d0, "src": src, "w": o, "ix": {x: ix[x] for x in X}}, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print(f"影響指數點數：期交所權重 {d0}，{len(W)} 檔合計 {s:.1f}%，收 {len(o)} 檔")
 
 
