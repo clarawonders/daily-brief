@@ -338,5 +338,5 @@ fetch('x-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{
 let rt; addEventListener('resize', ()=>{ clearTimeout(rt); rt = setTimeout(()=>{ if(Math.abs($('stage').clientWidth-lastW)>20) render(); }, 180); });
 (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
 </script>
-</body>
+<script src="stats.js" defer></script></body>
 </html>

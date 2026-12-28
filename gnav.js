@@ -28,6 +28,7 @@
     { t: "看大盤", p: [["live.html", "戰情室", "live", "#e8730c"], ["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["crash.html", "歷次重挫", "down", "#0b7a55"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["sector.html", "板塊熱點", "layers", "#b7821a"]] },
     { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["chiprank.html", "法人排行", "podium", "#0f8a7e"], ["holders.html", "大戶持股", "tri", "#3a66b0"], ["stock.html", "股價創高", "up", "#e8730c"], ["revenue.html", "營收財報", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];
+  var st0 = document.createElement("script"); st0.src = "stats.js"; document.head.appendChild(st0);   /* 造訪統計 */
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
   /* 返回上一頁時回到原樣（瀏覽器沒留住整頁、得重新載入時才用到）：

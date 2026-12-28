@@ -911,4 +911,4 @@ return bl('隔夜美股',I)+bl('重點個股',O)};
 const put=()=>{const h=hero.querySelector('.hero'),a=h&&h.querySelector('.hr'),s=h&&HS[h.dataset.d];if(a&&s&&!a.classList.contains('hrp')){a.classList.add('hrp');a.innerHTML=s}};
 window.loadUS=d=>d in HS?Promise.resolve():get('brief/'+d+'.json').then(B=>{HS[d]=mkS(B)});
 if(hero&&D){new MutationObserver(put).observe(hero,{childList:true,subtree:true});loadUS(D).then(put)}
-})();</script></body></html>
+})();</script><script src="stats.js" defer></script></body></html>
