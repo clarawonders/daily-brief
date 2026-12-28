@@ -137,7 +137,7 @@ def ohl_loader(D, C, P):
     def get(c, t):
         d = D[t]
         if d not in new:
-            p, q = f"{ODIR}/{d}.json.gz", f"{R}/data/intraday/day/{d}.json.gz"
+            p = f"{ODIR}/{d}.json.gz"
             if d[:4] not in yr:
                 y = f"{R}/data/ohl/ohl-{d[:4]}.json.gz"
                 yr[d[:4]] = gz(y) if os.path.exists(y) else {"dates": []}
@@ -146,9 +146,6 @@ def ohl_loader(D, C, P):
                 x = gz(p); new[d] = dict(zip(x["c"].split(","), x["v"]))
             elif d in Y["dates"]:
                 i = Y["dates"].index(d); new[d] = None; day[d] = (Y, i)
-            elif os.path.exists(q):
-                x = gz(q); cl = x.get("cl") or {}
-                new[d] = {a: [None, h, l] for a, h, l in zip(x["c"].split(","), cl.get("h") or [], cl.get("l") or [])}
             else:
                 new[d] = {}
         if new[d] is None:
@@ -182,9 +179,6 @@ def values(D, C):
         if t in got:
             continue
         x = TV.get(d)
-        p = f"{R}/data/intraday/day/{d}.json.gz"
-        if not x and os.path.exists(p):
-            y = gz(p); x = dict(zip(y["c"].split(","), y["v"]))
         for c, v in (x or {}).items():
             if c in ci and v:
                 V[t, ci[c]] = v

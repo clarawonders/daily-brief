@@ -28,16 +28,7 @@ def material(o):
         M["個股法人（億元）"] = {"外資買超前3": ch.get("fb"), "外資賣超前3": ch.get("fs"), "投信買超前3": ch.get("tb"), "投信賣超前3": ch.get("ts"), "外資投信同買家數": ch.get("both")}
     W = o.get("war") or {}
     if W:
-        M["戰情室收盤"] = {"加權%": W.get("tw"), "櫃買%": W.get("ot"), "上漲家數": W.get("up"), "下跌家數": W.get("dn"),
-                        "盤型": (W.get("pt") or {}).get("nm"),
-                        "主流族群": [[x["k"], x["r"], [s[1] for s in x["s"]]] for x in (W.get("main") or [])],
-                        "弱勢族群": [[x["k"], x["r"], [s[1] for s in x["s"]]] for x in (W.get("bad") or [])],
-                        "強族群裡逆勢下跌的股": [[s[1], s[2], s[3]] for s in ((W.get("sd") or {}).get("s") or [])],
-                        "弱族群裡逆勢上漲的股": [[s[1], s[2], s[3]] for s in ((W.get("su") or {}).get("s") or [])]}
-    P = o.get("pan") or {}
-    if P:
-        M["盤中軌跡"] = {"盤中異動族群數": P.get("n"), "撐到收盤": [a[0] for a in P.get("held") or []], "盤中強但回落": [a[0] for a in P.get("fade") or []],
-                     "上漲家數比例%": P.get("up"), "尾盤": {"拉": "拉高", "殺": "殺低", "平": "持平"}.get(P.get("tail"))}
+        M["收盤廣度"] = {"加權%": W.get("tw"), "櫃買%": W.get("ot"), "上漲家數": W.get("up"), "下跌家數": W.get("dn")}
     nm = o.get("nm") or {}
     if nm:
         M["新主流（族群指數）"] = {"近20日亮大星": [[x["k"], x["d"], x.get("g")] for x in nm.get("big", [])[:5]], "醞釀中": [x["k"] for x in nm.get("brew", [])[:5]]}

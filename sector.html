@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><head>
-<script src="gate.js"></script><script>/* 2026-12-21：盤中，證交所快照裡有少數股票還是上個交易日的整筆報價（時間 13:xx、漲跌也是上個交易日的）。這種報價整筆不用，改單獨重抓 */window.TOKT=t=>{const d=new Date(Date.now()+8*3600e3),hm=d.getUTCHours()*60+d.getUTCMinutes();return hm<8*60||hm>13*60+40||d.getUTCDay()%6===0||t<=new Date(Date.now()+8*3600e3+60e3).toISOString().slice(11,19)};window.TOKM=m=>{if(!m||!m.t)return true;if(!TOKT(m.t))return false;const d=new Date(Date.now()+8*3600e3),hm=d.getUTCHours()*60+d.getUTCMinutes();return hm<8*60||hm>13*60+40||!m.d||m.d>=d.toISOString().slice(0,10).replace(/-/g,'')};</script>
+
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>板塊熱點｜藏金閣</title><meta name="description" content="類股、概念股、成分股走勢比較，盤中即時看資金流向與主流族群。"><meta property="og:type" content="website"><meta property="og:site_name" content="藏金閣"><meta property="og:title" content="族群指數｜藏金閣"><meta property="og:description" content="類股、概念股、成分股走勢比較，盤中即時看資金流向與主流族群。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/sector.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="族群指數｜藏金閣"><meta name="twitter:description" content="類股、概念股、成分股走勢比較，盤中即時看資金流向與主流族群。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07)}
@@ -172,8 +172,8 @@ a.qr{color:var(--tx);text-decoration:none}.qn small{color:var(--mu);font-size:12
 </style><script src="door.js"></script></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
-<div class="hd"><div><h1>板塊熱點</h1><div class="sub">現在哪些族群最強、哪些抗跌、哪些要避開</div></div><div class="ls"><button type="button" id="lsin" data-door="w">🔊 在這裡聽主流</button><a href="listen.html?go=1">🎧 聽主流</a></div></div>
-<nav class="jn" aria-label="本頁導覽"><a href="live.html"><b>盤中看戰情室 →</b></a><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#qd">抗跌觀察</a><a href="#fq">避開名單</a></nav>
+<div class="hd"><div><h1>板塊熱點</h1><div class="sub">現在哪些族群最強、哪些抗跌、哪些要避開</div></div></div>
+<nav class="jn" aria-label="本頁導覽"><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#qd">抗跌觀察</a><a href="#fq">避開名單</a></nav>
 <section class="card sm" id="sum" hidden></section>
 <section class="card mr" id="mr" hidden></section>
 <section class="card" id="cht"><div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" style="visibility:hidden"></select><select id="pgb2" style="visibility:hidden" aria-label="挑選依據"><option value="mix">挑選：綜合最強</option><option value="e1">挑選：今日最強</option><option value="e5">挑選：5 日最強</option><option value="e20">挑選：20 日最強</option></select></div><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
@@ -193,7 +193,7 @@ a.qr{color:var(--tx);text-decoration:none}.qn small{color:var(--mu);font-size:12
 <section class="card off" id="rdr" hidden></section>
 
 <p class="note" style="text-align:center;margin-top:18px">藏金閣</p></main>
-<script src="sector-index.js"></script><script src="sector-marks.js" onerror="void 0"></script><script src="live-mainstream.js" onerror="void 0"></script>
+<script src="sector-index.js"></script><script src="sector-marks.js" onerror="void 0"></script>
 <script>
 const R=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)R.dataset.t=s}catch(e){}
 if(!R.dataset.t&&matchMedia('(prefers-color-scheme:dark)').matches)R.dataset.t='dark';
@@ -234,7 +234,7 @@ let LVX=null;/* 盤中即時：由下方「主流族群」的盤中抓價送進�
 function applyLive(){const S=window.SLIVE,UP={};LVX=null;names.forEach(k=>{if(M[k])delete M[k].lv});if(S&&S.chg){const g={};names.forEach(k=>{const rs=(G[k].m||[]).map(z=>S.chg[z[0]]).filter(v=>v!=null).map(v=>Math.max(-11,Math.min(11,v)));if(rs.length){g[k]=+(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(2);if(M[k])M[k].lv=g[k];UP[k]=rs.filter(v=>v>0).length/rs.length}});LVX={t:S.t,g:g,tw:S.tw,up:UP,hy:new Set(S.hy||[]),shift:!!S.shift};applyLiveStocks()}try{if(typeof PGS==='function'&&PGS()[PI]==='成分')pgUI()}catch(e){}try{draw();rows()}catch(e){console.error(e)}}
 window.addEventListener('slive',applyLive);
 
-/* 盤中異動（2026-12-22 移除）：時間只從打開這頁才開始記，跟戰情室的主流、急拉重複；盤中一律看 live.html */
+/* 盤中異動（2026-12-22 移除）：時間只從打開這頁才開始記，跟戰情室重複；戰情室 2026-12-29 也停用了 */
 const sn=k=>k.split('（')[0];
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 try{localStorage.removeItem('sector-alerts');localStorage.removeItem('sector-noti')}catch(e){}
@@ -638,10 +638,8 @@ sel=r;draw();rows()}
 $('pre').querySelectorAll('button').forEach(b=>b.onclick=()=>preset(b.dataset.p));
 $('clr').onclick=()=>{sel=[];draw();rows()};$('top5').onclick=()=>{sel=names.filter(k=>M[k]&&M[k].e20!=null&&(!typ||G[k].t===typ)).sort((a,b)=>M[b].e20-M[a].e20).slice(0,5);draw();rows()};
 applyCustom().then(()=>{try{radarUI()}catch(e){console.error(e)}try{const t=localStorage.getItem('sector-pg'),i=PGS().indexOf(t);if(i>0)goPage(i,0);else if(!t&&window.SM){const j=PGS().indexOf(MRT);if(j>0)goPage(j,0)}else if(PGS()[PI]!==MRT&&(PGS()[PI]==='大類'||PGS()[PI]==='主題')){MRT=PGS()[PI];renderMR()}}catch(e){}hashCG()});
-/* 從戰情室點族群過來：sector.html#cg=族群名 → 直接打開這個族群的成分股，並顯示「回戰情室」 */
+/* sector.html#cg=族群名 → 直接打開這個族群的成分股 */
 function hashCG(){const m=location.hash.match(/^#cg=(.+)$/);if(!m)return;let k='';try{k=decodeURIComponent(m[1])}catch(e){return}if(!G[k])return;setCG(k);
- if(!$('bk2')){const b=document.createElement('a');b.id='bk2';b.href='live.html';b.textContent='← 回戰情室';b.style.cssText='display:inline-block;margin:0 0 8px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);background:var(--pn);color:var(--ac);font-weight:700;font-size:14px;text-decoration:none';
-  b.onclick=e=>{if(/live\.html/.test(document.referrer)&&history.length>1){e.preventDefault();history.back()}};$('cw').parentNode.insertBefore(b,$('cw'))}
  /* 上方區塊（盤中異動、收盤價下載等）晚一點才載入會把圖往下推：前 6 秒內重新對準幾次，使用者自己捲動就停止 */
  let stop=false;const halt=()=>{stop=true};['wheel','touchstart','keydown'].forEach(ev=>addEventListener(ev,halt,{once:true,passive:true}));
  const pin=()=>{if(stop)return;const el=$('mode')||$('pgt');const y=el.getBoundingClientRect().top+scrollY-8;if(Math.abs(scrollY-y)>4)scrollTo({top:y,behavior:'auto'})};
@@ -655,11 +653,8 @@ let _rz,_rw=innerWidth;addEventListener('resize',()=>{clearTimeout(_rz);_rz=setT
 (function(){if(typeof SI==='undefined'||!SI.nh)return;const box=document.getElementById('nhc'),G=SI.g,NH=SI.nh,ND=NH.d.length,LV=SI.lv;
 let HOL=false,MD='y',TY='大類',SO='n',OPEN=new Set(),ALL=false,NHD=false,LIVE=null,LON=false,BUSY=false,ERR='',SET=false,timer=null;
 const K='sector-nh',KW='sector-live-url',KM='sector-live-mkt';
-try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s;LON=!!v.l}catch(e){}
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({m:MD,t:TY,s:SO,l:LON}))}catch(e){}};
-const DEFW='https://twse-live.rainwords29.workers.dev',DEFS='https://twse-snap.rainwords29.workers.dev';
-const SNAPW=()=>{try{return (localStorage.getItem('live-snap-url')||DEFS).replace(/\/$/,'')}catch(e){return DEFS}};
-const getW=()=>{try{return localStorage.getItem(KW)||DEFW}catch(e){return DEFW}};
+try{const v=JSON.parse(localStorage.getItem(K)||'{}');if(v.m)MD=v.m;if(v.t)TY=v.t;if(v.s)SO=v.s}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({m:MD,t:TY,s:SO}))}catch(e){}};
 const LB={y:'一年新高',m:'60 日新高'},TL={'大類':'類股','產業':'細產業','主題':'概念股'};
 const sn=k=>k.split('（')[0],pc=v=>(v>0?'+':'')+v.toFixed(1)+'%';
 const seg=(id,opts,cur)=>'<div class="seg" data-g="'+id+'">'+opts.map(([v,t])=>'<button data-v="'+v+'" class="'+(v===cur?'on':'')+'">'+t+'</button>').join('')+'</div>';
@@ -667,31 +662,7 @@ const tpe=()=>{const d=new Date(Date.now()+8*3600e3);return{d:d.toISOString().sl
 const inMkt=()=>{const t=tpe();return t.wd>0&&t.wd<6&&t.hm>=9*60-2&&t.hm<=13*60+35};
 /* 盤中模式只在「交易日 9:00 之後、且當天盤後資料還沒更新」時有效；盤後資料一更新就自動改用正式數字 */
 const liveOK=()=>{const t=tpe();return !!LV&&t.wd>0&&t.wd<6&&t.hm>=9*60-2&&LV.d<t.d};
-/* ---- 盤中抓價 ---- */
-const LC=LV?LV.c.split(','):[],XO=new Set(LV?LV.x:[]);
-async function fetchLive(){const W=getW();if(!W||!LV||BUSY)return;BUSY=true;ERR='';render();
-let mk={};try{mk=JSON.parse(localStorage.getItem(KM)||'{}')}catch(e){}
-const q=[];LC.forEach(c=>{if(mk[c])q.push(mk[c]+'_'+c+'.tw');else{q.push('tse_'+c+'.tw');q.push('otc_'+c+'.tw')}});
-const ch=[];for(let i=0;i<q.length;i+=50)ch.push(q.slice(i,i+50).join('|'));
-const px={},chg={};let ok=0,bad=0,tm='',qd='',twr=null;
-const STL=[];const eat=m=>{if(!m.c)return;if(!TOKM(m)){STL.push((m.ex==='otc'?'otc':'tse')+'_'+m.c+'.tw');return}mk[m.c]=m.ex==='otc'?'otc':'tse';let v=parseFloat(m.z);if(!(v>0))v=parseFloat(m.pz);if(!(v>0)&&m.trade)v=parseFloat(m.trade.z);if(!(v>0)&&m.b)v=parseFloat(String(m.b).split('_')[0]);if(!(v>0)&&m.a)v=parseFloat(String(m.a).split('_')[0]);if(v>0){px[m.c]=v;const y0=parseFloat(m.y);if(y0>0)chg[m.c]=(v/y0-1)*100}if(m.t&&m.t>tm&&TOKT(m.t))tm=m.t;if(m.d&&m.d>qd)qd=m.d};
-const one=async e=>{try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch='+e,{cache:'no-store'});const j=await r.json();if(!j.msgArray){bad++;return false}ok++;
-j.msgArray.forEach(eat);return true}catch(err){bad++}};
-/* 先讀 Cloudflare 每分鐘拍的快照（1 次請求就有全市場）；讀不到才自己分批抓 */
-let SNAP=false;try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),8000);const r=await fetch(SNAPW()+'/snap',{cache:'no-store',signal:ac.signal});clearTimeout(to);const j=await r.json();
- if(j&&j.msgArray&&j.msgArray.length>=LC.length*.5&&(!inMkt()||Date.now()-j.ts<5*60e3)){j.msgArray.forEach(eat);ok++;SNAP=true;(j.idx||[]).forEach(m=>{if(m.c!=='t00')return;let z=parseFloat(m.z);if(!(z>0))z=parseFloat(m.pz);const y0=parseFloat(m.y);if(z>0&&y0>0)twr=(z/y0-1)*100})}}catch(e){}
-if(SNAP&&STL.length){const L=STL.splice(0),C=[];for(let i=0;i<L.length;i+=50)C.push(L.slice(i,i+50).join('|'));for(let i=0;i<C.length;i+=6)await Promise.all(C.slice(i,i+6).map(one))}
-if(!SNAP){const one2=async e=>{for(let k=0;k<2;k++){if(await one(e))return;await new Promise(r=>setTimeout(r,600))}};for(let i=0;i<ch.length;i+=2){await Promise.all(ch.slice(i,i+2).map(one2));await new Promise(r=>setTimeout(r,250))}}
-try{localStorage.setItem(KM,JSON.stringify(mk))}catch(e){}
-for(let k=0;k<4&&twr==null&&!SNAP;k++){try{const r=await fetch(W.replace(/\/$/,'')+'/?ex_ch=tse_t00.tw',{cache:'no-store'});if(r.ok){const j=await r.json();const m=(j.msgArray||[])[0];if(m){const z=parseFloat(m.z),y0=parseFloat(m.y);if(z>0&&y0>0)twr=(z/y0-1)*100}}}catch(e){}if(twr==null)await new Promise(r=>setTimeout(r,700))}
-BUSY=false;
-if(ok&&qd&&qd!==tpe().d.replace(/-/g,'')){LIVE=null;HOL=true;render();pub(null);return}HOL=false;
-if(!ok){ERR='抓不到即時報價（'+bad+' 次失敗）。可能是轉接網址打錯，或證交所擋住了 Cloudflare。';LIVE=null;render();pub(null);return}
-const hy=new Set(),hm=new Set();let ty=0,tm2=0;LC.forEach((c,i)=>{const v=px[c];if(!v)return;if(LV.y[i]!=null&&v>=LV.y[i]){hy.add(c);if(!XO.has(i))ty++}if(LV.m[i]!=null&&v>=LV.m[i]){hm.add(c);if(!XO.has(i))tm2++}});
-const now=tpe();LIVE={y:hy,m:hm,ty,tm:tm2,n:Object.keys(px).length,t:tm?tm.slice(0,5):String(Math.floor(now.hm/60)).padStart(2,'0')+':'+String(now.hm%60).padStart(2,'0'),shift:LV.d<now.d,bad};render();pub({t:LIVE.t,chg:chg,tw:twr,hy:[...hy],shift:LIVE.shift})}
-function pub(o){const had=!!window.SLIVE;window.SLIVE=o;if(o||had)window.dispatchEvent(new Event('slive'))}
-function loop(){clearTimeout(timer);if(!LON||!getW())return;if(!liveOK()){LIVE=null;render();pub(null);timer=setTimeout(loop,60e3);return}if(inMkt()||!LIVE)fetchLive();timer=setTimeout(loop,60e3)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearTimeout(timer);else if(LON)loop()});
+/* 盤中即時 2026-12-29 停用：只用收盤資料，LIVE 固定是 null */
 /* ---- 畫面 ---- */
 function render(){const ks=Object.keys(G).filter(k=>G[k].t===TY&&G[k].nh);const L=LON&&LIVE&&liveOK();
 const mem=k=>(G[k].m||[]).map(z=>z[0]);
@@ -709,16 +680,6 @@ else list.sort((a,b)=>cnt(b,ND-1)-cnt(a,ND-1)||rat(b,ND-1)-rat(a,ND-1)||G[b].nh[
 const h0=NH['t'+MD],lt=L?(MD==='y'?LIVE.ty:LIVE.tm):null,tot=L?(LIVE.shift?h0.slice(1).concat(lt):h0.slice(0,-1).concat(lt)):h0,tt=tot[ND-1],low=MD==='y'?tt<30:tt<60,mxb=Math.max(1,...list.map(k=>Math.max(...DY[k])));
 let h='<div class="nhh"><b>主流族群｜創新高家數</b>'+seg('m',[['y','一年新高'],['m','60 日新高']],MD)+seg('t',[['大類','類股'],['產業','細產業'],['主題','概念股']],TY)+seg('s',[['n','依家數'],['p','依比例']],SO)+'</div>';
 /* 盤中列 */
-const W=getW();h+='<div class="lvb">';
-if(LV&&W){h+='<button id="lvo" class="'+(LON?'on':'')+'">⚡ 盤中即時'+(LON?'：開':'')+'</button>';
-if(LON&&HOL)h+='<span>今天休市（報價停在上一個交易日），顯示盤後正式數字</span>';
-else if(LON&&!liveOK())h+='<span>'+(tpe().wd>0&&tpe().wd<6&&tpe().hm<9*60-2?'9:00 開盤後自動切換成盤中數字':'目前顯示盤後正式數字')+'</span>';
-else if(LON)h+=BUSY?'<span>抓取中…</span>':L?'<span>'+LIVE.t+' 更新・'+LIVE.n.toLocaleString()+' 檔有報價'+(inMkt()?'・盤中每 1 分鐘自動更新':'')+'</span><button id="lvr">重新整理</button>':'';
-h+='<button id="lvs2" style="margin-left:auto">設定</button>'}
-else if(LV)h+='<button id="lvs2">⚡ 開啟盤中即時（需先設定一次）</button>';
-if(ERR)h+='<span class="er">'+ERR+'</span>';
-if(SET||(LV&&!W&&SET))h+='<div class="lvs"><input id="lvu" placeholder="貼上 Cloudflare 轉接網址，例如 https://xxx.workers.dev" value="'+W.replace(/"/g,'')+'"><button id="lvk">儲存並測試</button>'+(W?'<button id="lvd">清除</button>':'')+'</div>';
-h+='</div>';
 const top=list[0],lab=L?'<span class="lvt">盤中 '+LIVE.t+'</span>':NH.d[ND-1].slice(5).replace('-','/')+' ';
 h+='<div class="nhs">'+lab+'全市場 <b>'+tt+'</b> 家'+(L?'站上':'創 ')+LB[MD]+'（近 5 日 '+tot.join('→')+'）';
 if(top)h+='；'+TL[TY]+(L?'目前':'')+'創高最多：<b>'+sn(top)+'</b> '+cnt(top,ND-1)+' 家（占 '+(rat(top,ND-1)*100).toFixed(1)+'%）'+(streak(top)>=3?'，已連 '+streak(top)+' 天在前五':'');
@@ -737,24 +698,8 @@ box.querySelectorAll('.seg').forEach(sg=>sg.querySelectorAll('button').forEach(b
 box.querySelectorAll('.nr').forEach(r=>r.onclick=()=>{const k=r.dataset.k;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);render()});
 const $$=id=>document.getElementById(id);
 if($$('nhx'))$$('nhx').onclick=()=>{ALL=!ALL;render()};
-if($$('lvo'))$$('lvo').onclick=()=>{LON=!LON;save();ERR='';if(LON)loop();else{clearTimeout(timer);pub(null)}render()};
-if($$('lvr'))$$('lvr').onclick=()=>fetchLive();
-if($$('lvs2'))$$('lvs2').onclick=()=>{SET=!SET;render()};
-if($$('lvk'))$$('lvk').onclick=()=>{const u=$$('lvu').value.trim();if(!/^https?:\/\/\S+$/.test(u)){ERR='網址要以 https:// 開頭';render();return}try{localStorage.setItem(KW,u);localStorage.removeItem(KM)}catch(e){}SET=false;LON=true;save();LIVE=null;loop()};
-if($$('lvd'))$$('lvd').onclick=()=>{try{localStorage.removeItem(KW)}catch(e){}LON=false;LIVE=null;SET=false;save();pub(null);render()}}
-render();if(LON)loop()})();
-</script><script>
-/* ---- 在這頁直接聽主流：背景載入聽主流頁（看不見），它算好的播報稿交給這頁念 ---- */
-(function(){const b=document.getElementById('lsin');if(!b)return;const SS=window.speechSynthesis;let F=null,WL=null;
-const LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
-function voice(){if(!SS)return null;const vs=SS.getVoices().filter(v=>/^zh|^cmn/i.test(v.lang)),rk=v=>(/Natural|Online/i.test(v.name)?100:0)+(/Google/i.test(v.name)?60:0)+(/zh[-_]TW/i.test(v.lang)?20:/zh[-_]HK/i.test(v.lang)?-30:0);return vs.sort((a,b)=>rk(b)-rk(a))[0]||null}
-function say(T){if(!SS||!T)return;SS.cancel();const v=voice();T.split(/(?<=[。；])/).filter(x=>x.trim()).forEach(p=>{const u=new SpeechSynthesisUtterance(p);if(v){u.voice=v;u.lang=v.lang}else u.lang='zh-TW';u.rate=+LS('ls-rt')||1;u.volume=(+LS('ls-vol')||100)/100;SS.speak(u)})}
-async function wake(){try{if(F&&'wakeLock' in navigator&&document.visibilityState==='visible')WL=await navigator.wakeLock.request('screen')}catch(e){}}
-addEventListener('message',e=>{if(F&&e.source===F.contentWindow&&e.data&&e.data.lvsay)say(e.data.lvsay)});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wake()});
-b.onclick=()=>{if(F){F.remove();F=null;if(SS)SS.cancel();if(WL){WL.release().catch(()=>{});WL=null}b.textContent='🔊 在這裡聽主流';return}
- say('開始收聽主流，報價抓好就念。');F=document.createElement('iframe');F.src='listen.html?embed=1';F.title='聽主流';F.style.cssText='display:none';document.body.appendChild(F);wake();b.textContent='⏹ 停止聽主流'};
-})();
+}
+render()})();
 </script>
 <script src="site-footer.js" defer></script>
 <script src="tip-top.js"></script></body></html>

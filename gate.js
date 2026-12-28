@@ -1,17 +1,10 @@
-/* 戰情室的鎖（2026-12-28）。密碼在 Cloudflare 兩個 Worker（twse-snap、twse-live）的 Secret「PASS」，這裡沒有密碼。
-   1. 讀那兩個 Worker 時自動帶上這台裝置記住的密碼（標頭 x-key，localStorage「war-key」）。
-   2. live.html、listen.html、asia.html 沒有正確密碼時，整頁蓋住並要求輸入；其他頁只是沒有盤中即時。亞股盤後的資料檔在公開 repo，這裡只是蓋住頁面。
-   Worker 沒設 PASS＝沒上鎖，這個檔什麼都不做。要放在頁面第一個 <script>。 */
+/* 亞股盤後的鎖。密碼在 Cloudflare Worker「twse-snap」的 Secret「PASS」，這裡沒有密碼。
+   2026-12-29 起戰情室、聽主流停用，那個 Worker 只剩 /lock（檢查密碼），不再抓報價。
+   密碼記在這台裝置的 localStorage「war-key」（名稱沿用舊的，已解鎖的裝置不用重輸）。要放在頁面第一個 <script>。 */
 (function () {
-  var K = "war-key", HOST = /^https:\/\/twse-(snap|live)\.rainwords29\.workers\.dev\//, raw = window.fetch.bind(window), bad = false;
-  var key = function () { try { return localStorage.getItem(K) || ""; } catch (e) { return mem; } }, mem = "";
-  window.fetch = function (u, o) {
-    if (typeof u !== "string" || !HOST.test(u)) return raw(u, o);
-    if (bad) return Promise.reject(new Error("locked"));        /* 已知沒有密碼：不要一直去敲 Worker */
-    var k = key(); if (k) { o = Object.assign({}, o); o.headers = Object.assign({}, o.headers, { "x-key": k }); }
-    return raw(u, o).then(function (r) { if (r.status === 401 && !bad) { bad = true; ask(k ? "密碼已經換了，請輸入新的密碼" : ""); } return r; });
-  };
-  var asia = /\/asia\.html$/.test(location.pathname), hide = null, need = /\/(live|listen|asia)\.html$/.test(location.pathname);
+  var K = "war-key", raw = window.fetch.bind(window), bad = false, mem = "";
+  var key = function () { try { return localStorage.getItem(K) || ""; } catch (e) { return mem; } };
+  var asia = /\/asia\.html$/.test(location.pathname), hide = null, need = /\/asia\.html$/.test(location.pathname);
   function check(k) {                                             /* true 可以看、false 密碼不對、null 連不上 */
     return raw("https://twse-snap.rainwords29.workers.dev/lock", { cache: "no-store", headers: k ? { "x-key": k } : {}, signal: AbortSignal.timeout(9000) })
       .then(function (r) { return r.json(); }).then(function (j) { return typeof j.ok === "boolean" ? j.ok : null; }).catch(function () { return null; });
