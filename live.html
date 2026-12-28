@@ -1013,7 +1013,7 @@ function addF(q){const k=Math.floor(mi5(q.t)/5);DF=DF.filter(z=>Math.floor(mi5(z
    7 大盤均價線：加權在當天均價線下 0.15 個百分點以上，連續兩次（和 PTH 同一條線）。 */
 /* sg=1 翻空（漲上去掉下來）；sg=-1 翻多（跌下去拉回來），七個燈完全對稱 */
 /* 早期提醒（2026-12-28）：9:10 起，不用連續兩次。從當天高點回落 0.5 個百分點以上＋大盤在均價線下 0.15 以上＋六成以上熱門股破自己的均價；
-   翻多反過來，而且當天要先跌過 0.8%。只在畫面和鈴鐺，不播報、不響鈴、不送 Telegram，也不影響七個燈、預警、確認。 */
+   翻多：當天先跌過 0.8%，從低點拉回 0.8 個百分點以上＋五成以上熱門股站上自己的均價；不看大盤均價線，因為急殺後均價線比現價高，等它會太慢（12/28）。只在畫面和鈴鐺，不播報、不響鈴、不送 Telegram，也不影響七個燈、預警、確認。 */
 function FLIP(F,S,cur,sg=1){const n=F.length,A=[];if(!S||S.length<80)return A;const H={},sm={},ct={},wt={},NH={},NL={},NR=[];let ih=-99,bh=-99,wm=0,ws=0,pd=0;const P=v=>Math.round(sg>0?v:100-v);
  let pvf=0;for(let k=0;k<n;k++){const vf=vfrac(mi5(F[k].t))||0,ww=Math.max(.002,vf-pvf);pvf=Math.max(pvf,vf);const q=F[k],last=k===n-1&&cur,tw=q.tw==null?null:sg*q.tw,ot=q.ot==null?null:sg*q.ot;let n1=0,b1=0,u3=0,c3=0,u2=0,c2=0,up=0,dn=0;if(tw!=null)ih=Math.max(ih,tw);
   if(last){const x=sg>0?cur.ih:cur.il;if(x!=null)ih=Math.max(ih,sg*x)}const ex=last?(sg>0?cur.hi:cur.lo):null;
@@ -1024,7 +1024,7 @@ function FLIP(F,S,cur,sg=1){const n=F.length,A=[];if(!S||S.length<80)return A;co
   const na=[],nb=[];S.forEach(x=>{const v=q.px&&q.px[x];if(!(v>0))return;if(NH[x]!=null&&v>NH[x])na.push(x);if(NL[x]!=null&&v<NL[x])nb.push(x);if(!(NH[x]>=v))NH[x]=v;if(!(NL[x]<=v))NL[x]=v});NR.push([na,nb]);
   const z3=NR.slice(-3),nh=new Set(z3.flatMap(y=>y[0])).size,nl=new Set(z3.flatMap(y=>y[1])).size,me=sg>0?nl:nh,et=sg>0?nh:nl;
   /* 大盤均價線：成交分布加權的當天平均 */
-  let dv=null;if(tw!=null){wm+=ww*tw;ws+=ww;dv=tw-wm/ws}const w7=dv!=null&&dv<=-.15&&pd<=-.15;if(dv!=null)pd=dv;const e2=c2>=80?u2/c2*100:null,er=mi5(q.t)>=550&&dv!=null&&dv<=-.15&&ih-tw>=.5&&e2!=null&&e2>=60&&(sg>0||ih>=.8);
+  let dv=null;if(tw!=null){wm+=ww*tw;ws+=ww;dv=tw-wm/ws}const w7=dv!=null&&dv<=-.15&&pd<=-.15;if(dv!=null)pd=dv;const e2=c2>=80?u2/c2*100:null,er=mi5(q.t)>=550&&tw!=null&&e2!=null&&(sg>0?dv!=null&&dv<=-.15&&ih-tw>=.5&&e2>=60:ih>=.8&&ih-tw>=.8&&e2>=50);
   A.push({t:q.t,tw:q.tw,er,ed:tw==null?null:ih-tw,e2,a3:a3==null?null:sg>0?a3:100-a3,ih:ih>-99?sg*ih:null,L:[[n1>=15&&b1/n1>=.25,sg>0?'漲過 2% 又翻黑':'跌過 2% 又翻紅',n1?b1+'／'+n1+' 檔':'—'],[tw!=null&&ih>=.8&&tw<=ih/2,sg>0?'大盤吐回漲幅':'大盤收回跌幅',ih>-99&&tw!=null?f(sg*ih,1)+'% → '+f(q.tw,1)+'%':'—'],[a3!=null&&a3>=60,sg>0?'熱門股破均價':'熱門股站均價',a3!=null?Math.round(a3)+'%':'—'],[bh-br>=12,sg>0?'上漲家數減少':'上漲家數增加',bh>-99&&br!=null&&n>=4?P(bh)+'% → '+P(br)+'%':'—'],[tw!=null&&ot!=null&&ot<=tw-1,sg>0?'櫃買先轉弱':'櫃買先轉強',q.ot!=null&&q.tw!=null?'櫃買 '+f(q.ot,1)+'%':'—'],[n>=4&&k>=3&&mi5(q.t)>=570&&me>=15&&me>=et*2,'創新高／破底',n>=4?nh+'／'+nl+' 檔':'—'],[w7,sg>0?'大盤跌破均價線':'大盤站上均價線',dv!=null&&n>=4?(sg*dv>0?'+':'−')+Math.abs(dv).toFixed(1)+' 點':'—']]})}
  A.forEach(z=>{z.n=z.L.filter(q=>q[0]).length;z.f=[5,2,6].filter(i=>z.L[i][0]).length;z.ew=z.f===3&&mi5(z.t)>=570;if(sg<0&&!(z.ih<=-.8))z.n=0});return A}
 /* 今天盤勢：看加權當天「怎麼走」，不看跟昨天比漲跌多少。P＝[{t,v}] 加權漲跌幅走勢，ex＝即時最高／最低／開盤（%），B＝各時點熱門股跌破均價的比例 */
@@ -1626,7 +1626,7 @@ function render1(D){if(VD){if(D!==VD.D){if(!D.cache)LIVED=D;PV=true;return}PV=tr
   if(PT){PT.X.forEach(q=>ad(q.t,q.s,'加權'+(q.s>0?'站上':'跌破')+'當天均價線',3));PT.C.forEach(q=>ad(q.t,q.c,'走勢：<b>'+q.nm+'</b>',4))}
   FLS.dp.forEach((q,i)=>ad(q.t,-1,'<b>大盤急跌</b>：15 分鐘跌 '+q.v.toFixed(1)+'%'+AF(q.t,z=>z.tw,'加權'),1,'dp:'+i));
   /* 早期提醒：代號 er 不在 Telegram 通知清單，也不響鈴、不播報 */
-  if(FLS.er)[1,-1].forEach(g=>FLS.er[g].forEach((q,i)=>ad(q.t,-g,'<b>早期提醒'+(g>0?'轉弱':'回穩')+'</b>：離當天'+(g>0?'高':'低')+'點 '+q.ed.toFixed(1)+' 點，'+(g>0?'跌破':'站上')+'均價線，熱門股 '+Math.round(q.e2)+'% '+(g>0?'破':'站上')+'均價'+AF(q.t,y=>y.tw,'加權'),1,'er'+g+(i?':'+i:''))));
+  if(FLS.er)[1,-1].forEach(g=>FLS.er[g].forEach((q,i)=>ad(q.t,-g,'<b>早期提醒'+(g>0?'轉弱':'回穩')+'</b>：離當天'+(g>0?'高':'低')+'點 '+q.ed.toFixed(1)+' 點，'+(g>0?'跌破均價線，':'')+'熱門股 '+Math.round(q.e2)+'% '+(g>0?'破':'站上')+'均價'+AF(q.t,y=>y.tw,'加權'),1,'er'+g+(i?':'+i:''))));
   /* 預警代號用 al 開頭，Telegram 會一起送 */
   if(FLS.ew)[[1,-1,'翻空'],[-1,1,'翻多']].forEach(z=>FLS.ew[z[0]].forEach((q,i)=>ad(q.t,z[1],'<b>'+(z[0]<0&&!(q.ih<=-.8)?'買盤強':z[2]+'預警')+'</b>：均價線、熱門股、'+(z[0]>0?'破底':'創高')+' 3 個快燈全亮'+AF(q.t,y=>y.tw,'加權'),1,'alw'+z[1]+(i?':'+i:''))));
   [[FLS.fd,-1,'翻空'],[FLS.fu,1,'翻多']].forEach(z=>{if(z[0])ad(z[0].t,z[1],'<b>'+z[2]+'確認</b>：7 燈亮 '+z[0].n+' 個',1,'al'+z[1])});
