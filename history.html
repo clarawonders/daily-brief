@@ -11,7 +11,7 @@ main{max-width:1040px;margin:auto;padding:max(16px,env(safe-area-inset-top)) 16p
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 #th{border:1px solid var(--ln);background:var(--pn);border-radius:999px;padding:5px 14px;font-size:13px}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-h1{font-size:26px;line-height:1.3;margin:4px 0 12px;font-weight:900}
+h1{font-size:26px;line-height:1.3;margin:14px 0 12px;font-weight:900}
 #q{width:100%;border:1px solid var(--ln);background:var(--pn);border-radius:12px;padding:10px 14px;font-size:16px;margin-bottom:14px}#q::placeholder{color:var(--mu)}
 .bx{background:var(--pn);border:1px solid var(--ln);border-radius:16px;box-shadow:var(--glow);overflow:hidden}
 .g{display:grid;gap:14px;align-items:start}@media(min-width:820px){.g{grid-template-columns:380px minmax(0,1fr)}}
@@ -67,7 +67,7 @@ $('th').onclick=()=>{R.dataset.theme=dk()?'light':'dark';try{localStorage.setIte
 const M={};OLD.concat(window.AIDAYS||[]).forEach(x=>{if(x&&x.d&&!M[x.d])M[x.d]=x});
 const L=Object.keys(M).sort(),WD='日一二三四五六',dt=d=>new Date(d+'T00:00:00'),md=d=>(+d.slice(5,7))+'/'+(+d.slice(8));
 let X=[],N=[],DG=new Set(),AS=new Set(),cur=null,mon=null;
-const P=new URLSearchParams(location.search),want=P.get('d')||P.get('hd');
+const P=new URLSearchParams(location.search),want=P.get('d')||P.get('hd'),toQ=location.hash==='#q';
 const months=[...new Set(L.map(d=>d.slice(0,7)))];
 const top3=x=>{const e=x.events||[];return x.top&&x.top.length?x.top.map(i=>e.find(z=>z.id===i)).filter(Boolean).slice(0,3):e.slice(0,3)};
 function cal(){const [y,m]=mon.split('-').map(Number),c=$('cal'),f=(new Date(y,m-1,1).getDay()+6)%7,n=new Date(y,m,0).getDate();c.textContent='';$('mt').textContent=y+' 年 '+m+' 月';
@@ -92,12 +92,15 @@ function pick(d,s){cur=d;mon=d.slice(0,7);cal();day();try{history.replaceState(n
 $('pm').onclick=()=>{mon=months[months.indexOf(mon)-1];cal()};$('nm').onclick=()=>{mon=months[months.indexOf(mon)+1];cal()};
 const nm=s=>String(s||'').toLowerCase();
 /* 搜尋：每天列出符合的事件；點了跳到那天 */
-$('q').oninput=()=>{const q=nm($('q').value).trim(),r=$('rs');r.hidden=!q;$('g').hidden=!!q;if(!q)return;r.textContent='';const ws=q.split(/\s+/),hit=s=>ws.every(k=>nm(s).includes(k));let n=0;const rows=[];
+/* 12/15 起的速覽只寫公司名、沒有代號：打代號時才載股票清單，換成公司名一起找（去掉 -KY、*） */
+let CN={},CNP=null;const needCN=()=>CNP||(CNP=fetch('chips-data.js').then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>{const S=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)).S;for(const c in S)CN[c]=nm(S[c][0]).replace(/-ky$|\*$/,'');$('q').oninput()}).catch(()=>{CNP=null}));
+$('q').oninput=()=>{const q=nm($('q').value).trim(),r=$('rs');r.hidden=!q;$('g').hidden=!!q;if(!q)return;r.textContent='';const ws=q.split(/\s+/).map(k=>/^\d{4}$/.test(k)&&(CN[k]||(needCN(),''))?[k,CN[k]]:[k]),hit=s=>ws.every(k=>k.some(z=>nm(s).includes(z)));let n=0;const rows=[];
  L.slice().reverse().forEach(d=>{const x=M[d],e=(x.events||[]).filter(z=>hit(z.t+' '+(z.s||''))).slice(0,4),o=[];(x.focus||[]).filter(hit).forEach(z=>o.push('焦點個股 '+z));(x.groups||[]).filter(z=>hit(z.n)).forEach(z=>o.push(z.n+(z.s>0?' 偏多':z.s<0?' 偏空':'')));
   if(!e.length&&!o.length&&!hit(x.summary))return;n++;const b=el('button','rw'),v=el('div');b.type='button';e.forEach(z=>v.append(el('span','',z.t)));if(!e.length&&!o.length)v.append(el('span','',x.summary.slice(0,60)+'…'));if(o.length)v.append(el('small','',o.join('、')));b.append(el('b','',md(d)),v);b.onclick=()=>{$('q').value='';$('q').oninput();pick(d);scrollTo(0,0)};rows.push(b)});
- r.append(el('div','rh',n?n+' 天有「'+$('q').value.trim()+'」':'沒有找到「'+$('q').value.trim()+'」，換個名稱或代號試試'),...rows)};
+ r.append(el('div','rh',n?n+' 天有「'+$('q').value.trim()+(CN[q]?' '+CN[q]:'')+'」':'沒有找到「'+$('q').value.trim()+'」，換個名稱或代號試試'),...rows)};
 if(!L.length){$('dy').textContent='速覽資料沒有載入，請重新整理。';return}
 pick(M[want]?want:L[L.length-1]);
+if(P.get('q')){$('q').value=P.get('q');$('q').oninput()}else if(toQ)$('q').focus();
 const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
 Promise.all([J('x-index.json'),J('news-cloud-index.json'),J('digest/index.json'),J('digest/asia-index.json')]).then(([a,b,c,d])=>{X=a;N=b;DG=new Set(c);AS=new Set((Array.isArray(d)?d:[]).map(z=>typeof z==='string'?z:z.d));day()});
 })();
