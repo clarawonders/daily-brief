@@ -212,7 +212,8 @@ def old_hist(pwd):
         return {}
 
 
-def build():
+def prep():
+    """收盤價、成交值和各項指標；build() 和 core_days() 共用，條件只寫在這裡"""
     t0 = time.time()
     D, CL = load("2022-10-01")
     C = [c for c in CL if re.fullmatch(r"[1-9]\d{3}", c) and any(CL[c][-10:])]
@@ -253,6 +254,55 @@ def build():
     CORE = live & (P >= 10) & (TV >= .5) & (RS >= 70) & (roll(A, 10, np.min) > lag(roll(A, 50, np.min), 10)) & (d15 <= .85 * d45) & (di >= -.02) & (A <= 1.35 * MA[240]) & (d15 <= .15)
     hot = (rr >= .03) & (VO >= 1.5 * v50)
     print(f"指標完成（{time.time() - t0:.0f} 秒）", flush=True)
+    WK = {}
+
+    def weeks(t):
+        if t not in WK:
+            WK[t] = WB.week_ends(D[:t + 1])
+        return WK[t]
+
+    def wq(t, i):
+        """週線：[近 13 週收盤離 20 週線最低幾 %, 20 週線近 4 週變化 %, 近半年週收盤最大拉回 %, 近 13 週平均每週漲跌幾 %]；上市太短回傳 None"""
+        w = A[weeks(t), i]; w = w[~np.isnan(w)]
+        if len(w) < 32:
+            return None
+        h = w[-27:]
+        return [round(float(min(w[j] / w[j - 19:j + 1].mean() - 1 for j in range(len(w) - 13, len(w)))) * 100, 1),
+                round(float(w[-20:].mean() / w[-24:-4].mean() - 1) * 100, 1), round(float((1 - h / np.maximum.accumulate(h)).max()) * 100),
+                round(float(np.abs(w[-13:] / w[-14:-1] - 1).mean()) * 100, 1)]
+
+    return D, C, P, N, M, ci, tw, V, A, live, rr, MA, m20, m60, di, VO, v50, v3, TV, RS, d15, d45, CORE, hot, lag, roll, weeks, wq, F, r
+
+
+def zone(hot, v3, v50, t, i):
+    """(分區, 幾天前放量, 近 3 日均量是前 50 日均量的幾倍)"""
+    a = next((k for k in range(5) if hot[t - k, i]), None); q = float(v3[t, i] / v50[t, i]) if v50[t, i] else 9
+    return "h" if a is not None else "q" if q <= 1 else "o", a, q
+
+
+def core_days(want):
+    """篩選紀錄用（pattern_log.py 呼叫）：指定日期的名單 → {日期: "2609h 1216q"}，h 放量轉強、q 量縮等待。
+    範圍和頁面預設看到的一樣：離季線 10% 內、站上 720 日線、週線漂亮（規則同 pattern-day-ui.js 的 pas0()，要一起改）"""
+    D, C, P, N, M, ci, tw, V, A, live, rr, MA, m20, m60, di, VO, v50, v3, TV, RS, d15, d45, CORE, hot, lag, roll, weeks, wq, F, r = prep(); pos = {d: t for t, d in enumerate(D)}; out = {}
+    todo = [d for d in sorted(want) if pos.get(d, 0) >= 720]
+    for n, d in enumerate(todo, 1):
+        t = pos[d]; L = []
+        for i in np.where(CORE[t])[0]:
+            z = zone(hot, v3, v50, t, i)[0]
+            if z == "o" or round(float(di[t, i] * 100), 1) > 10 or A[t, i] <= MA[720][t, i]:
+                continue
+            w = wq(t, i)
+            if w and (w[2] > 40 or (w[0] < -18 and w[1] < -1)):
+                continue
+            L.append(C[i] + z)
+        out[d] = " ".join(sorted(L))
+        if n % 10 == 0 or n == len(todo):
+            print(f"[{n}/{len(todo)}] {n * 100 // len(todo)}%  {d}：核心策略 {len(L)} 檔", flush=True)
+    return out
+
+
+def build():
+    D, C, P, N, M, ci, tw, V, A, live, rr, MA, m20, m60, di, VO, v50, v3, TV, RS, d15, d45, CORE, hot, lag, roll, weeks, wq, F, r = prep()
     ohl = ohl_loader(D, C, P)
 
     SI = js("sector-index.js"); IND, NM = {}, {}
@@ -291,22 +341,10 @@ def build():
     except Exception as e:
         print("[提醒] 讀不到月營收：", type(e).__name__, e, flush=True)
 
-    weeks = lambda t: WB.week_ends(D[:t + 1])
-
     def base(t, i):
         lo = t - 560
         x = WB.analyse([None if v != v else float(v) for v in A[lo:t + 1, i]], WB.week_ends(D[lo:t + 1]))
         return x["bl"] if x else 0
-
-    def wq(t, i):
-        """週線：[近 13 週收盤離 20 週線最低幾 %, 20 週線近 4 週變化 %, 近半年週收盤最大拉回 %, 近 13 週平均每週漲跌幾 %]；上市太短回傳 None"""
-        w = A[weeks(t), i]; w = w[~np.isnan(w)]
-        if len(w) < 32:
-            return None
-        h = w[-27:]
-        return [round(float(min(w[j] / w[j - 19:j + 1].mean() - 1 for j in range(len(w) - 13, len(w)))) * 100, 1),
-                round(float(w[-20:].mean() / w[-24:-4].mean() - 1) * 100, 1), round(float((1 - h / np.maximum.accumulate(h)).max()) * 100),
-                round(float(np.abs(w[-13:] / w[-14:-1] - 1).mean()) * 100, 1)]
 
     def stop(t, i, c):
         p = float(P[t, i]); lows = [x for x in (ohl(c, u)[2] for u in range(t - 4, t + 1)) if x]
@@ -319,8 +357,8 @@ def build():
     for t in range(N - DAYS, N):
         L = []
         for i in np.where(CORE[t])[0]:
-            c = C[i]; a = next((k for k in range(5) if hot[t - k, i]), None); q = float(v3[t, i] / v50[t, i]) if v50[t, i] else 9
-            L.append({"c": c, "z": "h" if a is not None else "q" if q <= 1 else "o", "a": a, "p": round(float(P[t, i]), 2), "g": round(float(rr[t, i] * 100), 1), "rs": round(float(RS[t, i])),
+            c = C[i]; z_, a, q = zone(hot, v3, v50, t, i)
+            L.append({"c": c, "z": z_, "a": a, "p": round(float(P[t, i]), 2), "g": round(float(rr[t, i] * 100), 1), "rs": round(float(RS[t, i])),
                       "di": round(float(di[t, i] * 100), 1), "v": round(q * 100), "dd": [round(float(d45[t, i] * 100)), round(float(d15[t, i] * 100))], "dy": round(float(A[t, i] / MA[240][t, i] - 1) * 100), "d3": None if np.isnan(MA[720][t, i]) else round(float(A[t, i] / MA[720][t, i] - 1) * 100, 1), "wq": wq(t, i), "wb": base(t, i), "st": stop(t, i, c)})
             if L[-1]["di"] <= 10 and t == N - 1:            # K 線只附最新一天的名單，省空間
                 used.add(c)
