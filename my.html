@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的自選｜藏金閣</title><meta name="description" content="自選股的收盤、均線位置、法人和近期事件，一頁看完。"><meta name="robots" content="noindex">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的自選｜藏金閣</title><meta name="description" content="自選股的收盤、均線位置和近期事件，一頁看完。"><meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--or:#e8730c;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07)}
@@ -60,7 +60,7 @@ footer{color:var(--mu);font-size:12.5px;text-align:center;margin-top:24px}
 </main>
 <script src="screener-data.js"></script><script src="chips-data.js"></script><script src="calendar-auto.js"></script><script src="watch.js"></script><script src="punish.js"></script><script src="order-tag.js"></script><script src="cust-px.js"></script>
 <script>
-/* 自選清單存在 localStorage「chips-my」（代號陣列），和綜合選股、個股總覽、法人排行共用同一份 */
+/* 自選清單存在 localStorage「chips-my」（代號陣列），和綜合選股、個股總覽共用同一份 */
 const D0=document.documentElement;try{const s=localStorage.getItem('brief-theme-v2');if(s)D0.dataset.t=s}catch(e){}
 const $=id=>document.getElementById(id),lab=()=>$('th').textContent=D0.dataset.t==='dark'?'淺色':'深色';lab();
 $('th').onclick=()=>{D0.dataset.t=D0.dataset.t==='dark'?'light':'dark';try{localStorage.setItem('brief-theme-v2',D0.dataset.t)}catch(e){}lab()};
@@ -87,14 +87,14 @@ const tw=n=>new Date(Date.now()+8*3600e3+n*864e5).toISOString().slice(0,10),T0=t
 const EVS=((window.CAL||{}).e||[]).concat(typeof WATCH==='undefined'?[]:WATCH).filter(e=>e.d&&e.d.length===10&&e.d>=T0&&e.d<=T7);
 const EC={};function evs(c){if(EC[c])return EC[c];const nm=NM(c).replace(/\*$/,'').replace(/-?KY.*$/,''),lg=NMS.filter(x=>x.length>nm.length&&x.includes(nm)&&x.replace(/-?KY.*$/,'')!==nm),hit=t=>{t=String(t||'');lg.forEach(x=>t=t.split(x).join('　'));return nm.length>1&&t.includes(nm)};
 return EC[c]=EVS.filter(e=>e.c0?e.c0===c:hit(e.g)||hit(e.t)).sort((a,b)=>a.d<b.d?-1:1)}
-const val=(c,k)=>{const p=PX[c]||{},r=RW[c]||[];return k==='dy'?p.dy:k==='r20'?p.r20??r[2]:k==='d60'?p.d60??r[32]:k==='fl'?(r[17]==null&&r[18]==null?null:(r[17]||0)+(r[18]||0)):null};
+const val=(c,k)=>{const p=PX[c]||{},r=RW[c]||[];return k==='dy'?p.dy:k==='r20'?p.r20??r[2]:k==='d60'?p.d60??r[32]:null};
 const near=c=>{const v=val(c,'d60');return v!=null&&Math.abs(v)<=5},weak=c=>{const p=PX[c]||{};return p.x20<0||p.x60<0||p.l},strong=c=>{const p=PX[c]||{};return p.x20>0||p.x60>0||p.h||p.h1};
 const FS=[['w','剛轉弱','跌破月線、季線或 60 日低點',weak,'--dn'],['s','剛轉強','站回均線或創 60 日新高',strong,'--up'],['n','靠近季線','離季線 5% 以內',near,'--ac'],['e','7 天內有事','法說會、事件日曆',c=>evs(c).length>0,'--or']];
 function tags(c){const p=PX[c]||{},r=RW[c]||[],o=[],t=(x,v)=>o.push('<span class="tg" style="--c:var('+v+')">'+esc(x)+'</span>');
 const z=PUN.tag(c),od=OTAG.tag(c);if(z)o.push(z);if(od)o.push(od);if(p.x60<0)t('跌破季線','--dn');if(p.x20<0)t('跌破月線','--dn');if(p.l)t('60 日新低','--dn');if(p.x60>0)t('站回季線','--up');if(p.x20>0)t('站回月線','--up');if(p.h1)t('一年新高','--up');else if(p.h)t('60 日新高','--up');
 evs(c).slice(0,1).forEach(e=>t((+e.d.slice(5,7))+'/'+(+e.d.slice(8))+' '+(e.k==='法說會'?'法說會':String(e.t).length>14?String(e.t).slice(0,13)+'…':e.t),'--or'));
-const q=((window.SM||{}).sq||{})[c];if(q&&q.slice(-5).includes('1'))t('◆ 抗跌＋法人買','--ac');
-[[21,'投信'],[20,'外資']].forEach(([i,n])=>{if(r[i]>=3)t(n+'連買 '+r[i],'--ac');else if(r[i]<=-3)t(n+'連賣 '+-r[i],'--mu')});if(r[8])t('營收新高','--or');return o.length?'<div class="tgs">'+o.join('')+'</div>':''}
+const q=((window.SM||{}).sq||{})[c];if(q&&q.slice(-5).includes('1'))t('◆ 抗跌','--ac');
+if(r[8])t('營收新高','--or');return o.length?'<div class="tgs">'+o.join('')+'</div>':''}
 /* ── 進場階段：突破價／停損／目標存 localStorage「my-plan」{代號:{b,s,t}}，只在這台裝置。
    跌回突破價下＝前 5 個交易日曾收在突破價上方、現在收在下方；季線上方＝離季線超過 5%、又不符合其他階段。
    沒填突破價時用「5 天前往回 60 個交易日的最高收盤」代替。全部只看收盤價，未還原除權息。 */
@@ -183,7 +183,7 @@ if(MV==='r')h+='<div class="tx">'+(relH(T.R,a=>li(a))||'<p>沒有整理到大客
 return h+'</td></tr>'}
 function setK(c,a){const m=MKW();m[c]=a;try{localStorage.setItem('my-kw',JSON.stringify(m))}catch(e){}delete TC[c];render()}
 function tmBind(){$('box').querySelectorAll('tr.tm').forEach(t=>{const c=t.dataset.c;t.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{MV=b.dataset.mv;try{localStorage.setItem('my-tab',MV)}catch(e){}render()});pnBind(t,c);t.querySelector('.tp').onclick=()=>{const w=OPEN.has(c);OPEN.clear();FULL.clear();if(!w)OPEN.add(c);const y=t.getBoundingClientRect().top;render();const n=$('box').querySelector('tr.tm[data-c="'+c+'"]');if(n)scrollBy(0,n.getBoundingClientRect().top-y)};t.querySelectorAll('.mr').forEach(b=>b.onclick=()=>{const k=c+b.dataset.f;FULL.has(k)?FULL.delete(k):FULL.add(k);render()});t.querySelectorAll('.kw [data-i]').forEach(b=>b.onclick=()=>setK(c,kws(c).filter((_,i)=>i!==+b.dataset.i)));const f=t.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const v=f.firstChild.value.trim();if(v.length<2)return;if(!kws(c).includes(v))setK(c,kws(c).concat(v))}})}
-const COL=[['','股票',''],['dy','收盤／漲跌',''],['','近 60 日','hm'],['r20','20 日','hm'],['d60','距季線',''],['fl','法人 5 日（億）','']];
+const COL=[['','股票',''],['dy','收盤／漲跌',''],['','近 60 日','hm'],['r20','20 日','hm'],['d60','距季線','']];
 function render(){if(typing()){PEND=true;return}PEND=false;$('n').innerHTML=my.length?my.length+'<small>檔</small>':'';$('sub').textContent='收盤資料 '+(SC.d||CK.d||'—')+'・每個交易日傍晚更新・清單、題材詞和價位只存在這台裝置';$('mv').hidden=!my.length;
 const ready=show.every(c=>PX[c]);if(ready&&show.length)stSave();$('sgs').hidden=!show.length;
 if(!show.length){$('fs').hidden=true;const hot=ALL.filter(c=>RW[c]&&(RW[c][31]||0)&1).sort((a,b)=>RW[b][33]-RW[a][33]).slice(0,10);
@@ -192,8 +192,8 @@ $('fs').hidden=false;if(FL&&!show.some(flt(FL)))FL='';pills();
 $('fs').innerHTML=FS.map(([k,t,x,f,v])=>{const a=my.filter(f),w=!ready&&(k==='w'||k==='s');return '<button type="button" class="fc'+(FL===k?' on':'')+'" style="--c:var('+v+')" data-k="'+k+'" aria-pressed="'+(FL===k)+'"'+(a.length?'':' disabled')+'><b>'+t+'</b><em>'+(w?'…':a.length)+'</em><small>'+(a.length?a.map(c=>esc(NM(c))).join('、'):x)+'</small></button>'}).join('');
 $('fs').querySelectorAll('button').forEach(b=>b.onclick=()=>{FL=FL===b.dataset.k?'':b.dataset.k;render()});
 const rows=show.filter(c=>!FL||flt(FL)(c)).sort((a,b)=>{const x=val(a,SK),y=val(b,SK);return (x==null)-(y==null)||SD*((x||0)-(y||0))});
-$('box').innerHTML='<table><thead><tr>'+COL.map(([k,t,h])=>'<th class="'+h+(k&&k===SK?' on':'')+'"'+(k&&k===SK?' aria-sort="'+(SD<0?'descending':'ascending')+'"':'')+'>'+(k?'<button type="button" data-k="'+k+'">'+t+(k===SK?(SD<0?' ▼':' ▲'):'')+'</button>':t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(c=>{const p=PX[c],r=RW[c]||[],me=my.includes(c),g=(r[35]||[])[0]||(r[13]||[])[0]||r[12]||'',f=val(c,'fl'),pc=k=>{const v=val(c,k);return '<span class="nu '+cl(v)+'">'+fmt(v)+(v==null?'':'%')+'</span>'};
-return '<tr class="r'+(me?'':' off')+'" data-c="'+c+'"><td><button type="button" class="st'+(me?' on':'')+'" aria-label="'+(me?'移出自選 ':'加回自選 ')+esc(NM(c))+'">'+(me?'★':'☆')+'</button><a class="nm" href="chips.html#'+c+'"><b>'+esc(NM(c))+'</b><span class="cd">'+c+'</span></a><span class="sgw">'+sgB(c)+'</span>'+(g?'<span class="g">'+((r[35]||[]).length?'<span class="u">主流</span>・':'')+esc(g.split('（')[0])+'</span>':'')+(CPX.line(c,2)?'<span class="g" style="white-space:normal;overflow:visible">'+CPX.line(c,2)+'</span>':'')+'<div class="dk">'+tags(c)+'</div></td><td><span class="px">'+p2(p&&p.L!=null?p.L:r[1])+'</span><span class="nu '+cl(p&&p.dy)+'">'+(p?fmt(p.dy,2)+(p.dy==null?'':'%'):'…')+'</span></td><td class="hm">'+spark(p&&p.sp)+'</td><td class="hm">'+pc('r20')+'</td><td>'+pc('d60')+'</td><td><span class="nu '+cl(f)+'">'+fmt(f)+'</span></td>'+(tags(c)?'<td class="mb">'+tags(c)+'</td>':'')+'</tr>'+tmRow(c)}).join('')+'</tbody></table>';
+$('box').innerHTML='<table><thead><tr>'+COL.map(([k,t,h])=>'<th class="'+h+(k&&k===SK?' on':'')+'"'+(k&&k===SK?' aria-sort="'+(SD<0?'descending':'ascending')+'"':'')+'>'+(k?'<button type="button" data-k="'+k+'">'+t+(k===SK?(SD<0?' ▼':' ▲'):'')+'</button>':t)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(c=>{const p=PX[c],r=RW[c]||[],me=my.includes(c),g=(r[35]||[])[0]||(r[13]||[])[0]||r[12]||'',pc=k=>{const v=val(c,k);return '<span class="nu '+cl(v)+'">'+fmt(v)+(v==null?'':'%')+'</span>'};
+return '<tr class="r'+(me?'':' off')+'" data-c="'+c+'"><td><button type="button" class="st'+(me?' on':'')+'" aria-label="'+(me?'移出自選 ':'加回自選 ')+esc(NM(c))+'">'+(me?'★':'☆')+'</button><a class="nm" href="chips.html#'+c+'"><b>'+esc(NM(c))+'</b><span class="cd">'+c+'</span></a><span class="sgw">'+sgB(c)+'</span>'+(g?'<span class="g">'+((r[35]||[]).length?'<span class="u">主流</span>・':'')+esc(g.split('（')[0])+'</span>':'')+(CPX.line(c,2)?'<span class="g" style="white-space:normal;overflow:visible">'+CPX.line(c,2)+'</span>':'')+'<div class="dk">'+tags(c)+'</div></td><td><span class="px">'+p2(p&&p.L!=null?p.L:r[1])+'</span><span class="nu '+cl(p&&p.dy)+'">'+(p?fmt(p.dy,2)+(p.dy==null?'':'%'):'…')+'</span></td><td class="hm">'+spark(p&&p.sp)+'</td><td class="hm">'+pc('r20')+'</td><td>'+pc('d60')+'</td>'+(tags(c)?'<td class="mb">'+tags(c)+'</td>':'')+'</tr>'+tmRow(c)}).join('')+'</tbody></table>';
 $('box').querySelectorAll('th button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(SK===k)SD=-SD;else{SK=k;SD=-1}render()});
 tmBind();$('box').querySelectorAll('tr.r').forEach(t=>t.onclick=e=>{if(e.target.classList.contains('st'))return tog(t.dataset.c);if(!e.target.closest('a'))location.href='chips.html#'+t.dataset.c});
 try{localStorage.setItem('my-nm',JSON.stringify(Object.fromEntries(my.map(c=>[c,NM(c)]))))}catch(e){}

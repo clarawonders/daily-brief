@@ -65,39 +65,6 @@ def load_rev():
         return {}
 
 
-CHIP_LAST = None
-
-
-def load_chips():
-    global CHIP_LAST
-    """讀 data/chip-history.json（chips.py 維護），算每檔：[外資近5日累計, 外資近20日累計, 投信近5日累計, 投信近20日累計, 投信連續買超天數, 可用天數]（單位：張）。"""
-    path = os.environ.get("CHIP_HIST_FILE", "data/chip-history.json")
-    if not os.path.exists(path):
-        return {}
-    try:
-        H = json.load(open(path, encoding="utf-8"))
-        days = sorted(H)[-20:]
-        if not days:
-            return {}
-        out = {}
-        codes = set().union(*[set(H[d]) for d in days])
-        for c in codes:
-            fs = [(H[d][c][0] if c in H[d] else 0) for d in days]
-            ts = [(H[d][c][1] if c in H[d] else 0) for d in days]
-            tc = 0
-            for v in reversed(ts):
-                if v > 0: tc += 1
-                else: break
-            k = lambda a: int(round(sum(a) / 1000))
-            out[c] = [k(fs[-5:]), k(fs), k(ts[-5:]), k(ts), tc, len(days)]
-        CHIP_LAST = days[-1]
-        print("三大法人歷史：", len(out), "檔，", len(days), "天（", days[0], "～", days[-1], "）")
-        return out
-    except Exception as e:
-        print("[提醒] 三大法人歷史讀取失敗，略過：", e)
-        return {}
-
-
 def ma_feat(L, close):
     """均線糾結特徵：20／60／120 日線差距（%）、各均線、20 日線 5 天變化、250 日收盤序列。資料不足回傳 None。"""
     def sma_(n, off=0):
@@ -251,7 +218,6 @@ def run():
     ipos = round((ix["c"] - ix["l"]) / (ix["h"] - ix["l"]), 2) if ix and ix["h"] > ix["l"] else None
 
     REV = load_rev()
-    CHIP = load_chips()
     cand = [(k, x) for k, x in TR["v"].items() if re.fullmatch(r"[1-9]\d{3}", k) and x[0] is not None and x[5] is not None]
     cand.sort(key=lambda r: -r[1][0])
     top = cand[:TOPN]
@@ -286,8 +252,6 @@ def run():
             r["sp"] = [None if v is None else round(v, 1 if v >= 100 else 2) for v in mf["sp"]]   # 前 100 名每檔都存一年收盤，給「一年走勢」小圖
         if k in REV:
             r["rv"] = REV[k]
-        if k in CHIP:
-            r["ch"] = CHIP[k]
         if k in ohlc and close:
             o, h, l = ohlc[k]
             lo_body = min(o, close)
@@ -333,7 +297,7 @@ def run():
         if mf["mg"] <= 9 and close > max(mf["m20"], mf["m60"], mf["m120"], mf["m240"]) and mf["s20"] > 0 \
                 and -15 <= r120 <= 25 and r60 <= 20 and dd >= -40:
             seg = [v for v in L[-120:] if v]
-            ext.append(dict(c=k, n=name, k=rk, val=val, z=close, chg=chg, mg=mf["mg"], rg=round((max(seg) / min(seg) - 1) * 100, 0), rv=REV.get(k), ch=CHIP.get(k), r60=round(r60, 1), r120=round(r120, 1), dd=round(dd, 1), sp=mf["sp"]))
+            ext.append(dict(c=k, n=name, k=rk, val=val, z=close, chg=chg, mg=mf["mg"], rg=round((max(seg) / min(seg) - 1) * 100, 0), rv=REV.get(k), r60=round(r60, 1), r120=round(r120, 1), dd=round(dd, 1), sp=mf["sp"]))
     # 族群
     g = {}
     for r in rows:
@@ -385,7 +349,7 @@ def run():
     for r in rows_sorted:
         r["tn"] = appear_stats(day_sets, r["c"])
     names = {r["c"]: r["n"] for r in rows}
-    obj = dict(d=D, hn=len(H["days"]), hf=H["days"][0]["d"], m=m, rows=rows_sorted, ind=ind, con=con, ext=ext, chd=CHIP_LAST, hist=hist, turn=chg_list, hasohlc=bool(ohlc))
+    obj = dict(d=D, hn=len(H["days"]), hf=H["days"][0]["d"], m=m, rows=rows_sorted, ind=ind, con=con, ext=ext, hist=hist, turn=chg_list, hasohlc=bool(ohlc))
     if chg_list:
         pr = {c: TR["v"][c][4] for c in chg_list["out"] if c in TR["v"]}
         obj["turn"]["names"] = {**names, **pr}
@@ -416,7 +380,7 @@ def run():
     sec = split_secret(obj)
     try:                                                   # 週線大底名單（weekly_base.py），和型態篩選一起加密
         import weekly_base
-        sec["wb"] = weekly_base.build(TR, REV, CHIP)
+        sec["wb"] = weekly_base.build(TR, REV)
         for r in (sec["wb"] or {}).get("rows", []) if TN else []:
             x = TN.new(r["c"], len(TN.D) - 1)
             if x: r["nt"] = x

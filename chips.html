@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>個股總覽｜藏金閣</title><meta name="description" content="走勢與均線、主流族群、營收、新聞與法說會、法人和大戶籌碼，一檔股票一次看。"><meta property="og:type" content="website"><meta property="og:site_name" content="藏金閣"><meta property="og:title" content="個股總覽｜藏金閣"><meta property="og:description" content="走勢與均線、主流族群、營收、新聞與法說會、法人和大戶籌碼，一檔股票一次看。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/chips.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="個股總覽｜藏金閣"><meta name="twitter:description" content="走勢與均線、主流族群、營收、新聞與法說會、法人和大戶籌碼，一檔股票一次看。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png">
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>個股總覽｜藏金閣</title><meta name="description" content="走勢與均線、主流族群、營收、新聞與法說會、融資和大戶籌碼，一檔股票一次看。"><meta property="og:type" content="website"><meta property="og:site_name" content="藏金閣"><meta property="og:title" content="個股總覽｜藏金閣"><meta property="og:description" content="走勢與均線、主流族群、營收、新聞與法說會、融資和大戶籌碼，一檔股票一次看。"><meta property="og:url" content="https://clarawonders.github.io/daily-brief/chips.html"><meta property="og:image" content="https://clarawonders.github.io/daily-brief/og-v2.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="個股總覽｜藏金閣"><meta name="twitter:description" content="走勢與均線、主流族群、營收、新聞與法說會、融資和大戶籌碼，一檔股票一次看。"><meta name="twitter:image" content="https://clarawonders.github.io/daily-brief/og-v2.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef1f8;--pn:#fff;--alt:#f5f7fc;--ln:#e3e8f3;--tx:#141a2e;--mu:#68718d;--ac:#3b5bfd;--ac2:#0e9fc4;--up:#d92d45;--dn:#07875f;--or:#e8730c;--mg:#a03fc0;--sh:0 1px 2px rgba(20,26,46,.04),0 8px 28px rgba(59,91,253,.07)}
@@ -125,7 +125,7 @@ tb0.onclick=()=>{R.dataset.t=R.dataset.t==='dark'?'light':'dark';try{localStorag
 const CK=window.CK||{S:{},L:{}},S=CK.S,codes=Object.keys(S);
 const fmt=(v,d=1)=>v==null?'—':(v>0?'+':'')+v.toFixed(d),cl=v=>v==null?'':v>0?'u':v<0?'d':'',num=v=>v==null?'—':Math.round(v).toLocaleString();
 const cv=n=>getComputedStyle(R).getPropertyValue(n).trim();
-$('sub').textContent='法人 '+(CK.d||'—')+'、融資券 '+(CK.md||'尚無資料')+'、集保 '+(CK.tw?CK.tw.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+' 週':'尚無資料');
+$('sub').textContent='收盤 '+(CK.d||'—')+'、融資券 '+(CK.md||'尚無資料')+'、集保 '+(CK.tw?CK.tw.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3')+' 週':'尚無資料');
 const loadMy=()=>{try{return JSON.parse(localStorage.getItem('chips-my')||'[]')}catch(e){return[]}},saveMy=a=>{try{localStorage.setItem('chips-my',JSON.stringify(a))}catch(e){}};
 let my=loadMy();
 
@@ -156,20 +156,17 @@ clearTimeout(slow);if(my0!==REQ)return;D0.classList.remove('ld');if(!j.s[c])retu
 const inMy=my.includes(c),stk=(v,t)=>v?(v>0?'連買 ':'連賣 ')+Math.abs(v)+' 天':'—';
 const yi2=(v,d=2)=>'<span class="'+cl(v)+'">'+fmt(v,d)+'</span>',pc=v=>'<small class="'+cl(v)+'">'+(v==null?'':fmt(v,2)+'%')+'</small>',md=(CK.d||'').slice(5).replace('-','/');
 setV(VW,1);$('det').innerHTML=over(c,s,inMy)+'<section class="card" id="s-chip">'+HD('chip','籌碼',CK.d||'')+
-'<div class="cg"><div class="tw"><table class="cht"><thead><tr><th>買賣超（億）</th><th>'+md+'</th><th>5 日</th><th>20 日</th><th>連續</th></tr></thead><tbody>'+[['外資',3,4,5,9,16,17],['投信',6,7,8,10,18,19]].map(([t,a,b,d,k,p,r])=>'<tr><td>'+t+'<small class="mu">占股本</small></td><td>'+yi2(s[a])+'<small>&nbsp;</small></td><td>'+yi2(s[b])+pc(s[p])+'</td><td>'+yi2(s[d],1)+pc(s[r])+'</td><td>'+(s[k]?'<span class="'+cl(s[k])+'">'+(s[k]>0?'買 ':'賣 ')+Math.abs(s[k])+' 天</span>':'—')+'<small>&nbsp;</small></td></tr>').join('')+'</tbody></table></div>'+
+'<div class="cg" style="display:block">'+
 '<div class="cs"><div>融資 5 日<b class="'+cl(s[11])+'">'+fmt(s[11])+(s[11]==null?'':'%')+'</b></div><div>融券 5 日<b class="'+cl(s[12])+'">'+fmt(s[12])+(s[12]==null?'':'%')+'</b></div><div>千張大戶<b>'+(s[13]==null?'—':s[13].toFixed(1)+'%')+'<small class="'+cl(s[14])+'">週 '+fmt(s[14],2)+' 個百分點</small></b></div></div></div>'+
-'<div class="bar" style="margin:6px 0 0"><div class="seg" id="who"><button data-w="f" class="on">外資</button><button data-w="i">投信</button><button data-w="t">外資＋投信</button></div></div>'+
-'<div class="ct">法人買賣超<small>柱＝每日（張）、橘線＝累計、黑色虛線＝股價</small></div><div class="chart"><svg id="c1"></svg><div class="tip" id="t1" hidden></div></div><div class="lg"><span><i style="background:var(--up)"></i>買超</span><span><i style="background:var(--dn)"></i>賣超</span><span><i style="background:var(--or)"></i>累計買賣超（獨立刻度）</span><span><i style="background:var(--tx)"></i>股價（右軸，虛線）</span></div>'+
 '<div class="c23"><div><div class="ct">融資融券餘額<small>單位：張</small></div><div class="chart"><svg id="c2"></svg><div class="tip" id="t2" hidden></div></div><div class="lg"><span><i style="background:var(--or)"></i>融資餘額</span><span><i style="background:var(--mg)"></i>融券餘額（右軸）</span></div>'+
 '</div><div><div class="ct">集保大戶持股<small>每週</small></div><div class="chart"><svg id="c3"></svg><div class="tip" id="t3" hidden></div></div><div class="lg"><span><i style="background:var(--ac)"></i>千張大戶 %</span><span><i style="background:var(--ac2)"></i>400 張以上 %</span><span><i style="background:var(--mu)"></i>股東人數（右軸）</span></div></div></div></section>';miniBar(c,s);
 
 psay(c);planBind(c);news(c,s);fin(c);evo();crs(c);$('rng').querySelectorAll('button').forEach(b=>b.onclick=()=>{RG=+b.dataset.r;$('rng').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));evo();drawPx()});
 $('addmy').onclick=()=>{my=my.includes(c)?my.filter(x=>x!==c):my.concat(c);saveMy(my);$('addmy').textContent=my.includes(c)?'✓ 已在自選':'＋ 加入自選';quick()};
-$('who').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('who').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));WHO=b.dataset.w;drawAll()});
 drawAll();if(!auto)try{localStorage.setItem(RK,JSON.stringify([c].concat(rec().filter(x=>x!==c)).slice(0,8)))}catch(e){}quick()}
-let WHO='f',RG=125;
+let RG=125;
 /* ── 總覽 ── */
-const SCR=(window.SC||{}).R||{},SG=(window.SC||{}).G||{},LNM=['主流強勢股','全部主流股','大盤跌它不跌','主流拉回季線','投信連買','營收創高＋法人買'];
+const SCR=(window.SC||{}).R||{},SG=(window.SC||{}).G||{},LNM=['主流強勢股','全部主流股','大盤跌它不跌','主流拉回季線','','營收創高'];
 const esc=x=>String(x==null?'':x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const full=()=>({d:DT.de.concat(DT.d),c:(DT.e||[]).concat(DT.c)});
 const maA=(a,n)=>a.map((_,i)=>{if(i<n-1)return null;const w=a.slice(i-n+1,i+1).filter(x=>x!=null);return w.length>=n*.9?w.reduce((x,y)=>x+y,0)/w.length:null});
@@ -364,17 +361,6 @@ cr.onpointermove=f;cr.onpointerdown=f;cr.onpointerleave=ev=>{if(ev.pointerType==
 if(box.firstChild!==tip)box.prepend(tip);let bt=box.querySelector('.tpb');if(!bt){bt=document.createElement('div');bt.className='tpb';box.append(bt)}tip.style.minHeight='';
 function put(i,on){tip.innerHTML=html(i);tip.querySelectorAll(':scope>br').forEach(z=>z.replaceWith('　'));tip.hidden=false;const e=on?[...tip.querySelectorAll('.tpe')]:[];bt.replaceChildren(...e);bt.hidden=!e.length;const h=tip.offsetHeight;if(h>(parseFloat(tip.style.minHeight)||0))tip.style.minHeight=h+'px'}put(n-1)}
 function drawAll(){if(!DT)return;drawPx();finDraw();const d=DT.d,n=d.length;
-/* 1 法人 */
-{const g=geo('c1',310),v=d.map((_,i)=>{const f=DT.f[i],t=DT.i[i];if(WHO==='f')return f;if(WHO==='i')return t;return f==null&&t==null?null:(f||0)+(t||0)});
-let acc=0;const cum=v.map(x=>x==null?(acc||null):(acc+=x));const px=DT.c;
-const X=i=>g.L+(i+.5)/n*(g.W-g.L-g.Rr),bw=Math.max(1,(g.W-g.L-g.Rr)/n*.7);
-const vv=v.filter(x=>x!=null);let mx=Math.max(1,...vv.map(Math.abs));const Y=x=>g.T+(1-(x+mx)/(2*mx))*(g.H-g.T-g.B);
-axis(g,-mx,mx,'l',kfmt);g.mk('line',{x1:g.L,x2:g.W-g.Rr,y1:Y(0),y2:Y(0),stroke:cv('--mu'),'stroke-width':.8});
-v.forEach((x,i)=>{if(x==null||!x)return;const y0=Y(0),y1=Y(x);g.mk('rect',{x:X(i)-bw/2,y:Math.min(y0,y1),width:bw,height:Math.max(1,Math.abs(y1-y0)),fill:x>0?cv('--up'):cv('--dn'),opacity:.75})});
-const IX=CK.ix||{},p0i=px.findIndex(x=>x!=null),ix0=p0i>=0?IX[d[p0i]]:null,ixr=d.map(dd=>ix0&&IX[dd]?IX[dd]/ix0*px[p0i]:null);
-const cc=cum.filter(x=>x!=null);if(cc.length>1){let ca=Math.min(0,...cc),cb=Math.max(0,...cc),cp=(cb-ca)*.08||1;ca-=cp;cb+=cp;const Yc=x=>g.T+(1-(x-ca)/(cb-ca))*(g.H-g.T-g.B);line(g,X,Yc,cum,cv('--or'),2.4)}
-const pp=px.filter(x=>x!=null);if(pp.length){let a=Math.min(...pp),b=Math.max(...pp),pd=(b-a)*.08||1;a-=pd;b+=pd;const Yp=x=>g.T+(1-(x-a)/(b-a))*(g.H-g.T-g.B);line(g,X,Yp,px,cv('--tx'),1.6,'5 3');axis(g,a,b,'r',x=>x>=1000?x.toFixed(0):x.toFixed(1))}
-xlab(g,d,X);hover(g,'t1',n,X,i=>'<b>'+d[i]+'</b><div>收盤 '+(px[i]??'—')+'</div><div>外資 <span class="'+cl(DT.f[i])+'">'+num(DT.f[i])+'</span> 張</div><div>投信 <span class="'+cl(DT.i[i])+'">'+num(DT.i[i])+'</span> 張</div><div style="color:var(--or)">區間累計 '+num(cum[i])+' 張</div>'+(IX[d[i]]?'<div class="mu">加權 '+Number(IX[d[i]]).toLocaleString()+(ix0?'（區間 '+((IX[d[i]]/ix0-1)*100>=0?'+':'')+((IX[d[i]]/ix0-1)*100).toFixed(1)+'%）':'')+'</div>':''))}
 /* 2 融資融券 */
 {const g=geo('c2'),m=DT.m,s=DT.s;if(!m.some(x=>x!=null)){g.mk('text',{x:g.W/2,y:g.H/2,'text-anchor':'middle','font-size':14,fill:cv('--mu')}).textContent='融資融券資料累積中（每晚約 21:30 更新）';}
 else{const X=i=>g.L+i/Math.max(1,n-1)*(g.W-g.L-g.Rr),rg=a=>{const p=a.filter(x=>x!=null);let lo=Math.min(...p),hi=Math.max(...p),pd=(hi-lo)*.1||Math.max(1,hi*.05);return[Math.max(0,lo-pd),hi+pd]};

@@ -11,21 +11,17 @@ BAN = re.compile(r"建議|買進|賣出|加碼|減碼|目標價|必漲|必跌|�
 
 def material(o):
     """從 digest 挑出要給 AI 的資料，欄位用中文名，AI 比較不會讀錯。"""
-    M, mk, ch = {}, o.get("mkt") or {}, o.get("chip") or {}
+    M, mk = {}, o.get("mkt") or {}
     if o.get("sec"):
         M["族群摘要（規則產生）"] = o["sec"]
     if o.get("mk"):
         M["大類族群漲跌家數"] = {"加權漲跌%": o["mk"].get("t0"), "上漲族群": o["mk"].get("up"), "下跌族群": o["mk"].get("dn"), "族群總數": o["mk"].get("n")}
-    if mk.get("spot"):
-        s = mk["spot"]; M["三大法人現貨（上市，億元）"] = {"資料日": s["d"], "外資": s["f"], "投信": s["t"], "自營商": s["dl"]}
     if mk.get("fut"):
         M["外資台指期淨部位（口）"] = {"淨口數": mk["fut"]["n"], "較前日": mk["fut"].get("chg")}
     if mk.get("mg"):
         g = mk["mg"]; M["融資"] = {"資料日（可能不是今天）": g["d"], "餘額億元": g["loan"], "增減億元": g["chg"], "維持率%": g["r"], "維持率變化點": g["rc"]}
     if mk.get("br"):
         b = mk["br"]; M["市場寬度"] = {"一年新高家數": b["h1"], "一年新低家數": b["l1"], "站上月線%": b["m20"], "站上季線%": b["m60"]}
-    if ch:
-        M["個股法人（億元）"] = {"外資買超前3": ch.get("fb"), "外資賣超前3": ch.get("fs"), "投信買超前3": ch.get("tb"), "投信賣超前3": ch.get("ts"), "外資投信同買家數": ch.get("both")}
     W = o.get("war") or {}
     if W:
         M["收盤廣度"] = {"加權%": W.get("tw"), "櫃買%": W.get("ot"), "上漲家數": W.get("up"), "下跌家數": W.get("dn")}

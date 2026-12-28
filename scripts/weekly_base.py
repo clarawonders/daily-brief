@@ -245,7 +245,7 @@ def market(D):
         print("[提醒] 週線大底：大盤資料讀取失敗", e); return None
 
 
-def build(TR, REV=None, CHIP=None):
+def build(TR, REV=None):
     from longpx import load
     D, C = load((dt.date.fromisoformat(TR["d"]) - dt.timedelta(days=365 * 4)).isoformat())
     if TR["d"] in D: D = D[:D.index(TR["d"]) + 1]
@@ -257,7 +257,7 @@ def build(TR, REV=None, CHIP=None):
         L = adjust(C[c][:n]); h = [habit_line(L[-260:])] + sup_res(L[-500:]); hb[c] = [x[4], x[2]] + h
         r = analyse(L, we)
         if not r: continue
-        r.update(c=c, n=x[4], i=x[6], val=x[0], chg=x[5], rv=(REV or {}).get(c), ch=(CHIP or {}).get(c), hb=h)
+        r.update(c=c, n=x[4], i=x[6], val=x[0], chg=x[5], rv=(REV or {}).get(c), hb=h)
         if r["g"] == "b":                    # 和前一個交易日比：1 今天新進買點區、2 本來就在、今天才轉強
             p = analyse(L[:-1], we1); r["nw"] = 1 if not p or p["g"] != "b" else 2 if r["up"] and not p["up"] else 0
         r["gp"] = GP.get(c, []); r["rs"] = resilience(C[c][:n], tw)
@@ -275,6 +275,6 @@ def build(TR, REV=None, CHIP=None):
 
 if __name__ == "__main__":
     import top100 as T
-    o = build(T.jsvar(T.TRADE), T.load_rev(), T.load_chips())
+    o = build(T.jsvar(T.TRADE), T.load_rev())
     print(o["d"], o["mk"])
     for r in o["rows"]: print(r["g"], r["up"], {1: "新", 2: "轉"}.get(r.get("nw"), "　"), "抗跌" if r["rs"] and r["rs"][3] else "　　", r["gp"], r["rs"], r["c"], r["n"], "底", r["bl"], "週 離季線", r["bq"], "% 振幅", r["rg"], "% 成交", r["val"])

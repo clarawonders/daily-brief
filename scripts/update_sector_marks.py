@@ -159,15 +159,17 @@ for k in GRP:
     g = sum(IX[k][i] / IX[k][i - 1] - tw[i] / tw[i - 1] for i in QD[j]) / len(QD[j]) * 100
     QM[k] = [round(g, 1), len(QD[j]), sorted(m, key=lambda z: -z[1])[:6], len(m), len(GRP[k])]
 
-# 3d. ◆ 抗跌＋法人買的個股（全市場四碼股票，收盤 10 元以上）。大盤同 3c 在回檔時才看：
+# 3d. ◆ 抗跌的個股（全市場四碼股票，收盤 10 元以上）。大盤同 3c 在回檔時才看：
 #   ・近 20 日加權跌 1% 以上的日子（至少 3 天），七成以上贏加權、平均多贏 0.5% 以上
 #   ・強弱線（股價÷加權）在 60 日新高的 2% 以內；近 20 日漲幅不到 15%（還沒噴）
-#   ・外資＋投信近 10 日買超 7 天以上，合計 0.3 億以上
-# 回測（法人資料只有 2026/7～11，254 次）：之後 20 日和全體平均差不多（-0.2%），是觀察名單。抗跌但法人賣超的明顯較差（-2.9%，86 次）。
+#   2026-12-29 拿掉「外資＋投信買超」的條件（上市三大法人停用），改要求成交值夠大、多贏幅度較高，避免名單太長
+# 以前的回測（含法人條件，254 次）：之後 20 日和全體平均差不多，是觀察名單；現在的條件還沒回測。
 SQN = 40
+SQV, SQE = 1.0, .01                       # 當天成交值（億）下限、大跌日平均至少多贏多少
 SQ, SI2 = {}, {}
 try:
-    CH = json.load(open(f"{R}/data/chip-history.json", encoding="utf8"))
+    _t = open(f"{R}/revenue-trade.js", encoding="utf8").read()
+    VAL = {c: v[0] or 0 for c, v in json.JSONDecoder().raw_decode(_t[_t.index("{"):])[0]["v"].items() if v}
     NM2 = dict(re.findall(r'"c":"(\d{4})","n":"([^"]+)"', open(f"{R}/revenue-data.js", encoding="utf8").read()))
     NM2.update({c: n for c, n in NAME.items() if n != c})
     days = {}
@@ -175,32 +177,28 @@ try:
         if any(not x for x in tw[t - QH:t + 1]) or tw[t] / max(tw[t - QH + 1:t + 1]) > .95 or tw[t] > sum(tw[t - 19:t + 1]) / 20:
             continue
         dn = [i for i in range(t - 19, t + 1) if tw[i] / tw[i - 1] - 1 <= -.01]
-        if len(dn) >= 3 and all(D[i] in CH for i in range(t - 9, t + 1)):
+        if len(dn) >= 3:
             days[t] = dn
     for c, a in C.items():
-        if len(c) != 4 or not c.isdigit() or c[0] == "0":
+        if len(c) != 4 or not c.isdigit() or c[0] == "0" or VAL.get(c, 0) < SQV:
             continue
         f = bytearray(b"0" * SQN); inf = None
         for t, dn in days.items():
             if not a[t] or a[t] < 10 or not a[t - 20] or a[t] / a[t - 20] >= 1.15:
                 continue
             e = [x - (tw[i] / tw[i - 1] - 1) for i in dn if (x := rr(c, i)) is not None]
-            if len(e) < 3 or sum(x > 0 for x in e) / len(e) < .7 or sum(e) / len(e) < .005:
+            if len(e) < 3 or sum(x > 0 for x in e) / len(e) < .7 or sum(e) / len(e) < SQE:
                 continue
             rs = [a[i] / tw[i] for i in range(t - QH + 1, t + 1) if a[i]]
             if rs[-1] < max(rs) * .98:
                 continue
-            nb = [((CH[D[i]].get(c) or [0, 0])[0] or 0) + ((CH[D[i]].get(c) or [0, 0])[1] or 0) for i in range(t - 9, t + 1)]
-            v = sum(n * (a[i] or 0) for n, i in zip(nb, range(t - 9, t + 1))) / 1e8
-            if sum(n > 0 for n in nb) < 7 or v < .3:
-                continue
-            f[t - N + SQN] = ord("1"); inf = [round(sum(e) / len(e) * 100, 1), sum(n > 0 for n in nb), round(v, 1)]
+            f[t - N + SQN] = ord("1"); inf = [round(sum(e) / len(e) * 100, 1), sum(x > 0 for x in e), len(e)]
         if inf:
             j = N - SQN + f.find(b"1")
             SQ[c] = f.decode()
             SI2[c] = [NM2.get(c, c), *inf, round((a[-1] / a[j] - 1) * 100, 1) if a[-1] else None]
-    print(f"◆ 抗跌＋法人買：近 {SQN} 日 {len(SQ)} 檔", flush=True)
-except Exception as e:                    # 法人資料有問題時，不影響 ★ 標記
+    print(f"◆ 抗跌：近 {SQN} 日 {len(SQ)} 檔", flush=True)
+except Exception as e:                    # 這段有問題時，不影響 ★ 標記
     print("◆ 個股抗跌略過：", e, flush=True)
 
 # 3e. 題材：近 14 天站內速覽、風向雲、文字雲、公告提到的族群和個股（scripts/theme_news.py）

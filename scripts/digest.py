@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""首頁「盤後精華」：把族群、法人、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
+"""首頁「盤後精華」：把族群、籌碼、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
 不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
 import json, os, re, subprocess, statistics as st, datetime as dt
 
@@ -52,12 +52,8 @@ def sector_line():
 
 
 def chips_of(MC, d):
-    """指定日期 d 的三大法人現貨與外資台指期；那天還沒公布就不給，不拿別天的數字代替。"""
+    """指定日期 d 的外資台指期；那天還沒公布就不給，不拿別天的數字代替。"""
     o = {}
-    a = MC["spot"].get(d)
-    if a:
-        o["spot"] = {"d": d, "f": round(a["foreign"] / 1e8), "t": round(a["trust"] / 1e8),
-                     "dl": round((a.get("dealer_self", 0) + a.get("dealer_hedge", 0)) / 1e8)}
     fd = sorted(MC["fut"])
     if d in fd:
         k = fd.index(d)
@@ -67,7 +63,7 @@ def chips_of(MC, d):
 
 
 def fix_past():
-    """核對 digest/ 裡過去每一天的法人與期貨，和大盤籌碼對不上就改正（只動 spot、fut）。"""
+    """核對 digest/ 裡過去每一天的期貨，和大盤籌碼對不上就改正（只動 fut）。"""
     MC = jsobj("market-chips.js")
     for f in sorted(os.listdir(f"{R}/digest")):
         if not re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f):
@@ -76,7 +72,7 @@ def fix_past():
         H = json.load(open(p, encoding="utf-8"))
         m = H.setdefault("mkt", {})
         new = chips_of(MC, f[:-5])
-        bad = [k for k in ("spot", "fut") if k in new and m.get(k) != new[k]]
+        bad = [k for k in ("fut",) if k in new and m.get(k) != new[k]]
         if bad:
             m.update({k: new[k] for k in bad})
             json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
@@ -84,14 +80,14 @@ def fix_past():
 
 
 def market_part(day):
-    """大盤籌碼頁＋股價創高頁的重點：三大法人現貨、外資台指期、融資、創高／新低、站上均線。day＝這份整理的日期"""
+    """大盤籌碼頁＋股價創高頁的重點：外資台指期、融資、創高／新低、站上均線。day＝這份整理的日期"""
     o = {}
     upto = lambda x: not day or x <= day          # 只用到整理當天為止的資料
     try:
         MC = jsobj("market-chips.js")
-        o.update(chips_of(MC, day or max(MC["spot"])))
-        if "spot" not in o:
-            print("[提醒] 大盤法人還沒有", day, "的資料，先不顯示，等下一次更新補上")
+        o.update(chips_of(MC, day or max(MC["fut"])))
+        if "fut" not in o:
+            print("[提醒] 期貨法人還沒有", day, "的資料，先不顯示，等下一次更新補上")
     except Exception as e:
         print("[提醒] 大盤籌碼讀取失敗：", e)
     try:
@@ -365,14 +361,8 @@ def focus_part(o):
         tx = f"一年新低 {a} → {b} 家，一年新高 {br['h1p']} → {br['h1']} 家；站上月線 {br['m20p']}% → {br['m20']}%" + (f"、季線 {br['m60']}%" if br.get("m60") is not None else "")
         hit = k >= 1.7 and max(a, b) >= 30
         c.append((k * 1.2 if hit else .5, f"一年新低{'增' if b > a else '減'}到 {b} 家" if hit else "", "高低", tx))
-    # 4 近 60 日極端值：外資現貨、外資台指期、融資維持率
+    # 4 近 60 日極端值：外資台指期、融資維持率
     num = []
-    if day in MC["spot"]:
-        a = [MC["spot"][d]["foreign"] / 1e8 for d in sorted(MC["spot"]) if d <= day][-60:]
-        rk = 1 + sum(x > a[-1] if a[-1] > 0 else x < a[-1] for x in a)
-        if rk <= 3 and abs(a[-1]) >= 100 and len(a) == 60:
-            w = f"外資{'買' if a[-1] > 0 else '賣'}超 {abs(a[-1]):,.0f} 億，近 60 日第 {rk} 大"
-            c.append((4.5 - rk, w, "", ""))
     if day in MC["fut"]:
         a = [MC["fut"][d]["TX"]["foreign"]["n"] for d in sorted(MC["fut"]) if d <= day][-60:]
         side = "空" if a[-1] < 0 else "多"
@@ -438,7 +428,7 @@ def focus_part(o):
                    "m5": x[-1] >= sum(x[-5:]) / 5, "m10": x[-1] >= sum(x[-10:]) / 10})
     ms.sort(key=lambda z: z["d"], reverse=True); ms.sort(key=lambda z: not z["on"])
 
-    # 跟前一日不同：亮起、熄燈、外資現貨轉向、站上月線比例穿過 50%；都沒有就空的
+    # 跟前一日不同：亮起、熄燈、站上月線比例穿過 50%；都沒有就空的
     df = []
     pv = sorted(f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f) and f[:-5] < day)
     if pv and pv[-1] == SI["dates"][n - 2]:            # 前一個交易日的整理要在，才比
@@ -449,9 +439,6 @@ def focus_part(o):
         w0 = [short(a[0]["k"]) for a in merge(P.get("nm")).values() if any(b["k"] in L0 for b in a) and not any(b["k"] in L1 for b in a)]
         if w1: df.append(["亮起", "、".join(w1)])
         if w0: df.append(["熄燈", "、".join(w0)])
-        f0, f1 = ((P.get("mkt") or {}).get("spot") or {}).get("f"), (mk.get("spot") or {}).get("f")
-        if f0 and f1 and f0 * f1 < 0 and min(abs(f0), abs(f1)) >= 30:
-            df.append(["外資", f"現貨由{'賣' if f0 < 0 else '買'}超 {abs(f0)} 億轉{'買' if f1 > 0 else '賣'}超 {abs(f1)} 億"])
     if br.get("m20p") is not None and (br["m20"] >= 50) != (br["m20p"] >= 50):
         df.append(["廣度", f"站上月線的比例{'升破' if br['m20'] >= 50 else '跌破'} 50%（{br['m20p']}% → {br['m20']}%）"])
     return {"h": h, "e": e, "ms": [m for m in ms if m["on"]][:4] + [m for m in ms if not m["on"]][:2], "brew": [short(b["k"]) for b in (o.get("nm") or {}).get("brew", [])[:4]], "df": df, "num": num}
@@ -486,15 +473,9 @@ def main():
         print("[提醒] 族群重點失敗：", e)
     try:
         CK = jsobj("chips-data.js")
-        S = {c: s for c, s in CK["S"].items() if not c.startswith("0")}
         out["d"] = CK.get("d")
-        F = sum(s[3] or 0 for s in CK["S"].values())
-        T = sum(s[6] or 0 for s in CK["S"].values())
-        top = lambda i, sg: [[c, S[c][0], S[c][i]] for c in sorted((c for c in S if S[c][i] is not None and sg * S[c][i] > 0), key=lambda c: -sg * S[c][i])[:3]]
-        out["chip"] = {"F": round(F), "T": round(T), "fb": top(3, 1), "fs": top(3, -1), "tb": top(6, 1), "ts": top(6, -1),
-                       "both": sum(1 for s in S.values() if (s[3] or 0) > 0 and (s[6] or 0) > 0)}
     except Exception as e:
-        print("[提醒] 法人重點失敗：", e)
+        print("[提醒] 籌碼日期讀取失敗：", e)
     out["mkt"] = market_part(out.get("d"))
     try:
         bd = board_part(out["d"])

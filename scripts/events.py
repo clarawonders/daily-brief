@@ -5,7 +5,6 @@
   權值股大漲跌   市值前 50 大，漲跌幅 ≥ 5%（或漲跌停）
   爆量           成交值 ≥ 10 億且 ≥ 近 20 日平均 3 倍；成交值歷史未滿 10 天前，改用「新進成交值前 100 名（前 5 天都不在榜上）」
   大型股創高／新低 市值前 100 大，收盤創近 250 個交易日新高或新低
-  法人異常買賣   外資單日買賣超 ≥ 20 億、投信 ≥ 5 億，且是自己近 20 日平均的 3 倍以上
   重大訊息       證交所／櫃買中心開放資料的當日重大訊息，只留市值前 100 大或成交值前 100 名的公司
 
 市值＝收盤價 × 股本（最新一季財報，千元）÷ 面額 10 元。抓不到的資料段落會略過，不中斷。
@@ -119,24 +118,6 @@ def main():
             ev.append({"k": "新高", "c": c, "n": nm(c), "t": f"創一年新高 {pf(px[-1])}，{V[c][5]:+.1f}%", "v": 1})
         elif px[-1] <= min(px):
             ev.append({"k": "新低", "c": c, "n": nm(c), "t": f"創一年新低 {pf(px[-1])}，{V[c][5]:+.1f}%", "v": -1})
-
-    # 4. 法人異常買賣
-    try:
-        S = jsobj("chips-data.js")["S"]
-        for c, s in S.items():
-            if not stock(c):
-                continue
-            for lab, i1, i20, th in (("外資", 3, 5, 20), ("投信", 6, 8, 5)):
-                v1, v20 = s[i1], s[i20]
-                if v1 is None or v20 is None or abs(v1) < th:
-                    continue
-                avg = abs(v20) / 20
-                if avg == 0 or abs(v1) >= avg * 3:
-                    ev.append({"k": "法人", "c": c, "n": s[0], "t": f"{lab}單日{'買超' if v1 > 0 else '賣超'} {abs(v1):,.1f} 億" + (f"，約 20 日均值 {abs(v1)/avg:.0f} 倍" if avg else ""), "v": v1, "a": abs(v1)})
-    except Exception as e:
-        print("[提醒] 法人資料讀取失敗：", e)
-    fx = sorted([e for e in ev if e["k"] == "法人"], key=lambda e: -e["a"])[:5]
-    ev = [e for e in ev if e["k"] != "法人"] + fx
 
     # 5. 重大訊息
     keep = top100m | set(tvtop)

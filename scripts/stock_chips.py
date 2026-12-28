@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""個股籌碼：外資／投信買賣超、個股融資融券、集保大戶持股，輸出 chips-data.js（總表）＋ chips/XX.json（各檔明細，依代號前兩碼分檔）。
+"""個股籌碼：個股融資融券、集保大戶持股（外資／投信 2026-12-29 停用：上市三大法人是證交所對外販售的資料），輸出 chips-data.js（總表）＋ chips/XX.json（各檔明細，依代號前兩碼分檔）。
 
 用法
   python scripts/stock_chips.py --tdcc     抓集保股權分散表（每週一份，同一週不重複存），再重建網頁資料（daily-trade.yml，16:40）
@@ -7,7 +7,6 @@
   python scripts/stock_chips.py            只重建網頁資料
 
 資料
-  data/chip-history.json   外資／投信買賣超（股），由 chips.py 維護
   data/prices.json         收盤價
   data/margin-stock.json   {"YYYY-MM-DD": {"代號": [融資餘額(張), 融券餘額(張)]}}，只留最近 KEEP_M 個交易日
   data/tdcc.json           {"YYYYMMDD": {"代號": [千張大戶持股%, 400 張以上持股%, 股東人數]}}，只留最近 KEEP_W 週
@@ -190,7 +189,6 @@ def fetch_tdcc():
 
 # ───────────── 組網頁資料 ─────────────
 def build():
-    CH = load(f"{R}/data/chip-history.json", {})
     P = load(f"{R}/data/prices.json", {"dates": [], "c": {}})
     MS, TD = load(MH, {}), load(TH, {})
     s = open(f"{R}/revenue-data.js", encoding="utf-8").read()
@@ -214,69 +212,27 @@ def build():
             name.setdefault(r["c"], r["n"])
     except Exception:
         pass
-    dates = sorted(set(CH) | set(MS))[-KEEP_M:]
+    off = set(P.get("off", []))
+    dates = [d for d in P["dates"] if d not in off][-KEEP_M:]
     if not dates:
         sys.exit("沒有籌碼資料")
     pidx = {d: i for i, d in enumerate(P["dates"])}
     weeks = sorted(TD)
-    try:                                               # 發行股數＝最新一季股本(千元) × 1000 ÷ 面額 10 元（少數非 10 元面額的公司會有誤差）
-        BQ = load(f"{R}/data/funding-bs.json", {}).get("q", {})
-        cap = {c: v[1] * 100 for c, v in BQ[max(BQ)].items() if v and v[1]} if BQ else {}
-    except Exception as e:
-        print("[提醒] 股本讀取失敗：", e); cap = {}
-    rdates = sorted(CH)
-
-    def ratio(c, j, n):                                # 近 n 日累計買賣超股數 ÷ 發行股數（%）
-        sh = cap.get(c)
-        if not sh:
-            return None
-        t = sum((CH[d].get(c) or [0, 0])[j] for d in rdates[-n:])
-        v = t / sh * 100
-        return round(v, 3) if abs(v) <= 15 else None    # 超過 15% 多半是面額不是 10 元或股本資料有誤，不列
-
-    def lots(c, j, n):                                 # 近 n 日累計買賣超（張）
-        return round(sum((CH[d].get(c) or [0, 0])[j] for d in rdates[-n:]) / 1000)
     codes = sorted(c for c in set(name) | set(P["c"]) if STOCK.fullmatch(c) and c in P["c"])
 
     def series(c):
         px = P["c"].get(c, [])
         cl = [px[pidx[d]] if d in pidx and pidx[d] < len(px) else None for d in dates]
-        fo, it, mg, sh = [], [], [], []
+        mg, sh = [], []
         for d in dates:
-            v = CH.get(d, {}).get(c)
-            fo.append(round(v[0] / 1000) if v else None)
-            it.append(round(v[1] / 1000) if v else None)
             m = MS.get(d, {}).get(c)
             mg.append(m[0] if m else None)
             sh.append(m[1] if m else None)
         tw = [[w] + TD[w][c] for w in weeks if c in TD[w]]
-        return cl, fo, it, mg, sh, tw
+        return cl, mg, sh, tw
 
     def last_close(cl):
         return next((x for x in reversed(cl) if x), None)
-
-    def amt(lots, cl, n):                               # 近 n 日買賣超金額（億）＝Σ 張 × 收盤價 ÷ 10 萬
-        t, k = 0.0, 0
-        for v, p in zip(reversed(lots), reversed(cl)):
-            if k >= n:
-                break
-            if v is not None and p:
-                t += v * p / 1e5
-                k += 1
-        return round(t, 2)
-
-    def streak(lots):
-        s0 = 0
-        for v in reversed(lots):
-            if v is None:
-                continue
-            if v > 0 and s0 >= 0:
-                s0 += 1
-            elif v < 0 and s0 <= 0:
-                s0 -= 1
-            else:
-                break
-        return s0
 
     def chg(arr, n):
         a = [x for x in arr if x is not None]
@@ -310,22 +266,19 @@ def build():
         print("[提醒] 長期月營收讀取失敗，先用 12 個月：", type(e).__name__, e)
     S, shards = {}, {}
     for c in codes:
-        cl, fo, it, mg, sh, tw = series(c)
-        if not any(v is not None for v in fo) and not any(v is not None for v in mg):
+        cl, mg, sh, tw = series(c)
+        if not any(cl[-10:]):                            # 近 10 個交易日都沒有收盤價（下市、停牌很久）的不列
             continue
         lc = last_close(cl)
         px = [x for x in P["c"].get(c, []) if x]
         r20 = round((px[-1] / px[-21] - 1) * 100, 1) if len(px) > 21 and px[-21] else None
         dd = round(tw[-1][1] - tw[-2][1], 2) if len(tw) >= 2 else None
-        # S：[名稱, 收盤, 20日漲跌%, 外資1日億, 外資5日億, 外資20日億, 投信1日億, 投信5日億, 投信20日億, 外資連續天數, 投信連續天數, 融資5日%, 融券5日%, 千張大戶%, 大戶週增減(百分點), 股東人數週增減%, 外本比5日%, 外本比20日%, 投本比5日%, 投本比20日%, 外資張1/5/20日, 投信張1/5/20日]
+        # S：[名稱, 收盤, 20日漲跌%, 3～10 停用（原外資、投信，固定 null，位置留著不動）, 11 融資5日%, 12 融券5日%, 13 千張大戶%, 14 大戶週增減(百分點), 15 股東人數週增減%]
         hp = None
         if len(tw) >= 2 and tw[-2][3]:
             hp = round((tw[-1][3] / tw[-2][3] - 1) * 100, 2)
-        S[c] = [name.get(c, c), lc, r20, amt(fo, cl, 1), amt(fo, cl, 5), amt(fo, cl, 20), amt(it, cl, 1), amt(it, cl, 5), amt(it, cl, 20),
-                streak(fo), streak(it), chg(mg, 5), chg(sh, 5), tw[-1][1] if tw else None, dd, hp,
-                ratio(c, 0, 5), ratio(c, 0, 20), ratio(c, 1, 5), ratio(c, 1, 20),
-                lots(c, 0, 1), lots(c, 0, 5), lots(c, 0, 20), lots(c, 1, 1), lots(c, 1, 5), lots(c, 1, 20)]
-        shards.setdefault(c[:2], {})[c] = {"c": cl, "f": fo, "i": it, "m": mg, "s": sh, "w": tw,
+        S[c] = [name.get(c, c), lc, r20] + [None] * 8 + [chg(mg, 5), chg(sh, 5), tw[-1][1] if tw else None, dd, hp]
+        shards.setdefault(c[:2], {})[c] = {"c": cl, "m": mg, "s": sh, "w": tw,
                                           "e": [P["c"][c][pidx[d]] if pidx[d] < len(P["c"][c]) else None for d in early], "y": REV.get(c), **({"rr": RR[c]} if c in RR else {})}
     try:
         T = jsobj(f"{R}/top100-data.js")

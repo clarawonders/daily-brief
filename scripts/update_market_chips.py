@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-大盤籌碼：三大法人現貨買賣超（證交所）＋ 期貨三大法人未平倉（期交所：臺股期貨／小型臺指／微型臺指）。
+大盤籌碼：期貨三大法人未平倉（期交所：臺股期貨／小型臺指／微型臺指）。
 - 歷史累積在 data/market-chips.json，頁面讀 market-chips.js（同內容，window.MC）。
 - 抓不到就略過，不會讓 workflow 失敗；已存的資料不會被覆蓋成較少。
 - 環境變數 BACKFILL_DAYS：往前回補幾個日曆天（預設 0＝只抓今天；第一次可手動跑 90）。
@@ -34,39 +34,10 @@ def num(x):
 def load():
     try:
         d = json.load(open(OUT_JSON, encoding="utf-8"))
-        d.setdefault("spot", {}); d.setdefault("fut", {}); d.setdefault("lg", {}); d.setdefault("idx", {})
+        d.setdefault("fut", {}); d.setdefault("lg", {}); d.setdefault("idx", {})
         return d
     except Exception:
-        return {"spot": {}, "fut": {}, "lg": {}, "idx": {}}
-
-
-# ---------- 現貨：證交所 三大法人買賣金額統計表 ----------
-def fetch_spot(day):
-    u = "https://www.twse.com.tw/rwd/zh/fund/BFI82U"
-    r = requests.get(u, params={"type": "day", "dayDate": day.strftime("%Y%m%d"), "response": "json"},
-                     headers=UA, timeout=30)
-    r.raise_for_status()
-    j = r.json()
-    if j.get("stat") != "OK" or not j.get("data"):
-        return None
-    return parse_spot(j["data"])
-
-
-def parse_spot(rows):
-    """回傳 {key: 買賣差額(元)}；key: dealer_self, dealer_hedge, trust, foreign, foreign_dealer, total"""
-    out = {}
-    for r in rows:
-        name = str(r[0]).replace(" ", "")
-        diff = num(r[3])
-        if diff is None: continue
-        if name.startswith("自營商") and "自行" in name: out["dealer_self"] = diff
-        elif name.startswith("自營商") and "避險" in name: out["dealer_hedge"] = diff
-        elif name.startswith("投信"): out["trust"] = diff
-        elif name.startswith("外資及陸資"): out["foreign"] = diff
-        elif name.startswith("外資自營商"): out["foreign_dealer"] = diff
-        elif name.startswith("合計"): out["total"] = diff
-    need = {"dealer_self", "dealer_hedge", "trust", "foreign", "total"}
-    return out if need <= set(out) else None
+        return {"fut": {}, "lg": {}, "idx": {}}
 
 
 # ---------- 期貨：期交所 三大法人－區分各期貨契約 ----------
@@ -291,23 +262,10 @@ def complete(d):
 def main():
     db = load()
     today = dt.datetime.now(TZ).date()
-    n_spot = n_fut = 0
+    n_fut = 0
+    db.pop("spot", None)                               # 現貨三大法人 2026-12-29 停用
     # 期貨、大額每次至少回看 7 天：openapi 只給「最新一天」，若當天資料較晚公布，隔天就會漏掉一天
     EFF = max(BACKFILL, 7)
-
-    # 現貨
-    days = [today - dt.timedelta(days=k) for k in range(0, BACKFILL + 1)]
-    for d in days:
-        if d.weekday() >= 5: continue
-        key = d.isoformat()
-        if key in db["spot"]: continue
-        try:
-            v = fetch_spot(d)
-        except Exception as e:
-            print(f"[現貨] {key} 失敗：{e}"); v = None
-        if v: db["spot"][key] = v; n_spot += 1
-        time.sleep(SLEEP)
-    print(f"[現貨] 新增 {n_spot} 天，共 {len(db['spot'])} 天")
 
     # 期貨：先試 openapi（最新日），回補時再試 CSV 區間
     try:
@@ -370,12 +328,12 @@ def main():
         print(f"[加權指數] 失敗：{e}")
     print(f"[加權指數] 新增／更新 {n_ix} 天，共 {len(db['idx'])} 天")
 
-    for k in ("spot", "fut", "lg", "idx"): db[k] = dict(sorted(db[k].items()))
+    for k in ("fut", "lg", "idx"): db[k] = dict(sorted(db[k].items()))
     db["updated"] = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
     os.makedirs(os.path.dirname(OUT_JSON) or ".", exist_ok=True)
     json.dump(db, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     open(OUT_JS, "w", encoding="utf-8").write("window.MC=" + json.dumps(db, ensure_ascii=False, separators=(",", ":")) + ";")
-    if not db["spot"] and not db["fut"] and not db["lg"]:
+    if not db["fut"] and not db["lg"]:
         print("沒有任何資料（可能來源暫時抓不到，或今天休市）；頁面會顯示「累積中」。")
 
 
