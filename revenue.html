@@ -227,6 +227,9 @@ return'<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="合約負債、營�
 {const f=e=>{if(e.target.closest('a')||String(getSelection()))return;const t=e.target.closest('tr.r');if(!t)return;OO=OO===t.dataset.g?'':t.dataset.g;oTab()};$('ols').onclick=f;$('ols').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('tr.r')){const g=e.target.dataset.g;f(e);const t=[...$('ols').querySelectorAll('tr.r')].find(z=>z.dataset.g===g);if(t)t.focus()}}}
 $('oty').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{OA=+b.dataset.a;OL=30;$('oty').querySelectorAll('.chip').forEach(x=>{const o=x===b;x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});oTab()});
 $('omo').onclick=()=>{OL+=30;oTab()};
+const form=ids=>Object.fromEntries(ids.map(i=>[i,$(i).value])),fill=o=>Object.keys(o).forEach(i=>$(i).value=o[i]),chip=o=>{Object.assign(CH,o);document.querySelectorAll('#chips .chip').forEach(b=>{b.classList.toggle('on',!!CH[b.dataset.c]);b.setAttribute('aria-pressed',!!CH[b.dataset.c])})},advo=o=>{$('adv').hidden=!o;$('ab').setAttribute('aria-expanded',o)};
+keepPage(()=>({cur,sk,asc,LIM,OP,CH:{...CH},f:form(['q','fr','fi','ft','fq','fp','fh']),o:!$('adv').hidden,GT,GS,GA,GO,OA,OS,OU,OO,OL}),s=>{const q=s.f.q;chip(s.CH);fill({...s.f,q:''});if(q){$('q').value=q;$('q').oninput()}({cur,sk,asc,LIM,OP,GT,GS,GA,GO,OA,OS,OU,OO,OL}=s);$('so').value=sk;advo(s.o);badge();
+ const on=(id,k,v)=>$(id).querySelectorAll('.chip').forEach(x=>{const o=x.dataset[k]===String(v);x.classList.toggle('on',o);x.setAttribute('aria-pressed',o)});on('gty','t',GT);on('oty','a',OA);render()});
 if(hk()!=='rev')tab(hk());
 </script><script src="site-footer.js" defer></script>
 </body></html>

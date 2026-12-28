@@ -96,5 +96,6 @@ $('myl').onclick=e=>{const x=e.target.dataset.x;if(x){my=my.filter(c=>c!=x);save
  $('sp4').innerHTML=box('土洋同買','外資、投信合計（億）',BB,s=>em(1,sgn(s[3]+s[6],1)))+box('土洋對作','外資／投信（億），方向相反',OP,s=>'<em><i class="'+cl(s[3])+'" style="font-style:normal">'+n1(s[3])+'</i>／<i class="'+cl(s[6])+'" style="font-style:normal">'+n1(s[6])+'</i></em>')
   +box('投信連買最久','連續買超天數',A.filter(c=>S[c][10]>0).sort((a,b)=>S[b][10]-S[a][10]||S[b][7]-S[a][7]),s=>em(1,s[10]+' 天'))+box('投信買最重','近 20 日買超占股本',A.filter(c=>S[c][19]>0).sort((a,b)=>S[b][19]-S[a][19]),s=>em(1,sgn(s[19],2)+'%'))})();
 rank();
+keepPage(()=>({W2,MK,LS,DIR,LIM}),s=>{({W2,MK,LS,DIR,LIM}=s);rank()});
 </script><script src="site-footer.js" defer></script>
 </body></html>

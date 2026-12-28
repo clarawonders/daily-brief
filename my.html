@@ -221,7 +221,7 @@ if(!a.length&&pn)return say('連結裡有 '+pn+' 檔的價位和這台不同，�
 if(!a.length)return say('連結裡的股票都已經在自選裡了。');say('要把這 '+a.length+' 檔加入自選嗎？'+esc(a.slice(0,8).map(NM).join('、'))+(a.length>8?'…':''),[['加入',()=>{pt();add(a)},1],['不用',()=>{}]])}
 addEventListener('hashchange',incoming);
 const sync=()=>{const n=load();if(n.join()!==my.join()){my=n;show=n.slice();render();fetchAll()}};/* 在個股總覽改過價位，回來要重讀 */const rePl=()=>{try{PL=JSON.parse(localStorage.getItem('my-plan')||'{}')||{};ST=JSON.parse(localStorage.getItem('my-stage')||'{}')||{}}catch(e){}render()};addEventListener('storage',e=>{if(e.key==='chips-my')sync();if(e.key==='my-plan')rePl()});addEventListener('pageshow',e=>{if(e.persisted){sync();rePl()}});
-render();fetchAll();incoming();OTAG.load(()=>render());CPX.load(()=>render());PUN.load(()=>{render();const n=PUN.note();if(n){const p=document.createElement('p');p.className='note';p.style.cssText='font-size:12.5px;margin:10px 2px 0';p.textContent=n;$('box').after(p)}});
+keepPage(()=>({SK,SD,FL}),s=>{({SK,SD,FL}=s)});render();fetchAll();incoming();OTAG.load(()=>render());CPX.load(()=>render());PUN.load(()=>{render();const n=PUN.note();if(n){const p=document.createElement('p');p.className='note';p.style.cssText='font-size:12.5px;margin:10px 2px 0';p.textContent=n;$('box').after(p)}});
 /* ◆ 抗跌標記檔案較大，最後才載 */
 {const s=document.createElement('script');s.src='sector-marks.js';s.onload=()=>{if(show.length)render()};document.body.append(s)}
 </script><script src="site-footer.js" defer></script>

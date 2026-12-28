@@ -29,6 +29,25 @@
   ];
   var cur = (location.pathname.split("/").pop() || "index.html").toLowerCase(), grp = null;
   G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === cur) grp = g; }); });
+  /* 返回上一頁時回到原樣（瀏覽器沒留住整頁、得重新載入時才用到）：
+     1. 捲動位置：全部有切換列的頁面共用；holders.html 自己記，不重複。
+     2. 分頁、排序、條件：頁面在 script 最後呼叫 keepPage(取狀態, 放回狀態)。 */
+  var old = null, get = null, moved = false;
+  try { old = history.state && history.state.kp; } catch (e) {}
+  window.keepPage = function (g, set) { get = g; if (old && old.s) try { set(old.s); } catch (e) {} };
+  if (cur !== "holders.html") {
+    addEventListener("pagehide", function () {
+      try { history.replaceState(Object.assign({}, history.state, { kp: { y: scrollY, s: get ? get() : null } }), ""); } catch (e) {}
+    });
+    if (old && old.y > 0) {
+      ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { addEventListener(t, function () { moved = true; }, { once: true, passive: true }); });
+      /* 名單是慢慢載進來的，高度夠了才捲得到；使用者一動就停 */
+      var t0 = Date.now(), tm = setInterval(function () {
+        if (moved || Date.now() - t0 > 3000) return clearInterval(tm);
+        if (Math.abs(scrollY - old.y) > 2 && document.documentElement.scrollHeight - innerHeight >= old.y - 2) scrollTo({ top: old.y, behavior: "instant" });
+      }, 100);
+    }
+  }
   var host = document.getElementById("gn");
   if (!host || !grp) return;
   if (!document.getElementById("gn-css")) {
@@ -80,4 +99,27 @@
   if (top && top.classList.contains("top") && !top.querySelector("h1")) top.insertBefore(sw, top.lastElementChild);
   else host.insertBefore(sw, host.firstChild);
   draw(grp);
+  /* 個股總覽：從哪一頁點進來，就給一顆「← 回那一頁」，捲下去也看得到。從首頁或直接打開的不放 */
+  if (cur === "chips.html") {
+    var N = window.navigation, from = null, key = null, nm = function (u) { try { var x = new URL(u); return x.origin === location.origin ? x.pathname.split("/").pop().toLowerCase() : ""; } catch (e) { return ""; } };
+    if (N && N.entries && N.currentEntry) {
+      for (var L = N.entries(), i = N.currentEntry.index - 1; i >= 0; i--) if (nm(L[i].url) !== cur) { from = nm(L[i].url); key = L[i].key; break; }
+    } else if (nm(document.referrer) !== cur) from = nm(document.referrer);
+    var pg = null;
+    G.forEach(function (g) { g.p.forEach(function (p) { if (p[0] === from) pg = p; }); });
+    if (pg) {
+      var bk = document.createElement("button");
+      bk.type = "button"; bk.id = "gv-bk"; bk.textContent = "← 回" + pg[1];
+      bk.style.cssText = "z-index:40;padding:7px 16px;border:1px solid var(--ln);border-radius:999px;background:var(--pn);color:var(--ac);font-family:inherit;font-size:14px;font-weight:700;line-height:1.4;box-shadow:0 4px 14px rgba(20,26,46,.14);cursor:pointer";
+      bk.onclick = function () { if (key) N.traverseTo(key); else history.back(); };
+      /* 捲下去後移到左下角（上方有固定的個股列，會蓋住） */
+      var box = document.createElement("div"), fx = null, pos = function () {
+        var f = box.getBoundingClientRect().bottom < 0;
+        if (f === fx) return; fx = f;
+        bk.style.position = f ? "fixed" : "static"; bk.style.left = "12px"; bk.style.bottom = "calc(16px + env(safe-area-inset-bottom))";
+      };
+      box.style.cssText = "height:36px;margin:0 0 12px"; box.appendChild(bk); host.after(box);
+      addEventListener("scroll", pos, { passive: true }); pos();
+    }
+  }
 })();

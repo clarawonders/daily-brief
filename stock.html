@@ -138,6 +138,8 @@ $('q').oninput=()=>{LIM=50;render()};
 $('ab').onclick=()=>{$('adv').hidden=!$('adv').hidden;$('ab').setAttribute('aria-expanded',!$('adv').hidden)};
 $('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.c;CH[k]=CH[k]?0:1;b.classList.toggle('on',!!CH[k]);b.setAttribute('aria-pressed',!!CH[k]);LIM=50;badge();render()};
 $('clr').onclick=()=>{Object.keys(CH).forEach(k=>CH[k]=0);document.querySelectorAll('.chip').forEach(b=>b.classList.remove('on'));['fi','fp','fc'].forEach(i=>$(i).value='');['ft','fq'].forEach(i=>$(i).value='0');badge();render()};
+const form=ids=>Object.fromEntries(ids.map(i=>[i,$(i).value])),fill=o=>Object.keys(o).forEach(i=>$(i).value=o[i]),chip=o=>{Object.assign(CH,o);document.querySelectorAll('#chips .chip').forEach(b=>{b.classList.toggle('on',!!CH[b.dataset.c]);b.setAttribute('aria-pressed',!!CH[b.dataset.c])})},advo=o=>{$('adv').hidden=!o;$('ab').setAttribute('aria-expanded',o)};
+keepPage(()=>({cur,sk,asc,LIM,CH:{...CH},f:form(['q','fi','fp','ft','fq','fc']),o:!$('adv').hidden}),s=>{({cur,sk,asc,LIM}=s);chip(s.CH);fill(s.f);$('so').value=sk;advo(s.o);badge()});
 render();
 fetch('data/prices.json').then(r=>r.ok?r.json():Promise.reject()).then(p=>{const C=p.c||{},n=p.dates.length;if(p.dates[n-1]!==TR.d)throw 0;P=p;
  rows.forEach(t=>{const a=C[t.c];if(!a)return;t.a=a;let hi=0;for(const v of a)if(v!=null&&v>hi)hi=v;if(hi>0)t.dd=Math.min(0,t.px/hi-1);const b=a[n-21];if(b>0)t.m20=(t.px/b-1)*100});

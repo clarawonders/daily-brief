@@ -305,6 +305,7 @@ const a=(k,n)=>{const x=(A[k]||{})[n];return x&&x[0]?p(x[1]/x[0])+'<small>'+x[0]
 $('sco').innerHTML='<table class="sco"><tr><th>名單</th><th>回測 20 日</th><th class="hm">個股贏的比例</th><th>上線後 5 日</th><th>上線後 20 日</th></tr><tr><td class="mu">隨便挑一檔</td><td>'+p(-1.1)+'</td><td class="hm">39%</td><td>—</td><td>—</td></tr>'+LS.concat([AC]).map(([k,t])=>'<tr><td>'+t+'</td><td>'+(BT[k]?p(BT[k][0]):'<span class="mu">沒測</span>')+'</td><td class="hm">'+(BT[k]?BT[k][1]+'%'+df(k):'—')+'</td><td>'+a(k,'5')+'</td><td>'+a(k,'20')+'</td></tr>').join('')+'</table><p class="note">數字是名單平均漲跌減加權。「隨便挑一檔」是同期間全市場的平均，用來對照：這段期間加權多由大型股帶動，多數個股本來就輸加權。上線後的「贏」是打折後的比例，天數少時會往隨便挑的比例拉回。回測為 2022/5～2026/11，沒扣交易成本；前兩份和拉回季線用證交所產業分類測，因為概念股名單是現在才整理的，拿去測過去會高估。默默收・嚴格在「大戶持股」頁，只測了 2026/9～11 共 11 個起始週、200 檔次，沒有排除成交太少的股票，期間重疊又碰上大盤急跌，樣本很少，先當參考；它比的是全市場平均。財報條件不算名單成績：用 25Q4～26Q3 四季測過，申報期限後買進放 20 個交易日，三率三升比同期間有成交量的股票平均多 +4.7、+1.7、+1.7、−1.4 個百分點，其他組合也時好時壞，只有四次，看不出穩定優勢；適合用來縮小範圍，不適合單獨當買進理由。投信、營收的歷史資料太短，等上線後累積。</p>'}
 fetch('fin/screen.json',{cache:'no-cache'}).then(x=>x.ok?x.json():null).then(j=>{if(!j||j.k.join()!==FX.join())return;codes.forEach(c=>{if(j.s[c])RW[c].F=j.s[c]});FQ=j.q;render()}).catch(()=>{});
 $('clr').onclick=()=>{on.clear();Object.keys(VAL).forEach(k=>delete VAL[k]);PI=-1;GF='';LIM=30;RF=false;render()};
+keepPage(()=>({MODE,TB,RF,LIM,V:{...VAL},K:{...KEEP},x:grab()}),s=>{({MODE,TB,RF}=s);Object.assign(VAL,s.V);Object.assign(KEEP,s.K);put(s.x);LIM=s.LIM;if(PI>=MINE.length)PI=-1});
 render();
 </script><script src="site-footer.js" defer></script>
 </body></html>
