@@ -48,9 +48,9 @@
       }, 100);
     }
   }
-  /* 全站共用的頁首小按鈕（2026-12-28，照戰情室）：回首頁＝方形「‹」，深淺色＝月亮／太陽。
+  /* 全站共用的頁首小按鈕（2026-12-28，照戰情室）：回首頁＝「首頁」膠囊，深淺色＝月亮／太陽。
      各頁自己的 lab() 還是會改按鈕文字，這裡只把字藏起來、換成圖示；大卡片圓角也統一在這裡。 */
-  var th = document.getElementById("th"), hd = th && th.parentNode, hm = hd && hd.querySelector('a[href="./"],a[href="index.html"]');
+  var th = document.getElementById("th"), hd = th && th.parentNode, hm = hd && hd.querySelector('a[href="./"],a[href="index.html"]'), up = hd && !hm && hd.querySelector('a[href="live.html"]');
   if (!document.getElementById("ui-css")) {
     var MK = function (p) { return "url(\"data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>") + "\")"; };
     var us = document.createElement("style");
@@ -59,16 +59,21 @@
       ".ui-b{position:relative;flex:none!important;display:inline-grid!important;place-items:center;box-sizing:border-box;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important;padding:0!important;border:1px solid var(--ln)!important;border-radius:13px!important;background:var(--pn)!important;box-shadow:0 8px 20px -14px rgba(38,51,107,.5);font-size:0!important;line-height:0!important;text-decoration:none!important;cursor:pointer}" +
       ".ui-b::before{content:'';position:absolute;inset:0;margin:auto;width:20px;height:20px;background:currentColor;-webkit-mask:var(--ic) center/contain no-repeat;mask:var(--ic) center/contain no-repeat}" +
       ".ui-b:hover{border-color:var(--ac)!important}" +
-      ".ui-hm{order:-1;color:var(--ac)!important;--ic:" + MK('<path d="M14.5 5.5L8 12l6.5 6.5"/>') + "}" +
+      "a.ui-hm{position:relative!important;order:-1!important;flex:none!important;display:inline-flex!important;align-items:center!important;gap:8px!important;box-sizing:border-box!important;height:40px!important;padding:0 15px 0 5px!important;border:1px solid var(--ln)!important;border-radius:999px!important;background:var(--pn)!important;color:var(--tx)!important;font-size:14.5px!important;font-weight:700!important;line-height:1!important;letter-spacing:.04em!important;white-space:nowrap!important;text-decoration:none!important;box-shadow:0 8px 20px -14px rgba(38,51,107,.5)!important;transition:border-color .15s,box-shadow .15s!important}" +
+      "a.ui-hm i{flex:none!important;display:grid!important;place-items:center!important;width:30px!important;height:30px!important;border-radius:50%!important;color:#fff!important;background:linear-gradient(135deg,#4a5cf0,#0b8fb4)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28)!important}" +
+      "a.ui-hm svg{width:17px!important;height:17px!important;fill:none!important;stroke:currentColor!important;stroke-width:2!important;stroke-linecap:round!important;stroke-linejoin:round!important}" +
+      "a.ui-hm:hover{border-color:color-mix(in srgb,var(--ac) 55%,var(--ln))!important;box-shadow:0 10px 22px -12px color-mix(in srgb,var(--ac) 60%,transparent)!important}" +
+      "a.ui-hm:focus-visible{outline:2px solid var(--ac)!important;outline-offset:2px!important}" +
       ".ui-th{color:var(--mu)!important;--ic:" + MK('<path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/>') + "}" +
       ":root[data-t=dark] .ui-th,:root[data-theme=dark] .ui-th{--ic:" + MK('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/>') + "}" +
-      "@media(max-width:700px){.ui-b{width:38px!important;height:38px!important}}" +
+      "@media(max-width:700px){.ui-b{width:38px!important;height:38px!important}a.ui-hm{height:38px!important;padding:0 12px 0 4px!important;gap:6px!important;font-size:14px!important}a.ui-hm i{width:28px!important;height:28px!important}}@media(max-width:440px){.ab{gap:8px!important}.ab h1{font-size:20px!important}.ab select{min-width:0;max-width:112px;padding-left:9px!important;padding-right:2px!important;font-size:13px!important}}@media(max-width:380px){.ab select{max-width:100px!important;font-size:12px!important;padding-left:7px!important}a.ui-hm{padding-right:10px!important;gap:5px!important;font-size:13.5px!important}a.ui-hm i{width:26px!important;height:26px!important}}" +
       /* 大卡片圓角統一 20（和戰情室一樣）；卡片裡的小框、小按鈕不動。大戶持股、型態篩選是 py 選的硬朗風格，維持 14 */
       (/^(holders|pattern)\.html$/.test(cur) ? "" : ":is(section,div,details).card,:is(section,div,details).pn,:is(section,details).br,section.bx,section.cd,:is(section,div).hero,.say{border-radius:20px!important}.card .card{border-radius:14px!important}");
     document.head.appendChild(us);
   }
   if (th) { th.classList.add("ui-b", "ui-th"); th.setAttribute("aria-label", "切換深色／淺色"); th.title = "切換深色／淺色"; }
-  if (hm) { hm.classList.add("ui-b", "ui-hm"); hm.setAttribute("aria-label", "回首頁"); hm.title = "回首頁"; }
+  /* 全站同一顆「首頁」膠囊（漸層圓徽＋小房子；py 12/28：要看得出是回首頁、要漂亮）；聽主流是從戰情室進去的，同款寫「戰情室」 */
+  if (hm || up) { var ba = hm || up; ba.className = "ui-hm"; ba.innerHTML = '<i><svg viewBox="0 0 24 24" aria-hidden="true">' + (hm ? '<path d="M4 11.2L12 4.5l8 6.7"/><path d="M6.2 9.8V19h11.6V9.8"/><path d="M10 19v-5h4v5"/>' : I.live) + "</svg></i>" + (hm ? "首頁" : "戰情室"); ba.title = hm ? "回首頁" : "回戰情室"; }
   var host = document.getElementById("gn");
   if (!host || !grp) return;
   if (!document.getElementById("gn-css")) {
