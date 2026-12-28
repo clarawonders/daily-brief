@@ -1,7 +1,9 @@
-/* 型態篩選頁的「核心策略」分頁。畫面放在 shadow DOM 裡，樣式不會和 pattern.html 互相影響。
-   資料：pattern-day.js（scripts/pattern_day.py 每天產生，加密，用 pattern.html 解鎖後存的 pat-pw 解開）。pattern.html 在解鎖後呼叫 PDUI(容器)。 */
-window.PDUI=host=>{
-if(host.shadowRoot)return;const root=host.attachShadow({mode:'open'}),RT=document.documentElement,dk=()=>host.toggleAttribute('dk',RT.dataset.t==='dark');dk();const mo=new MutationObserver(dk);mo.observe(RT,{attributes:true,attributeFilter:['data-t']});
+/* 型態篩選頁的主畫面：合併名單（每檔只出現一次，符合的型態用標籤）、追蹤、題材雷達。畫在 shadow DOM 裡，樣式不會和 pattern.html 互相影響。
+   核心策略、慣性改變的資料：pattern-day.js（scripts/pattern_day.py 每天產生，加密，用解鎖後存的 pat-pw 解開）。
+   週線大底、均線糾結、低基期由 pattern.html 的 PAT 提供；它們的篩選列、說明和點開後的內容放在 <slot>，留在外層頁面。
+   PDUI(容器, PAT, 換頁時的回呼) 回傳 {go 換頁, re 重畫, to 打開並捲到某一檔}。 */
+window.PDUI=(host,PAT,nav)=>{
+const root=host.attachShadow({mode:'open'}),RT=document.documentElement,dk=()=>host.toggleAttribute('dk',RT.dataset.t==='dark');dk();const mo=new MutationObserver(dk);mo.observe(RT,{attributes:true,attributeFilter:['data-t']});
 root.innerHTML=`<style>
 :host{display:block;--ink:var(--tx);--ma:light-dark(#c07a00,#f0b440);--yr:light-dark(#a13fb0,#e58af2);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;font-variant-numeric:tabular-nums;color-scheme:light}
 :host([dk]){color-scheme:dark}
@@ -11,10 +13,9 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;bo
 .u{color:var(--up)}.d{color:var(--dn)}.mu{color:var(--mu)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-#mk{font-size:15px;margin:0 0 10px}#mk b{font-size:19px}
-.tb{display:flex;gap:22px;border-bottom:1px solid var(--ln);margin:4px 0 14px}
-.tb button{padding:0 2px;font-weight:700;color:var(--mu);border-bottom:3px solid transparent}
-.tb button[aria-selected=true]{color:var(--ac);border-color:var(--ac)}
+#mix{margin-top:10px}#mk{font-size:15px;margin:0 0 10px}#mk b{font-size:19px}
+.ty{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.ty button{border:1px solid var(--ln);border-radius:999px;padding:0 15px;min-height:40px;font-size:15px;font-weight:700;color:var(--mu);white-space:nowrap}.ty button[aria-pressed=true]{background:var(--hv);border-color:var(--hv);color:var(--pn)}.ty em{font-style:normal;font-weight:500;margin-left:5px}
+.tgs{margin-top:3px}.tgs u{text-decoration:none;display:inline-block;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--ac);background:color-mix(in srgb,var(--ac) 11%,transparent);border-radius:6px;padding:0 7px;margin:0 5px 2px 0;white-space:nowrap}
 
 
 .bar{display:flex;flex-wrap:wrap;gap:0 20px;align-items:center}
@@ -40,7 +41,7 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 .tx{width:100%;min-height:44px;border:1px solid var(--ln);border-radius:8px;background:var(--bg);padding:8px 12px;font-size:16px}
 .more{width:100%;color:var(--ac);border-top:1px solid var(--ln)}
 .none{padding:14px 0;color:var(--mu);border-top:1px solid var(--ln)}
-@media(max-width:480px){#grp{display:flex;overflow-x:auto;white-space:nowrap;align-items:center}#grp>*{flex:none}.fl label{margin-right:12px;gap:6px;font-size:15px}.h{grid-template-columns:30px minmax(0,1fr) 62px 58px;gap:0 8px}.h svg{width:62px}.tb{gap:18px}.x svg{height:240px}}
+@media(max-width:480px){#grp{display:flex;overflow-x:auto;white-space:nowrap;align-items:center}#grp>*{flex:none}.fl label{margin-right:12px;gap:6px;font-size:15px}.h{grid-template-columns:28px minmax(0,1fr) 48px 56px;gap:0 6px}.h svg{width:48px}.x svg{height:240px}}
 
 
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:4px 0 18px}.sum div{font-size:14px;color:var(--mu)}.sum b{display:block;font-size:30px;line-height:1.2;color:var(--ink)}
@@ -48,18 +49,21 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 .pk{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:2px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--ln)}.pk b{font-size:17px}.pk .n{font-size:14px;color:var(--mu)}.pk .pc{font-size:19px;font-weight:700;text-align:right}.pk .pc small{display:block;font-size:13px;font-weight:400;color:var(--mu)}.pk .rm{color:var(--mu);font-size:14px}
 .wf{flex-wrap:wrap}.wf #wc{width:84px;flex:none}.wf #wd{width:150px;flex:none}.wf #wn{flex:1 1 240px}.wt{padding:12px 0;border-top:1px solid var(--ln)}.wt .a{display:flex;justify-content:space-between;gap:12px;align-items:baseline}.wt b{font-size:17px}.wt .s{font-weight:700;font-size:15px;white-space:nowrap}.wt .s.g{color:var(--ac)}.wt p{margin:3px 0;font-size:15px;line-height:1.5}.wt .m{font-size:14px;color:var(--mu)}.wt i{font-style:normal;font-size:13px;color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent);border-radius:6px;padding:1px 7px;margin-right:5px;white-space:nowrap}.wt button{white-space:nowrap;flex:none;color:var(--mu);font-size:14px;min-height:32px}.wt button.k{color:var(--ac);font-weight:700}
 .hb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;padding:10px 0;border-top:1px solid var(--ln);width:100%;text-align:left}.hb b{font-size:17px}.hb span{font-size:14px;color:var(--mu)}.hb .pc{font-size:18px;text-align:right}
-.tb{overflow-x:auto;overflow-y:hidden;scrollbar-width:none}.tb button{flex:none;white-space:nowrap}#ftg{display:none}@media(max-width:760px){#ftg{display:block;width:100%;text-align:left;color:var(--ac);font-weight:700;font-size:15px}#ftg[aria-expanded=false]+.fl{display:none}.tb{gap:0;justify-content:space-between;margin:0 0 8px}.tb button{font-size:15px}}
+#ftg{display:none}@media(max-width:760px){#ftg{display:block;width:100%;text-align:left;color:var(--ac);font-weight:700;font-size:15px}#ftg[aria-expanded=false]+.fl{display:none}.ty{gap:6px}.ty button{padding:0 11px;min-height:38px;font-size:14px}}
 .rd{padding:12px 0;border-top:1px solid var(--ln)}.rd .a{display:flex;justify-content:space-between;gap:0 12px;align-items:center;flex-wrap:wrap}.rd b{font-size:17px}.rd .nw1{color:var(--up);font-weight:700;font-size:14px;margin-left:8px}.rd p{margin:3px 0;font-size:15px;line-height:1.55}.rd p a{color:inherit;text-decoration:none}.rd p a:hover{text-decoration:underline}.rd p small{color:var(--mu);font-size:13px}.rd .g{display:flex;gap:14px;font-size:14px;color:var(--mu);align-items:center}.rd .g a{color:var(--ac);font-weight:700;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 </style><p id="no" class="mu">讀取名單…</p><div id="app" hidden>
-<div class="tb" role="tablist"><button role="tab" id="t-list" aria-selected="true">名單</button><button role="tab" id="t-mine" aria-selected="false">我勾的</button><button role="tab" id="t-wat" aria-selected="false">法說觀察</button><button role="tab" id="t-hab" aria-selected="false">慣性改變</button><button role="tab" id="t-rad" aria-selected="false">題材雷達</button></div>
-
-<div id="v-list">
-<div class="bar"><div class="days" id="days"></div><button id="ftg" aria-expanded="false" aria-controls="flt"></button><div class="fl" id="flt"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-rv">營收沒衰退</label><label><input type="checkbox" id="f-hi">★ 營收創 13 個月新高</label><label><input type="checkbox" id="f-base">週線大底</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
+<div class="ty" id="ty"></div>
+<p id="er" class="mu" role="status" hidden></p>
+<div id="v-list"><div id="v-core">
+<p class="why">低點墊高、拉回變淺、比七成股票強，離年線不遠</p>
+<div class="bar"><div class="days" id="days"></div><button id="ftg" aria-expanded="false" aria-controls="flt"></button><div class="fl" id="flt"><label><input type="checkbox" id="f-near" checked>離季線 10% 內</label><label><input type="checkbox" id="f-wq" checked>週線漂亮</label><label><input type="checkbox" id="f-y3" checked>720 日線上</label><label><input type="checkbox" id="f-rv">營收沒衰退</label><label><input type="checkbox" id="f-hi">★ 營收創 13 個月新高</label><label><input type="checkbox" id="f-base">打底 40 週以上</label><label><input type="checkbox" id="f-stop">停損 5% 內</label></div></div>
 <p id="mk"></p><div id="grp"></div>
 <div class="two"><section class="z"><h2>放量轉強<small id="n-h"></small></h2><p class="why">近 5 日有放量長紅</p><div id="z-h"></div></section>
 <section class="z"><h2>量縮等待<small id="n-q"></small></h2><p class="why">近 3 日均量低於 50 日均量</p><div id="z-q"></div></section></div>
 <p class="mu" id="oth" style="font-size:14px"></p>
 </div>
+<div id="v-mix" hidden><slot id="s-top"></slot><div id="mix"></div><slot id="s-bot"></slot></div></div>
+<div id="v-log" hidden><slot name="log"></slot></div>
 
 <div id="v-mine" hidden>
 <div class="sum" id="sum"></div>
@@ -73,15 +77,14 @@ h2{font-size:20px;margin:0;line-height:1.3}h2 small{font-weight:400;font-size:15
 <section class="z"><h2>我的觀察<small id="n-wat"></small></h2><div id="wat"></div></section>
 <section class="z"><h2>一看就懂的利多<small id="n-str"></small></h2><p class="why">近 14 天的新聞和公告裡，標題有翻倍、訂單滿、大幅成長這類字眼的。只看字面，真假和漲多了沒要自己判斷</p><div id="str"></div></section></div>
 
-<div id="v-hab" hidden><section class="z"><h2>近 5 日站上長均線</h2><p class="why">過去一年擋過它至少兩次的那條線。兩年線、RS 過半的排前面，成績和型態名單分開算</p><div id="hab"></div></section></div>
-
 <div id="v-rad" hidden><section class="z" style="margin-bottom:18px"><h2>新名詞<small id="n-nw"></small></h2><p class="why">近 10 天第一次出現在新聞、文字雲的技術或材料名詞，當天就列，開盤前更新。沒驗證過會不會漲，先看懂是什麼、哪些台股有關</p><div id="nww"></div></section><div class="days" id="rdays" style="margin-bottom:10px"></div><section class="z"><h2>放量長紅的題材<small id="n-rad"></small></h2><p class="why">題材裡有股票漲 7% 以上、量兩倍的長紅。點「一年」看搜尋熱度有沒有明顯高過平常，有才值得研究。標「季線下」的很少走遠，★＝近 3 個月營收創過 13 個月新高，過去這種長紅後續較好。這不是買點，買點還是看型態</p><div id="rad"></div></section><section class="z" id="cluz" style="margin-top:18px" hidden><h2>名單外，一起漲的股票<small id="n-clu"></small></h2><p class="why">近一個月走勢同步、最近一起大漲，但網站題材名單沒收錄。也可能只是巧合，確認是同一個題材就告訴 Claude 加進名單</p><div id="clu"></div></section></div>
 </div>`;
 const $=i=>root.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),sg=(v,n=1)=>(v>0?'+':'')+v.toFixed(n)+'%',cl=v=>v>0?'u':v<0?'d':'';
-let L,K=null,PX=null,PXT='',day,grp='',open={},mode={},all={},cur='list';
-const nm=c=>L.nm[c]?.[0]||PX?.n[c]?.[4]||c,ind=c=>L.nm[c]?.[1]||'',md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
+let L,K=null,PX=null,PXT='',day,grp='',open={},mode={},all={},cur='list',key='day';
+const nm=c=>L.nm[c]?.[0]||PAT.name(c)||PX?.n[c]?.[4]||c,ind=c=>L.nm[c]?.[1]||'',md=d=>+d.slice(5,7)+'/'+ +d.slice(8);
 const id=(d,c)=>d+'_'+c,last=c=>{const a=PX?.c[c];return a?a[PX.dates.length-1]||null:null},at=(c,d)=>PX?.c[c]?.[PX.dates.indexOf(d)]||null;
 const D=()=>L.days.find(x=>x.d===day);
+const CD=()=>L.days.at(-1),coreM=()=>new Map(CD().l.filter(x=>x.z!=='o'&&pass(x)).map(x=>[x.c,x]));
 const near=x=>!$('f-near').checked||x.di<=10;
 const rvb=c=>L.rv?.[c]&&L.rv[c][0]<0,rvt=c=>{const r=L.rv?.[c];if(!r)return'';const v=r[0];return v<0?`<span class="d" style="display:inline">營收衰退 ${Math.round(-v)}%</span>`:`<span${v>=15?' class="u"':''} style="display:inline">營收 +${v>=1000?'999':Math.round(v)}%</span>${r[2]>=3?`，連 ${r[2]} 月成長`:''}${r[1]>=5&&v>=15?'、加速':''}${r[4]>=0?`、<b style="font-size:inherit;color:var(--up)">★ ${r[4]?'近 3 個月':''}創${r[3]>1?'兩年':' 13 個月'}新高</b>`:''}`},rhi=c=>L.rv?.[c]?.[4]>=0;
 const pass=x=>(!$('f-rv').checked||!rvb(x.c))&&(!$('f-hi').checked||rhi(x.c))&&pas0(x);
@@ -110,25 +113,49 @@ el.onpointermove=e=>{const b=el.getBoundingClientRect(),i=Math.min(n-1,Math.max(
 
 const cp=(c,n)=>typeof CPX!=='undefined'?CPX.line(c,n):'',cpx=n=>typeof CPX!=='undefined'?CPX.px(n):'';
 function row(x){const k=id(day,x.c),op=open[x.c],f=fu(x.c),s=x.st[2],w=x.a===0?'今天放量':x.a?`${x.a} 天前放量`:`量剩 ${x.v}%`;
-return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}${x.wq?.[3]>16?'・波動偏高':''}</span>${rvt(x.c)?`<span>${rvt(x.c)}</span>`:''}</button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div>${cp(x.c)?`<div class="hl">${cp(x.c)}</div>`:''}<div class="hl" data-hl="${x.c}" hidden></div></div>${op?det(x):''}</div>`}
+return`<div class="r" data-c="${x.c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${x.c}" data-k="${x.c}" data-d="${day}" ${on(k)?'checked':''} aria-label="勾選 ${E(nm(x.c))}"></label><button class="nm" data-o="${x.c}" aria-expanded="${!!op}"><b>${E(nm(x.c))}</b><i>${x.c}</i><span>${E(ind(x.c)||'未分類')}・${w}${f?`・<em>${f}</em>`:''}${x.wq?.[3]>16?'・波動偏高':''}</span>${rvt(x.c)?`<span>${rvt(x.c)}</span>`:''}${day===CD().d?tags(x.c,'day'):''}</button><svg viewBox="0 0 96 40" aria-hidden="true" data-s="${x.c}">${spark(x.c)}</svg><div class="sl"><b class="${s<-5?'far':''}">${s.toFixed(1)}%</b>停損</div>${cp(x.c)?`<div class="hl">${cp(x.c)}</div>`:''}<div class="hl" data-hl="${x.c}" hidden></div></div>${op?det(x):''}</div>`}
 function det(x){const kk=K[x.c],f=L.fu[x.c],p=on(id(day,x.c))&&P[id(day,x.c)];return`<div class="x">${kk?`<div class="tg"><span><button data-m="d" aria-pressed="${mode[x.c]!=='w'}">日線</button><button data-m="w" aria-pressed="${mode[x.c]==='w'}">週線</button></span><span class="ro"></span></div><svg data-g="${x.c}" role="img" aria-label="${E(nm(x.c))} K 線圖"></svg>`:'<p class="mu" style="margin:4px 0 8px;font-size:14px">K 線只附最新一天名單、離季線 10% 內的股票</p>'}
 <dl><div><dt>收盤</dt><dd>${x.p}　<span class="${cl(x.g)}">${sg(x.g)}</span></dd></div><div><dt>停損（${x.st[1]}）</dt><dd>${x.st[0]}</dd></div><div><dt>離季線</dt><dd>${sg(x.di)}</dd></div><div><dt>離年線</dt><dd>${sg(x.dy,0)}</dd></div><div><dt>離 720 日線</dt><dd>${x.d3==null?'上市不滿三年':sg(x.d3)}</dd></div><div><dt>拉回幅度</dt><dd>${x.dd[0]}% → ${x.dd[1]}%</dd></div>${x.wq?.length>2?`<div><dt>20 週線方向</dt><dd>${x.wq[1]>=.5?'往上':x.wq[1]>=-1?'走平':'往下'} ${sg(x.wq[1])}</dd></div><div><dt>最深跌破 20 週線</dt><dd>${x.wq[0]<0?x.wq[0]+'%':'沒跌破'}</dd></div>${x.wq[3]!=null?`<div><dt>平均每週漲跌</dt><dd>${x.wq[3]}%</dd></div>`:''}`:''}<div><dt>比多少股票強</dt><dd>${x.rs}%</dd></div><div><dt>週線打底</dt><dd>${x.wb?x.wb+' 週':'不符合'}</dd></div></dl>
 ${f&&f[1].length?`<p style="margin:0 0 10px;font-size:15px"><em class="u" style="font-style:normal;font-weight:700">${fu(x.c)}</em>　${f[1].map(E).join('、')}</p>`:''}
-<div class="nw" data-nw="${x.c}"></div>
-<input class="tx" id="n-${x.c}" data-n="${x.c}" value="${E(p?.n||'')}" placeholder="看上它的理由（打字就會一起勾選）" aria-label="理由"></div>`}
+${day===CD().d?`<slot name="x-${x.c}" data-x="1"></slot>`:''}<div class="nw" data-nw="${x.c}"></div>
+<input class="tx" id="n-${x.c}" data-n="${x.c}" data-d="${day}" value="${E(p?.n||'')}" placeholder="看上它的理由（打字就會一起勾選）" aria-label="理由"></div>`}
 
 const share=g=>{const m=L.mem[g]||99;return cnt[g]/m};let cnt={};
 const ftg=()=>{const n=root.querySelectorAll('#flt input:checked').length,o=$('ftg').getAttribute('aria-expanded')==='true';$('ftg').textContent=`篩選條件（已勾 ${n} 項）${o?'▴':'▾'}`};$('ftg').onclick=e=>{e.stopPropagation();$('ftg').setAttribute('aria-expanded',$('ftg').getAttribute('aria-expanded')!=='true');ftg()};
-function list(){ftg();const d=D(),a=d.l.filter(pass);cnt={};a.forEach(x=>{const g=ind(x.c);if(g)cnt[g]=(cnt[g]||0)+1});
-const gs=Object.keys(cnt).filter(g=>cnt[g]>=3&&L.mem[g]).sort((x,y)=>share(y)-share(x));if(grp&&!cnt[grp])grp='';
-$('grp').innerHTML=gs.length?'<span class="mu">同產業成群　</span>'+gs.slice(0,6).map(g=>`<button data-gr="${E(g)}" aria-pressed="${grp===g}">${E(g)} ${cnt[g]} 檔（${Math.round(share(g)*100)}%）</button>`).join(''):'';
+/* 核心策略的排序：同產業成群、營收創高、打底久、停損近、比較強 */
+function ord(a){cnt={};a.forEach(x=>{const g=ind(x.c);if(g)cnt[g]=(cnt[g]||0)+1});
+const gs=Object.keys(cnt).filter(g=>cnt[g]>=3&&L.mem[g]).sort((x,y)=>share(y)-share(x));
 const rank=x=>{const g=ind(x.c),i=gs.slice(0,6).indexOf(g);return[i<0?9:i,rhi(x.c)?0:1,x.wb>=40?0:1,x.st[2]>=-5?0:1,-x.rs]};
-const so=(x,y)=>{const p=rank(x),q=rank(y);for(let i=0;i<5;i++)if(p[i]!==q[i])return p[i]-q[i];return 0};
+const so=(x,y)=>{const p=rank(x),q=rank(y);for(let i=0;i<5;i++)if(p[i]!==q[i])return p[i]-q[i];return 0};return{gs,so}}
+function list(){ftg();ty();const d=D(),a=d.l.filter(pass),{gs,so}=ord(a);if(grp&&!cnt[grp])grp='';
+$('grp').innerHTML=gs.length?'<span class="mu">同產業成群　</span>'+gs.slice(0,6).map(g=>`<button data-gr="${E(g)}" aria-pressed="${grp===g}">${E(g)} ${cnt[g]} 檔（${Math.round(share(g)*100)}%）</button>`).join(''):'';
 for(const z of['h','q']){const r=a.filter(x=>x.z===z&&(!grp||ind(x.c)===grp)).sort(so),n=all[z]?r.length:8;$('n-'+z).textContent=r.length+' 檔';$('z-'+z).innerHTML=(r.slice(0,n).map(row).join('')||'<div class="none">這天沒有符合的股票</div>')+(r.length>n?`<button class="more" data-all="${z}">再看 ${r.length-n} 檔</button>`:'')}
 const hid=$('f-rv').checked?d.l.filter(x=>rvb(x.c)&&pas0(x)):[],o=a.filter(x=>x.z==='o');$('oth').textContent=o.length?`另有 ${o.length} 檔型態符合，但量沒有放大也沒有縮：${o.map(x=>nm(x.c)+(x.wq?.[3]>16?'（波動偏高）':'')).join('、')}`:'';if(hid.length)$('oth').textContent+=`${o.length?'。':''}營收衰退、先不列的 ${hid.length} 檔：${hid.map(x=>nm(x.c)).join('、')}`;
 $('days').innerHTML=L.dates.map(x=>`<button data-d="${x}" aria-pressed="${x===day}">${md(x)}</button>`).join('');
-const b=d.tw>=d.q;$('mk').hidden=typeof T100!=='undefined'&&d.d===T100.d&&!!T100.wb?.mk;/* 最新一天的大盤已寫在頁首；切到前幾天才顯示那天的 */$('mk').innerHTML=`${md(d.d)} 加權 <b>${Math.round(d.tw).toLocaleString()}</b> <span class="${cl(d.chg)}">${sg(d.chg,2)}</span>　<b class="${b?'u':'d'}" style="font-size:16px">季線${b?'上':'下'}</b>　離 60 日高 ${d.hi}%`;
+const b=d.tw>=d.q;$('mk').hidden=!d.tw||typeof T100!=='undefined'&&d.d===T100.d&&!!T100.wb?.mk;/* 最新一天的大盤已寫在頁首；切到前幾天才顯示那天的 */if(d.tw)$('mk').innerHTML=`${md(d.d)} 加權 <b>${Math.round(d.tw).toLocaleString()}</b> <span class="${cl(d.chg)}">${sg(d.chg,2)}</span>　<b class="${b?'u':'d'}" style="font-size:16px">季線${b?'上':'下'}</b>　離 60 日高 ${d.hi}%`;
 draw()}
+
+/* ---- 合併名單 ---- */
+/* 慣性改變：12/28 py 說篩選標準還差很多，先不顯示（資料照算）。調好後 HAB 改 true，pattern.html 的 TB 也把 'hab' 加回去 */
+const HAB=false;
+const GR={list:['all','day','wb','ma','pos'].concat(HAB?['hab']:[]),track:['mine','wat','log'],rad:['rad']},KN={all:'全部',day:'核心策略',wb:'週線大底',ma:'均線糾結',pos:'低基期',hab:'慣性改變',mine:'我勾的',wat:'法說觀察',log:'篩選紀錄'},ZC={w:'週線大底',m:'均線糾結',l:'低基期',b:'慣性改變',h:'放量轉強',q:'量縮等待'},KZ={wb:'w',ma:'m',pos:'l',hab:'b'};
+const habM=()=>new Map(L.hab.filter(x=>x.on).map(x=>[x.c,x])),habT=x=>`${md(x.d)} 站上${x.ln}，之前被擋 ${x.n} 次・強過 ${x.rs??'—'}% 股票${x.tv<.5?'・成交很少':''}`;
+function tags(c,skip){const x=coreM().get(c),h=habM().get(c),a=[];if(x)a.push(['day','核心・'+(x.z==='h'?'放量':'量縮')]);for(const k of['wb','ma','pos'])if(PAT.has[k].has(c))a.push([k,KN[k]]);if(h)a.push(['hab','站上'+h.ln]);const b=a.filter(t=>t[0]!==skip);return b.length?`<span class="tgs">${b.map(t=>`<u>${t[1]}</u>`).join('')}</span>`:''}
+/* 全部：依核心、週線大底、均線、低基期、慣性改變的順序，每檔只放在第一個符合的那組 */
+function allSec(){const seen=new Set(),tk=a=>a.filter(c=>!seen.has(c)&&seen.add(c)),a=[...coreM().values()],{so}=ord(a),o=[];
+o.push({k:'day',t:'核心策略',w:'放量轉強排前面，接著是量縮等待',c:tk(['h','q'].flatMap(z=>a.filter(x=>x.z===z).sort(so)).map(x=>x.c))});
+for(const[k,w]of[['wb','離季線 −2%～+4%，打底半年以上'],['ma','均線靠在一起，剛站上'],['pos','一年漲得少，最近轉強']])o.push({k,t:KN[k],w,c:tk(PAT.base(k))});
+o.push({k:'hab',t:KN.hab,w:'近 5 日站上過去一年擋過它至少兩次的長均線',c:tk([...habM().keys()])});return o.filter(g=>g.c.length).map(g=>{const d=nOf(g.k)-g.c.length;return d?{...g,w:g.w+`。另有 ${d} 檔已列在前面`}:g})}
+const nOf=k=>k==='all'?new Set([...coreM().keys(),...PAT.has.wb,...PAT.has.ma,...PAT.has.pos,...habM().keys()]).size:k==='day'?coreM().size:k==='hab'?habM().size:PAT.has[k]?.size;
+const gOf=k=>Object.keys(GR).find(g=>GR[g].includes(k));
+function ty(){const g=GR[gOf(key)];$('ty').hidden=g.length<2;$('ty').innerHTML=g.map(k=>{const n=cur==='list'?nOf(k):null;return`<button data-ky="${k}" aria-pressed="${k===key}">${KN[k]}${n==null?'':`<em>${n}</em>`}</button>`}).join('')}
+const sp2=a=>{const v=(a||[]).filter(x=>x!=null);if(v.length<2)return'';const lo=Math.min(...v),hi=Math.max(...v);return`<polyline points="${a.map((x,i)=>x==null?'':(i/(a.length-1)*94+1).toFixed(1)+','+(38-(x-lo)/(hi-lo||1)*36).toFixed(1)).filter(Boolean).join(' ')}" fill="none" stroke="var(--ac)" stroke-width="1.8"/>`};
+function row2(c,k){const x=coreM().get(c),h=L.hab.find(y=>y.c===c),i=PAT.info(c,k),d=x?CD().d:PAT.d,op=open[c],n=E(nm(c)),f=L.fu[c]?fu(c):i?.fz,rv=x||L.rv?.[c]?rvt(c):i?.rv||'';
+const s=k==='day'&&x?(x.a===0?'今天放量':x.a?`${x.a} 天前放量`:`量剩 ${x.v}%`):k==='hab'&&h?habT(h):i?.s||'',v=k==='hab'&&h?(h.p/h.p0-1)*100:null,q=x&&k==='day'?x.st[2]:v??i?.q,lb=x&&k==='day'?'停損':v!=null?'站上後':'離季線';
+return`<div class="r" data-c="${c}"><div class="h"><label class="ck"><input type="checkbox" id="k-${c}" data-k="${c}" data-d="${d}" data-z="${KZ[k]||''}" ${on(id(d,c))?'checked':''} aria-label="勾選 ${n}"></label><button class="nm" data-o="${c}" aria-expanded="${!!op}"><b>${n}</b><i>${c}</i><span>${E(i?.g||ind(c)||'未分類')}${s?'・'+s:''}${f?`・<em>${f}</em>`:''}</span>${rv?`<span>${rv}</span>`:''}${tags(c,k)}</button><svg viewBox="0 0 96 40" aria-hidden="true">${spark(c)||sp2(i?.sp)}</svg><div class="sl"><b>${q==null?'—':sg(q)}</b>${lb}</div>${cp(c)?`<div class="hl">${cp(c)}</div>`:''}<div class="hl" data-hl="${c}" hidden></div></div>${!op?'':x?det(x):`<div class="x"><slot name="x-${c}"></slot><input class="tx" id="n-${c}" data-n="${c}" data-d="${d}" data-z="${KZ[k]||''}" value="${E(on(id(d,c))&&P[id(d,c)].n||'')}" placeholder="看上它的理由（打字就會一起勾選）" aria-label="理由"></div>`}</div>`}
+function mix(){ty();const S=key==='all'?allSec():key==='hab'?[{t:'近 5 日站上長均線',w:'過去一年擋過它至少兩次的那條線。兩年線、RS 過半的排前面',c:[...habM().keys()]}]:PAT.view(key),out=key==='hab'?L.hab.filter(x=>!x.on):[];
+$('mix').innerHTML=`<div class="${S.length>1?'two':''}">${S.map((g,j)=>{const a=key+j,r=all[a]?g.c:g.c.slice(0,8);return`<section class="z"><h2>${E(g.t)}<small>${g.c.length} 檔</small></h2><p class="why">${g.w}</p>${r.map(c=>row2(c,g.k||key)).join('')||'<div class="none">沒有符合的股票</div>'}${g.c.length>r.length?`<button class="more" data-all="${a}">再看 ${g.c.length-r.length} 檔</button>`:''}</section>`}).join('')}</div>${out.length?`<p class="mu" style="font-size:14px">站上後又跌回線下的 ${out.length} 檔：${out.map(x=>E(nm(x.c))).join('、')}</p>`:''}`;draw()}
+const re=()=>{if(!L||cur!=='list')return;if(key==='day')list();else mix()};
 /* 利多線索：stock-feed.js（近 14 天新聞、公告、速覽、風向雲）＋ groups.json 的概念股＋ data/relations.json 的大客戶和持股連動。只列消息，好壞由人判斷；偏多／偏空是來源自己標的 */
 let GP=null,CU={c:{},s:{}};const cs=(c,g='s')=>(CU[g]||{})[c]||[],pe=c=>[...new Set((GP?.[c]||[]).flatMap(g=>(CU.g||{})[g]||[]))].filter(n=>CU.c[n]),pn=(c,n)=>{const a=pe(c);return a.length?SF.find(a.map(x=>'(?:'+CU.c[x]+')').join('|'),n).map(z=>({...z,w:'同業 '+(a.find(x=>new RegExp(CU.c[x],'i').test(z.x))||'')})):[]};const fd=c=>GP&&SF.theme(c,nm(c),GP[c]||[]),sx=z=>`${md(z.d)}　${z.u?`<a href="${E(z.u)}"${/^http/.test(z.u)?' target="_blank" rel="noopener noreferrer"':''}>${E(z.x)}</a>`:E(z.x)} <small>${E(z.src)}${z.s?`・<span class="${z.s>0?'u':'d'}">${z.s>0?'偏多':'偏空'}</span>`:''}</small>`;
 function feed(){if(typeof SF==='undefined')return;
@@ -136,14 +163,13 @@ root.querySelectorAll('[data-hl]').forEach(e=>{const T=fd(e.dataset.hl);if(!T)re
 root.querySelectorAll('[data-nw]').forEach(e=>{const T=fd(e.dataset.nw);if(!T){e.innerHTML='<p>對照新聞中…</p>';return}const u=(h,a,w)=>a.length?`<h4>${h}</h4><ul>${a.map(z=>`<li>${w?`<b>${E(z.w)}</b>　`:''}${sx(z)}</li>`).join('')}</ul>`:'';
 const rl=(h,q)=>q.length?`<h4>${h}</h4><ul>${q.map(a=>`<li><b>${E(a[0])}</b> ${cpx(a[0])}　${E(a[1])}，${E(a[2])} <small><a href="${E(a[3])}" target="_blank" rel="noopener noreferrer">來源 ${E(a[4])}</a></small>${SF.find(CU.c[a[0]],2).map(z=>`<br>${sx(z)}`).join('')}</li>`).join('')}</ul>`:'';e.innerHTML=u('公司消息',T.D.slice(0,4))+rl('大客戶',cs(e.dataset.nw))+rl('持股連動',cs(e.dataset.nw,'e'))+(pe(e.dataset.nw).length?`<h4>國際同業</h4><p style="margin:0 0 4px">${pe(e.dataset.nw).map(n=>E(n)+' '+cpx(n)).join('、')}</p><ul>${pn(e.dataset.nw,3).map(z=>`<li>${sx(z)}</li>`).join('')}</ul>`:'')+u('概念股、題材詞的消息',[...T.K.slice(0,3),...T.G.slice(0,2)],1)||'<p>近 14 天沒有找到公司或題材消息</p>'})}
 if(typeof SF!=='undefined')Promise.all([fetch('groups.json').then(r=>r.json()).catch(()=>({})),SF.load(),fetch('data/relations.json').then(r=>r.json()).catch(()=>null)]).then(([g,,k])=>{if(k)CU=k;GP={};for(const k in g.themes||{})for(const c of g.themes[k])(GP[c]=GP[c]||[]).push(k);feed()});
-function draw(){feed();root.querySelectorAll('[data-g]').forEach(e=>{const x=D().l.find(y=>y.c===e.dataset.g);chart(e,e.dataset.g,mode[e.dataset.g]==='w'?0:x?.st[0])})}
+function draw(){feed();PAT.mount([...root.querySelectorAll('slot[name^="x-"]')].map(e=>[e.name.slice(2),nm(e.name.slice(2)),e.dataset.x]));root.querySelectorAll('[data-g]').forEach(e=>{const x=D().l.find(y=>y.c===e.dataset.g);chart(e,e.dataset.g,mode[e.dataset.g]==='w'?0:x?.st[0])})}
 
 function mine(){const a=Object.entries(P).filter(([,x])=>!x.del&&!x.w).map(([k,x])=>x).sort((x,y)=>y.d.localeCompare(x.d)||x.c.localeCompare(y.c)),ld=PX?.dates.at(-1)||'',old=a.filter(x=>x.d<ld&&last(x.c)),rt=x=>(last(x.c)/x.p-1)*100,av=v=>v.length?v.reduce((s,y)=>s+y,0)/v.length:null;
 const ok=old.filter(x=>L.hist[x.d]&&PX.t[x.d]),la=av(ok.map(x=>av(L.hist[x.d].split(' ').filter(c=>at(c,x.d)&&last(c)).map(c=>(last(c)/at(c,x.d)-1)*100)))),tw=av(ok.map(x=>(PX.t[ld]/PX.t[x.d]-1)*100));
 const f=v=>v==null?'—':`<span class="${cl(v)}">${sg(v)}</span>`;
-$('sum').innerHTML=`<div><b>${f(av(old.map(rt)))}</b>我勾的平均</div><div><b>${f(la)}</b>同一天整份名單</div><div><b>${f(tw)}</b>同期加權</div>`;
-$('mine').innerHTML=a.length?a.map(x=>`<div class="pk"><div><b>${E(nm(x.c))}</b>${nm(x.c)===x.c?'':` <span class="mu">${E(x.c)}</span>`}<div class="n">${md(x.d)} 勾，${x.p} 元・${x.z==='h'?'放量轉強':x.z==='q'?'量縮等待':'程式沒列'}${x.n?'・'+E(x.n):''}</div></div><div class="pc">${x.d<ld&&last(x.c)?f(rt(x)):'—'}<small>${last(x.c)??''}</small></div><button class="rm" data-rm="${E(id(x.d,x.c))}" aria-label="移除 ${E(nm(x.c))}">移除</button></div>`).join(''):`<div class="none" style="border:0">還沒有勾選。到「名單」把看上的打勾，隔天起這裡會開始算漲跌。</div>`}
-function hab(){$('hab').innerHTML=L.hab.map(x=>{const v=(x.p/x.p0-1)*100;return`<div class="hb"><div><b>${E(nm(x.c))}</b> <span>${x.c}</span><br><span>${md(x.d)} 站上${x.ln}，之前被擋 ${x.n} 次・強過 ${x.rs??'—'}% 股票${x.tv<.5?'・成交很少':''}${fu(x.c)?'・'+fu(x.c):''}</span></div><div class="pc">${x.p}<br><span>${x.on?`<span class="${cl(v)}">${sg(v)}</span>`:'已跌回線下'}</span></div></div>`}).join('')||'<div class="none">近 5 日沒有</div>'}
+$('sum').innerHTML=`<div><b>${f(av(old.map(rt)))}</b>我勾的平均</div><div><b>${f(la)}</b>同一天核心名單</div><div><b>${f(tw)}</b>同期加權</div>`;
+$('mine').innerHTML=a.length?a.map(x=>`<div class="pk"><div><b>${E(nm(x.c))}</b>${nm(x.c)===x.c?'':` <span class="mu">${E(x.c)}</span>`}<div class="n">${md(x.d)} 勾，${x.p} 元・${ZC[x.z]||'程式沒列'}${x.n?'・'+E(x.n):''}</div></div><div class="pc">${x.d<ld&&last(x.c)?f(rt(x)):'—'}<small>${last(x.c)??''}</small></div><button class="rm" data-rm="${E(id(x.d,x.c))}" aria-label="移除 ${E(nm(x.c))}">移除</button></div>`).join(''):`<div class="none" style="border:0">還沒有勾選。到「名單」把看上的打勾，隔天起這裡會開始算漲跌。</div>`}
 /* 題材雷達：資料在 pattern_day.py 算好；「符合核心策略」用名單分頁現在勾的條件。Google 熱度由人點開看，網站不抓 */
 let NWD=null,nwm=0;const rg=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function nww(){const e=$('nww');if(!NWD){e.innerHTML='<div class="none">讀取中…</div>';return}const a=NWD.w||[];$('n-nw').textContent=a.length?a.length+' 個':'';
@@ -156,7 +182,9 @@ $('rad').innerHTML=a.map(x=>{const c=x.a.filter(y=>ok.has(y));x.m.sort((p,q)=>rh
 <p>${x.m.map(m=>`${rhi(m[0])?'<b class="u" title="近 3 個月營收創 13 個月新高">★</b>':''}${E(nm(m[0]))} <span class="u">${sg(m[1])}</span><span class="mu"> 量 ${m[2]} 倍${m[3]?'・<span class="d">季線下</span>':''}</span>`).join('、')}</p>${(L=>{const o=L.filter(z=>z[1]&&!z[1].includes('>同業<')),s=L.find(z=>z[1].includes('>同業<'));return o.map(z=>`<p style="font-size:14px">${E(nm(z[0]))}　${z[1]}</p>`).join('')+(s?`<p style="font-size:14px">${s[1]}</p>`:'')})(x.m.map(m=>[m[0],cp(m[0],2)]))}${c.length?`<p><span class="mu">符合核心策略：</span>${c.map(y=>E(nm(y))).join('、')}</p>`:''}</div>`}).join('')||'<div class="none">這天沒有</div>'}
 let cla=0;function clu(){const C=L.clu;if(!C||!(C.a.length+C.w.length))return;$('cluz').hidden=false;$('n-clu').textContent=md(C.d);const ms=a=>a.map(m=>`${E(m[1])} <span class="${cl(m[2])}">${sg(m[2],0)}</span>`).join('、'),it=(b,s,r)=>`<div class="rd"><div class="a"><span><b>${b}</b><span class="mu" style="font-size:14px;margin-left:8px">${s}</span></span></div><p>${r}</p></div>`,w=cla?C.w:C.w.slice(0,3);
 $('clu').innerHTML=C.a.map(o=>it(E(o.k.split('（')[0]),`可能要補進名單・連 ${o.days} 天`,ms(o.m))).join('')+w.map(o=>it(E(o.m.slice(0,2).map(m=>m[1]).join('、'))+` 等 ${o.m.length} 檔`,`還沒有名字・連 ${o.days} 天`,ms(o.m)+`<br><span class="mu">${o.ind.map(E).join('・')}</span>`)).join('')+(C.w.length>w.length?`<button class="more" data-cla="1">再看 ${C.w.length-w.length} 組</button>`:'')}
-function show(v){cur=v;for(const t of['list','mine','wat','hab','rad']){$('v-'+t).hidden=t!==v;$('t-'+t).setAttribute('aria-selected',t===v)}if(v==='mine'){mine();prices().then(mine)}if(v==='list')draw();if(v==='rad'){rad();nwl();clu()}if(v==='wat'){if(!$('wd').value)$('wd').value=L.dates.at(-1);wat();Promise.all([prices(),vols(),typeof SF!=='undefined'?SF.load():0]).then(wat)}}
+function show(k){const v=GR.list.includes(k)?'list':k,mv=k!==key;key=k;cur=v;if(!L)return;for(const t of['list','mine','wat','log','rad'])$('v-'+t).hidden=t!==v;
+if(v==='list'){const c=k==='day';if(mv)open={};$('v-core').hidden=!c;$('v-mix').hidden=c;$(c?'mix':'z-h').innerHTML='';if(!c){$('z-q').innerHTML='';day=CD().d;$('s-top').name='top-'+k;$('s-bot').name='bot-'+k}re()}else{ty();PAT.mount([])}
+if(v==='mine'){mine();prices().then(mine)}if(v==='rad'){rad();nwl();clu()}if(v==='wat'){if(!$('wd').value)$('wd').value=L.dates.at(-1);wat();Promise.all([prices(),vols(),typeof SF!=='undefined'?SF.load():0]).then(wat)}nav(k)}
 
 /* 法說觀察：利多出來先不追。起漲價＝事件前一天收盤；量縮＝近 3 日均量 ≤ 事件後三天最大量的 35%；轉強＝先量縮、今天漲 2% 以上。回測顯示光靠走勢沒有優勢，只當等買點的提醒 */
 let VL=null;async function vols(){if(!VL)try{VL=await(await fetch('data/ohl/day/vol.json',{cache:'no-cache'})).json()}catch(e){}return VL}
@@ -190,18 +218,18 @@ if(str(mg(P,R))!==str(P)){keep(mg(P,R));redraw()}const now=str(P);if(now===str(R
 const w=await api(c,F,{method:'PUT',body:JSON.stringify({message:'更新型態勾選',content:enc(now),...(g.j.sha?{sha:g.j.sha}:{})})});if(w.s===200||w.s===201)return;if(w.s!==409&&w.s!==422)throw'寫入失敗（'+w.s+'）'}throw'另一台正在同步，請稍後再試'}
 async function sync(){const c=rd('tj-sync'),s=$('syn');if(!c?.repo||!c?.token){s.innerHTML='勾選只存在這台。要跨裝置，先在這台的<a href="journal.html" style="color:var(--ac)">交易日誌</a>設定同步。';return}
 if(busy){again=true;return}busy=true;s.textContent='同步中…';try{await once(c);s.textContent='勾選已同步到你的私人 repo'}catch(e){s.textContent='沒有同步成功，先存在這台：'+(typeof e==='string'?e:'連不上 GitHub')}busy=false;if(again){again=false;sync()}}
-const redraw=()=>{root.querySelectorAll('[data-k]').forEach(b=>b.checked=!!on(id(day,b.dataset.k)));if(cur==='mine')mine()};
-const mk=(c,x,n)=>({d:day,c,p:x?x.p:last(c),z:x?x.z:'x',n:n||''});
+const redraw=()=>{root.querySelectorAll('[data-k]').forEach(b=>b.checked=!!on(id(b.dataset.d,b.dataset.k)));if(cur==='mine')mine()};
+const mk=(c,d,z,n)=>{const x=L.days.find(y=>y.d===d)?.l.find(y=>y.c===c);return{d,c,p:x?x.p:PAT.info(c)?.z||L.hab.find(y=>y.c===c)?.p||last(c),z:z||(x?x.z:'x'),n:n||''}};
 async function prices(){if(PX)return PX;try{const[a,b,n]=await Promise.all(['data/prices.json','data/index.json','revenue-trade.js'].map(u=>fetch(u).then(r=>r.ok?r.text():Promise.reject()).then(t=>JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1)))));PX={dates:a.dates,c:a.c,t:b.t,n:n.v||{}}}catch(e){say('收盤價讀取失敗，暫時算不出漲跌。')}return PX}
 
-root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L)return;const q=t.dataset;
-if(t.id.startsWith('t-'))show(t.id.slice(2));else if(q.cla){cla=1;clu()}else if(q.nwm){nwm=1;nww()}else if(q.rd){rday=q.rd;rad()}else if(q.d){day=q.d;all={};open={};list()}else if(q.gr){grp=grp===q.gr?'':q.gr;list()}else if(q.all){all[q.all]=1;list()}
-else if(q.o){open[q.o]=!open[q.o];list();$('v-list').querySelector(`[data-o="${q.o}"]`)?.focus({preventScroll:true})}
+root.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L||t.getRootNode()!==root)return;const q=t.dataset;
+if(q.ky)show(q.ky);else if(q.cla){cla=1;clu()}else if(q.nwm){nwm=1;nww()}else if(q.rd){rday=q.rd;rad()}else if(q.d){day=q.d;all={};open={};list()}else if(q.gr){grp=grp===q.gr?'':q.gr;list()}else if(q.all){all[q.all]=1;re()}
+else if(q.o){open[q.o]=!open[q.o];re();$('v-list').querySelector(`[data-o="${q.o}"]`)?.focus({preventScroll:true})}
 else if(q.m){const c=t.closest('.r').dataset.c;mode[c]=q.m;t.closest('.tg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===t));draw()}
 else if(q.rm){del(q.rm);cur==='wat'?wat():mine()}else if(q.wa){const z=ST[+q.wa];wadd(z.c,z.d,z.x)}});
-root.addEventListener('change',e=>{const t=e.target,c=t.dataset.k||t.dataset.n;if(!L)return;if(t.id.startsWith('f-')){list();return}if(!c)return;const k=id(day,c),x=D().l.find(y=>y.c===c);
-if(t.dataset.k){if(!t.checked)del(k);else if(!put(k,mk(c,x,$('n-'+c)?.value.trim())))t.checked=false}
-else{const v=t.value.trim();if(!v&&!on(k))return;put(k,{...(on(k)?P[k]:mk(c,x)),n:v});const b=$('k-'+c);if(b)b.checked=!!on(k)}});
+root.addEventListener('change',e=>{const t=e.target,c=t.dataset.k||t.dataset.n;if(!L||t.getRootNode()!==root)return;if(t.id.startsWith('f-')){list();return}if(!c)return;const dd=t.dataset.d,z=t.dataset.z,k=id(dd,c);
+if(t.dataset.k){if(!t.checked)del(k);else if(!put(k,mk(c,dd,z,$('n-'+c)?.value.trim())))t.checked=false}
+else{const v=t.value.trim();if(!v&&!on(k))return;put(k,{...(on(k)?P[k]:mk(c,dd,z)),n:v});const b=$('k-'+c);if(b)b.checked=!!on(k)}});
 $('wf').addEventListener('submit',async e=>{e.preventDefault();const c=$('wc').value.trim(),d=$('wd').value;if(!L||!/^\d{4}$/.test(c)||!d)return;if(await wadd(c,d,$('wn').value.trim())){$('wc').value='';$('wn').value=''}});
 $('addf').addEventListener('submit',async e=>{e.preventDefault();const c=$('addc').value.trim();if(!L)return;await prices();const ld=L.dates.at(-1);if(!at(c,ld)){say('找不到這個代號，或 '+md(ld)+' 沒有收盤價。');return}const k=id(ld,c),x=L.days.at(-1).l.find(y=>y.c===c);if(on(k)){say(E(c)+' 這天已經勾過了。');return}
 if(put(k,{d:ld,c,p:at(c,ld),z:x?x.z:'x',n:''})){$('addc').value='';say(`已加入 ${nm(c)}。${x?'它其實在名單裡。':''}`)}mine()});
@@ -215,8 +243,11 @@ function unk(x){const u=x.u,r=v=>Math.round(v*100)/100/u;let a=0;const c=x.c.map
 let ya=0;const y=(x.y||[]).slice(1).map(v=>(ya+=v)/u),y0=x.y?x.y[0]:0;
 const d=x.k.map((k,i)=>{if(!k)return null;const z=c[o+i],q=k[0]==null?z:z+k[0];return[k[0]==null?null:r(q),r(Math.max(q,z)+k[1]),r(Math.min(q,z)-k[2]),r(z),k[3],ma(o+i,20),ma(o+i,60),y[i-y0]??null]});let p=0;
 const w=x.w.map(k=>{if(!k)return null;p+=k[0];const q=p+k[1];return[r(q),r(Math.max(p,q)+k[2]),r(Math.min(p,q)-k[3]),r(p)]});return{d,w}}
-const no=t=>{$('app').hidden=true;$('no').textContent=t};
-(async()=>{if(typeof PDAY==='undefined')return no('名單還沒有產生，等下一次盤後更新。');let s=null;try{s=localStorage.getItem('pat-pw')}catch(e){}
+/* 核心策略讀不到時，其他型態照常顯示 */
+const no=t=>{L={mem:{},dates:[PAT.d],days:[{d:PAT.d,l:[]}],hab:[],rad:[],nm:{},rv:{},fu:{},K:{},hist:{}};$('er').textContent=t;$('er').hidden=false;up()};
+const up=()=>{if(!HAB)L.hab=[];K={};for(const c in L.K)K[c]=unk(L.K[c]);day=L.dates.at(-1);if(day!==PAT.d&&$('er').hidden){$('er').hidden=false;$('er').textContent=`核心策略是 ${md(day)} 的名單，其他型態是 ${md(PAT.d)}`}$('no').hidden=true;$('app').hidden=false;show(key);sync();if(typeof CPX!=='undefined')CPX.load(()=>{re();if(cur==='rad')rad()})};
+(async()=>{await null;if(typeof PDAY==='undefined')return no('名單還沒有產生，等下一次盤後更新。');let s=null;try{s=localStorage.getItem('pat-pw')}catch(e){}
 try{L=await dec(s||'',PDAY)}catch(e){return no('名單讀取失敗，請重新整理後再輸入一次密碼。')}
-K={};for(const c in L.K)K[c]=unk(L.K[c]);day=L.dates.at(-1);$('no').hidden=true;$('app').hidden=false;list();hab();mine();sync();if(typeof CPX!=='undefined')CPX.load(()=>{list();if(cur==='rad')rad()})})();
+up()})();
+return{go:show,re,to(c){for(let j=0;j<3;j++)all[key+j]=1;open[c]=true;re();const e=root.querySelector(`.r[data-c="${c}"]`);if(e){e.scrollIntoView({block:'center',behavior:'smooth'});root.querySelector(`[data-o="${c}"]`).focus({preventScroll:true})}}}
 };
