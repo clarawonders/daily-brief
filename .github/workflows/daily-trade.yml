@@ -18,9 +18,6 @@ jobs:
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_index.py
-      - name: 三大法人買賣超（失敗不影響其他更新；第一次會補約 65 個交易日）
-        continue-on-error: true
-        run: python scripts/chips.py
       - name: 補抓前 100 名的過去名單（只在歷史不足 20 天時執行；失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/top100_backfill.py
@@ -115,13 +112,12 @@ jobs:
           git add news/new-words.json || true
           git add data/rel-px.json || true
           git add data/ohl/day || true
-          git add data/chip-history.json || true
           git add funding-data.js data/funding-events.json data/funding-bs.json || true
           git add sector-index.js live-meta.js data/sector-tv-history.json data/radar-history.json || true
           git add sector-long.js || true
           git add sector-marks.js live-mainstream.js || true
           git add data/signals-long.json || true
-          git add hp-data.js data/hp-chips-hist.json || true
+          git add hp-data.js || true
           git add chips-data.js chips data/tdcc.json || true
           git add screener-data.js || true
           git add data/intraday/flow-tv.json data/intraday/lead.json data/intraday/qd-log.json || true

@@ -1,0 +1,35 @@
+name: 移除公開的法人買賣超（只跑一次）
+# 刪掉三大法人買賣超的歷史檔，並用現有資料重建相關頁面。跑之前要先確認備份 repo 已經有這些檔。
+on:
+  workflow_dispatch:
+    inputs:
+      ok:
+        description: "備份 repo 已經確認有 data/chip-history.json 了嗎？"
+        type: choice
+        options: [還沒, 已備份]
+        default: 還沒
+permissions:
+  contents: write
+jobs:
+  clean:
+    if: inputs.ok == '已備份'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy
+      - run: python -u scripts/clean_inst.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data chips digest *.js
+          if git diff --cached --quiet; then echo "沒有要移除的"; exit 0; fi
+          git commit -q -m "移除三大法人買賣超"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase -X theirs -q && git push; then echo "完成"; exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep $((i * 5))
+          done
+          echo "存不進去，請再跑一次"; exit 1
