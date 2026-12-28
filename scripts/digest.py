@@ -581,6 +581,15 @@ def main():
             out["rv"] = rv
     except Exception as e:
         print("[提醒] 盤面反查失敗：", type(e).__name__, e)
+    try:                                               # 收盤後的新聞（scripts/day_news.py），給盤後整理詳情頁 close.html
+        import day_news
+        op = f"{R}/digest/{out['d']}.json"
+        old = json.load(open(op, encoding="utf-8")).get("dn") if os.path.exists(op) else None
+        dn = day_news.run(out["d"], old=old)
+        if dn:
+            out["dn"] = dn
+    except Exception as e:
+        print("[提醒] 盤後新聞失敗：", type(e).__name__, e)
     open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)
