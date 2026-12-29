@@ -52,9 +52,6 @@ jobs:
         run: python -u scripts/event_notes.py
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - name: 美股 TOP20 走勢圖（失敗不影響其他）
-        continue-on-error: true
-        run: python -u scripts/us_charts.py
       - run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
