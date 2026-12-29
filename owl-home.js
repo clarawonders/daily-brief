@@ -1,21 +1,33 @@
 /* 藏金閣首頁：守夜鴞報信。讀 top-signal-new.js（頭部警報每天自動產生的檔），只照算好的狀態顯示，不另外判斷、不透露規則、不寫看法。
    平常（不在高檔、平靜、注意、警戒）首頁什麼都不顯示，py 指定的；要看狀態進頭部警報頁。
-   真警報、轉弱確認中：同一波第一次打開首頁時守夜鴞飛進來報信（只飛一次，記在 owl-seen），飛走後標題下留紅框一條，警報結束就消失。
+   會飛的四件事（2026-12-29 py 同意）：真警報、亮 4 燈以上、轉弱確認中（連 3 天破月線，不是跌破當天）、先別搶反彈（新低一波比一波多）。亮 3 燈不飛。
+   同一波同一件事只飛一次（記在 owl-seen），真警報飛過後升到 4 燈會再飛一次；飛走後標題下留紅框一條，狀態結束就消失。
+   4 燈、先別搶反彈讀 data/top-div.json 的 lt、nw（top_div.py 算好的），文字和 rebound.js 的 lts()、ltm() 一致，要一起改；讀不到就只看前兩件。
    資料超過 3 個工作天沒更新：一行提醒，免得「沒顯示」被當成沒事。
-   試看：index.html?owl=4（真警報）、c（轉弱確認），畫面會寫「試看」。
+   試看：index.html?owl=4（真警報）、f（亮 4 燈）、c（轉弱確認）、n（先別搶反彈），畫面會寫「試看」。
    owl-fly.mp4 上半是顏色（已乘透明度）、下半是透明度，用 WebGL 合成，iPhone 和 Android 都能去背播放。 */
 /* 首頁盤後整理的「反彈判斷」一行在 rebound.js，從這裡順便載入，不用改 index.html */
 (function () { var s = document.createElement("script"); s.src = "rebound.js"; document.body.appendChild(s) })();
-(function () {
-  var N = window.TSN, p = document.getElementById("t2"), G = window.OWL_DEMO || (/[?&]owl=([4c])/.exec(location.search) || [])[1] || "";
+(window.TSN ? fetch("data/top-div.json", { cache: "no-cache" }).then(function (r) { if (!r.ok) throw 0; return r.json() }) : Promise.reject()).catch(function () { return {} }).then(function (J) {
+  var N = window.TSN, p = document.getElementById("t2"), G = window.OWL_DEMO || (/[?&]owl=([4cfn])/.exec(location.search) || [])[1] || "";
   if (!N || !N.d || !N.d.length || !p) return;
   var i = N.d.length - 1, d = N.d[i], l = N.lv[i], b = N.bd[i], x = N.x[i], na = N.nar[i], NM = ["不在高檔", "平靜", "注意", "警戒", "真警報", "最強警報"];
   if (l) l = x >= 25 && na >= 2 ? 4 : x >= 30 ? 3 : x >= 25 || na >= 2 ? 2 : 1;      /* 2026/12/25 起不看追熱門股、沒有最強警報，和 top-signal.html 同一套算法 */
-  if (G) { l = G === "c" ? 0 : +G; b = G === "c" ? 0 : -1 }
+  /* f＝今天亮幾燈（4 以上才算）；u＝先別搶反彈那一筆 [日期, 這波新低%, 上一波新低%, 訊號日] */
+  var on = function (a) { return (a || []).filter(function (r) { return r[0] === d })[0] }, f = on((J.lt || {}).r), u = on(J.nw); f = f && f[1] > 3 ? f[1] : 0;
+  if (G) { l = G === "4" || G === "f" ? 4 : 0; b = G === "c" ? 0 : -1; f = G === "f" ? 4 : 0; u = G === "n" ? [d, 19, 9, d] : null }
   var md = function (s) { return +s.slice(5, 7) + "/" + +s.slice(8) }, n = new Date(Date.now() + 288e5), q = new Date(d + "T00:00:00Z"), z = 0;
   while (q.setUTCDate(q.getUTCDate() + 1) <= n) if (q.getUTCDay() % 6) z++;
-  var old = z > 3, red = l > 3 || b >= 0, t = l > 3 ? NM[l] + (b >= 0 ? "，轉弱確認中" : "") : b >= 0 ? "轉弱確認中" : "";
+  var old = z > 3, red = l > 3 || b >= 0 || f > 3 || !!u, W = function (x) { return x && x.length ? x[x.length - 1][0] : d };
+  /* 目前成立的事，重要的排前面：[記號, 名稱, 說明] */
+  var K = [];
+  if (u) K.push(["n|" + u[3], "先別搶反彈", "新低 " + Math.round(u[1]) + "%，比上一波 " + Math.round(u[2]) + "% 還多"]);
+  if (f) K.push(["f|" + d, "亮 " + f + " 燈", "停損收緊，留意減碼"]);
+  if (l > 3) K.push(["4|" + W(N.w4), NM[l], ""]);
+  if (b >= 0) K.push(["c|" + b, "轉弱確認中", ""]);
+  var t = K.filter(function (k) { return !(f && k[1] === NM[4]) }).map(function (k) { return k[1] }).join("，"), why = K.length ? K[0][2] : "";
   if (!t && !old) return;
+  if (t && (!old || G)) tile(f || u || l > 3, u ? "先別搶反彈" : f ? "真警報・亮 " + f + " 燈" : "");
   var w = (G ? "試看，不是真的警報" : md(d) + " 收盤") + (old && !G ? "，之後還沒更新" : "");
   var st = document.createElement("style"), a = document.createElement("a");
   st.textContent =
@@ -26,14 +38,29 @@
   document.head.appendChild(st);
   a.id = "hw"; a.href = "top-signal.html"; if (red) a.className = "on";
   a.innerHTML = (t ? '<img src="' + (window.OWL_IMG || "owl-stand.webp") + '" alt="">' : "") + '<span class="x"><b></b><small></small></span><em aria-hidden="true">→</em>';
-  a.querySelector("b").textContent = t ? "頭部警報：" + t : "頭部警報還沒更新"; a.querySelector("small").textContent = t ? w : "資料停在 " + md(d) + "，先不要當成沒有警報"; p.after(a);
+  a.querySelector("b").textContent = t ? "頭部警報：" + t : "頭部警報還沒更新"; a.querySelector("small").textContent = t ? (why ? why + "・" : "") + w : "資料停在 " + md(d) + "，先不要當成沒有警報"; p.after(a);
+  /* 首頁「頭部警報」按鈕（2026-12-29 py 提議）：真警報、4 燈、先別搶反彈＝整顆變紅；只有轉弱確認（常連續好幾週）＝淡紅底。平常不變 */
+  function tile(hot, txt) {
+    var e = document.querySelector('.nv2 a[href="top-signal.html"]'), m, y; if (!e) return;
+    y = document.createElement("style");
+    y.textContent = ".xnav.nv2 .nb.al{border-color:#dc2626;background:color-mix(in srgb,#dc2626 9%,var(--pn))}.xnav.nv2 .nb.al .ic{color:#dc2626}.xnav.nv2 .nb.al.al4{background:#c3122f;border-color:#c3122f;color:#fff;box-shadow:0 12px 24px -14px #c3122f}.xnav.nv2 .nb.al4 .ic{color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.xnav.nv2 .nb.al4 .tx small{color:#fff!important;font-weight:700}.xnav.nv2 .nb.al4 .nu{background:#fff}" +
+      "@media(prefers-reduced-motion:no-preference){.nb.al4 .ic svg{transform-origin:50% 15%;animation:albell .7s ease-in-out .6s 3}}@keyframes albell{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}";
+    document.head.appendChild(y); e.classList.add("al"); if (hot) e.classList.add("al4");
+    if (!txt || !(m = e.querySelector("small"))) return;
+    var put = function () { if (m.textContent !== txt) { m.textContent = txt; m.className = "on" } };      /* index.html 晚一點還會寫這格，寫了再改回來 */
+    put(); new MutationObserver(put).observe(m, { childList: true, characterData: true, subtree: true });
+  }
   if (!red || (old && !G)) return;
 
-  /* 同一波只飛一次：最強警報看過，同一波的真警報就不再飛 */
-  var W = function (x) { return x && x.length ? x[x.length - 1][0] : d }, key = l > 3 ? l + "|" + W(l > 4 ? N.w5 : N.w4) : "c|" + b, seen = [];
+  /* 同一波同一件事只飛一次。4 燈沒有現成的波段起點，30 天內報過就算同一波（日期跟著往後延） */
+  var seen = [], had = function (k) {
+    if (k.slice(0, 2) !== "f|") return seen.indexOf(k) >= 0;
+    return seen.some(function (x) { return x.slice(0, 2) === "f|" && Math.abs(new Date(d) - new Date(x.slice(2))) <= 30 * 864e5 })
+  };
   try { seen = JSON.parse(localStorage.getItem("owl-seen") || "[]") } catch (e) { }
-  if (!G && seen.indexOf(key) >= 0) return;
-  function mark() { if (G) return; seen.push(key); if (l > 4) seen.push("4|" + W(N.w4)); try { localStorage.setItem("owl-seen", JSON.stringify(seen.slice(-12))) } catch (e) { } }
+  var nw = G ? K : K.filter(function (k) { return !had(k[0]) });
+  if (!nw.length) { if (f) mark(); return }
+  function mark() { if (G) return; K.forEach(function (k) { if (k[0].slice(0, 2) === "f|") seen = seen.filter(function (x) { return x.slice(0, 2) !== "f|" }); if (seen.indexOf(k[0]) < 0) seen.push(k[0]) }); try { localStorage.setItem("owl-seen", JSON.stringify(seen.slice(-12))) } catch (e) { } }
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
   a.style.display = "none";                       /* 先不破梗：牠飛走後紅框才出現；飛不成就直接顯示 */
   function show() { a.style.display = "" }
@@ -55,9 +82,9 @@
     g.bindTexture(g.TEXTURE_2D, g.createTexture());[[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]].forEach(function (x) { g.texParameteri(g.TEXTURE_2D, x[0], x[1]) });
     var U = function (n, x) { g.uniform1f(g.getUniformLocation(P, n), x) };
     var o = document.createElement("div"), h = document.documentElement, f0 = document.activeElement, C, mode = "eyes", T0 = 0, L0 = 0, ended = false;
-    o.id = "of"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "頭部警報：" + t);
+    o.id = "of"; o.setAttribute("role", "dialog"); o.setAttribute("aria-modal", "true"); o.setAttribute("aria-label", "頭部警報：" + nw[0][1]);
     o.innerHTML = '<div class="c"><h2>守夜鴞來報</h2><div class="m"></div><div class="d"></div><div class="r"><button type="button">知道了</button><a href="top-signal.html">看頭部警報</a></div></div>';
-    o.querySelector(".m").textContent = t; o.querySelector(".d").textContent = "頭部警報・" + w; o.appendChild(c); C = o.querySelector(".c"); document.body.appendChild(o);
+    o.querySelector(".m").textContent = nw[0][1]; o.querySelector(".d").textContent = (nw[0][2] ? nw[0][2] + "　" : "頭部警報・") + w; o.appendChild(c); C = o.querySelector(".c"); document.body.appendChild(o);
     var ov = h.style.overflow; h.style.overflow = "hidden"; void o.offsetWidth; o.classList.add("i");
     function land() { if (mode === "land" || mode === "out") return; mode = "land"; C.classList.add("s"); mark(); try { o.querySelector("button").focus({ preventScroll: true }) } catch (e) { } }
     function out() { if (mode === "out") return; mark(); mode = "out"; ended = false; o.classList.add("o"); L0 = 0; show(); v.currentTime = .45; v.playbackRate = 1.7; v.play().catch(function () { }); setTimeout(function () { mode = "end"; h.style.overflow = ov; o.remove(); URL.revokeObjectURL(v.src); try { f0 && f0.focus && f0.focus({ preventScroll: true }) } catch (e) { } if (window.OWL_END) window.OWL_END() }, 1300) }
@@ -81,8 +108,8 @@
       }
       if (mode === "out") { L0 = L0 || ts; var j = es((ts - L0) / 1150); s = 1 - .7 * j; x = -vw * .62 * j; y = -vh * .5 * j; r = -14 * j }
       c.style.width = w0 + "px"; c.style.height = h0 + "px"; c.style.left = X - w0 / 2 + "px"; c.style.top = Y - h0 / 2 + "px"; c.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + r.toFixed(2) + "deg) scale(" + s.toFixed(4) + ")";
-      if (v.readyState > 1) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); U("K", K); U("E", E); U("R", l > 4 ? .85 : .45); g.drawArrays(g.TRIANGLE_STRIP, 0, 4) }
+      if (v.readyState > 1) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); U("K", K); U("E", E); U("R", f ? .85 : .45); g.drawArrays(g.TRIANGLE_STRIP, 0, 4) }
     })();
   }
   window.OWL_GO = go; if (document.readyState === "complete") setTimeout(go, 500); else addEventListener("load", function () { setTimeout(go, 500) });
-})();
+});
