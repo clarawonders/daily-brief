@@ -30,7 +30,9 @@ function att(A,c,o){var R=[],w=false,k,z;for(k=0;k<c.length;k++){var r=A[k],m=nu
 window.RBN=AN;
 /* 亮 3、4 燈的提醒（py 12/29）：頭部警報、首頁盤後整理、close.html 共用同一套文字。g(q)＝第 q 天亮幾燈，i＝看哪一天，st＝大盤狀態，D＝日期。
    當天 3 燈以上直接提醒；之後 40 個交易日內亮過的，看大盤有沒有轉弱或偏空。沒有就回 null */
-function ltm(g,i,st,D){var n=g(i),m=0,w=-1,q;for(q=i;q>=Math.max(0,i-40);q--)if(g(q)>m){m=g(q);w=q}
+/* w＝新低一波比一波多（{日期:[日期, 訊號那天新低%, 上一波新低%, 訊號日期]}，top_div.py 的 lowup()）：在季線下才會有，比燈號急，兩個都有時先寫這個 */
+function ltm(g,i,st,D,w){var u=w&&w[D[i]],r=function(v){return Math.round(v)+'%'};if(u)return{k:4,t:(u[3]===D[i]?'':u[3].slice(5).replace('-','/')+' ')+'新低 '+r(u[1])+'，比上一波 '+r(u[2])+' 還多：先別搶反彈'};return lts(g,i,st,D)}
+function lts(g,i,st,D){var n=g(i),m=0,w=-1,q;for(q=i;q>=Math.max(0,i-40);q--)if(g(q)>m){m=g(q);w=q}
  var bad=st===0||st===4,md=function(k){return D[k].slice(5).replace('-','/')};if(m<3)return null;
  if(bad)return m>3?{k:4,t:(w===i?'亮 '+m+' 燈':md(w)+' 亮過 '+m+' 燈')+'，大盤又'+AN[st]+'：守好停損'}:{k:3,t:(w===i?'亮 3 燈':md(w)+' 亮過 3 燈')+'，大盤又'+AN[st]+'：提高警覺'};
  if(n>3)return{k:4,t:'亮 '+n+' 燈：停損收緊，留意減碼'};
@@ -89,11 +91,11 @@ if(c.length>n0&&location.protocol!=='file:')fetch('data/index.json').then(functi
 
 /* 首頁：跌破季線之後才出現，平常不佔位置；選舊日期就顯示那一天的 */
 function home(){var hd=document.getElementById('hd');
-var LT={};fetch('data/index.json').then(function(r){return r.json()}).then(function(j){if(!j.t||!j.h)return;
+var LT={},NW={};fetch('data/index.json').then(function(r){return r.json()}).then(function(j){if(!j.t||!j.h)return;
  var D=Object.keys(j.t).sort(),c=D.map(function(d){return j.t[d]}),A=calc(c,D.map(function(d,i){return j.h[d]||c[i]})),S=att(A,c,D.map(function(d){return j.o&&j.o[d]||null}));
  st.textContent='#ltl{display:flex;gap:8px;align-items:baseline;margin:12px 0 0;padding:9px 12px;border-radius:10px;color:var(--tx);text-decoration:none;font-size:14.5px;line-height:1.55;font-weight:600;border:1px solid #d9485f;background:color-mix(in srgb,#d9485f 12%,transparent)}#ltl.k3,#ltl.old{border-color:#e39a2d;background:color-mix(in srgb,#e39a2d 12%,transparent)}#ltl.old{font-weight:400}#ltl:focus-visible{outline:2px solid var(--ac);outline-offset:2px}#rbl{display:block;margin:12px 0 0;padding:9px 12px;border:1px solid var(--ln);border-radius:10px;color:var(--tx);text-decoration:none;font-size:14px;line-height:1.55}#rbl small{color:var(--mu);font-size:13px}#rbl:focus-visible{outline:2px solid var(--ac);outline-offset:2px}';document.head.appendChild(st);
  function put(){var z=document.getElementById('ltl');if(z)z.remove();var o=document.getElementById('rbl'),l=hd.querySelector('.hl'),b=l&&l.querySelector('.dt b'),y=l&&l.querySelector('.dt i');if(o)o.remove();if(!b||!y)return;
-  var d=(/\d{4}/.exec(y.textContent)||[''])[0]+'-'+b.textContent.trim().replace('/','-'),i=D.indexOf(d);if(i<0)return;var e0=l.querySelector('.foe')||l.querySelector('h2'),M=S[i]&&ltm(function(q){return LT[D[q]]||0},i,S[i].s,D);
+  var d=(/\d{4}/.exec(y.textContent)||[''])[0]+'-'+b.textContent.trim().replace('/','-'),i=D.indexOf(d);if(i<0)return;var e0=l.querySelector('.foe')||l.querySelector('h2'),M=S[i]&&ltm(function(q){return LT[D[q]]||0},i,S[i].s,D,NW);
   if(M){var y0=document.createElement('a');y0.id='ltl';y0.href='top-signal.html';y0.className='k'+M.k+(M.o?' old':'');y0.textContent='頭部警報：'+M.t+' →';if(e0)e0.after(y0);else l.appendChild(y0)}
   if(i<120||!A[i].on)return;
   var r=A[i],x=c[i],q=state(r,x),p=function(v){return Math.abs((v/x-1)*100).toFixed(1)+'%'},a=document.createElement('a');
@@ -101,5 +103,5 @@ var LT={};fetch('data/index.json').then(function(r){return r.json()}).then(funct
   var e=document.getElementById('ltl')||e0;if(e)e.after(a);else l.appendChild(a)}
  var Z=S[D.length-1];if(Z)dispatchEvent(new CustomEvent('rbs',{detail:Z.s}));   /* 首頁「頭部警報」按鈕的小字用 */
  put();new MutationObserver(put).observe(hd,{childList:true});
- fetch('data/top-div.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(q){((q.lt||{}).r||[]).forEach(function(x){LT[x[0]]=x[1]});put()}).catch(function(){})}).catch(function(){})}
+ fetch('data/top-div.json',{cache:'no-cache'}).then(function(r){return r.json()}).then(function(q){((q.lt||{}).r||[]).forEach(function(x){LT[x[0]]=x[1]});(q.nw||[]).forEach(function(x){NW[x[0]]=x});put()}).catch(function(){})}).catch(function(){})}
 })();
