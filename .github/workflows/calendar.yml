@@ -26,10 +26,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
       - run: python -u scripts/calendar_build.py
+      - name: 首頁按鈕的小字（失敗不影響日曆）
+        continue-on-error: true
+        run: python -u scripts/home_tiles.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add calendar-auto.js data/calendar-auto.json
           git add data/site-status.json || true
+          git add data/home-tiles.json || true
           git diff --cached --quiet || bash scripts/push_retry.sh "更新事件日曆" theirs
