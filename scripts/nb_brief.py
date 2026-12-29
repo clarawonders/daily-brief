@@ -29,6 +29,9 @@ def note(s):
     NOTE.append(s); print("   ・" + s, flush=True)
 
 
+V.REP.update({"拐點": "轉折點", "阿斯麥": "艾司摩爾"}); V._RX = re.compile("|".join(map(re.escape, sorted(V.REP, key=len, reverse=True))))
+
+
 def site(s):
     s = re.sub(r"\s+", " ", s).strip(" ｜|-；")
     return next((n for p, n in SITE if re.search(p, s, re.I)), None) or V.tw(re.split(r"[|｜]| - ", s)[0].strip())[:14]
@@ -73,16 +76,17 @@ P = """你是台股盤前研究助理。下面是使用者用 NotebookLM 整理�
 - 標題和內文對不上時以內文為準：例如標題寫「生效」、內文寫「預計 1 月初自動生效」，就寫「將生效」。被起訴、被處罰的是誰要寫清楚。
 - 媒體報導、業界傳出的事寫「傳」或「媒體報導」，不要寫成公司已經公告。法人預估要寫「法人預估」。
 - 不寫買賣建議，「避開、聚焦、布局、操作」這類字眼改成描述（例如「承壓」「相對抗跌」）。
+- 年份照抄：摘要寫 2027 年就寫 2027 年，不要換成「明年」「後年」。
 - 用短句。不要問句、驚嘆號、「震撼」「暴衝」「領跑」這類詞。公司寫名稱，不寫代號。
 
 輸出：
 1. one：一句話總結，55 字內，2～3 個關鍵族群用【】框起來。
 2. ev：①的每一件事都要寫，順序照原文，i 是原本的編號。
-   c 分類（6 字內，例如 總經、晶圓代工、HBM、被動元件）；t 標題（32 字內，寫清楚誰做了什麼）；k 一句補充（28 字內，和 t 不重複）；
+   c 分類（6 字內，照這件事的主題自己取，不要從族群名單抄；例如 總經、晶圓代工、半導體設備、HBM、AI 伺服器、先進封裝、機器人、石英元件、AI 軟體）；t 標題（32 字內，寫清楚誰做了什麼）；k 一句補充（28 字內，和 t 不重複，單獨看也要完整，例如「最大買家」要寫出買什麼）；
    b 1～3 點細節（每點 50 字內，先寫事實，最後一點可寫「市場觀點：…」，和 t、k 不重複）；
    ids 是「新聞清單」裡同一件事的編號，最多 2 個，要真的是同一件事；沒有就空陣列。
-3. gr：②的每個族群。g 只能從「族群名單」照抄最接近的一個（一個族群可以拆成兩個名單裡的族群，沒有接近的就不寫），最多 6 個；d 只能寫 偏多、偏空、分歧（震盪寫分歧，「偏空至震盪」寫偏空）；w 原因，24 字內。
-4. st：③的每家台灣公司，一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、籌資、法說、人事、報價…）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
+3. gr：②的每個族群都要有，偏空的也要，不能漏。g 只能從「族群名單」照抄最接近的一個（一個族群可以拆成兩個名單裡的族群，沒有接近的就不寫），最多 6 個；d 只能寫 偏多、偏空、分歧（震盪寫分歧，「偏空至震盪」寫偏空）；w 原因，24 字內。
+4. st：③的每家台灣公司，一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、合作、籌資、法說、人事、報價…）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
 5. rk：④的每個風險，[風險名稱（20 字內）, 說明（80 字內）]。
 6. cal：摘要明確寫到日期的未來事件（今天是 {TODAY}），[日期（12/31、1 月初、1Q27 這種格式）, 事情（22 字內）, 相關族群]。沒有就空陣列。
 
@@ -119,6 +123,22 @@ where 用這種寫法：one、ev1.t、ev1.k、ev1.b1（第 1 件的第 1 點）�
 >>>"""
 
 
+def years(t, own):
+    """摘要寫 2027 年，AI 改成「後年」這類換算容易錯：明年、後年、去年、今年要摘要同一段也這樣寫才留"""
+    return all(w in own for w in re.findall(r"明年|後年|去年|前年|今年", t))
+
+
+def groups(S, M):
+    """②的每個族群：[(名稱, 方向, 影響邏輯, 最接近的網站族群)]。用該段列的股票代號對 groups.json"""
+    t = "\n".join(S.get("②", [])); H = list(re.finditer(r"([^。：（）\n-]{2,40})（((?:偏多|偏空|震盪|分歧|中性)[^）]{0,8})）", t)); out = []
+    for k, m in enumerate(H):
+        b = t[m.end():H[k + 1].start() if k + 1 < len(H) else len(t)]; C = set(re.findall(r"[（(]\s*(\d{4})\s*[）)]", b))
+        best = max(M.G, key=lambda g: len(C & set(M.G[g])) / (len(M.G[g]) ** .25))
+        w = re.search(r"影響邏輯[：:]\s*(.+?)(?:。|台股對應|$)", b, re.S)
+        out.append((m[1].strip(), "偏空" if m[2].startswith("偏空") else "偏多" if m[2].startswith("偏多") else "分歧", re.sub(r"[（(][A-Z]+\.US[^）)]*[）)]|[（(]\d{4}[）)]", "", V.tw(w[1])) if w else "", best if C & set(M.G[best]) else None))
+    return out
+
+
 def dated(x, raw):
     """日程的日期要真的寫在摘要裡：12/31 對 12/31、12月31日、12-31；其他寫法（1 月初、1Q27）要原樣出現"""
     m = re.fullmatch(r"(\d{1,2})/(\d{1,2})", x.strip())
@@ -153,6 +173,12 @@ def make(raw, day, news):
         for y in [x] + [dict(m, ts=x["ts"]) for m in (x.get("m") or [])[:5]]:
             if len(IT) < 600 and y.get("u"):
                 IT[f"N{len(IT) + 1}"] = y
+    B = [grams(V.tw(b)) for k in "①③" for b in S.get(k, [])]
+    if B:                                        # 每一段留最像的 10 則，送給 Gemini 的字少一半以上
+        T = {k: grams(V.tw(x["t"])) for k, x in IT.items()}; use = set()
+        for b in B:
+            use |= {k for k in sorted(T, key=lambda k: -len(b & T[k]) / (len(T[k]) + 6))[:10] if len(b & T[k]) >= 3}
+        IT = {k: x for k, x in IT.items() if k in use}
     if not IT:
         note("當天的新聞清單還沒產生，出處只寫網站名、沒有連結")
     mock = V.load(os.environ["NB_MOCK"]) if os.environ.get("NB_MOCK") else None
@@ -194,8 +220,9 @@ def make(raw, day, news):
         nonlocal cut
         if not t:
             return False
-        if ADV.search(t) or not C.ok(t, own):
-            cut += 1; print(f"   刪掉（{'買賣建議' if ADV.search(t) else '數字對不上'}）：{t[:46]}", flush=True)
+        why = "買賣建議" if ADV.search(t) else "年份說法和摘要不同" if own and not years(t, own) else "" if C.ok(t, own) else "數字對不上"
+        if why:
+            cut += 1; print(f"   刪掉（{why}）：{t[:46]}", flush=True)
             return False
         return True
 
@@ -208,7 +235,7 @@ def make(raw, day, news):
         for k in ids if isinstance(ids, list) else []:
             x = IT.get(str(k))
             tt = V.tw((x or {}).get("t")); same = len(g & grams(tt))
-            if x and (same >= max(4, .18 * len(grams(tt))) or n and n in tt and same >= 3) and len(out) < 2 and x["u"] not in [u for _, u in out]:
+            if x and (same >= max(4, .18 * len(grams(tt))) or n and n in tt and same >= 3) and len(out) < 2 and V.src_name(x).split(" ")[0] not in [a.split(" ")[0] for a, _ in out]:
                 out.append([V.src_name(x), x["u"]])
         have = {n.split(" ")[0][:2] for n, _ in out}
         return (out + [s for s in srcs(own) if s[0][:2] not in have])[:3]
@@ -223,7 +250,7 @@ def make(raw, day, news):
                 continue
             note(f"第 {j} 件的標題對不上，改用摘要原本的標題：{t[:40]}")
         k = V.fit(x.get("k"), 46)
-        ev.append({"c": V.txt(x.get("c"), 8), "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4],
+        ev.append({"c": re.split(r"[／/（(]", V.txt(x.get("c"), 20))[0][:8], "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4],
                    "src": links(x.get("ids"), own, t)})
     if len(ev) < 3:
         sys.exit("[錯誤] 核對後剩不到 3 件，沒有更新網站")
@@ -234,17 +261,28 @@ def make(raw, day, news):
         w = V.txt(x.get("w"), 34)
         if x.get("g") in M.G and x.get("d") in ("偏多", "偏空", "分歧") and x["g"] not in [y["n"] for y in gr] and good(w):
             gr.append({"n": x["g"], "d": x["d"], "w": w})
+    for nm, d3, w, g in groups(S, M):
+        if not g or g in [y["n"] for y in gr] or any(y["d"] == d3 and grams(y["n"]) & grams(nm) for y in gr):
+            continue
+        w = V.fit(w, 30, 40)
+        gr.append({"n": g, "d": d3, "w": w if w and not ADV.search(w) else ""}); note(f"②的「{V.tw(nm)}」AI 漏掉了，已補上（{g}，{d3}）")
     st = []; full = V.tw(raw)
-    for j, x in enumerate(G.get("st") or [], 1):
-        own = blk(T3, x.get("i", j)); n = V.txt(x.get("n"), 14); c = M.N.get(n); i = str(x.get("id") or "")
+    for x in G.get("st") or []:
+        n = V.txt(x.get("n"), 14); c = M.N.get(n); i = str(x.get("id") or "")
         if not c and i in M.R and i in raw:                      # 名稱寫法不同（例如「眾達」）時用代號找
             c = i
         elif c and i in M.R and i != c:
             note(f"{n} 的代號摘要寫 {i}，網站資料是 {c}，用公司名稱為準")
         n = M.name(c) if c else n
+        own = next((b for b in T3 if n in V.tw(b).split("➔")[0] or (c and c in b.split("➔")[0])), "") or next((b for b in T3 if n in V.tw(b)), "")
         t, b = V.fit(x.get("t"), 40), V.txt(x.get("b"), 120)
-        if not n or n in [y["n"] for y in st] or not (n in full or (c and c in raw)) or not good(t, own):
+        if not n or n in [y["n"] for y in st] or not (n in full or (c and c in raw)):
             continue
+        if not good(t, own):
+            m = re.search(r"【事實】(.+?)(?:。|【|$)", own, re.S); t = V.fit(m[1], 40) if m else ""
+            if not t or ADV.search(t):
+                note(f"{n} 這則核對不過，沒有放"); continue
+            note(f"{n} 的重點改用摘要原句")
         b = "".join(p for p in re.split(r"(?<=。)", b) if p and good(p, own))
         st.append({"n": n, "c": V.txt(x.get("c"), 6), "t": t, "b": b, "src": links(x.get("ids"), own, t, n)})
     rk = [[V.fit(a, 30), "".join(p for p in re.split(r"(?<=。)", V.txt(b, 160)) if p and good(p))] for a, b in (y for y in G.get("rk") or [] if isinstance(y, list) and len(y) == 2)]
@@ -255,7 +293,7 @@ def make(raw, day, news):
         note("一句話有買賣建議或數字對不上，改用前兩件的標題")
     if cut:
         note(f"刪掉 {cut} 句（數字對不上或像買賣建議）")
-    return {"one": one, "ev": ev, "gr": gr[:6], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
+    return {"one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
 
 
 def main():
