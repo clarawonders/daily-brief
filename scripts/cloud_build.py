@@ -94,7 +94,7 @@ for t in T["topics"]:
     else:
         q = [rows[i]["v"] for i in ids]
         s, c = t["s"], [q.count("事實"), q.count("預估"), q.count("傳聞") + q.count("評論")]
-    W.append({"text": t["text"], "cat": t["cat"], "s": s, "c": c, "acc": acc, "ns": len(sources(ids)),
+    W.append({"text": t["text"], "cat": t["cat"], "k": t.get("key", 0), "s": s, "c": c, "acc": acc, "ns": len(sources(ids)),
               "tw": t["tw"] if "tw" in t else (any(rows[i]["tw"] for i in ids) or t["cat"] == "台股供應鏈"), "sum": t["sum"], "cf": t.get("cf", ""),
               "posts": [{"a": rows[i]["a"], "t": rows[i]["t"][6:] if len(rows[i]["t"]) > 6 else rows[i]["t"], "s": rows[i]["v"], "p": rows[i]["p"],
                          "src": rows[i]["src"], "note": "" if rows[i]["note"] in SKIP_NOTE else rows[i]["note"], "u": rows[i]["u"]}
@@ -106,6 +106,8 @@ for w in W:
 mn, mx = min(w["h"] for w in W), max(w["h"] for w in W)
 for w in W:
     w["weight"] = round(15 + 85 * ((w["h"] - mn) / max(1, mx - mn)) ** 0.8)
+    if w.pop("k"):                                 # NotebookLM 摘要裡的 10 件事放大一級（X 雲和自動版沒有這個標記）
+        w["weight"] = min(100, max(60, w["weight"] + 25))
 W.sort(key=lambda w: -w["weight"])
 
 XO = json.load(open(A.xo, encoding="utf-8")) if A.xo else {}
