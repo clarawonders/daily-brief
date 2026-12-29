@@ -1,0 +1,26 @@
+name: 美股強勢族群（手動補跑）
+on:
+  workflow_dispatch:             # 平常由「盤前新聞清單」每天早上一起跑；早上沒抓到、或改了名單想馬上看才用這個
+permissions:
+  contents: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography tzdata
+      - run: python -u scripts/us_sectors.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/us-sectors.json
+          git diff --cached --quiet || bash scripts/push_retry.sh "美股強勢族群" theirs

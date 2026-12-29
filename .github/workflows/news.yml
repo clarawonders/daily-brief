@@ -43,6 +43,10 @@ jobs:
         continue-on-error: true
         timeout-minutes: 8
         run: python -u scripts/rel_px.py
+      - name: 美股強勢族群（盤前速覽用；純收盤價計算，失敗不影響其他）
+        continue-on-error: true
+        timeout-minutes: 8
+        run: python -u scripts/us_sectors.py
       - name: 事件結果（事件日曆：剛過的事件補一句結果和連結、找美股財報日期；失敗不影響其他）
         continue-on-error: true
         timeout-minutes: 10
@@ -54,6 +58,7 @@ jobs:
           git config user.email "github-actions@users.noreply.github.com"
           git add -A news brief cloud news-cloud-index.json ':(glob)*-news-cloud.html'
           git add data/rel-px.json || true
+          git add data/us-sectors.json || true
           git add data/event-notes.json data/us-earnings.json || true
           git diff --cached --quiet || (git commit -m "盤前新聞清單＋自動速覽" && git pull --rebase -X theirs && git push)
       - name: 首頁今日一句話（整合過去 24 小時全站資料；放在提交之後，才拿得到剛上傳的 X 風向雲；失敗不影響其他）
