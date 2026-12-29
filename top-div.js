@@ -65,13 +65,22 @@ function rec(){var B=$('rcv');if(!B||!RL.length)return;var i=T.d.indexOf(iso(dt.
 /* 走勢圖上的空心菱形：橘＝到圖的最後一天還守著，灰＝後來跌破 */
 function rcm(s,e,x,y,b){return RL.map(function(r){var i=T.d.indexOf(r[1]);if(i<s||i>e)return'';var q=x(i),p=Math.min(b,y(i)+30);return'<path d="M'+q+' '+(p-7)+'l6 7l-6 7l-6-7z" stroke-width="2" style="fill:var(--pn);stroke:'+(r[4]?'var(--mu)':'#d98a00')+'"><title>'+fd(r[1])+' 長黑收復，'+(r[4]?'後來跌破':'守住')+'</title></path>'}).join('')}
 /* ---- 按鈕上的數字，和最上面的總結 */
+var SN={b:'倒下',c:'維持率',w:'跑不遠',h:'高／低',o:'櫃買'};
+/* 手機版（700px 以下，py 12/29：圖例太長，兩張圖沒辦法比對）：按鈕縮成一排移到圖上面，兩張圖緊貼，各留一行短圖例 .m1，完整圖例收在下面的 #mlg。樣式在 top-signal.html 的 #mob-css，電腦版不變 */
+(function(){var c=function(x,t){return'<span><i style="background:'+x+'"></i>'+t+'</span>'},CH=$('ch'),Z={b:c('var(--ac)','倒下比例（在高檔）')+c('var(--mu)','不在高檔'),c:c('var(--ac)','融資維持率')+'<span>177% 過熱，140% 低檔</span>',w:c('var(--up)','漲過又跌回')+c('var(--ac)','漲超過 10%')+c('#f59e0b','亮起'),h:c('var(--up)','一年高')+c('#f59e0b','一月高')+c('var(--dn)','一年低')+c('color-mix(in srgb,var(--dn) 30%,var(--pn))','低多過高')};
+ var add=function(p,h,k){var d=document.createElement('div');d.className='m1';d.innerHTML=h;p.insertBefore(d,k)};
+ add(CH,c('var(--ac)','加權')+c('var(--tx)','櫃買')+'<span><b class="u">▲</b><b class="d">▼</b>翻多空</span><span><b style="color:#d98a00">◆</b>V轉</span><span><b style="color:#d98a00">◇</b>長黑收復</span>',MA);
+ for(var k in Z)if($('p'+k))add($('p'+k),Z[k],$('p'+k).firstChild);
+ var D=document.createElement('details');D.id='mlg';D.innerHTML='<summary>圖例說明</summary><div></div>';var zb=document.querySelector('.zb');zb.parentNode.insertBefore(D,zb.nextSibling);
+ var fill=function(){if(!D.open)return;var o=D.lastChild,b=IG.querySelector('[aria-pressed=true]'),q=b&&$('p'+b.dataset.p).querySelector('.cap');o.textContent='';[CH.querySelector(':scope>.cap'),q].forEach(function(x){if(x)o.appendChild(x.cloneNode(true))})};
+ D.addEventListener('toggle',fill);IG.addEventListener('click',function(){setTimeout(fill,30)})})();
 var LB={b:'熱門股倒下',c:'融資維持率',w:'波段跑不遠',h:'一年新高／新低',o:'櫃買背離'};
 function rbs(){if(window.RBT)window.RBS=RBT(T.d.map(function(d){return X[d]?X[d].o:null}))}
 function sum(){if(window.RBA!==rbs.a||!window.RBS){rbs();rbs.a=window.RBA}var i=T.d.indexOf(iso(dt.textContent));if(i<0)return;var lv=T.lv[i],near=lv>0,x=T.x[i],na=T.nar[i],u=i;while(u>i-3&&u>0&&T.mr&&T.mr[u]==null)u--;
  var mr=T.mr&&T.mr[u],wt=txt('ws1'),o=X[T.d[i]],V={
  b:[x==null?'—':x+'%',!near?'na':x>=30?'hi':x>=25?'am':''],c:[mr==null?'—':Math.round(mr)+'%',mr==null?'':T.dd[i]>=-3?(mr>=177?'hi':''):mr<140?'am':''],
  w:[wt==='波段跑不遠'?'亮起':wt==='波段沒有亮'?'沒有亮':wt||'—',wt==='波段跑不遠'?'am':wt==='不適用'?'na':''],h:[!o||o.v==null||o.l==null?'—':o.v.toFixed(0)+'／'+o.l.toFixed(0)+'%',''],o:[!o?'—':o.s==null?'不適用':NM[o.s],o&&o.s>=2?'am':o&&o.s==null?'na':'']};
- [].forEach.call(IG.children,function(b){var v=V[b.dataset.p];if(!v)return;var s='<span>'+LB[b.dataset.p]+'</span><b class="'+v[1]+'">'+v[0]+'</b>';if(b.innerHTML!==s)b.innerHTML=s});
+ [].forEach.call(IG.children,function(b){var v=V[b.dataset.p];if(!v)return;var s='<span class="ln">'+LB[b.dataset.p]+'</span><span class="sn">'+SN[b.dataset.p]+'</span><b class="'+v[1]+'">'+v[0]+'</b>';if(b.innerHTML!==s)b.innerHTML=s});
  var a=window.RBA&&RBA[i],w=window.RBS&&RBS[i],at=w?RBN[w.s]:'',last=i===T.d.length-1,on=[];
  /* 五個燈：只在高檔算，同時亮幾個比單看哪一個準（回測見私人 SITE.md）；3 個以上變紅。新高占比連縮、融資殺到低檔沒算進燈數，放在提醒 */
  on=lights(i);
