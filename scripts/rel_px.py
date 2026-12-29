@@ -4,7 +4,8 @@
 英文名片段是防呆：Yahoo 回的公司名對不上就不採用，印出來讓人改，避免標到別家公司。
 沒有上市或查不到的（長鑫存儲、新光電工、宇樹科技、BDI 指數）不列。日立能源、三星代工、英特爾代工這種是母公司的股價。
 還在盤中的那一天不算，只用已收盤的。只存漲跌幅和日期，不存股價。
-輸出 {"at": 更新時間, "p": {名稱: [漲跌 %, 日期]}}；抓失敗的沿用上次，超過 7 天畫面就不顯示。
+輸出 {"at": 更新時間, "p": {名稱: [漲跌 %, 日期]}, "r": {台股代號: {名稱: [近半年, 近一年關聯度]}}}；
+r 只列達標的（兩段時間都到 MIN）：同業挑最高的一家顯示，持股連動候選（relations.json 的 x）達標才顯示。算法見 corr()。抓失敗的沿用上次，超過 7 天畫面就不顯示。
 執行：news.yml（台北早上，美股剛收）和 daily-trade.yml（亞股收盤後）。只看漲跌，不代表台股會跟。"""
 import datetime as dt
 import json
@@ -28,17 +29,21 @@ SY = {k: v.split("|") for k, v in {
     "思科": "CSCO|cisco", "Ciena": "CIEN|ciena", "Rocket Lab": "RKLB|rocket lab", "舜宇光學": "2382.HK|sunny", "京東方": "000725.SZ|boe", "LG Display": "034220.KS|lg display", "TCL 華星": "000100.SZ|tcl", "GE Vernova": "GEV|vernova", "西門子能源": "ENR.DE|siemens energy",
     "日立能源": "6501.T|hitachi", "現代電氣": "267260.KS|hyundai", "Prysmian": "PRY.MI|prysmian", "住友電工": "5802.T|sumitomo electric", "古河電工": "5801.T|furukawa", "發那科": "6954.T|fanuc", "安川電機": "6506.T|yaskawa", "哈默納科": "6324.T|harmonic", "THK": "6481.T|thk",
     "DMG 森精機": "6141.T|dmg", "AeroVironment": "AVAV|aerovironment", "Kratos": "KTOS|kratos", "洛克希德馬丁": "LMT|lockheed", "First Solar": "FSLR|first solar", "隆基": "601012.SS|longi", "通威": "600438.SS|tongwei", "馬士基": "MAERSK-B.CO|m.*rsk", "赫伯羅特": "HLAG.DE|hapag",
-    "中遠海控": "601919.SS|cosco", "以星": "ZIM|zim", "寶鋼": "600019.SS|baoshan", "浦項": "005490.KS|posco", "新日鐵": "5401.T|nippon steel", "巴斯夫": "BAS.DE|basf", "陶氏": "DOW|dow", "LG 化學": "051910.KS|lg chem"}.items()}
+    "中遠海控": "601919.SS|cosco", "以星": "ZIM|zim", "寶鋼": "600019.SS|baoshan", "浦項": "005490.KS|posco", "新日鐵": "5401.T|nippon steel", "巴斯夫": "BAS.DE|basf", "陶氏": "DOW|dow", "LG 化學": "051910.KS|lg chem",
+    "泰達電": "DELTA.BK|delta", "工業富聯": "601138.SS|foxconn", "鵬鼎控股": "002938.SZ|avary", "環旭電子": "601231.SS|universal scientific", "亞翔集成": "603929.SS|l ?& ?k|suzhou"}.items()}
 TWN = {"台積電先進封裝": "台積電", "萊德光電": "萊德光電-KY"}          # 對方是台股、名稱不同的；名稱相同的自動對
 
 
+MIN = .3          # 關聯度門檻：海外和台股有時差、市場不同，數字天生比兩檔台股之間低；要更嚴就調高
+
+
 def chart(sym):
-    """(漲跌 %, 日期, 公司名)；只用已收盤的日線"""
+    """(漲跌 %, 日期, 公司名, {日期: 收盤}, 是否亞洲)；只用已收盤的日線"""
     import requests
     err = ""
     for k in range(3):
         try:
-            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "10d", "interval": "1d"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
+            r = requests.get(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}", params={"range": "1y", "interval": "1d"}, headers={"User-Agent": "Mozilla/5.0"}, timeout=20)
             if r.status_code == 404:
                 return "查無代號"
             r.raise_for_status()
@@ -58,7 +63,7 @@ def parse(x, now):
     d = sorted(b)
     if len(d) < 2:
         return "日線不夠"
-    return round((b[d[-1]] / b[d[-2]] - 1) * 100, 2), d[-1], m.get("longName") or m.get("shortName") or ""
+    return round((b[d[-1]] / b[d[-2]] - 1) * 100, 2), d[-1], m.get("longName") or m.get("shortName") or "", b, off >= 7 * 3600
 
 
 def taiwan(names):
@@ -72,13 +77,64 @@ def taiwan(names):
     return out
 
 
+def corr(P, pairs, H):
+    """pairs = {代號: [對方…]}，H = {對方: ({日期: 收盤}, 是否亞洲)} → {代號: {對方: [近半年, 近一年]}}，只回傳達標的。
+    台股每天漲跌先扣掉全市場中位數，免得大盤一起漲跌就算有關聯。
+    時差：歐美用前一晚收盤對台股當天；亞洲用當天，另外也試前一天（泰股比台股晚收），取較高的。"""
+    import bisect
+    import statistics as st
+    D, C = P["dates"], P["c"]; n = len(D)
+    ret = lambda a: [None] + [y / x - 1 if x and y and abs(y / x - 1) < .115 else None for x, y in zip(a, a[1:])]     # 超過漲跌幅限制＝減資、除權，不算
+    allr = [ret(a) for a in C.values() if len(a) == n]
+    med = [None] + [st.median([r[i] for r in allr if r[i] is not None] or [0]) for i in range(1, n)]
+    asof = {}
+
+    def fr(name, same):                               # 對方在兩個台股交易日之間的漲跌
+        if (name, same) not in asof:
+            h = H[name][0]; ds = sorted(h); lv = []
+            for d in D:
+                i = (bisect.bisect_right if same else bisect.bisect_left)(ds, d)
+                lv.append(h[ds[i - 1]] if i else None)
+            asof[name, same] = [None] + [y / x - 1 if x and y else None for x, y in zip(lv, lv[1:])]
+        return asof[name, same]
+
+    def one(t, f, w):
+        z = [(a - m, b) for a, m, b in list(zip(t, med, f))[-w:] if a is not None and b is not None]
+        if len(z) < w * .8:
+            return None
+        try:
+            return st.correlation(*zip(*z))
+        except st.StatisticsError:
+            return None
+
+    out, seen = {}, []
+    for c, ns in pairs.items():
+        a = C.get(c) or []
+        if len(a) != n:
+            continue
+        t = ret(a)
+        for name in ns:
+            if name not in H:
+                continue
+            best = None
+            for same in ((True, False) if H[name][1] else (False,)):
+                f = fr(name, same); v = [one(t, f, 120), one(t, f, 240)]
+                if None not in v and (best is None or min(v) > min(best)):
+                    best = v
+            if best:
+                seen.append((c, name, best))
+                if min(best) >= MIN:
+                    out.setdefault(c, {})[name] = [round(x, 2) for x in best]
+    return out, seen
+
+
 def main(chart=chart):
     rel = json.load(open(f"{R}/data/relations.json", encoding="utf-8"))
-    use = {q[0] for g in "se" for v in rel[g].values() for q in v} | {n for v in rel["g"].values() for n in v}
+    use = {q[0] for g in "sex" for v in rel.get(g, {}).values() for q in v} | {n for v in rel["g"].values() for n in v}
     try:
-        old = json.load(open(OUT, encoding="utf-8"))["p"]
+        js = json.load(open(OUT, encoding="utf-8")); old, oldr = js["p"], js.get("r") or {}
     except Exception:
-        old = {}
+        old, oldr = {}, {}
     p = {n: v for n, v in old.items() if n in use}
     tw = taiwan(use - set(SY)); p.update(tw)
     miss = sorted(use - set(SY) - set(tw))
@@ -86,7 +142,7 @@ def main(chart=chart):
     for n in SY:
         if n in use:
             sy.setdefault(SY[n][0], []).append(n)
-    t0, ok, bad = time.time(), 0, []
+    t0, ok, bad, H = time.time(), 0, [], {}
     for i, (s, ns) in enumerate(sy.items(), 1):
         x = chart(s); want = SY[ns[0]][1]
         if isinstance(x, str):
@@ -98,7 +154,7 @@ def main(chart=chart):
         else:
             ok += 1
             for n in ns:
-                p[n] = [x[0], x[1]]
+                p[n] = [x[0], x[1]]; H[n] = (x[3], x[4])
         if i % 10 == 0 or i == len(sy):
             print(f"[{i}/{len(sy)}] {'█' * (i * 20 // len(sy)):<20} {i * 100 // len(sy):3}%　約剩 {(time.time() - t0) / i * (len(sy) - i):.0f} 秒", flush=True)
         time.sleep(.4 if chart is globals()["chart"] else 0)
@@ -106,9 +162,29 @@ def main(chart=chart):
         print("  [提醒]", b, flush=True)
     if miss:
         print("  沒有股價可對：", "、".join(miss), flush=True)
+    r = oldr
+    try:
+        th = json.load(open(f"{R}/groups.json", encoding="utf-8"))["themes"]; pairs = {}
+        for g, cs in th.items():
+            for c in cs:
+                pairs.setdefault(c, []).extend(n for n in rel["g"].get(g, []) if n not in pairs.get(c, []))
+        cand = {c: [q[0] for q in v] for c, v in rel.get("x", {}).items()}
+        for c, v in cand.items():
+            pairs.setdefault(c, []).extend(n for n in v if n not in pairs[c])
+        r, seen = corr(json.load(open(f"{R}/data/prices.json", encoding="utf-8")), pairs, H)
+        for c, v in oldr.items():                     # 這次沒抓到的對方沿用上次
+            for n, k in v.items():
+                if n not in H and n in pairs.get(c, []):
+                    r.setdefault(c, {})[n] = k
+        print(f"股價關聯度（門檻 {MIN}，近半年／近一年）：算了 {len(seen)} 組，達標 {sum(map(len, r.values()))} 組、{len(r)} 檔", flush=True)
+        for c, n, v in seen:
+            if n in cand.get(c, []) or c in ("2408", "2344", "8299"):
+                print(f"  {c} {n} {v[0]:.2f}／{v[1]:.2f} {'達標' if min(v) >= MIN else '不顯示'}", flush=True)
+    except Exception as e:
+        print("  [提醒] 關聯度沒算成，沿用上次：", type(e).__name__, str(e)[:100], flush=True)
     at = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).strftime("%Y-%m-%d %H:%M")
     with open(OUT, "w", encoding="utf-8") as f:
-        json.dump({"at": at, "p": p}, f, ensure_ascii=False, separators=(",", ":"))
+        json.dump({"at": at, "p": p, "r": r}, f, ensure_ascii=False, separators=(",", ":"))
     print(f"對方股價：國外 {ok}／{len(sy)}，台股 {len(tw)}", flush=True)
 
 
