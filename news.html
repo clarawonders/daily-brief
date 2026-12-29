@@ -1,1 +1,205 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>盤前新聞｜藏金閣</title><meta http-equiv="refresh" content="0;url=brief2.html"><link rel="icon" href="icon-192.png"></head><body><p><a href="brief2.html">盤前新聞已停用，前往盤前速覽</a></p></body></html>
+<!doctype html><html lang="zh-Hant" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><title>盤前新聞｜藏金閣</title><meta name="description" content="每天早上自動整理跟台股有關的新聞：財報法說、訂單擴產、價格供需、政策管制、行情總經。">
+<meta property="og:title" content="盤前新聞｜藏金閣"><meta property="og:image" content="og-v2.png">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5fa;--pn:#fff;--alt:#eef1f8;--ln:#dde2ee;--l2:#c5cde0;--tx:#131a2e;--mu:#5a6482;--ac:#2f49d1;--bar:#c9d2f7;--wm:#b4470a;--ok:#07795a;--hdr:#f3f5fae8}
+:root[data-theme=dark]{--bg:#0a0f1c;--pn:#111829;--alt:#1a2238;--ln:#253050;--l2:#37456c;--tx:#e7ebf7;--mu:#99a4c3;--ac:#93a6ff;--bar:#2c3a78;--wm:#ffb066;--ok:#4fdcae;--hdr:#0a0f1ce8}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}button,select,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px;border-radius:4px}
+.w{max-width:1240px;margin:0 auto;padding:0 20px}
+/* 頁首 */
+.top{display:flex;align-items:center;gap:14px;padding:14px 0 10px}
+.top .bk{color:var(--mu);font-size:14px;white-space:nowrap}.top h1{font-size:22px;font-weight:900;margin:0 auto 0 0;letter-spacing:.02em;white-space:nowrap}
+.top span,.top button{font-size:13.5px;color:var(--mu);white-space:nowrap}.top #mst{color:var(--ac);font-weight:700}
+.top #th{border:1px solid var(--l2);border-radius:6px;padding:3px 11px;color:var(--tx)}
+.tool{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:12px}
+.day{display:flex;border:1px solid var(--l2);border-radius:6px;background:var(--pn);overflow:hidden}.day button{width:38px;font-size:17px}.day button:disabled{opacity:.25;cursor:default}
+.day select{border:0;border-inline:1px solid var(--ln);background:var(--pn);padding:7px 8px;font-size:15px;font-weight:700}
+#q{flex:1 1 220px;min-width:0;border:1px solid var(--l2);border-radius:6px;background:var(--pn);padding:7px 12px;font-size:15px}
+.sw{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--mu);white-space:nowrap;cursor:pointer;min-height:38px}.sw input{width:17px;height:17px;accent-color:var(--ac);margin:0}
+#at{font-size:13.5px;color:var(--mu)}#at a{color:var(--ac);font-weight:700;margin-left:8px}
+/* 類型分頁 */
+.tabs{position:sticky;top:0;z-index:9;background:var(--hdr);backdrop-filter:blur(12px);border-bottom:1px solid var(--l2)}
+.tabs .w{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none}.tabs .w::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;padding:11px 0 9px;border-bottom:3px solid transparent;font-size:15.5px;color:var(--mu)}.tabs button small{font-size:12.5px;margin-left:4px}
+.tabs button.on{color:var(--tx);font-weight:900;border-color:var(--ac)}
+.tabs button:focus-visible{outline-offset:-3px}
+/* 版面 */
+.main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:36px;padding-top:22px;padding-bottom:40px;align-items:start}
+.sec{margin:0 0 30px}.sh{display:flex;align-items:baseline;gap:10px;border-bottom:2px solid var(--tx);padding-bottom:6px}
+.sh h2{font-size:18px;font-weight:900;margin:0;margin-right:auto}.sh button{color:var(--ac);font-size:14px;font-weight:700;padding:4px 0}.sh span{font-size:13px;color:var(--mu)}
+/* 追蹤的字 */
+.ww{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--ln)}.ww button{text-align:left;font-weight:900;font-size:16px}.ww button:hover{color:var(--ac)}.ww button small{font-weight:400;font-size:12.5px;color:var(--mu);margin-left:7px}.ww p{margin:0;display:flex;flex-wrap:wrap;gap:3px 14px;font-size:15.5px}.ww p a{font-weight:700;color:var(--ac)}.ww p a:hover{text-decoration:underline}.ww p a.old{color:var(--mu);font-weight:500}.ww p a small{font-size:12px;margin-left:4px}
+@media(max-width:640px){.ww{grid-template-columns:7.6em minmax(0,1fr);gap:8px;padding:6px 0}.ww button small{display:block;margin:0}.ww p{gap:2px 12px}}
+/* 頭條 */
+.lead{padding:16px 0 14px;border-bottom:1px solid var(--ln)}.nw.lead .tt{font-size:27px;line-height:1.4;font-weight:900;letter-spacing:.01em}
+.two{display:grid;grid-template-columns:1fr 1fr;column-gap:30px}.two .nw .tt{font-size:17.5px}
+/* 新聞列 */
+.nw{display:grid;grid-template-columns:minmax(0,1fr) 34px;column-gap:6px;padding:11px 0;border-bottom:1px solid var(--ln)}
+.nw .tt{font-size:16.5px;line-height:1.5;font-weight:700;display:block}.nw a.tt:hover,.lead a.tt:hover{color:var(--ac)}
+.nw.rd .b>.tt{color:var(--mu);font-weight:500}
+.tt em{font-style:normal;color:var(--wm)}
+.why{font-size:14.5px;line-height:1.5;margin-top:2px;color:var(--tx)}
+.og{font-size:13px;color:var(--mu);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.b{min-width:0}.me{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--mu);margin-top:3px;align-items:center}
+.me b{color:var(--tx);font-weight:700}.me .mr{color:var(--ac);font-weight:700;font-size:13px;min-height:26px}.me .od{border:1px solid var(--l2);border-radius:4px;padding:0 5px;font-size:12px}
+.st{width:34px;height:34px;font-size:19px;line-height:1;color:var(--l2)}.st.on{color:var(--wm)}
+.ex{margin:6px 0 2px;border-left:3px solid var(--bar);padding-left:12px;font-size:14.5px}.ex a{display:block;padding:5px 0;line-height:1.45}.ex a:hover{color:var(--ac)}.ex small{color:var(--mu);margin-left:6px;font-size:12.5px}
+.dx{white-space:pre-wrap;line-height:1.65;padding:4px 0}
+.al{display:block;width:100%;padding:11px;margin-top:10px;border:1px solid var(--l2);border-radius:6px;color:var(--ac);font-weight:700;font-size:14.5px}
+.no{padding:26px 0;color:var(--mu)}.no button{color:var(--ac);font-weight:700}
+/* 側欄 */
+aside .sec{margin-bottom:26px}aside .sh h2{font-size:16px}
+.th{display:grid;grid-template-columns:8.6em minmax(0,1fr) 1.8em 2.6em;gap:8px;align-items:center;width:100%;text-align:left;font-size:14px;padding:6px 4px;border-radius:4px}
+.th:hover{background:var(--alt)}.th i{height:12px;background:var(--bar);border-radius:0 3px 3px 0;display:block}.th b{text-align:right}.th u{text-decoration:none;font-size:12.5px;color:var(--mu);text-align:right}
+.th u.p{color:var(--wm);font-weight:700}.th.on{background:var(--alt);font-weight:900}.th.on i{background:var(--ac)}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px}.ppl button{border:1px solid var(--l2);border-radius:6px;background:var(--pn);padding:5px 12px;font-size:14px}.ppl button.on{background:var(--tx);color:var(--bg);border-color:var(--tx)}.ppl small{opacity:.7;margin-left:3px}
+.hint{font-size:12.5px;color:var(--mu);margin:8px 0 0}
+#lf{display:flex;gap:8px;padding-top:10px}#lf input{flex:1;min-width:0;border:1px solid var(--l2);border-radius:6px;background:var(--pn);padding:6px 10px;font-size:15px}#lf button{background:var(--tx);color:var(--bg);border-radius:6px;padding:0 16px;font-size:14px;font-weight:700}
+.flt{display:flex;align-items:center;gap:10px;background:var(--alt);border-radius:6px;padding:8px 12px;margin-bottom:18px;font-size:14.5px}.flt button{margin-left:auto;color:var(--ac);font-weight:700}
+/* 補充新聞（Muse） */
+.mz{padding:10px 0;border-bottom:1px solid var(--ln)}.mz .mt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:15.5px;line-height:1.55;font-weight:600}.mz .mt:hover{color:var(--ac)}
+.mz .nt{border:1px solid var(--l2);border-radius:4px;padding:0 5px;font-size:12px;font-weight:700;color:var(--mu)}.mz .nt.ru{color:var(--wm);border-color:var(--wm)}.mz .tw{background:var(--ac);color:var(--pn);border-radius:3px;padding:0 4px;font-size:11.5px;font-weight:900}
+.sf{color:var(--mu);font-size:12.5px;line-height:1.7;border-top:1px solid var(--ln);padding-top:14px;padding-bottom:20px}
+@media(max-width:900px){.w.main{grid-template-columns:minmax(0,1fr);gap:0;padding-top:18px}.main.sub aside{display:none}
+ /* 手機順序：頭條 → 題材 → 其他；側欄拆進主欄的順序 */
+ .main>div,.main>aside{display:contents}.main .sec{order:5}.main .o1{order:1}.main .o2{order:2}.main .o3{order:3}.main .o4{order:4}.main .flt{order:0}}
+@media(max-width:640px){.w{padding:0 16px}.top{gap:10px;padding:10px 0 8px}.top h1{font-size:19px}#ck{display:none}.tabs .w{gap:19px}
+ .two{grid-template-columns:1fr}.nw.lead .tt{font-size:22px}.two .nw .tt{font-size:16.5px}.sec{margin-bottom:26px}.day{flex:0 0 auto}#q{flex:1 1 0}#at{order:9;margin-left:auto}.sw{order:8;min-height:30px;font-size:13.5px}.tool{padding-bottom:6px}
+ .tl{display:grid;grid-template-columns:1fr 1fr;column-gap:14px}.th{grid-template-columns:minmax(0,1fr) auto auto;gap:6px;padding:8px 2px;border-bottom:1px solid var(--ln);border-radius:0;font-size:14.5px}.th i{display:none}}
+</style></head><body>
+<div class="w"><div class="top"><a class="bk" href="brief2.html">回盤前速覽</a><h1>盤前新聞</h1><span id="ck"></span><span id="mst"></span><button id="th" type="button">深色</button></div>
+<nav id="gn"></nav><script src="gnav.js"></script>
+<div class="tool"><div class="day"><button id="pv" type="button" aria-label="前一天">‹</button><select id="dd" aria-label="日期"></select><button id="nx" type="button" aria-label="後一天">›</button></div>
+<input id="q" type="search" placeholder="搜尋公司、題材" aria-label="搜尋新聞">
+<label class="sw"><input type="checkbox" id="nw">只看今天新出現的</label><span id="at"></span></div></div>
+<nav class="tabs" aria-label="新聞類型"><div class="w" id="tb"></div></nav>
+<div class="w main" id="out"><div class="no">載入中…</div></div>
+<div class="w"><div class="sf">標題來自富途公開新聞搜尋與 Yahoo股市、自由財經、TechNews、EE Times、Tom's Hardware、Wccftech、SCMP、THE ELEC、ETNews 等 RSS；公司公告來自證交所、櫃買中心開放資料。程式自動篩選、合併同一件事，未經查證。「今天最重要」依對盤勢展望的影響自動挑選，影響說明由 AI 依標題整理。已讀和收藏只存在這台裝置。「補充新聞」由 Muse AI 讀全文整理、不定時更新，未經查證。<br>不構成投資建議</div></div>
+<script>
+const R=document.documentElement,btn=document.getElementById('th');
+function theme(m){R.dataset.theme=m;btn.textContent=m==='light'?'深色':'淺色'}
+let s0='light';try{s0=localStorage.getItem('brief-theme-v2')||'light'}catch(e){}theme(s0);
+btn.onclick=()=>{const m=R.dataset.theme==='light'?'dark':'light';theme(m);try{localStorage.setItem('brief-theme-v2',m)}catch(e){}};
+function tick(){const p={};new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Taipei',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(x=>p[x.type]=x.value);
+const t=(+p.hour%24)*60+(+p.minute),wk=['Sat','Sun'].includes(p.weekday),st=document.getElementById('mst');document.getElementById('ck').textContent=p.month+'/'+p.day+' '+String(+p.hour%24).padStart(2,'0')+':'+p.minute;
+if(wk)st.textContent='休市';else if(t<540){const r=540-t;st.textContent='距開盤 '+Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}else if(t<810)st.textContent='盤中';else st.textContent='已收盤'}
+tick();setInterval(tick,30000);
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const href=u=>/^https?:/.test(u||'')?esc(u):'#';
+const WD='日一二三四五六',VO=['川普','馬斯克','黃仁勳'];
+const KD=['財報・法說','訂單・擴產','價格・供需','政策・管制','行情・總經','其他產業'],SH=['財報','訂單','價格','政策','行情','其他'];
+const kd=x=>{const i=KD.indexOf(x.y);return i<0?5:i};
+let D=null,PV=null,OLD=null,DAYS=[],TAB='top',G='',FX=null,BR=new Set(),seq=0;
+let NC=new Map();
+let MZ=null,MZO=false;   /* 補充新聞：muse-news/日期.json，不限盤前，有傳才有 */   /* 新聞風向雲：日期 → 檔名（news-cloud-index.json） */
+const ncLink=d=>NC.has(d)?'<a href="'+esc(NC.get(d))+'">☁️ 新聞風向雲</a>':'';
+/* 已讀、收藏：只存在這台裝置 */
+const ls=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const RD=new Set(ls('news-read')||[]);let SV=ls('news-save')||[];
+const id=x=>x.dx!=null?x.t+x.ts:x.u,saved=x=>SV.some(s=>s.id===id(x));
+/* 加密的重點追蹤 */
+const b2u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dec(E,pw){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b2u(E.s),iterations:E.n,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b2u(E.i)},key,b2u(E.c))))}
+async function unlock(pw){const d=D;if(!d||!d.fx)return false;try{const f=await dec(d.fx,pw);if(d!==D)return false;FX=f;try{localStorage.setItem('pat-pw',pw)}catch(e){}return true}catch(e){return false}}
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const v=$('pw').value,m=$('lm');if(!v)return;m.textContent='解鎖中…';if(await unlock(v)){TAB='fx';draw()}else m.textContent='密碼不對，請再試一次。'});
+const hm=t=>{const d=new Date((t+8*3600)*1000);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+function mk(x){let h=esc(x.t);(x.s||[]).slice().sort((a,b)=>b.length-a.length).forEach(w=>{h=h.split(esc(w)).join('<em>'+esc(w)+'</em>')});return h}
+const isOld=x=>!!(OLD&&x.dx==null&&OLD.has(x.u));
+/* 一列新聞 */
+const IX=[];
+function row(x,o){o=o||{};const n=IX.push(x)-1,m=x.m||[],an=x.dx!=null,rd=RD.has(id(x));
+ const tt=an?'<button type="button" class="tt" data-x="'+n+'" style="text-align:left">'+mk(x)+'</button>':'<a class="tt" data-r="'+n+'" href="'+href(x.u)+'" target="_blank" rel="noopener">'+mk(x)+'</a>';
+ const me='<div class="me">'+(o.kind||an?'<b>'+esc(an?x.y+(x.dd?'・'+x.dd+' 召開':''):o.top&&x.im||KD[kd(x)])+'</b>':'')+'<span>'+hm(x.ts)+'</span><span>'+esc(x.src||'富途')+'</span>'+(isOld(x)?'<span class="od">昨天已出現</span>':'')+(an||m.length?'<button type="button" class="mr" data-x="'+n+'" aria-expanded="false">'+(an?'公告內容'+(m.length?'（共 '+(m.length+1)+' 則）':''):x.c+' 則報導')+'</button>':'')+'</div>';
+ return '<div class="'+(o.lead?'lead nw':'nw')+(rd?' rd':'')+'"><div class="b">'+tt+(o.top&&x.why?'<div class="why">'+esc(x.why)+'</div>':'')+(x.o&&!o.top?'<div class="og">'+esc(x.o)+'</div>':'')+me+'<div class="ex" hidden></div></div><button type="button" class="st'+(saved(x)?' on':'')+'" data-s="'+n+'" aria-label="收藏" aria-pressed="'+saved(x)+'">'+(saved(x)?'★':'☆')+'</button></div>'}
+function more(x){const m=x.m||[];if(x.dx!=null)return '<div class="dx">'+(esc(x.dx)||'公告沒有附說明。')+'</div>'+m.map(z=>'<div class="dx"><b>'+esc(z.t)+'</b>\n'+esc(z.dx)+'</div>').join('');
+ return m.map(z=>'<a href="'+href(z.u)+'" target="_blank" rel="noopener">'+esc(z.t)+'<small>'+esc(z.src)+'</small></a>').join('')}
+const sec=(t,right,body,cls)=>'<section class="sec '+(cls||'')+'"><div class="sh"><h2>'+t+'</h2>'+(right||'')+'</div>'+body+'</section>';
+const go=(k,n)=>'<button type="button" data-t="'+k+'">看全部 '+n+' 則</button>';
+const byImp=(a,b)=>(b.c||1)-(a.c||1)||b.sc-a.sc||b.ts-a.ts;
+let LIM=40,SORT='imp';
+function long(L,label){const A=SORT==='new'?L.slice().sort((a,b)=>b.ts-a.ts):L;
+ return sec(label+'　'+L.length+' 則','<button type="button" data-o="'+(SORT==='new'?'imp':'new')+'">'+(SORT==='new'?'改成重要的在前':'改成最新的在前')+'</button>',(A.slice(0,LIM).map(x=>row(x,{kind:TAB==='all'||TAB==='fx'||TAB==='sv'})).join('')||empty())+(A.length>LIM?'<button type="button" class="al" data-m="1">再看 '+(A.length-LIM)+' 則</button>':''))}
+const empty=()=>'<div class="no">沒有符合的新聞。'+(G||$('q').value||$('nw').checked?'<button type="button" data-c="1">清除篩選</button>':'')+'</div>';
+function draw(){if(!D)return;IX.length=0;const q=$('q').value.trim().toLowerCase(),nw=$('nw').checked;
+ const hit=x=>(!q||[x.t,x.o,x.dx,x.y,...(x.k||[]),...(x.z||[]),...(x.m||[]).map(z=>z.t)].some(s=>s&&String(s).toLowerCase().includes(q)))&&(!nw||!isOld(x));
+ const inG=x=>!G||(VO.includes(G)?(x.p||[]).includes(G):(x.z||[]).includes(G));
+ const B=D.items.filter(hit),A=B.filter(inG).sort(byImp),F=(FX||[]).filter(hit),MO=G?[]:(D.mo||[]).filter(hit),S=SV.map(s=>s.x).filter(hit);
+ /* 有搜尋或選題材時，「重點」改成全部結果 */
+ const on=!!(q||G);if(TAB==='top'&&on)TAB='all';if(TAB==='all'&&!on)TAB='top';if(TAB==='fx'&&!FX)TAB='top';
+ const T=[on?['all','全部結果',A.length+MO.length]:['top','重點',null]];
+ if(FX)T.push(['fx','重點追蹤',F.length]);if((D.mo||[]).length)T.push(['mo','公司公告',MO.length]);
+ KD.forEach((k,i)=>T.push(['k'+i,SH[i],A.filter(x=>kd(x)===i).length]));T.push(['sv','收藏',SV.length]);
+ if(!T.some(t=>t[0]===TAB))TAB=T[0][0];
+ const sl=$('tb').scrollLeft;$('tb').innerHTML=T.map(t=>'<button type="button" data-t="'+t[0]+'"'+(t[0]===TAB?' class="on" aria-current="true"':'')+'>'+t[1]+(t[2]==null?'':'<small>'+t[2]+'</small>')+'</button>').join('');$('tb').scrollLeft=sl;
+ let h=G?'<div class="flt"><span>只看「'+esc(G)+'」</span><button type="button" data-c="1">取消</button></div>':'';
+ if(TAB==='top'&&!on)h+=mz('')+watch();
+ if(TAB==='all')h+=mz(q);
+ if(TAB==='top'){const P=A.filter(x=>x.top).sort((a,b)=>a.top-b.top);
+  if(P.length)h+=sec('今天最重要','<span>對盤勢展望影響最大的</span>',row(P[0],{lead:1,kind:1,top:1})+'<div class="two">'+P.slice(1).map(x=>row(x,{kind:1,top:1})).join('')+'</div>','o1');
+  if(FX&&F.length)h+=sec('重點追蹤',go('fx',F.length),F.slice(0,4).map(x=>row(x,{kind:1})).join(''),'o2');
+  if(MO.length)h+=sec('公司公告',go('mo',MO.length),MO.slice(0,4).map(x=>row(x)).join(''),'o4');
+  KD.forEach((k,i)=>{const L=A.filter(x=>kd(x)===i),V=L.filter(x=>!P.includes(x));if(V.length&&i<5)h+=sec(k,go('k'+i,L.length),V.slice(0,3).map(x=>row(x)).join(''))});
+  if(!A.length&&!MO.length)h+=empty()}
+ else if(TAB==='all')h+=long([...MO,...A],'全部結果');
+ else if(TAB==='fx')h+=long(F,'重點追蹤');
+ else if(TAB==='mo')h+=long(MO,'公司公告');
+ else if(TAB==='sv')h+=SV.length?long(S,'收藏'):sec('收藏','','<div class="no">還沒有收藏。點新聞右邊的 ☆，就會留在這裡。</div>');
+ else{const i=+TAB[1];h+=long(A.filter(x=>kd(x)===i),KD[i])}
+ $('out').className='w main'+(TAB==='top'?'':' sub');$('out').innerHTML='<div>'+h+'</div><aside>'+side(B)+'</aside>'}
+function mzRows(q){if(!MZ||!MZ.items)return [];const U=new Set(D.items.flatMap(x=>[x.u,...(x.m||[]).map(z=>z.u)]));
+ return MZ.items.filter(x=>!U.has(x.u)&&(!q||[x.t,x.tp,x.site,x.co].some(s=>s&&s.toLowerCase().includes(q))))}
+function mz(q){const L=mzRows(q);if(!L.length)return '';const S=MZO||q?L:L.slice(0,5);
+ const r=x=>'<div class="mz"><a class="mt" href="'+href(x.u)+'" target="_blank" rel="noopener">'+esc(x.t)+'</a><div class="me"><span>'+esc(x.tm)+'</span><span>'+esc(x.site)+'</span><span>'+esc(x.tp)+'</span><span class="nt'+(x.n==='傳聞'?' ru':'')+'">'+esc(x.n)+'</span>'+(x.tw?'<span class="tw">台</span>':'')+(x.note?'<span>'+esc(x.note)+'</span>':'')+'</div></div>';
+ return sec('補充新聞','<span>不限盤前・'+(MZ.at?esc(MZ.at)+' 更新・':'')+L.length+' 則</span>',S.map(r).join('')+(L.length>S.length?'<button type="button" class="al" data-z="1">展開全部 '+L.length+' 則</button>':MZO&&!q&&L.length>5?'<button type="button" class="al" data-z="1">收起</button>':''),'o1')}
+/* 追蹤的字：文字雲裡新冒出來的題材連續搜尋，只列今天新聞裡第一次提到的公司（scripts/news_watch.py） */
+function watch(){const W=(D.ww||[]).slice(0,6);if(!W.length)return '';const dn=f=>Math.round((Date.parse(D.d)-Date.parse(f))/864e5)+1;
+ return sec('題材裡新出現的公司','<span>新聞有寫到，不是推論</span>','<div class="wwl">'+W.map(w=>'<div class="ww"><button type="button" data-w="'+esc(w.w)+'" title="看相關新聞">'+esc(w.w)+'<small>第 '+dn(w.f)+' 天</small></button><p>'+w.n.map(r=>'<a href="'+href(r[3])+'" target="_blank" rel="noopener" title="'+esc(r[2])+'"'+(r[5]?' class="old"':'')+'>'+esc(r[1])+(r[5]?'<small>舊題材</small>':'')+'</a>').join('')+'</p></div>').join('')+'</div>','o1')}
+/* 側欄：題材熱度（和前一天比）、人物、解鎖 */
+function side(B){const n=(L,z)=>L.filter(x=>(x.z||[]).includes(z)).length,Z=[...new Set(D.items.flatMap(x=>x.z||[]))].map(z=>[z,n(B,z),PV&&PV.v>1?n(D.items,z)-n(PV.items,z):null]).filter(z=>z[1]||z[0]===G).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...Z.map(z=>z[1]));
+ let h='';if(Z.length)h+=sec('題材熱度',PV&&PV.v>1?'<span>較 '+PV.d.slice(5).replace('-','/')+'</span>':'','<div class="tl" style="padding-top:6px">'+Z.map(z=>'<button type="button" class="th'+(z[0]===G?' on':'')+'" data-g="'+esc(z[0])+'"><span>'+esc(z[0])+'</span><i style="width:'+Math.max(3,z[1]/mx*100)+'%"></i><b>'+z[1]+'</b><u'+(z[2]>0?' class="p"':'')+'>'+(z[2]==null?'':z[2]>0?'+'+z[2]:z[2]<0?'−'+-z[2]:'0')+'</u></button>').join('')+'</div><p class="hint">數字是新聞則數，點一下只看那個題材。</p>','o3');
+ const V=VO.map(v=>[v,B.filter(x=>(x.p||[]).includes(v)).length]).filter(v=>v[1]);
+ if(V.length)h+=sec('人物','','<div class="ppl">'+V.map(v=>'<button type="button" data-g="'+v[0]+'"'+(v[0]===G?' class="on"':'')+'>'+v[0]+'<small>'+v[1]+'</small></button>').join('')+'</div>','o3');
+ if(D.fx&&!FX)h+=sec('重點追蹤','<span>'+(D.fn||'')+' 則</span>','<form id="lf"><input id="pw" type="password" placeholder="輸入密碼" aria-label="密碼" autocomplete="current-password"><button type="submit">解鎖</button></form><p class="hint" id="lm">輸入一次，這台裝置之後會記住。</p>','o2');
+ return h}
+const upTab=()=>{const t=document.querySelector('.tabs');if(t.getBoundingClientRect().top<=0)scrollTo(0,t.offsetTop);const b=$('tb').querySelector('.on');if(b)$('tb').scrollLeft=b.offsetLeft-$('tb').clientWidth/2+b.clientWidth/2};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-z],[data-w],[data-t],[data-g],[data-x],[data-s],[data-c],[data-m],[data-o],[data-r]');if(!b)return;const d=b.dataset;
+ if(d.z){MZO=!MZO;draw()}
+ else if(d.r!=null){const x=IX[d.r];RD.add(id(x));ls('news-read',[...RD].slice(-2000));b.closest('.nw').classList.add('rd')}
+ else if(d.w){$('q').value=d.w;LIM=40;draw();upTab()}
+ else if(d.t){TAB=d.t;LIM=40;if(TAB==='top'){G='';$('q').value=''}draw();upTab()}
+ else if(d.g){G=G===d.g?'':d.g;TAB=G?'all':'top';LIM=40;draw();upTab()}
+ else if(d.c){G='';$('q').value='';$('nw').checked=false;draw()}
+ else if(d.m){LIM+=60;draw()}
+ else if(d.o){SORT=d.o;draw()}
+ else if(d.x!=null){const n=b.closest('.nw'),x=n.querySelector('.ex'),o=x.hidden;if(o&&!x.innerHTML)x.innerHTML=more(IX[d.x]);x.hidden=!o;const m=n.querySelector('.mr');m&&m.setAttribute('aria-expanded',o)}
+ else if(d.s!=null){const x=IX[d.s],k=id(x),on=!saved(x);
+  if(on){const {f,...y}=x;SV.unshift({id:k,x:y});SV=SV.slice(0,200)}else SV=SV.filter(s=>s.id!==k);ls('news-save',SV);
+  b.classList.toggle('on',on);b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on);const c=$('tb').querySelector('[data-t=sv] small');if(c)c.textContent=SV.length;if(TAB==='sv')draw()}});
+const get=d=>fetch('news/'+d+'.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
+async function load(d){const me=++seq;$('dd').value=d;const i=DAYS.indexOf(d);$('pv').disabled=i>=DAYS.length-1;$('nx').disabled=i<=0;
+ let j;try{j=await get(d)}catch(e){if(me===seq){D=null;$('tb').innerHTML='';$('at').textContent='';$('out').innerHTML='<div class="no">'+d+' 的新聞讀不到。換一天，或重新整理頁面。</div>'}return}
+ if(me!==seq)return;D=j;PV=OLD=FX=null;LIM=40;MZ=null;MZO=false;
+ $('at').innerHTML=esc(D.at)+' 整理，'+D.items.length+' 則'+(BR.has(d)?'<a href="brief.html?d='+d+'">AI 盤前速覽</a>':'')+ncLink(d);
+ fetch('muse-news/'+d+'.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(m=>{if(me!==seq||!m)return;MZ=m;const y=scrollY;draw();scrollTo(0,y)}).catch(()=>{});
+ let sv=null;try{sv=localStorage.getItem('pat-pw')}catch(e){}
+ draw();
+ /* 前一天的資料在背景讀，用來比較題材熱度、標出昨天已出現的 */
+ const p=DAYS[i+1],[a]=await Promise.all([p?get(p).catch(()=>null):null,sv&&D.fx&&window.crypto&&crypto.subtle?unlock(sv):null]);
+ if(me!==seq)return;if(a){PV=a;OLD=new Set(a.items.flatMap(x=>[x.u,...(x.m||[]).map(z=>z.u)]))}if(a||FX){const y=scrollY;draw();scrollTo(0,y)}}
+$('q').oninput=()=>{LIM=40;draw()};$('nw').onchange=draw;$('dd').onchange=()=>load($('dd').value);
+$('pv').onclick=()=>load(DAYS[DAYS.indexOf($('dd').value)+1]);$('nx').onclick=()=>load(DAYS[DAYS.indexOf($('dd').value)-1]);
+fetch('brief/index.json',{cache:'no-store'}).then(r=>r.json()).then(L=>{BR=new Set(L.map(x=>x.d));if(D&&BR.has(D.d)&&!$('at').querySelector('a'))$('at').insertAdjacentHTML('beforeend','<a href="brief.html?d='+D.d+'">AI 盤前速覽</a>')}).catch(()=>{});
+fetch('news-cloud-index.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).then(L=>{(L||[]).forEach(x=>{if(x&&x.d&&/^[\w.-]+\.html$/.test(x.f||'')&&!NC.has(x.d))NC.set(x.d,x.f)});if(D&&NC.has(D.d)&&!$('at').querySelector('a[href="'+NC.get(D.d)+'"]'))$('at').insertAdjacentHTML('beforeend',ncLink(D.d))}).catch(()=>{});
+fetch('news/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{DAYS=j.days||[];const q=new URLSearchParams(location.search).get('d'),d0=DAYS.includes(q)?q:DAYS[0];
+ $('dd').innerHTML=DAYS.map(d=>'<option value="'+d+'">'+d.slice(5).replace('-','/')+'（'+WD[new Date(d+'T12:00:00+08:00').getUTCDay()]+'）</option>').join('');if(d0)load(d0);else throw 0}).catch(()=>{$('out').innerHTML='<div class="no">還沒有新聞。到 Actions 執行一次「盤前新聞清單」。</div>'});
+})();
+</script>
+<script src="site-footer.js" defer></script>
+</body></html>
