@@ -149,8 +149,9 @@ def main():
             if any(u in used for _, u in x.get("src") or []):
                 continue
             s0 = (x.get("src") or [["", ""]])[0]; m = re.search(r"(\d{1,2})/(\d{1,2})$", s0[0]); p = clean(x["_p"])
-            lines.append([clean(re.sub(r"\s*\d{1,2}/\d{1,2}$", "", s0[0])) or "NotebookLM", f"{int(m[1]):02}/{int(m[2]):02}" if m else day[5:].replace("-", "/"), "估算", "新聞",
-                          clean(x.get("c")) or "—", "事實", p[:LONG], "本站", "—", "—", "NotebookLM 摘要", s0[1] or "—"])
+            who = clean(re.sub(r"\s*\d{1,2}/\d{1,2}$", "", s0[0])) or "NotebookLM"      # 摘要有寫原網站就用原網站
+            lines.append([who, f"{int(m[1]):02}/{int(m[2]):02}" if m else day[5:].replace("-", "/"), "估算", "新聞",
+                          clean(x.get("c")) or "—", "預估" if x.get("c") in ("預估", "法人預估") or re.search(r"FactSet|目標價", p) else "事實", p[:LONG], "本站" if who != "NotebookLM" else "未註明", "—", "—", "NotebookLM 摘要", s0[1] or "—"])
             src_text.append(p)
             if "k" in x:                         # 10 件事才有 k，個股沒有
                 key.add(len(lines) + 1)

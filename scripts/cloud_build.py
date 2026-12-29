@@ -118,7 +118,7 @@ if A.dump:
     json.dump([{k: w[k] for k in ("text", "s", "sum")} for w in W], open(A.dump, "w", encoding="utf-8"), ensure_ascii=False)
 
 meta = {"side": A.kind, "slot": A.slot, "concl": T.get("concl", ""), "pts": T.get("pts", []), "day": A.day, "win": A.win,
-        "posts": len(rows), "acc": len({r["a"] for r in rows.values()}),
+        "posts": len(rows), "acc": len({r["a"] for r in rows.values()} - {"NotebookLM"}),
         "lean": {k: sum(w["s"] == k for w in W) for k in ("up", "dn", "mix", "neu")}}
 html = open(TPL, encoding="utf-8").read().replace("__DATA__", json.dumps(W, ensure_ascii=False)) \
     .replace("__META__", json.dumps(meta, ensure_ascii=False)).replace("__DAYDOT__", A.day.replace("-", "/"))

@@ -21,7 +21,8 @@ import hand_brief as H
 from story import grams
 
 ADV = re.compile(r"買進|賣出|減碼|加碼(?!投資|擴產)|進場|出場|停損|逢低|逢高|追高|操作|避開|聚焦|建議|可留意|可望上漲|隨時可以告訴我")
-SITE = [(r"东方财富|東方財富", "東方財富"), (r"technews|科技新報", "科技新報"), (r"成交額\s*TOP|富途|futu", "富途"), (r"鉅亨|cnyes", "鉅亨網"), (r"電子工程專輯|EE ?Times", "電子工程專輯"),
+SITE = [(r"財聯社|财联社|\bcls\b", "財聯社"), (r"新浪", "新浪財經"), (r"華爾街見聞|wallstreetcn", "華爾街見聞"), (r"finviz", "Finviz"), (r"nikkei|日經", "日經"), (r"etnews", "ETNews"), (r"hankyung", "韓國經濟"),
+        (r"东方财富|東方財富", "東方財富"), (r"technews|科技新報", "科技新報"), (r"成交額\s*TOP|富途|futu", "富途"), (r"鉅亨|cnyes", "鉅亨網"), (r"電子工程專輯|EE ?Times", "電子工程專輯"),
         (r"business ?korea", "BusinessKorea"), (r"trendforce", "TrendForce"), (r"自由財經|自由時報", "自由財經"), (r"經濟日報|udn", "經濟日報"), (r"digitimes", "DIGITIMES"),
         (r"yahoo", "Yahoo"), (r"工商時報|ctee", "工商時報"), (r"中央社|cna", "中央社"), (r"moneydj", "MoneyDJ"), (r"公開資訊觀測站|mops", "公開資訊觀測站")]
 NOTE = []                                        # 給 py 看的提醒，最後寫到執行結果頁
@@ -53,7 +54,7 @@ def split(raw):
         t = re.split(r"💡", t)[0]
         pos = []
         for n in range(1, 40):
-            m = re.compile(rf"(?<![\d.]){n}[.．]\s*(?=[^\d\s])").search(t, pos[-1][1] if pos else 0)
+            m = re.compile(rf"(?<![\d.]){n}[.．](?:\s+(?=\S)|(?=[^\d\s]))").search(t, pos[-1][1] if pos else 0)
             if not m:
                 break
             pos.append((m.start(), m.end()))
@@ -61,14 +62,25 @@ def split(raw):
     return out or {"": [s]}
 
 
-def srcs(blk):
-    """這一段寫的出處：[[東方財富 12/29, ""], …]"""
+def srcs(blk, Q=None):
+    """這一段寫的出處：[[東方財富 12/29, ""], …]。NotebookLM 寫成「出處：A【新聞】、B【新聞】｜消息日期：2026-12-29」，也認得其他常見寫法。
+    出處寫的是文章標題時，用標題去新聞清單找連結；找不到就不放（標題太長，也看不出是哪個網站）"""
     out = []
-    for n, m, d in re.findall(r"(?:出處：|；)\s*([^；➔]{1,120}?)【[^】]{1,8}】\s*[｜|]\s*日期：\s*\d{4}-(\d\d)-(\d\d)", blk):
-        x = f"{site(n)} {int(m)}/{int(d)}"
-        if x not in [a for a, _ in out]:
-            out.append([x, ""])
-    return out
+    for m in re.finditer(r"出處[：:]\s*(.+?)(?=\s*(?:➔|\n\s*(?:\d+[.．]|-|#)|$))", blk, re.S):
+        t = m[1]; d = re.search(r"\d{4}[-/年](\d{1,2})[-/月](\d{1,2})|(?<!\d)(\d{1,2})/(\d{1,2})(?!\d)", t)
+        when = f" {int(d[1] or d[3])}/{int(d[2] or d[4])}" if d else ""
+        t = re.split(r"[｜|；;，,（(]?\s*(?:消息)?日期[：:]", t)[0]
+        L = re.findall(r"([^【】]{2,160}?)\s*【(?:新聞|筆記)[^】]*】", t) or re.split(r"[、；;]", re.sub(r"【[^】]*】", "", re.split(r"[｜|（(]\s*(?=\d)", t)[0]))
+        for n in L:
+            n = re.sub(r"^[\s、；;｜|，,]+|[\s｜|]+$", "", re.sub(r"[｜|]\s*(?:消息)?日期.*$", "", n))
+            if len(n) < 2 or "NotebookLM" in n:
+                continue
+            x = [site(n) + when, ""]
+            if not any(re.search(p, n, re.I) for p, _ in SITE) and len(n) > 14:
+                x = Q.title(n) if Q else None
+            if x and x[0].split(" ")[0] not in [a.split(" ")[0] for a, _ in out]:
+                out.append(x)
+    return out[:3]
 
 
 P = """你是台股盤前研究助理。下面是使用者用 NotebookLM 整理的盤前摘要，請改寫成網站格式。用繁體中文、台灣用語（輝達、超微、艾司摩爾、聯準會、晶片、記憶體）。
@@ -173,6 +185,11 @@ class Match:
         a = words(x["t"] + "。" + (x.get("b") or "")) - words(n)
         return s.pick([(v, i) for i, y in enumerate(s.L) if n in V.tw(y["t"]) for v in [s.w(a & s.T[i])] if v >= 14])
 
+    def title(s, n):
+        """摘要的出處直接寫文章標題 → 找到那一篇"""
+        a = words(n); r = max(((s.w(a & t) / max(1, s.w(a | t)), i) for i, t in enumerate(s.T)), default=(0, 0))
+        return [V.src_name(s.L[r[1]]), s.L[r[1]]["u"]] if r[0] >= .6 else None
+
     def pick(s, R):
         out = []
         for _, i in sorted(R, key=lambda r: -r[0]):
@@ -204,13 +221,13 @@ def covered(x, ev, Q):
 
 def merge(gr, M, S):
     """理由一樣的族群其實是同一件事：只留一個（和摘要列的公司最合的），其他寫在理由後面"""
-    out = []; C = set(re.findall(r"[（(]\s*(\d{4})\s*[）)]", " ".join(S.get("②", []))))
-    fit = lambda n: len(C & set(M.G[n])) / (len(M.G[n]) ** .25)
+    out = []; C = set(re.findall(r"[（(]\s*(\d{4})(?:-TWO?)?\s*[）)]", " ".join(S.get("②", []))))
+    near = lambda n: len(C & set(M.G[n])) / (len(M.G[n]) ** .25)
     for x in gr:
         y = next((y for y in out if x["w"] and y["d"] == x["d"] and len(grams(x["w"]) & grams(y["w"])) >= .8 * max(len(grams(x["w"])), len(grams(y["w"])), 1)), None)
         if not y:
             out.append(dict(x, _o=[])); continue
-        if fit(x["n"]) > fit(y["n"]):
+        if near(x["n"]) > near(y["n"]):
             y["_o"].append(y["n"]); y["n"] = x["n"]
         else:
             y["_o"].append(x["n"])
@@ -227,14 +244,33 @@ def years(t, own):
 
 
 def groups(S, M):
-    """②的每個族群：[(名稱, 方向, 影響邏輯, 最接近的網站族群)]。用該段列的股票代號對 groups.json"""
-    t = "\n".join(S.get("②", [])); H = list(re.finditer(r"([^。：（）\n-]{2,40})（((?:偏多|偏空|震盪|分歧|中性)[^）]{0,8})）", t)); out = []
-    for k, m in enumerate(H):
-        b = t[m.end():H[k + 1].start() if k + 1 < len(H) else len(t)]; C = set(re.findall(r"[（(]\s*(\d{4})\s*[）)]", b))
-        best = max(M.G, key=lambda g: len(C & set(M.G[g])) / (len(M.G[g]) ** .25))
-        w = re.search(r"影響邏輯[：:]\s*(.+?)(?:。|台股對應|$)", b, re.S)
-        out.append((m[1].strip(), "偏空" if m[2].startswith("偏空") else "偏多" if m[2].startswith("偏多") else "分歧", re.sub(r"[（(][A-Z]+\.US[^）)]*[）)]|[（(]\d{4}[）)]", "", V.tw(w[1])) if w else "", best if C & set(M.G[best]) else None))
+    """②的每個族群：[(名稱, 方向, 影響邏輯, 最接近的網站族群)]。先看名稱像不像，再看列的公司；記憶體那段列了矽晶圓的公司，也還是記憶體"""
+    out = []
+    for b in S.get("②", []):
+        d = re.search(r"影響方向[：:]\s*([^\s📈📉🔄（(。-]{2,8})", b) or re.search(r"（((?:偏多|偏空|震盪|分歧|中性)[^）]{0,8})）", b)
+        if not d:
+            continue
+        nm = re.split(r"\s+-\s|\n|影響方向|（(?:偏|震|分|中)", b)[0].strip(" -#"); ch = b.split("台股對應")[-1]
+        C = set(re.findall(r"[（(]\s*(\d{4})(?:-TWO?|\.TWO?)?\s*[）)]", ch)); w = re.search(r"影響邏輯[：:]\s*(.+?)(?:\s*-?\s*台股對應|$)", b, re.S)
+        g = grams(re.sub(r"族群|概念|零組件", "", V.tw(nm))); sc = lambda x: len(g & grams(x)) * 1.5 + len(C & set(M.G[x])) / (len(M.G[x]) ** .25)
+        best = max(M.G, key=sc)
+        out.append((nm, "分歧" if d[1].startswith("震盪") else "偏空" if d[1].startswith("偏空") else "偏多" if d[1].startswith("偏多") else "分歧",
+                    re.sub(r"[（(][A-Z]+\.US[^）)]*[）)]|[（(]\d{4}(?:-TWO?)?[^）)]*[）)]", "", V.tw(w[1])).strip(" -\n") if w else "", best if sc(best) >= 1 else None))
     return out
+
+
+def risks(rk, S):
+    """④有幾項就要有幾項；AI 漏掉、或整句被當成買賣建議刪掉的，用摘要原文補，只拿掉有建議字眼的那一小段"""
+    out = [x for x in rk if x[0] and x[1]]
+    for b in S.get("④", []):
+        p = re.split(r"\s+-\s+|\n", V.tw(b).strip(), maxsplit=1)
+        if len(p) < 2 or any(len(grams(p[0]) & grams(x[0])) >= .4 * len(grams(p[0])) for x in out):
+            continue
+        t = "，".join(q for q in re.split(r"，", re.sub(r"[（(][A-Z]+\.US[）)]|\s*[-#]*\s*$", "", p[1]).strip(" -。\n")) if not re.search(ADV.pattern + "|防範|留意", q))
+        if len(t) >= 12:
+            out.append([V.fit(p[0], 30), t + "。"]); note(f"風險「{p[0][:20]}」AI 漏掉了，已用摘要原文補上")
+    o = [V.tw(b) for b in S.get("④", [])]
+    return sorted(out, key=lambda x: next((i for i, b in enumerate(o) if len(grams(x[0]) & grams(b)) >= .5 * len(grams(x[0]))), 9))
 
 
 def dated(x, raw):
@@ -331,7 +367,7 @@ def make(raw, day, news, old=None):
     def links(L, own):
         """新聞清單裡同一件事的連結，再補摘要寫的網站名"""
         have = {n.split(" ")[0][:2] for n, _ in L}
-        return (L + [s for s in srcs(own) if s[0][:2] not in have])[:3]
+        return (L + [s for s in srcs(own, Q) if s[0][:2] not in have])[:3]
 
     def urls(ids):
         return {IT[str(k)]["u"] for k in (ids if isinstance(ids, list) else []) if str(k) in IT}
@@ -349,7 +385,7 @@ def make(raw, day, news, old=None):
         ev.append({"c": re.split(r"[／/（(]", V.txt(x.get("c"), 20))[0][:8], "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4], "g": x.get("g") if x.get("g") in M.G else "",
                    "src": []})
         L = Q.event(ev[-1], urls(x.get("ids"))); ev[-1]["src"] = links(L, own)
-        if Q.L and not L:
+        if Q.L and not ev[-1]["src"]:
             ev[-1]["nl"] = 1
     if len(ev) < 3:
         sys.exit("[錯誤] 核對後剩不到 3 件，沒有更新網站")
@@ -398,13 +434,13 @@ def make(raw, day, news, old=None):
         note(f"刪掉 {cut} 句（數字對不上或像買賣建議）")
     nl = [x["t"] for x in ev if x.get("nl")]
     if nl:
-        note(f"{len(nl)} 件在新聞清單找不到，頁面標「未對到新聞」，先看 NotebookLM 的原文：" + "；".join(t[:20] for t in nl))
+        note(f"{len(nl)} 件在新聞清單找不到，摘要也沒寫出處，頁面標「未對到新聞」：" + "；".join(t[:20] for t in nl))
     au = old.get("au") or (old.get("ev") if old.get("src") == "auto" else []) or []; al = more(au, ev, st, Q)
     fo = [x for x in fo if not covered(x, ev, Q)][:4]
     if fo:
-        note("海外公司放到「另外留意」：" + "、".join(x["t"].split("：")[0] for x in fo))
+        note("海外公司、ETF 放到「另外留意」：" + "、".join(x["t"].split("：")[0] for x in fo))
     note(f"「另外留意」補了 {len(al)} 則摘要沒寫到的" if al else "自動版沒有東西可補" if au else "今天沒有自動版可以對照，沒有「另外留意」")
-    return {"al": fo + al, "au": au, "one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
+    return {"al": fo + al, "au": au, "one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": risks(rk, S), "ai": 1}
 
 
 def main():

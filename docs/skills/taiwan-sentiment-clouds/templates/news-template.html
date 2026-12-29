@@ -273,7 +273,7 @@ function render(){
   res.forEach((r,k)=>{
     const d = DATA[r.i], e = el('div','w '+tier(d.weight)+(d.xo?' xo':'')+' s-'+d.s, d.text);
     e.tabIndex = 0; e.setAttribute('role','listitem'); e.dataset.i = r.i;
-    e.setAttribute('aria-label', d.text+'，'+SL[d.s]+'，'+d.acc.length+' 個網站');
+    e.setAttribute('aria-label', d.text+'，'+SL[d.s]+'，'+d.acc.filter(a=>a!=='NotebookLM').length+' 個網站');
     e.style.cssText = 'left:'+(r.cx+offX-r.tw/2)+'px;top:'+(r.cy+offY-r.th/2)+'px;width:'+r.tw+'px;height:'+r.th+'px;font-size:'+r.size+'px;--r:'+(r.rot?-90:0)+'deg;--d:'+(k*.025).toFixed(3)+'s';
     e.onclick = ev => { ev.stopPropagation(); pin(r.i, e); };
     e.onkeydown = ev => { if(ev.key==='Enter'||ev.key===' '){ ev.preventDefault(); pin(r.i, e); } };
@@ -294,7 +294,10 @@ function show(i, anchor){
   $('pg').textContent = SA[d.s]+' '+SL[d.s]; $('pc').textContent = d.cat; $('ptw').hidden = !d.tw;
   $('ph').textContent = d.text;
   const pn = $('pn'); pn.textContent = '';
-  pn.append(el('b',null,d.acc.length), document.createTextNode(' 個網站・'), el('b',null,d.ns), document.createTextNode(' 個獨立出處・事實 '+d.c[0]+'／預估 '+d.c[1]+'／傳聞評論 '+d.c[2]));
+  const nw = d.acc.filter(a=>a!=='NotebookLM').length, nb = nw < d.acc.length;   /* NotebookLM 是整理工具，不算網站 */
+  if(nw) pn.append(el('b',null,nw), document.createTextNode(' 個網站・'), el('b',null,Math.max(1,d.ns-(nb?1:0))), document.createTextNode(' 個獨立出處'+(nb?'＋NotebookLM 摘要':'')));
+  else pn.append('只有 NotebookLM 摘要提到');
+  pn.append(document.createTextNode('・事實 '+d.c[0]+'／預估 '+d.c[1]+'／傳聞評論 '+d.c[2]));
   $('psum').textContent = d.sum;
   $('pcf').hidden = !d.cf; $('pcf').textContent = d.cf;
   const px = $('pxo'); px.textContent = ''; px.hidden = !d.xo;
@@ -304,8 +307,10 @@ function show(i, anchor){
   d.posts.forEach(p=>{
     const a = el(okUrl(p.u) ? 'a' : 'div','po s-'+(PS[p.s]||'neu'));
     if(okUrl(p.u)){ a.href = p.u; a.target = '_blank'; a.rel = 'noopener'; }
-    const m = el('div','pm'); m.append(el('span','dot'), el('b',null,p.a), el('span',null,p.t), el('span',null,p.s+(p.note?'・'+p.note:'')));
-    a.append(m, el('div','pp',p.p+(okUrl(p.u)?' ↗':'')), el('div','ps','原始出處：'+p.src));
+    const m = el('div','pm'); m.append(el('span','dot'), el('b',null,p.a==='NotebookLM'?'NotebookLM 摘要':p.a), el('span',null,p.t), el('span',null,p.s+(p.note&&p.a!=='NotebookLM'?'・'+p.note:'')));
+    a.append(m, el('div','pp',p.p+(okUrl(p.u)?' ↗':'')));
+    if(p.a==='NotebookLM') a.append(el('div','ps','原網站沒有對到，請回 NotebookLM 看引用來源'));
+    else if(p.src&&p.src!=='本站'&&p.src!=='—') a.append(el('div','ps','原始出處：'+p.src));   /* 本站＝就是上面那個網站，不必再寫 */
     box.append(a);
   });
   const r = anchor ? anchor.getBoundingClientRect() : null;
