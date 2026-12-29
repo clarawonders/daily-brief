@@ -22,19 +22,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests
-      - name: 抓期貨未平倉（三大法人、大額交易人）
+      - name: 更新加權指數收盤（歷次重挫、個股總覽、盤後整理會用）
         env:
           BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
         run: python scripts/update_market_chips.py
-      - name: 抓小台、微台全市場未平倉量（算散戶多空比用；失敗不影響其他更新）
-        continue-on-error: true
-        env:
-          BACKFILL_DAYS: ${{ github.event.inputs.backfill_days || '0' }}
-        run: python scripts/update_oi_total.py
       - name: 抓台指 VIX（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/update_vix.py
-      - name: 首頁盤後整理跟著補上大盤法人、期貨數字（失敗不影響）
+      - name: 首頁盤後整理跟著更新（失敗不影響）
         if: always()
         continue-on-error: true
         env:
@@ -45,7 +40,6 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add data/market-chips.json market-chips.js
-          git add data/oi-total.json oi-total.js || true
           git add data/vix.json vix.js || true
           git add home-digest.js digest || true
           git diff --cached --quiet && echo "沒有變動" && exit 0
