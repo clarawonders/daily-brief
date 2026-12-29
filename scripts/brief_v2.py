@@ -190,7 +190,7 @@ def when(s):
     return d.timestamp()
 
 
-# ---------- 美股成交額 TOP20 ----------
+# ---------- 美股成交額 TOP20（只讀來寫一句資金重點，不公開排行） ----------
 NAME = {"ANT": "Anthropic", "SPCX": "SpaceX", "MU": "美光", "NVDA": "輝達", "AAPL": "蘋果", "AVGO": "博通", "MSFT": "微軟", "AMZN": "亞馬遜", "TSLA": "特斯拉",
         "AMD": "超微", "GOOGL": "Google-A", "GOOG": "Google-C", "META": "Meta", "BRK-B": "波克夏-B", "SNDK": "閃迪", "CSCO": "思科", "INTC": "英特爾",
         "PLTR": "Palantir", "ORCL": "甲骨文", "TSM": "台積電 ADR", "ARM": "Arm", "MRVL": "邁威爾", "LITE": "Lumentum", "QCOM": "高通", "ASML": "艾司摩爾"}
@@ -304,11 +304,11 @@ P2 = """你是台股盤前研究助理。下面是 {N} 件事的新聞內文，�
 
 {BODY}"""
 
-P3 = """你是台股盤前研究助理。下面是美股成交額排行，每檔後面附原文說明。請用繁體中文、台灣用語，每檔寫一句 40 字內的原因，用自己的話寫，不要照抄。
-只能用原文有的事實，數字照原文；不預測、不給建議。原文沒有具體原因就寫「沒有明確消息，隨大盤變動」。
+P3 = """你是台股盤前研究助理。下面是美股成交額排行的報導。請用繁體中文、台灣用語，用自己的話寫，不要照抄，也不要列出名次或整張排行。
+只能用原文有的事實；不預測、不給建議。
 main：資金主要集中在哪（18 字內，名詞片語）。weak：逆勢走弱的是哪些（18 字內，沒有就寫「不明顯」）。
 
-只輸出 JSON：{{"main":"","weak":"","w":{{"1":"","2":""}}}}（w 的鍵是名次）
+只輸出 JSON：{{"main":"","weak":""}}
 
 總述：{HEAD}
 
@@ -524,12 +524,12 @@ def build():
             z = ask(P3.format(HEAD=head[:700], ROWS="\n".join(f"第 {x['r']} 名 {x['n']} {x['p']:+.2f}%：{x['_x']}" for x in rows)), "TOP20")
         except SystemExit as err:
             print(f"   TOP20 說明失敗：{err}", flush=True)
-        for x in rows:
-            v = txt((z.get("w") or {}).get(str(x["r"])), 64); raw = x.pop("_x")
-            x["w"] = v if v and backed(v, raw + f" {x['p']} {x['a']} {x['r']} {abs(x['p'])}") and not ADV.search(v) else "原因請看出處原文。"
-            g = LINK.get(x["y"]); p = M.grp(g)[0] if g else None
-            x["g"] = [g, p] if p is not None else None
-        top.update(main=txt(z.get("main"), 30) or "—", weak=txt(z.get("weak"), 30) or "—", rows=rows)
+        raw = head + " ".join(f"{x['n']} {x['p']} {x['a']} {x['r']} {x['_x']}" for x in rows)
+        mw = [v if v and backed(v, raw) and not ADV.search(v) else "" for v in (txt(z.get("main"), 30), txt(z.get("weak"), 30))]
+        if mw[0]:                                            # 只存一句重點和原文連結，不存排行、股價（富途條款不准匯編）
+            top.update(main=mw[0], weak=mw[1] or "不明顯")
+        else:
+            top = None
     else:
         top = None
     # 族群、公司、日程
