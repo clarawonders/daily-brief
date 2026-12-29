@@ -5,10 +5,14 @@
 var X={},PK=[],LW=[],W=null,HS=null,HC=null,CAP=100,iso=function(x){return x.trim().replace(/\//g,'-')},fd=function(d){return d.replace(/-/g,'/')},sg=function(v){return(v>0?'+':'')+v.toFixed(1)},p1=function(v){return v.toFixed(1)+'%'},NM=['同步','留意','背離','反彈無力'];
 var js=function(u){return fetch(u).then(function(r){if(!r.ok)throw 0;return r.json()})},txt=function(i){var e=$(i);return e?e.textContent:''};
 function put(J){var q=function(k,i){var v=(J[k]||[])[i];return v==null?null:v};J.d.forEach(function(d,i){X[d]={o:J.o[i],v:q('v',i),l:q('l',i),n:q('n',i),s:J.s[i],g:J.g[i],r:J.r[i],q:J.q[i]}})}
+/* ---- 五個燈：哪一天亮哪幾個（總結的「亮燈」和圖底部紅色條共用） */
+var SL=null;function lights(i){var a=[],o=X[T.d[i]],u=i;if(!(T.lv[i]>0))return a;while(u>i-3&&u>0&&T.mr&&T.mr[u]==null)u--;
+ if(T.x[i]>=25)a.push('熱門股倒下');if(T.nar[i]>=2)a.push('資金變窄');if(T.mr&&T.mr[u]>=177)a.push('融資過熱');if(SL&&SL[T.d[i]])a.push('波段跑不遠');if(o&&o.s>=2)a.push('櫃買'+NM[o.s]);return a}
 /* ---- 加權圖上的櫃買線、底部色條（top-signal.html 的 chart() 會來拿） */
 function ready(){
  window.OTV=function(s,e){var b=s;while(b<e&&!X[T.d[b]])b++;var B=X[T.d[b]],o=[];for(var i=s;i<=e;i++){var r=X[T.d[i]];o.push(B&&r?r.o/B.o*T.c[b]:null)}return o};
- window.OTB=function(s,e,x,y){var h='';for(var i=s;i<=e;){var r=X[T.d[i]],g=r&&r.s;if(g>=2){var j=i;while(j<e&&X[T.d[j+1]]&&X[T.d[j+1]].s===g)j++;var a=x(i-.5);h+='<rect x="'+a.toFixed(1)+'" y="'+(y-9)+'" width="'+Math.max(2,x(j+.5)-a).toFixed(1)+'" height="9" style="fill:'+(g===3?'#8b5cf6':'#ea7a00')+'"/>';i=j+1}else i++}return h};
+ window.OTB=function(s,e,x,y){var h='<rect x="'+x(s)+'" y="'+(y-21)+'" width="'+(x(e)-x(s))+'" height="21" style="fill:var(--pn)"/>';for(var i=s;i<=e;){var r=X[T.d[i]],g=r&&r.s;if(g>=2){var j=i;while(j<e&&X[T.d[j+1]]&&X[T.d[j+1]].s===g)j++;var a=x(i-.5);h+='<rect x="'+a.toFixed(1)+'" y="'+(y-19)+'" width="'+Math.max(2,x(j+.5)-a).toFixed(1)+'" height="9" style="fill:'+(g===3?'#8b5cf6':'#ea7a00')+'"/>';i=j+1}else i++}
+  for(i=s;i<=e;){var n=lights(i).length;if(n>=3){var q=i;while(q<e&&lights(q+1).length===n)q++;var b=x(i-.5);h+='<rect x="'+b.toFixed(1)+'" y="'+(y-9)+'" width="'+Math.max(2,x(q+.5)-b).toFixed(1)+'" height="9" style="fill:'+(n>3?'#b00020':'#f0566a')+'"/>';i=q+1}else i++}return h};
  [].forEach.call(document.querySelectorAll('.ox'),function(n){n.hidden=false});dispatchEvent(new Event('resize'))}
 /* 看頭部：v＝近 20 個交易日內至少創過一次一年新高的股票占比（單日尖刺太多）。頭部不放新低（12/29 試過單日、累積都不可靠）。
    看底部：l＝當天創一年新低的占比（累積會撐成箱子，看不出賣壓退了沒），n＝一個月新高占比 3 日平均；虛線標每波低點，比這次和前一個低點的新低。
@@ -51,7 +55,7 @@ function sum(){if(window.RBA!==rbs.a||!window.RBS){rbs();rbs.a=window.RBA}var i=
  [].forEach.call(IG.children,function(b){var v=V[b.dataset.p];if(!v)return;var s='<span>'+(b.dataset.p==='h'&&mode()==='t'?'創一年新高':LB[b.dataset.p])+'</span><b class="'+v[1]+'">'+v[0]+'</b>';if(b.innerHTML!==s)b.innerHTML=s});
  var a=window.RBA&&RBA[i],w=window.RBS&&RBS[i],at=w?RBN[w.s]:'',last=i===T.d.length-1,on=[];
  /* 五個燈：只在高檔算，同時亮幾個比單看哪一個準（回測見私人 SITE.md）；3 個以上變紅。新高占比連縮、融資殺到低檔沒算進燈數，放在提醒 */
- if(near){if(x>=25)on.push('熱門股倒下');if(na>=2)on.push('資金變窄');if(mr>=177)on.push('融資過熱');if(V.w[1]==='am')on.push('波段跑不遠');if(o&&o.s>=2)on.push('櫃買'+NM[o.s])}
+ on=lights(i);
  /* 固定四行、每行保留固定高度（#sm-css 的 min-height），換日期時下面的圖才不會上下跳；要加內容就併進現有的行 */
  var f=function(v){return Math.round(v).toLocaleString('en-US')},L=[],c=T.c[i],pc=function(v){return sg((v/c-1)*100)+'%'},R=[],vv=window.RBV&&RBV[i],k=-1;
  L.push(['位置','離半年高點 '+(T.dd[i]===0?0:T.dd[i])+'%，'+(near?'在高檔':'不在高檔')]);
@@ -69,4 +73,4 @@ function sum(){if(window.RBA!==rbs.a||!window.RBS){rbs();rbs.a=window.RBA}var i=
 var all=function(){sum();if(W){plot();otc()}},ob=function(e){if(e)new MutationObserver(all).observe(e,{childList:true,characterData:true,subtree:true})};
 ob(dt);ob(RG);ob($('ws1')&&$('sw'));ob($('rb'));addEventListener('resize',function(){setTimeout(all,170)});IG.addEventListener('click',function(){setTimeout(plot,0)});all();
 if(location.hash==='#rb'){var rx=$('rx');if(rx){rx.open=true;setTimeout(function(){rx.scrollIntoView()},300)}}
-Promise.all([js('data/top-div-hist.json'),js('data/top-div.json')]).then(function(z){put(z[0]);put(z[1]);rbs.a=null;W=z[1].w;PK=W.rows;LW=z[1].lw||[];waves();ready();all()}).catch(function(){['h','o'].forEach(function(p){var b=IG.querySelector('[data-p='+p+']');b.hidden=true;if(window.TSP&&b.getAttribute('aria-pressed')==='true')TSP('b')})})})();
+Promise.all([js('data/top-div-hist.json'),js('data/top-div.json'),js('data/top-swing.json').catch(function(){return{d:[],lit:[]}})]).then(function(z){SL={};z[2].d.forEach(function(d,i){if(z[2].lit[i])SL[d]=1});put(z[0]);put(z[1]);rbs.a=null;W=z[1].w;PK=W.rows;LW=z[1].lw||[];waves();ready();all()}).catch(function(){['h','o'].forEach(function(p){var b=IG.querySelector('[data-p='+p+']');b.hidden=true;if(window.TSP&&b.getAttribute('aria-pressed')==='true')TSP('b')})})})();
