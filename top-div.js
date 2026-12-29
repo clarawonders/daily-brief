@@ -11,8 +11,10 @@ var SL=null;function lights(i){var a=[],o=X[T.d[i]],u=i;if(!(T.lv[i]>0))return a
 /* ---- 加權圖上的櫃買線、底部色條（top-signal.html 的 chart() 會來拿） */
 function ready(){
  window.OTV=function(s,e){var b=s;while(b<e&&!X[T.d[b]])b++;var B=X[T.d[b]],o=[];for(var i=s;i<=e;i++){var r=X[T.d[i]];o.push(B&&r?r.o/B.o*T.c[b]:null)}return o};
- window.OTB=function(s,e,x,y){var h='<rect x="'+x(s)+'" y="'+(y-21)+'" width="'+(x(e)-x(s))+'" height="21" style="fill:var(--pn)"/>';for(var i=s;i<=e;){var r=X[T.d[i]],g=r&&r.s;if(g>=2){var j=i;while(j<e&&X[T.d[j+1]]&&X[T.d[j+1]].s===g)j++;var a=x(i-.5);h+='<rect x="'+a.toFixed(1)+'" y="'+(y-19)+'" width="'+Math.max(2,x(j+.5)-a).toFixed(1)+'" height="9" style="fill:'+(g===3?'#8b5cf6':'#ea7a00')+'"/>';i=j+1}else i++}
-  for(i=s;i<=e;){var n=lights(i).length;if(n>=3){var q=i;while(q<e&&lights(q+1).length===n)q++;var b=x(i-.5);h+='<rect x="'+b.toFixed(1)+'" y="'+(y-9)+'" width="'+Math.max(2,x(q+.5)-b).toFixed(1)+'" height="9" style="fill:'+(n>3?'#b00020':'#f0566a')+'"/>';i=q+1}else i++}return h};
+ window.OTB=function(s,e,x,y){var h='<rect x="'+x(s)+'" y="'+(y-29)+'" width="'+(x(e)-x(s))+'" height="29" style="fill:var(--pn)"/>';for(var i=s;i<=e;){var r=X[T.d[i]],g=r&&r.s;if(g>=2){var j=i;while(j<e&&X[T.d[j+1]]&&X[T.d[j+1]].s===g)j++;var a=x(i-.5);h+='<rect x="'+a.toFixed(1)+'" y="'+(y-27)+'" width="'+Math.max(2,x(j+.5)-a).toFixed(1)+'" height="9" style="fill:'+(g===3?'#8b5cf6':'#ea7a00')+'"/>';i=j+1}else i++}
+  /* 下排：3 燈以上的日子相隔 20 個交易日內（或畫面上會疊到）併成一個標籤，寫那一段最多亮幾燈 */
+  var R=[],Z=16;for(i=s;i<=e;i++){var n=lights(i).length;if(n<3)continue;var q=R[R.length-1];if(q&&(i-q.b<=20||x(i)-x(q.b)<2||x(i)-Math.max(x(q.b),x(q.a)+Z)<2)){q.b=i;q.n=Math.max(q.n,n)}else R.push({a:i,b:i,n:n})}
+  R.forEach(function(q){var w=Math.max(Z,x(q.b)-x(q.a)),l=Math.max(x(s),Math.min(x(e)-w,(x(q.a)+x(q.b)-w)/2)),k=q.n>3?4:3;h+='<rect x="'+l.toFixed(1)+'" y="'+(y-16)+'" width="'+w.toFixed(1)+'" height="16" rx="4" style="fill:var(--l'+k+')"/><text x="'+(l+w/2).toFixed(1)+'" y="'+(y-3.8)+'" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--t'+k+')">'+q.n+'</text>'});return h};
  [].forEach.call(document.querySelectorAll('.ox'),function(n){n.hidden=false});dispatchEvent(new Event('resize'))}
 /* 看頭部：v＝近 20 個交易日內至少創過一次一年新高的股票占比（單日尖刺太多）。頭部不放新低（12/29 試過單日、累積都不可靠）。
    看底部：l＝當天創一年新低的占比（累積會撐成箱子，看不出賣壓退了沒），n＝一個月新高占比 3 日平均；虛線標每波低點，比這次和前一個低點的新低。
