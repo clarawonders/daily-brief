@@ -1,35 +1,17 @@
-新聞風向雲自動版｜盤前新聞清單 06:52 整理、最近 30 小時｜選入 125 則
-騰訊證券｜12/29 18:02｜精確｜新聞｜記憶體、先進封裝・測試｜預估｜SK海力士提前量產8層HBM4E，頻寬估增50%；報導指出層數降低，且成本壓力轉向先進封裝｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612291937379513fcf5&s=b
-ServeTheHome｜12/29 18:02｜估算｜新聞｜記憶體、先進封裝・測試｜預估｜海力士開始量產 8 层 HBM4E｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://www.servethehome.com/sk-hynix-starts-mass-production-of-8-high-hbm4e/
-富途｜12/29 08:43｜精確｜新聞｜記憶體、光通訊、軍工・無人機｜傳聞｜美國防部將長鑫存儲移出軍方企業清單，美光股價下跌；兆易創新上調年度DRAM代工採購額度，股價漲逾5%；蔚來、比亞迪、寧德時代仍在美國軍工清單上；部分廠商傳出800G光模組現貨漲價｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008421814?futusource=news_search_searchnews&src=39
-騰訊證券｜12/29 08:43｜估算｜新聞｜記憶體、光通訊、軍工・無人機｜事實｜美國國防部將長鑫存儲移出中國軍事企業清單／SK海力士董事會批准13.4萬億韓元AI晶片基金｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122909573095133d17&s=b
-經濟日報｜12/30 01:14｜精確｜新聞｜其他產業｜事實｜台塑新智能打入氫能巴士供應鏈，鋰鐵電池獲兩車型採用；｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969638
-TechNews 科技新報｜12/30 01:14｜估算｜新聞｜其他產業｜事實｜遠征 2.5 萬公里通過冰封測試！台塑新智能國產電池切入氫能巴士供應鏈｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://finance.technews.tw/2026/12/29/fuel-cell-electric-vehicle/
-TechNews 科技新報｜12/29 14:00｜精確｜新聞｜晶圓代工・設備｜傳聞｜傳台積電先進製程將漲價，公司稱與客戶合作提供價值；另有報導稱敲定2027年方案，中芯與華虹宏力股價上漲｜本站｜—｜—｜僅標題｜https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/
-騰訊證券｜12/29 15:02｜精確｜新聞｜政策・管制｜預估｜川普不簽署亦不否決出口管制法，新晶片限制明年將生效；台灣經長表示AI趨勢不可逆，相關訂單仍會持續｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229150815a4502834&s=b
-富途｜12/29 11:46｜精確｜新聞｜晶圓代工・設備｜傳聞｜傳台積電先進製程將漲價，公司稱與客戶合作提供價值；另有報導稱敲定2027年方案，中芯與華虹宏力股價上漲｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008438308?futusource=news_search_searchnews&src=39
-guancha.cn｜12/29 10:04｜精確｜新聞｜晶圓代工・設備｜傳聞｜傳台積電先進製程將漲價，公司稱與客戶合作提供價值；另有報導稱敲定2027年方案，中芯與華虹宏力股價上漲｜本站｜—｜—｜僅標題｜https://www.guancha.cn/CaiJing/2026_12_29_914376.shtml?futusource=news_search_searchnews&src=39
-Tom's Hardware｜12/29 02:38｜精確｜新聞｜政策・管制｜預估｜川普不簽署亦不否決出口管制法，新晶片限制明年將生效；台灣經長表示AI趨勢不可逆，相關訂單仍會持續｜本站｜—｜—｜僅標題｜https://www.tomshardware.com/tech-industry/artificial-intelligence/donald-trump-says-he-wont-sign-or-veto-new-ai-chip-restrictions-on-china-but-its-set-to-become-law-anyway-bundled-ai-legislation-will-pass-in-2027-with-veto-proof-majority
-自由時報財經｜12/30 05:30｜精確｜新聞｜政策・管制｜預估｜川普不簽署亦不否決出口管制法，新晶片限制明年將生效；台灣經長表示AI趨勢不可逆，相關訂單仍會持續｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/paper/1784154
-中央社｜12/29 20:38｜精確｜新聞｜機器人・電動車、工業電腦・工具機｜事實｜宇隆獲人形機器人減速機量產訂單，快接頭業務看好；｜本站｜—｜—｜僅標題｜https://www.cna.com.tw/news/afe/202612290309.aspx
-Yahoo股市｜12/29 19:08｜精確｜新聞｜晶圓代工・設備、先進封裝・測試、手機・PC｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/ai%E6%99%B6%E7%89%87%E5%B0%81%E8%A3%9D%E9%82%81%E5%90%91%E6%96%B9%E5%BD%A2%E9%9D%A2%E6%9D%BF%E6%99%82%E4%BB%A3-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E4%B8%89%E6%98%9F%E6%8E%80%E6%96%B0%E7%AB%B6%E8%B3%BD-110851962.html
-富途｜12/29 15:04｜精確｜新聞｜光通訊｜傳聞｜800G光模組漲價獲確認，海光芯正與東山精密領漲；｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008434112?futusource=news_search_searchnews&src=39
-騰訊證券｜12/29 11:45｜精確｜新聞｜晶圓代工・設備、先進封裝・測試、PCB・載板・被動｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229123405a44ffb55&s=b
-富途｜12/29 06:37｜精確｜新聞｜晶圓代工・設備｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008416767?futusource=news_search_searchnews&src=39
-經濟日報｜12/30 02:02｜精確｜新聞｜AI伺服器｜事實｜英業達斥資93億元擴大北美布局 鎖定 AI 伺服器製造；｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969580
-騰訊證券｜12/30 00:00｜精確｜新聞｜記憶體、機器人・電動車、軍工・無人機｜事實｜美國防部將長鑫存儲移出軍方企業清單，美光股價下跌；兆易創新上調年度DRAM代工採購額度，股價漲逾5%；蔚來、比亞迪、寧德時代仍在美國軍工清單上；部分廠商傳出800G光模組現貨漲價｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261230001231a6a636c6&s=b
-Yahoo股市｜12/29 19:24｜精確｜新聞｜AI伺服器、PCB・載板・被動、機器人・電動車｜事實｜英業達斥資93億元擴大北美布局 鎖定 AI 伺服器製造；｜本站｜—｜—｜僅標題｜https://tw.news.yahoo.com/%E9%B4%BB%E6%B5%B7%E5%AD%90%E5%85%AC%E5%8F%B8%E5%8A%A0%E7%A2%BC122%E5%84%84%E5%85%83-%E5%B8%83%E5%B1%80%E8%B6%8A%E5%8D%97%E9%9B%BB%E5%8B%95%E8%BB%8A%E9%9B%B6%E4%BB%B6-112404015.html
-騰訊證券｜12/29 14:53｜精確｜新聞｜記憶體｜預估｜SK海力士提前量產8層HBM4E，頻寬估增50%；報導指出層數降低，且成本壓力轉向先進封裝｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612291457179863e517&s=b
-guancha.cn｜12/29 14:43｜精確｜新聞｜記憶體｜事實｜美國防部將長鑫存儲移出軍方企業清單，美光股價下跌；兆易創新上調年度DRAM代工採購額度，股價漲逾5%；蔚來、比亞迪、寧德時代仍在美國軍工清單上；部分廠商傳出800G光模組現貨漲價｜本站｜—｜—｜僅標題｜https://www.guancha.cn/CaiJing/2026_12_29_914400.shtml?futusource=news_search_searchnews&src=39
-騰訊證券｜12/29 14:22｜精確｜新聞｜記憶體｜事實｜SK海力士提前量產8層HBM4E，頻寬估增50%；報導指出層數降低，且成本壓力轉向先進封裝｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122914242295139296&s=b
-Yahoo股市｜12/29 10:12｜精確｜新聞｜PCB・載板・被動｜事實｜日本龍頭帶動PCB族群，欣興漲停重返600元；景碩同步攻上漲停｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/%E6%97%A5%E6%9C%AC%E9%BE%8D%E9%A0%AD%E7%99%BB%E9%AB%98%E4%B8%80%E5%91%BC%EF%BC%81%E6%AC%A3%E8%88%88%E6%BC%B2%E5%81%9C%E9%A3%86%E5%9B%9E600%E5%85%83%E5%A4%A7%E9%97%9C%E3%80%81%E6%99%AF%E7%A2%A9%E4%B9%9F%E9%96%83%E7%87%88-%E5%88%86%E6%9E%90%E5%B8%AB%E5%96%8A%E3%80%8C%E5%85%88%E6%8A%B1%E7%B7%8A%E3%80%8D-021255730.html
+新聞風向雲NotebookLM 版｜盤前新聞清單 06:52 整理、最近 30 小時｜選入 142 則
+富途｜12/29 19:32｜精確｜新聞｜記憶體｜預估｜NAND合約價見頂在即，三星與SK海力士據傳收緊擴產；迎記憶體產業供需轉折點；據報導三星與SK海力士擬於2027年改造韓國國內現有產線升級至V9與V10 NAND，而非大規模擴增晶圓產能；TrendForce預估2027年第一季NAND Flash合約價將轉為季減3-8%，DRAM漲幅收斂至3-8%；市場觀點：市場預計NAND合約價將於2026年第四季見頂，記憶體廠商轉向控產與提高產品附加價值以平衡盈利｜本站｜—｜—｜—｜https://news.futunn.com/hk/post/1008476394?futusource=news_search_searchnews&src=39
+富途｜12/29 19:32｜估算｜新聞｜記憶體｜傳聞｜NAND價格或將見頂？三星、SK海力士據傳擬暫停擴產，轉向產線升級｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008468750?futusource=news_search_searchnews&src=39
+中央社｜12/29 20:38｜精確｜新聞｜機器人・電動車、工業電腦・工具機｜預估｜宇隆人形機器人減速機接單重大突破，明年量產出貨；注入明確基本面催化劑；宇隆於12月29日法說會透露，人形機器人減速機已由送樣驗證轉入實質接單，取得明年上半年訂單並啟動出貨；市場觀點：公司預估明年減速機業績呈倍數成長、2028年邁入關鍵放量期｜本站｜—｜—｜—｜https://www.cna.com.tw/news/afe/202612290309.aspx
+經濟日報｜12/30 02:02｜精確｜新聞｜AI伺服器｜事實｜緯創：獲FactSet上修EPS；FactSet最新調查將緯創EPS上修至19.22元，目標價給予275元。｜本站｜—｜—｜—｜https://money.udn.com/money/story/5612/9969580
+騰訊證券｜12/29 18:02｜精確｜新聞｜記憶體、先進封裝・測試｜事實｜SK海力士提前量產8層HBM4E：同24片晶圓多擠出50%頻寬，賬單轉給了先進封裝｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612291937379513fcf5&s=b
+ServeTheHome｜12/29 18:02｜估算｜新聞｜記憶體、先進封裝・測試｜事實｜海力士開始量產 8 层 HBM4E｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://www.servethehome.com/sk-hynix-starts-mass-production-of-8-high-hbm4e/
 自由時報財經｜12/30 05:30｜精確｜新聞｜記憶體｜事實｜長鑫移出美黑名單 衝擊海力士、三星與美光｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/paper/1784157
 富途｜12/30 05:30｜估算｜新聞｜記憶體｜事實｜長鑫存儲獲美國防部剔出軍工企業黑名單｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008421946?futusource=news_search_searchnews&src=39
 富途｜12/29 20:37｜精確｜新聞｜晶圓代工・設備｜預估｜AI資本開支要放緩？大摩拆解台積電2027年前景：EUV訂單明年翻倍，先進製程將再漲價5%-10%｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008481446?futusource=news_search_searchnews&src=39
-富途｜12/30 01:23｜精確｜新聞｜晶圓代工・設備｜預估｜韋德布什稱，台積電公佈的2027年資本支出計劃表明晶片和硬體需求強勁｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008501025?futusource=news_search_searchnews&src=39
+富途｜12/30 01:23｜精確｜新聞｜晶圓代工・設備｜評論｜韋德布什稱，台積電公佈的2027年資本支出計劃表明晶片和硬體需求強勁｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008501025?futusource=news_search_searchnews&src=39
 自由時報財經｜12/29 18:35｜精確｜新聞｜政策・管制｜預估｜史上最嚴晶片出口管制將上路 經長：對台影響中性、訂單仍看增｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/breakingnews/5687162
 Yahoo股市｜12/30 04:28｜精確｜新聞｜行情・總經｜事實｜台股週跌397點！資金轉向藏玄機 這族群逆勢飆近10％｜本站｜—｜—｜僅標題｜https://tw.news.yahoo.com/%E5%8F%B0%E8%82%A1%E9%80%B1%E8%B7%8C397%E9%BB%9E-%E8%B3%87%E9%87%91%E8%BD%89%E5%90%91%E8%97%8F%E7%8E%84%E6%A9%9F-%E9%80%99%E6%97%8F%E7%BE%A4%E9%80%86%E5%8B%A2%E9%A3%86%E8%BF%9110-202800922.html
-Yahoo股市｜12/30 04:28｜估算｜新聞｜行情・總經｜預估｜跌深是最大利多！台股最快元月衝4萬 法人點名「這7檔跌深股」蓄勢待發｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E8%B7%8C%E6%B7%B1%E6%98%AF%E6%9C%80%E5%A4%A7%E5%88%A9%E5%A4%9A-%E5%8F%B0%E8%82%A1%E6%9C%80%E5%BF%AB%E5%85%83%E6%9C%88%E8%A1%9D4%E8%90%AC-%E6%B3%95%E4%BA%BA%E9%BB%9E%E5%90%8D-%E9%80%997%E6%AA%94%E8%B7%8C%E6%B7%B1%E8%82%A1-%E8%93%84%E5%8B%A2%E5%BE%85%E7%99%BC-200500027.html
+Yahoo股市｜12/30 04:28｜估算｜新聞｜行情・總經｜事實｜跌深是最大利多！台股最快元月衝4萬 法人點名「這7檔跌深股」蓄勢待發｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E8%B7%8C%E6%B7%B1%E6%98%AF%E6%9C%80%E5%A4%A7%E5%88%A9%E5%A4%9A-%E5%8F%B0%E8%82%A1%E6%9C%80%E5%BF%AB%E5%85%83%E6%9C%88%E8%A1%9D4%E8%90%AC-%E6%B3%95%E4%BA%BA%E9%BB%9E%E5%90%8D-%E9%80%997%E6%AA%94%E8%B7%8C%E6%B7%B1%E8%82%A1-%E8%93%84%E5%8B%A2%E5%BE%85%E7%99%BC-200500027.html
 Yahoo股市｜12/30 04:28｜估算｜新聞｜行情・總經｜事實｜本益比剩12倍！台股評價回到疫情級低檔 它布局中小AI更有彈性｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E6%9C%AC%E7%9B%8A%E6%AF%94%E5%89%A912%E5%80%8D-%E5%8F%B0%E8%82%A1%E8%A9%95%E5%83%B9%E5%9B%9E%E5%88%B0%E7%96%AB%E6%83%85%E7%B4%9A%E4%BD%8E%E6%AA%94-%E5%AE%83%E5%B8%83%E5%B1%80%E4%B8%AD%E5%B0%8Fai%E6%9B%B4%E6%9C%89%E5%BD%88%E6%80%A7-193500349.html
 Yahoo股市｜12/30 04:28｜估算｜新聞｜行情・總經｜事實｜外資回補台股！一週買超逾704億 這3檔狂掃近130萬張｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E5%A4%96%E8%B3%87%E5%9B%9E%E8%A3%9C%E5%8F%B0%E8%82%A1-%E9%80%B1%E8%B2%B7%E8%B6%85%E9%80%BE704%E5%84%84-%E9%80%993%E6%AA%94%E7%8B%82%E6%8E%83%E8%BF%91130%E8%90%AC%E5%BC%B5-182000578.html
 經濟日報｜12/30 06:21｜精確｜新聞｜行情・總經｜事實｜聯準會公布會議紀要前夕 美債殖利率攀升美股收低｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/123398/9969890
@@ -37,12 +19,12 @@ Yahoo股市｜12/30 04:28｜估算｜新聞｜行情・總經｜事實｜外資�
 Yahoo股市｜12/30 06:21｜估算｜新聞｜行情・總經｜事實｜美國轟古巴！美債殖利率攀升 美股收黑費半跌190點、那指挫154點｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E7%BE%8E%E5%9C%8B%E8%BD%9F%E5%8F%A4%E5%B7%B4-%E7%BE%8E%E5%82%B5%E6%AE%96%E5%88%A9%E7%8E%87%E6%94%80%E5%8D%87-%E7%BE%8E%E8%82%A1%E6%94%B6%E9%BB%91%E8%B2%BB%E5%8D%8A%E8%B7%8C190%E9%BB%9E-%E9%82%A3%E6%8C%87%E6%8C%AB154%E9%BB%9E-221600412.html
 Yahoo股市｜12/30 06:21｜估算｜新聞｜行情・總經｜事實｜AI交易疑慮再起！美股四大指數全收黑 費半重挫近2%｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/ai%E4%BA%A4%E6%98%93%E7%96%91%E6%85%AE%E5%86%8D%E8%B5%B7-%E7%BE%8E%E8%82%A1%E5%9B%9B%E5%A4%A7%E6%8C%87%E6%95%B8%E5%85%A8%E6%94%B6%E9%BB%91-%E8%B2%BB%E5%8D%8A%E9%87%8D%E6%8C%AB%E8%BF%912-221440827.html
 富途｜12/30 01:58｜精確｜新聞｜低軌衛星｜事實｜馬斯克要把「星鏈」搬上月球！SpaceX申請部署605顆衛星，打造地月高速通信網絡｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008502093?futusource=news_search_searchnews&src=39
-富途｜12/30 01:58｜估算｜新聞｜低軌衛星｜事實｜SpaceX(SPCX.US)加碼月球通信佈局 擬發射605顆衛星打造Lunarlink網絡｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008513616?futusource=news_search_searchnews&src=39
+富途｜12/30 01:58｜估算｜新聞｜低軌衛星｜預估｜馬斯克闢謠晶片折扣，證實SpaceX與輝達合作專屬Rubin平台及Lunarlink月球網路；拓展遠期想像空間；馬斯克於美東時間12月29日澄清SpaceX採購輝達晶片價格與其他客戶一致，並證實合作開發軌道AI計畫Starmind專屬Vera Rubin平台；市場觀點：太空算力與月球通訊主幹建構展現商業航太與AI結合新方向｜本站｜—｜—｜同一件事的其他報導｜https://news.futunn.com/hk/post/1008513616?futusource=news_search_searchnews&src=39
 富途｜12/30 01:58｜估算｜新聞｜低軌衛星｜事實｜SpaceX申請部署月球通信衛星網絡 計劃發射605顆衛星｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/flash/1008501094?futusource=news_search_searchnews&src=39
 富途｜12/30 01:58｜估算｜新聞｜低軌衛星｜事實｜SpaceX提交Lunarlink月球通信網絡申請，擬發射605顆衛星搭建月球通信網絡｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/flash/1008495900?futusource=news_search_searchnews&src=39
-騰訊證券｜12/29 12:41｜精確｜新聞｜記憶體｜預估｜3D DRAM競賽！SK海力士sHBM、三星zHBM、美光vHBM｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229124501a6a55d5d&s=b
+騰訊證券｜12/29 12:41｜精確｜新聞｜記憶體｜事實｜3D DRAM競賽！SK海力士sHBM、三星zHBM、美光vHBM｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229124501a6a55d5d&s=b
 騰訊證券｜12/29 12:41｜估算｜新聞｜記憶體｜預估｜SK 海力士加速推進 sHBM 技術：英特爾、台積電為潛在合作方，Coral Rapids、Iron Rapids 至強處理器有望採用 3D 堆疊 DRAM｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229190431b63297a8&s=b
-Wccftech｜12/29 12:41｜估算｜新聞｜記憶體｜預估｜隨著SK海力士著眼於「sHBM」合作，英特爾未來的「Coral Rapids」與「Iron Rapids」CPU可能在邏輯晶片上直接採用3D堆疊DRAM｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://wccftech.com/sk-hynix-intel-shbm-3d-stacked-dram-coral-rapids-cpus/
+Wccftech｜12/29 12:41｜估算｜新聞｜記憶體｜事實｜隨著SK海力士著眼於「sHBM」合作，英特爾未來的「Coral Rapids」與「Iron Rapids」CPU可能在邏輯晶片上直接採用3D堆疊DRAM｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://wccftech.com/sk-hynix-intel-shbm-3d-stacked-dram-coral-rapids-cpus/
 富途｜12/29 11:21｜精確｜新聞｜記憶體、軍工・無人機｜事實｜港股異動／兆易創新(03986)漲超5% 長鑫存儲移出美國國防部清單 年度DRAM代工採購額度上調｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008435937?futusource=news_search_searchnews&src=39
 富途｜12/29 11:21｜估算｜新聞｜記憶體、軍工・無人機｜事實｜美國國防部將長鑫存儲移出「中國軍事企業」名單｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/flash/1008420391?futusource=news_search_searchnews&src=39
 富途｜12/29 11:21｜估算｜新聞｜記憶體、軍工・無人機｜事實｜美國國防部將長鑫存儲移出「中國軍方企業」名單｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008420327?futusource=news_search_searchnews&src=39
@@ -51,35 +33,37 @@ Wccftech｜12/29 12:41｜估算｜新聞｜記憶體｜預估｜隨著SK海力�
 THE ELEC｜12/30 05:41｜估算｜新聞｜手機・PC｜事實｜蘋果批准20週年iPhone用三星顯示次世代OLED材料「M17」｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://www.thelec.kr/news/articleView.html?idxno=67541
 經濟日報｜12/30 02:39｜精確｜新聞｜網通・資安｜事實｜Google 模型「上鎖」 資安股按讚｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969680
 TechNews 科技新報｜12/30 02:39｜估算｜新聞｜網通・資安｜事實｜Google DeepMind 揭密「駕訓班教練」安全機制，先假設代理不可信、以 AI 監控 AI｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://infosecu.technews.tw/2026/12/29/google-deepmind-driving-instructor-safety-mechanism/
-mashdigi｜12/30 02:39｜估算｜新聞｜網通・資安｜傳聞｜AI回答太好用反傷搜尋金雞母！Google傳秘密測試「對話式置入廣告」，Gemini還會主動追問購買進度｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://mashdigi.com/google-gemini-intentional-discovery-ads/
+mashdigi｜12/30 02:39｜估算｜新聞｜網通・資安｜事實｜AI回答太好用反傷搜尋金雞母！Google傳秘密測試「對話式置入廣告」，Gemini還會主動追問購買進度｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://mashdigi.com/google-gemini-intentional-discovery-ads/
 富途｜12/29 16:37｜精確｜新聞｜晶圓代工・設備｜事實｜台積電（TSM）技術分析丨2026年12月29日｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008428025?futusource=news_search_searchnews&src=39
 富途｜12/29 16:37｜估算｜新聞｜晶圓代工・設備｜事實｜博通（AVGO）技術分析丨2026年12月29日｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008428177?futusource=news_search_searchnews&src=39
 富途｜12/29 16:37｜估算｜新聞｜晶圓代工・設備｜事實｜SK海力士（SKHY）技術分析丨2026年12月29日｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008428644?futusource=news_search_searchnews&src=39
-富途｜12/29 15:46｜精確｜新聞｜財報・法說｜事實｜OpenAI 營收缺口 440 億，萬億 IPO 夢碎風險加劇｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008452977?futusource=news_search_searchnews&src=39
+富途｜12/29 15:46｜精確｜新聞｜財報・法說｜傳聞｜OpenAI 營收缺口 440 億，萬億 IPO 夢碎風險加劇｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008452977?futusource=news_search_searchnews&src=39
 富途｜12/29 15:46｜估算｜新聞｜財報・法說｜事實｜收入缺口440億美元！OpenAI增長放緩，萬億美元IPO面臨考驗｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008421142?futusource=news_search_searchnews&src=39
 富途｜12/29 15:46｜估算｜新聞｜財報・法說｜傳聞｜傳OpenAI第四季度營收未達內部目標 2027年IPO前變現壓力加大｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008418622?futusource=news_search_searchnews&src=39
 富途｜12/29 03:00｜精確｜新聞｜AI伺服器｜事實｜在黃仁勳稱輝達「清點過每一塊」GPU後，新加坡就576台伺服器起訴Megaspeed｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008410347?futusource=news_search_searchnews&src=39
 TechNews 科技新報｜12/29 03:00｜估算｜新聞｜AI伺服器｜事實｜Megaspeed 遭起訴涉華碩伺服器，華碩聲明：依法執行審查｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://finance.technews.tw/2026/12/29/megaspeed-sued-asus-servers-statement/
-自由時報財經｜12/30 05:30｜精確｜新聞｜記憶體｜事實｜研調︰明年Q1 記憶體價格分歧 DRAM漲幅收斂 NAND Flash轉跌｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/paper/1784219
+自由時報財經｜12/30 05:30｜精確｜新聞｜記憶體｜預估｜研調︰明年Q1 記憶體價格分歧 DRAM漲幅收斂 NAND Flash轉跌｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/paper/1784219
 TechNews 科技新報｜12/30 05:30｜估算｜新聞｜記憶體｜預估｜美國強化出口管制、消費性需求不振，1Q27 DRAM 合約價估漲幅收斂，NAND Flash 轉為下跌｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://technews.tw/2026/12/29/us-export-controls-weak-demand-1q27-dram-price-gains-nand-flash-decline/
 經濟日報｜12/30 03:21｜精確｜新聞｜政策・管制｜事實｜民主黨擬加強 AI 審查 馬斯克等科技大咖明年2月9日赴眾院作證｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5599/9969811
 Yahoo股市｜12/30 03:21｜估算｜新聞｜政策・管制｜事實｜民主黨擬加強AI審查 馬斯克等科技大咖明年2/9赴眾院作證｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.news.yahoo.com/%E6%B0%91%E4%B8%BB%E9%BB%A8%E6%93%AC%E5%8A%A0%E5%BC%B7ai%E5%AF%A9%E6%9F%A5-%E9%A6%AC%E6%96%AF%E5%85%8B%E7%AD%89%E7%A7%91%E6%8A%80%E5%A4%A7%E5%92%96%E6%98%8E%E5%B9%B42-9%E8%B5%B4%E7%9C%BE%E9%99%A2%E4%BD%9C%E8%AD%89-190827933.html
-富途｜12/29 19:32｜精確｜新聞｜記憶體｜傳聞｜NAND價格或已見頂！三星、SK海力士據傳雙雙收緊擴產計劃｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008476394?futusource=news_search_searchnews&src=39
-富途｜12/29 19:32｜估算｜新聞｜記憶體｜傳聞｜NAND價格或將見頂？三星、SK海力士據傳擬暫停擴產，轉向產線升級｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008468750?futusource=news_search_searchnews&src=39
 富途｜12/29 23:35｜精確｜新聞｜機器人・電動車｜事實｜OpenAI、谷歌、Meta及特斯拉等公司高管將於2月9日出席聽證會｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/flash/1008495917?futusource=news_search_searchnews&src=39
 富途｜12/29 23:35｜估算｜新聞｜機器人・電動車｜事實｜OpenAI要開始賣晶片了｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008441204?futusource=news_search_searchnews&src=39
 騰訊證券｜12/29 17:04｜精確｜新聞｜光通訊｜事實｜中際旭創、新易盛入股同一家供應商，合計出資1.32億元｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122918340898642f99&s=b
 騰訊證券｜12/29 17:04｜估算｜新聞｜光通訊｜事實｜中際旭創、新易盛合計出資1.32億元，入股同一家供應商｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229111324a6a541a6&s=b
-騰訊證券｜12/29 08:41｜精確｜新聞｜記憶體、先進封裝・測試｜預估｜SK海力士擬2027年推出3D堆疊DRAM樣機，已在韓國清州封裝廠安裝驗證設備｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122909084798636f5d&s=b
-富途｜12/29 08:41｜估算｜新聞｜記憶體、先進封裝・測試｜預估｜SK海力士計劃於2027年推出3D堆疊DRAM原型｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008418182?futusource=news_search_searchnews&src=39
+富途｜12/29 08:43｜精確｜新聞｜記憶體、光通訊、軍工・無人機｜事實｜小K播早報|美國防部將長鑫存儲移出「中國軍方企業」名單 部分廠商800G光模組現貨漲價｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008421814?futusource=news_search_searchnews&src=39
+騰訊證券｜12/29 08:43｜估算｜新聞｜記憶體、光通訊、軍工・無人機｜事實｜美國國防部將長鑫存儲移出中國軍事企業清單／SK海力士董事會批准13.4萬億韓元AI晶片基金｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122909573095133d17&s=b
+騰訊證券｜12/29 08:41｜精確｜新聞｜記憶體、先進封裝・測試｜事實｜SK海力士擬2027年推出3D堆疊DRAM樣機，已在韓國清州封裝廠安裝驗證設備｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122909084798636f5d&s=b
+富途｜12/29 08:41｜估算｜新聞｜記憶體、先進封裝・測試｜事實｜SK海力士計劃於2027年推出3D堆疊DRAM原型｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008418182?futusource=news_search_searchnews&src=39
 經濟日報｜12/30 05:12｜精確｜新聞｜行情・總經｜事實｜荷莫茲海峽能源運輸仍強勁 國際油價收低｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5599/9969836
 Yahoo股市｜12/30 05:12｜估算｜新聞｜行情・總經｜事實｜〈能源盤後〉油輪再遇襲也撐不住！原油跌逾1% 布油失守90美元｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/%E8%83%BD%E6%BA%90%E7%9B%A4%E5%BE%8C-%E6%B2%B9%E8%BC%AA%E5%86%8D%E9%81%87%E8%A5%B2%E4%B9%9F%E6%92%90%E4%B8%8D%E4%BD%8F-%E5%8E%9F%E6%B2%B9%E8%B7%8C%E9%80%BE1-%E5%B8%83%E6%B2%B9%E5%A4%B1%E5%AE%8890%E7%BE%8E%E5%85%83-214005771.html
 Yahoo股市｜12/30 03:52｜精確｜新聞｜其他產業｜事實｜為OpenAI與Meta操刀聚會 矽谷活動策劃家掌250萬美元預算｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/%E7%82%BAopenai%E8%88%87meta%E6%93%8D%E5%88%80%E8%81%9A%E6%9C%83-%E7%9F%BD%E8%B0%B7%E6%B4%BB%E5%8B%95%E7%AD%96%E5%8A%83%E5%AE%B6%E6%8E%8C250%E8%90%AC%E7%BE%8E%E5%85%83%E9%A0%90%E7%AE%97-195231194.html
-Yahoo股市｜12/30 03:52｜估算｜新聞｜其他產業｜傳聞｜矽谷科技圈瘋占星 OpenAI與Meta傳聘靈媒輔助決策｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/%E7%9F%BD%E8%B0%B7%E7%A7%91%E6%8A%80%E5%9C%88%E7%98%8B%E5%8D%A0%E6%98%9F-openai%E8%88%87meta%E5%82%B3%E8%81%98%E9%9D%88%E5%AA%92%E8%BC%94%E5%8A%A9%E6%B1%BA%E7%AD%96-201840159.html
+Yahoo股市｜12/30 03:52｜估算｜新聞｜其他產業｜事實｜矽谷科技圈瘋占星 OpenAI與Meta傳聘靈媒輔助決策｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/%E7%9F%BD%E8%B0%B7%E7%A7%91%E6%8A%80%E5%9C%88%E7%98%8B%E5%8D%A0%E6%98%9F-openai%E8%88%87meta%E5%82%B3%E8%81%98%E9%9D%88%E5%AA%92%E8%BC%94%E5%8A%A9%E6%B1%BA%E7%AD%96-201840159.html
 BusinessKorea｜12/29 22:14｜精確｜新聞｜手機・PC｜事實｜三星顯示與Everysight合作開發基於OLEDoS的AR眼鏡解決方案｜本站｜—｜—｜僅標題｜https://www.businesskorea.co.kr/news/articleView.html?idxno=284904
 THE ELEC｜12/29 22:14｜估算｜新聞｜手機・PC｜事實｜三星顯示與Everysight合作開發OLEDoS AR眼鏡｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://www.thelec.kr/news/articleView.html?idxno=67498
-富途｜12/29 19:33｜精確｜新聞｜AI伺服器｜預估｜輝達或將於下週CES發佈Nemotron AI模型，瞄準Anthropic展開競爭｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/flash/1008476332?futusource=news_search_searchnews&src=39
+富途｜12/29 19:33｜精確｜新聞｜AI伺服器｜事實｜輝達或將於下週CES發佈Nemotron AI模型，瞄準Anthropic展開競爭｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/flash/1008476332?futusource=news_search_searchnews&src=39
 富途｜12/29 19:33｜估算｜新聞｜AI伺服器｜預估｜輝達預訓練研究員：2萬億參數Nemotron AI模型正在開發中，預計2027年發佈｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008449341?futusource=news_search_searchnews&src=39
+經濟日報｜12/30 01:14｜精確｜新聞｜其他產業｜事實｜台塑新智能打入氫能巴士鏈 國產鋰鐵電池獲兩款車型採用｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969638
+TechNews 科技新報｜12/30 01:14｜估算｜新聞｜其他產業｜事實｜遠征 2.5 萬公里通過冰封測試！台塑新智能國產電池切入氫能巴士供應鏈｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://finance.technews.tw/2026/12/29/fuel-cell-electric-vehicle/
 自由時報財經｜12/29 21:58｜精確｜新聞｜行情・總經｜事實｜台股重挫拖累 凱基金董事會決議申請廢止現增案｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/breakingnews/5687318
 中央社｜12/29 21:58｜估算｜新聞｜行情・總經｜事實｜維護股東權益 凱基金董事會決議申請廢止現增案｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://www.cna.com.tw/news/afe/202612290327.aspx
 富途｜12/29 20:47｜精確｜新聞｜晶圓代工・設備｜預估｜ProcessWindow：預計到2029年英特爾將獲八臺High-NA EUV設備｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008492747?futusource=news_search_searchnews&src=39
@@ -92,13 +76,13 @@ Yahoo股市｜12/29 18:58｜精確｜新聞｜行情・總經｜事實｜台股�
 Yahoo股市｜12/29 18:58｜估算｜新聞｜行情・總經｜事實｜台股市況差！凱基金取消7.2億股現增背後原因｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/%E5%8F%B0%E8%82%A1%E5%B8%82%E6%B3%81%E5%B7%AE%EF%BC%81%E5%87%B1%E5%9F%BA%E9%87%91%E5%8F%96%E6%B6%8872%E5%84%84%E8%82%A1%E7%8F%BE%E5%A2%9E%E8%83%8C%E5%BE%8C%E5%8E%9F%E5%9B%A0-102059103.html
 自由時報財經｜12/29 17:37｜精確｜新聞｜財報・法說｜事實｜台灣大 MyVideo TV 結盟頻道商與MSO 看用戶數、營收雙位數成長｜本站｜—｜—｜僅標題｜https://ec.ltn.com.tw/article/breakingnews/5687104
 TechNews 科技新報｜12/29 17:37｜估算｜新聞｜財報・法說｜事實｜台灣大「撬走」愛爾達，MyVideo TV 搶攻體育轉播市場｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://finance.technews.tw/2026/12/29/myvideo-tv/
-騰訊證券｜12/29 16:00｜精確｜新聞｜訂單・擴產｜事實｜大型科技公司已經分裂成兩大AI陣營，但明智的投資者並未追逐下一個OpenAI｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122917445698641f93&s=b
+騰訊證券｜12/29 16:00｜精確｜新聞｜訂單・擴產｜評論｜大型科技公司已經分裂成兩大AI陣營，但明智的投資者並未追逐下一個OpenAI｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN2026122917445698641f93&s=b
 富途｜12/29 16:00｜估算｜新聞｜訂單・擴產｜事實｜OpenAI可能引領下一波大型IPO浪潮 -2-｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008480809?futusource=news_search_searchnews&src=39
 富途｜12/29 13:42｜精確｜新聞｜訂單・擴產｜事實｜沙特王國控股公司出售Meta、必和必拓及其他國際投資的股份，套現$21億｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008443163?futusource=news_search_searchnews&src=39
 富途｜12/29 13:42｜估算｜新聞｜訂單・擴產｜事實｜沙特王國控股減持花旗、Meta、優步和京東股份 國際投資套現 20 億美元｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008443119?futusource=news_search_searchnews&src=39
 富途｜12/29 13:36｜精確｜新聞｜其他產業｜事實｜「中東巴菲特」旗下公司套現逾20億美元，減持阿里、騰訊、京東、Meta、Uber等｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008442799?futusource=news_search_searchnews&src=39
 富途｜12/29 13:36｜估算｜新聞｜其他產業｜事實｜「中東股神」旗下沙特王國控股減持騰訊(00700.HK)、阿里(09988.HK)及Meta(META.US)等 套現逾20.7億美元｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008454762?futusource=news_search_searchnews&src=39
-富途｜12/29 11:44｜精確｜新聞｜其他產業｜傳聞｜OpenAI 私募遇阻：200 億目標下調，場外合約提前定價｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008441234?futusource=news_search_searchnews&src=39
+富途｜12/29 11:44｜精確｜新聞｜其他產業｜事實｜OpenAI 私募遇阻：200 億目標下調，場外合約提前定價｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008441234?futusource=news_search_searchnews&src=39
 富途｜12/29 11:44｜估算｜新聞｜其他產業｜傳聞｜OpenAI衝刺IPO前的真實處境：場外交易已開跑，200億美元私募遇阻｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://news.futunn.com/hk/post/1008426743?futusource=news_search_searchnews&src=39
 mashdigi｜12/29 11:00｜精確｜新聞｜手機・PC｜事實｜蘋果告OpenAI竊取商業機密獲階段性勝利！法院命OpenAI與前高管於1/4前交出文件，但駁回過寬搜尋詞｜本站｜—｜—｜僅標題｜https://mashdigi.com/openai-apple-trade-secrets-lawsuit-tang-tan/
 Yahoo股市｜12/29 11:00｜估算｜新聞｜手機・PC｜事實｜輝達晶片成黑幫新金礦！貨車接連遭竊 犯罪集團手法曝光｜本站｜—｜—｜同一件事的其他報導；僅標題｜https://tw.stock.yahoo.com/news/%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87%E6%88%90%E9%BB%91%E5%B9%AB%E6%96%B0%E9%87%91%E7%A4%A6-%E8%B2%A8%E8%BB%8A%E6%8E%A5%E9%80%A3%E9%81%AD%E7%AB%8A-%E7%8A%AF%E7%BD%AA%E9%9B%86%E5%9C%98%E6%89%8B%E6%B3%95%E6%9B%9D%E5%85%89-112906145.html
@@ -107,15 +91,48 @@ Yahoo股市｜12/29 11:00｜估算｜新聞｜手機・PC｜事實｜輝達晶�
 富途｜12/30 03:04｜精確｜新聞｜AI伺服器、手機・PC｜預估｜輝達AI霸權鬆動：谷歌預計明年晶片產量追平，客戶轉向谷歌和AMD，黃仁勳麻煩繼續｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008511246?futusource=news_search_searchnews&src=39
 Yahoo股市｜12/29 23:59｜精確｜新聞｜AI伺服器、低軌衛星｜事實｜與黃仁勳私交取得優惠？馬斯克：SpaceX買輝達晶片沒打折｜本站｜—｜—｜僅標題｜https://tw.news.yahoo.com/%E8%88%87%E9%BB%83%E4%BB%81%E5%8B%B3%E7%A7%81%E4%BA%A4%E5%8F%96%E5%BE%97%E5%84%AA%E6%83%A0-%E9%A6%AC%E6%96%AF%E5%85%8B-spacex%E8%B2%B7%E8%BC%9D%E9%81%94%E6%99%B6%E7%89%87%E6%B2%92%E6%89%93%E6%8A%98-155947044.html
 TechNews 科技新報｜12/29 16:10｜精確｜新聞｜AI伺服器、低軌衛星｜事實｜外媒爆 SpaceX 狂掃 2,500 億美元晶片享破盤價？馬斯克親上火線闢謠：輝達訂價超嚴格｜本站｜—｜—｜僅標題｜https://finance.technews.tw/2026/12/29/musk-nvidia-no-special-discounts-spacex/
+TechNews 科技新報｜12/29 14:00｜精確｜新聞｜晶圓代工・設備｜事實｜傳明年先進製程漲價，台積電：與客戶合作提供價值｜本站｜—｜—｜僅標題｜https://technews.tw/2026/12/29/tsmc-advanced-process-price-hike-rumors-response/
 富途｜12/29 13:33｜精確｜新聞｜低軌衛星｜事實｜愛立信首席執行官警告稱，馬斯克的星鏈項目規模已大到歐洲電信巨頭難以應對，並表示SpaceX的服務將具備「巨大規模」｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008442734?futusource=news_search_searchnews&src=39
-富途｜12/30 05:16｜精確｜新聞｜機器人・電動車｜事實｜馬斯克對特斯拉2025年和2026年的預測成功率僅為25%，而在自動駕駛方面的成功率甚至更低｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008510372?futusource=news_search_searchnews&src=39
+富途｜12/30 05:16｜精確｜新聞｜機器人・電動車｜評論｜馬斯克對特斯拉2025年和2026年的預測成功率僅為25%，而在自動駕駛方面的成功率甚至更低｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008510372?futusource=news_search_searchnews&src=39
 經濟日報｜12/30 02:45｜精確｜新聞｜訂單・擴產｜事實｜馬斯克催促德州太陽能廠快點量產 元晶、聯合再生等營運添柴火｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969664
-富途｜12/29 17:49｜精確｜新聞｜AI伺服器、低軌衛星｜事實｜SpaceX全力押注軌道AI資料中心，但前高管質疑馬斯克的願景：「很難讓它們具備成本競爭力」｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008466579?futusource=news_search_searchnews&src=39
+富途｜12/29 17:49｜精確｜新聞｜AI伺服器、低軌衛星｜評論｜SpaceX全力押注軌道AI資料中心，但前高管質疑馬斯克的願景：「很難讓它們具備成本競爭力」｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008466579?futusource=news_search_searchnews&src=39
 富途｜12/29 15:48｜精確｜新聞｜AI伺服器｜事實｜輝達回撤40%之際，黃仁勳年內三度捐股! 國會調查陰雲之下華爾街仍押注2027年大漲｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008447420?futusource=news_search_searchnews&src=39
 經濟日報｜12/30 01:56｜精確｜新聞｜AI伺服器｜事實｜輝達執行長黃仁勳復職滿月 捐逾1億美元輝達股｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/123398/9969686
 Yahoo股市｜12/29 18:00｜精確｜新聞｜AI伺服器｜事實｜CES開辦一甲子 台廠參戰五大投資亮點！鴻海首度下場參展！黃仁勳這屆會來嗎？／盤點概念股｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/ces%E9%96%8B%E8%BE%A6%E4%B8%80%E7%94%B2%E5%AD%90-%E5%8F%B0%E5%BB%A0%E5%8F%83%E6%88%B0%E4%BA%94%E5%A4%A7%E6%8A%95%E8%B3%87%E4%BA%AE%E9%BB%9E%EF%BC%81%E9%B4%BB%E6%B5%B7%E9%A6%96%E5%BA%A6%E4%B8%8B%E5%A0%B4%E5%8F%83%E5%B1%95%EF%BC%81%E9%BB%83%E4%BB%81%E5%8B%B3%E9%80%99%E5%B1%86%E6%9C%83%E4%BE%86%E5%97%8E%EF%BC%9F%EF%BD%9C%E7%9B%A4%E9%BB%9E%E6%A6%82%E5%BF%B5%E8%82%A1-100000040.html
 騰訊證券｜12/29 16:33｜精確｜新聞｜政策・管制｜事實｜關注 | 川普改口！拒籤一攬子出口管制法案，後續關鍵時間節點需注意｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612291640019778884e&s=b
 富途｜12/29 16:07｜精確｜新聞｜政策・管制｜事實｜聯準會暫時贏了川普，卻面臨新的政治圍攻！2027年獨立性將再受考驗｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008452356?futusource=news_search_searchnews&src=39
+騰訊證券｜12/29 15:41｜精確｜新聞｜政策・管制｜事實｜黃仁勳再談晶片出口管制：希望美國晶片佔據全球90%的市場｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612291541479513ac93&s=b
+騰訊證券｜12/29 15:02｜精確｜新聞｜政策・管制｜事實｜川普拒籤但不否決，出口管制現代化法案明年將「自動落地」｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229150815a4502834&s=b
+富途｜12/29 14:49｜精確｜新聞｜機器人・電動車｜事實｜回應馬斯克當年的嘲笑，比亞迪李柯言簡意賅：I don't care｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008446476?futusource=news_search_searchnews&src=39
+富途｜12/29 11:22｜精確｜新聞｜AI伺服器｜評論｜「大空頭」邁克爾·伯裡最新發聲：AI泡沫已破裂，輝達請回黃仁勳是「軟弱體現」｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008436994?futusource=news_search_searchnews&src=39
+富途｜12/29 07:48｜精確｜新聞｜機器人・電動車｜事實｜美法官正式批准關閉逾4,000萬美元馬斯克與特斯拉SEC和解基金｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008419251?futusource=news_search_searchnews&src=39
+富途｜12/29 07:34｜精確｜新聞｜機器人・電動車｜事實｜【國際快訊】川普允許美晶片出口管制法案不經簽署生效；韓厄自貿協定生效，現代起亞短期受益或有限；首爾擴大夜間無人駕駛出租車服務｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008419236?futusource=news_search_searchnews&src=39
+騰訊證券｜12/29 07:30｜精確｜新聞｜政策・管制｜事實｜汽車早咖啡／川普稱不會簽署晶片出口管制法案，蔚來世界模型NWM 3.0開啓全量推送｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN202612290843289777e600&s=b
+Yahoo股市｜12/30 04:05｜精確｜新聞｜政策・管制｜事實｜馬斯克、奧特曼宿敵同場！民主黨掌權後 5大AI執行長2月赴國會作證｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/%E9%A6%AC%E6%96%AF%E5%85%8B-%E5%A5%A7%E7%89%B9%E6%9B%BC%E5%AE%BF%E6%95%B5%E5%90%8C%E5%A0%B4-%E6%B0%91%E4%B8%BB%E9%BB%A8%E6%8E%8C%E6%AC%8A%E5%BE%8C-5%E5%A4%A7ai%E5%9F%B7%E8%A1%8C%E9%95%B72%E6%9C%88%E8%B5%B4%E5%9C%8B%E6%9C%83%E4%BD%9C%E8%AD%89-200506361.html
+經濟日報｜12/30 02:46｜精確｜新聞｜光通訊｜事實｜陸光通訊模組漲價 掌握關鍵晶片DSP 需求 達發、瑞昱搭上發財車｜本站｜—｜—｜僅標題｜https://money.udn.com/money/story/5612/9969660
+富途｜12/29 21:03｜精確｜新聞｜AI伺服器｜事實｜獨家：「一直全是輝達」——但云業務首席執行官稱，AI客戶開始尋求替代方案｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008483654?futusource=news_search_searchnews&src=39
+TechNews 科技新報｜12/29 17:46｜精確｜新聞｜光通訊｜事實｜眾達-KY 估 CPO 量產仍待 2028 年，馬國新廠明上半年逐步放量｜本站｜—｜—｜僅標題｜https://technews.tw/2026/12/29/pcl-financial-report/
+富途｜12/29 16:02｜精確｜新聞｜PCB・載板・被動｜事實｜景旺電子(603228.SH)：高性能 PCB的盈利支撐來自技術壁壘、客戶認證週期和有效產能稀缺｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008451859?futusource=news_search_searchnews&src=39
+富途｜12/29 13:28｜精確｜新聞｜晶圓代工・設備｜事實｜台積電回應漲價傳聞｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/flash/1008442336?futusource=news_search_searchnews&src=39
+富途｜12/29 11:46｜精確｜新聞｜晶圓代工・設備｜傳聞｜港股異動 | 據報台積電2027年漲價方案敲定 華虹宏力(01347)漲超6% 中芯國際(00981)盤中漲近3%｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008438308?futusource=news_search_searchnews&src=39
+guancha.cn｜12/29 10:04｜精確｜新聞｜晶圓代工・設備｜事實｜硬科技早報／天翼雲換帥；台積電將對先進製程漲價；摩爾線程擬發四款GPU｜本站｜—｜—｜僅標題｜https://www.guancha.cn/CaiJing/2026_12_29_914376.shtml?futusource=news_search_searchnews&src=39
+NotebookLM｜12/30｜估算｜新聞｜面板｜事實｜京東方墨西哥工廠突發火災，海外整機廠受損；直指海外產能佈局；京東方A於12月29日晚間公告，下屬全資子公司京東方視訊科技墨西哥有限公司位於墨西哥下加利福尼亞州羅薩里托阿蒂薩工業區的二期整機工廠發生火災，初步評估直接財產損失上限為6500萬美元；市場觀點：市場將關注火災對面板整機出貨及相關零組件拉貨節奏之實質影響｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜總經｜預估｜美債收益率升破5.1%，美股三大指數與費半同步收跌；避險情緒升溫壓制科技股；美東時間12月29日美股三大指數集體收跌（道指跌0.05%、納指跌0.61%、標普跌0.34%），美光跌4.54%、費半下挫近2%，台指期夜盤下跌0.95%收於38,709點；市場觀點：美債收益率飆升引發資金從高估值AI與晶片股撤離，加劇高位階個股籌碼兌現賣壓｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜晶圓代工｜傳聞｜台積電傳2027年先進製程報價調漲5%至10%；長線基本面有撐；市場傳出台積電2027年先進製程報價將上調5%至10%，且其2027年資本支出計畫獲得機構解讀為硬體需求強勁訊號，TSM ADR跟隨板塊收跌1.56%；市場觀點：外媒點名大客戶面臨成本轉嫁壓力，短期高估值籌碼面臨結算與震盪｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜資安軟體｜事實｜GoogleGemini 4程式碼遭竊與全球AI金融網絡安全攻擊爆發；網安板塊逆勢受捧；Alphabet披露Google Cloud獨立測試環境遭入侵，兩款Gemini 4模型程式碼失竊並由FBI介入調查，多國金融監管發布警惕銀企直聯遭AI黑客攻擊之風險提示；市場觀點：資安威脅引發市場焦慮，激勵網安及資安防護板塊逆勢受資金捧場｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜總經｜事實｜美五大AI巨頭CEO將於2027年2月9日齊赴美國國會作證；提升產業政策不確定性；Anthropic CEO阿莫代伊、OpenAI CEO奧爾特曼、Meta CEO祖克柏、SpaceX CEO馬斯克及GoogleCEO皮查伊確定於2027年2月9日出席美國眾議院聽證會；市場觀點：國會擬建立具約束力的AI監管規則，市場對合規成本與前沿AI技術風險定價趨謹慎｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜法人預估｜預估｜FactSet最新報告調整台股代工與半導體個股獲利預估；法人對次族群展望分化；FactSet最新調查顯示：緯創EPS上修至19.22元（目標價275元）；環球晶EPS上修至18.38元（目標價805元）；和碩EPS下修至5.75元（目標價99元）；市場觀點：外資法人依據AI伺服器與消費電子終端需求差異調整目標價｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜總經｜事實｜美軍空襲古巴引發地緣疑慮，油價金價反向回落；大宗商品短線承壓；美國對古巴發動打擊引發聯合國安理會緊急會議及國際譴責，WTI原油期貨跌1.2%收78.93美元/桶，黃金期貨跌1.3%收3556.2美元/盎司，美元指數上漲0.38%收106.807；市場觀點：地緣事件引發市場情緒震盪，但美債收益率與美元強勢壓制金價與原油走勢｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜人事｜事實｜京東方：墨西哥整機工廠發生火災；下屬全資子公司京東方視訊科技墨西哥有限公司二期整機工廠發生火災，初估直接財產損失上限為6500萬美元。｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜法說｜事實｜環球晶：除息首日秒填息攻漲停，獲上修EPS；除息每股6元開盤跳空秒填息，隨後攻上漲停578元緊鎖；FactSet最新調查將2026 EPS預估上修至18.38元，目標價給予805元。｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜法說｜事實｜和碩：獲FactSet下修EPS；FactSet最新調查將和碩EPS下修至5.75元，目標價給予99元。｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜合作｜事實｜東捷資訊：導入後量子密碼搶資安商機；東捷資訊宣布聯手奧登資訊導入後量子密碼技術，並經銷資安分析平台合作。｜本站｜—｜—｜NotebookLM 摘要｜—
+NotebookLM｜12/30｜估算｜新聞｜法說｜事實｜鴻華先進-創：法說會釋出電動車轉盈藍圖；董事長李秉彥表示看好台灣電動車市場持續成長，明年推出新車款並拓展海外，力拚2027至2028年轉虧為盈。｜本站｜—｜—｜NotebookLM 摘要｜—
+Yahoo股市｜12/29 19:24｜精確｜新聞｜AI伺服器、PCB・載板・被動、機器人・電動車｜事實｜英業達斥資93億元擴大北美布局 鎖定 AI 伺服器製造；｜本站｜—｜—｜僅標題｜https://tw.news.yahoo.com/%E9%B4%BB%E6%B5%B7%E5%AD%90%E5%85%AC%E5%8F%B8%E5%8A%A0%E7%A2%BC122%E5%84%84%E5%85%83-%E5%B8%83%E5%B1%80%E8%B6%8A%E5%8D%97%E9%9B%BB%E5%8B%95%E8%BB%8A%E9%9B%B6%E4%BB%B6-112404015.html
+Yahoo股市｜12/29 19:08｜精確｜新聞｜晶圓代工・設備、先進封裝・測試、手機・PC｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/ai%E6%99%B6%E7%89%87%E5%B0%81%E8%A3%9D%E9%82%81%E5%90%91%E6%96%B9%E5%BD%A2%E9%9D%A2%E6%9D%BF%E6%99%82%E4%BB%A3-%E5%8F%B0%E7%A9%8D%E9%9B%BB%E4%B8%89%E6%98%9F%E6%8E%80%E6%96%B0%E7%AB%B6%E8%B3%BD-110851962.html
+騰訊證券｜12/29 11:45｜精確｜新聞｜晶圓代工・設備、先進封裝・測試、PCB・載板・被動｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://gu.qq.com/resources/shy/news/detail-v2/index.html?futusource=news_search_searchnews&src=39#/index?id=nesSN20261229123405a44ffb55&s=b
+富途｜12/29 06:37｜精確｜新聞｜晶圓代工・設備｜事實｜台積電與三星競逐方形面板級封裝，AI晶片封裝改圓為方；台積電CoPoS進入設備選型期，玻璃基板推上前台｜本站｜—｜—｜僅標題｜https://news.futunn.com/hk/post/1008416767?futusource=news_search_searchnews&src=39
+Yahoo股市｜12/29 10:12｜精確｜新聞｜PCB・載板・被動｜事實｜日本龍頭帶動PCB族群，欣興漲停重返600元；景碩同步攻上漲停｜本站｜—｜—｜僅標題｜https://tw.stock.yahoo.com/news/%E6%97%A5%E6%9C%AC%E9%BE%8D%E9%A0%AD%E7%99%BB%E9%AB%98%E4%B8%80%E5%91%BC%EF%BC%81%E6%AC%A3%E8%88%88%E6%BC%B2%E5%81%9C%E9%A3%86%E5%9B%9E600%E5%85%83%E5%A4%A7%E9%97%9C%E3%80%81%E6%99%AF%E7%A2%A9%E4%B9%9F%E9%96%83%E7%87%88-%E5%88%86%E6%9E%90%E5%B8%AB%E5%96%8A%E3%80%8C%E5%85%88%E6%8A%B1%E7%B7%8A%E3%80%8D-021255730.html
 公司公告（上市）｜12/29 16:20｜精確｜公司公告｜獲利｜事實｜中磊：股價達注意標準，公布近期獲利：1.事實發生日:115/12/29 2.發生緣由:依臺灣證券交易所股份有限公司通知辦理公告 3.公司每股面額（元）:10 4.財務業務資訊（倘公司股票每股面額非10元，每股盈餘、每股淨值及每股股利等，與 其他每股面額10元之公司可能無法直接比較，建議投資人參考公開資訊觀測站公佈之 財務比率分析資料，包含股價淨值比、股東權益報酬率、股利殖利率及本益比等，以 保障自身權益）: 一、本公司合併財務資訊： 科目 最近一月 與去年同期 最近一季 ｜公司公告｜—｜是｜—｜https://mopsov.twse.com.tw/mops/web/t05st01
 公司公告（上市）｜12/29 19:23｜精確｜公司公告｜投資・擴產｜事實｜定穎投控：代子公司超穎電子公告該董事會通過資本支出預算案：1.董事會或股東會決議日期:115/12/29 2.投資計畫內容: (1)投資建設Dynamic Technology Manufacturing (Thailand) Co., Ltd.高階 印製電路板項目第二期案 (2)超穎電子及其子公司定穎電子(昆山)有限公司、Dynamic Technology Manufacturing (Thailand) Co., Ltd.之2027年度資本性支出案 3.預計投資金額: (1)預算約人民幣｜公司公告｜—｜是｜—｜https://mopsov.twse.com.tw/mops/web/t05st01
 公司公告（上市）｜12/29 18:12｜精確｜公司公告｜投資・擴產｜事實｜景碩：董事會決議授權董事長購置不動產相關事宜：1.事實發生日:115/12/29 2.公司名稱:景碩科技股份有限公司 3.與公司關係(請輸入本公司或子公司):本公司 4.相互持股比例:不適用 5.發生緣由: 一、因整體運作需求，本公司董事會決議授權董事長於授權金額範圍內，全權處理取得 資產之相關事宜。 二、俟後續確定交易條件及對象時，依本公司「取得或處分資產處理程序」之規定辦理 並發佈重大訊息。 6.因應措施:不適用 7.其他應敘明事項(若事件發生或決議之主體係屬公開發行以上公司，｜公司公告｜—｜是｜—｜https://mopsov.twse.com.tw/mops/web/t05st01
