@@ -28,7 +28,7 @@ function plot(){if(!J||!CH||!RG||!MA||!window.TS)return;var q=RG.textContent.mat
  for(var t=0;t<=top;t+=20)h+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+y(t)+'" y2="'+y(t)+'" style="stroke:var(--ln)"/><text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'%</text>';
  [[J.far,'--ac'],[J.rt,'--up']].forEach(function(z){var o=['',''],pv=null;for(var i=s;i<=e;i++){var v=A(z[0],i);if(v!=null&&pv!=null)o[A(J.hi,i)?1:0]+='M'+x(i-1).toFixed(1)+' '+y(pv).toFixed(1)+'L'+x(i).toFixed(1)+' '+y(v).toFixed(1);pv=v}
   o.forEach(function(d,j){if(d)h+='<path d="'+d+'" fill="none" stroke-linecap="round" stroke-width="'+(j?2:1.4)+'" style="stroke:var('+z[1]+');opacity:'+(j?1:.35)+'"/>'})});
- for(i=0;i<5;i++){var u=Math.round(s+n*i/4);h+='<text x="'+x(u)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+D[u].slice(2,7).replace('-','/')+'</text>'}
+ for(i=0;i<5;i++){var u=Math.round(s+n*i/4);h+='<text x="'+x(u)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+(n<180?D[u].slice(5):D[u].slice(2,7)).replace('-','/')+'</text>'}
  if(k>=s&&k<=e){h+='<line x1="'+x(k)+'" x2="'+x(k)+'" y1="8" y2="'+(8+G)+'" style="stroke:var(--tx)"/>';[[J.far,'--ac'],[J.rt,'--up']].forEach(function(z){var v=A(z[0],k);if(v!=null)h+='<circle cx="'+x(k)+'" cy="'+y(v)+'" r="4.5" style="fill:var('+z[1]+');stroke:var(--pn)" stroke-width="2"/>'})}
  S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h}
 function past(){var o=[],last=-99;J.lit.forEach(function(v,i){if(v){if(i-last>20)o.push(J.d[i].replace(/-/g,'/'));last=i}});
