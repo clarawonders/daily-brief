@@ -21,6 +21,8 @@ TEST = os.environ.get("NEWS_CLOUD_TEST") == "1"
 HAND = os.environ.get("NEWS_CLOUD_HAND") == "1"
 MAX_ITEMS, MAX_MERGED, MAX_MO = 70, 3, 10
 FORM = re.compile(r"標的物之名稱|事實發生日|契約種類|董事會決議日期|決議發放股利")      # 公告欄位照抄，不是說明
+NOISE = re.compile(r"靈媒|占星|算命|置入廣告|八卦|緋聞|黑幫|商業本票|廠務工程|例行")     # 和股市無關、或例行公告
+MAX_TOPICS = 30                              # 題材最多幾個，太多會擠
 CATS = ["巨頭與核心", "半導體與製造", "台股供應鏈", "網通與材料", "個股催化劑", "政經與政策", "新興題材", "總經與市場"]
 
 
@@ -74,6 +76,19 @@ def keep_backed(text, src, clause=False):
 def big(s):
     """公告寫的是完整數字（1,050,000,000 元），補上換成億、萬的寫法，AI 寫 10.5 億元才對得上"""
     return " ".join(f"{a / k:.4f}".rstrip("0").rstrip(".") for a, _ in nums(s) for k in (1e8, 1e4) if a >= k)
+
+
+def short(s, n=12):
+    """題材名稱太長時，在「與、和」前面截斷，不要切到字中間；英文、數字算半個字"""
+    wd = lambda t: sum(.5 if ord(c) < 128 else 1 for c in t)
+    if wd(s) <= n:
+        return s
+    c = [m.start() for m in re.finditer(r"與|、|及|和|／| ", s) if m.start() >= 4 and wd(s[:m.start()]) <= n]
+    if c:
+        return s[:c[-1]].strip()
+    while wd(s) > n:
+        s = s[:-1]
+    return re.sub(r"(?<=[^A-Za-z])[A-Za-z]{1,2}$", "", s).strip()
 
 
 def about(name, summ):
@@ -174,7 +189,8 @@ def main():
     P = f"""你是台股盤前新聞分析師。下面是今天的新聞清單（編號｜網站｜時間｜內容），請把同一件事的新聞歸成題材，做成「新聞風向雲」的資料。用繁體中文、台灣用語。
 
 規則：
-1. 歸成 25～30 個題材。同一件事（不同網站報導、不同角度）放同一個題材，ids 列出所有編號。只收對台股有意義的；單純漲跌播報、喊盤、跟台股無關的可以不收。
+1. 歸成 25～30 個題材。同一件事（不同網站報導、不同角度）放同一個題材，ids 列出所有編號。只收對台股有意義的；單純漲跌播報、喊盤不收；跟台股無關的（名人軼事、犯罪新聞、廣告、娛樂、國外個別公司的瑣事）一律不收。
+   r：和台股的關係，2＝直接影響台灣公司或族群，1＝透過供應鏈或大盤間接影響，0＝幾乎無關。
 2. text：題材名稱，8 個字以內，具體（例：出口管制法案、環球晶漲價、DRAM價格上修），公司寫名稱不寫代號。
 3. cat 只能用這 8 個：{"、".join(CATS)}。台灣公司的個別消息放「台股供應鏈」。
 4. s：這件事對相關台股族群的方向，只能是 up（偏多）、dn（偏空）、mix（分歧）、neu（中性）。是你的判斷，不是照抄媒體語氣。
@@ -188,7 +204,7 @@ def main():
 11. 不預測股價，不給買賣建議。
 參考（今天的 AI 盤前速覽一句話）：{brief_one or "無"}{EXTRA}
 
-只輸出 JSON：{{"concl":"","pts":[["",""]],"topics":[{{"text":"","cat":"","s":"","tw":true,"ids":[2,3],"sum":"","cf":""}}],"q":{{}}}}
+只輸出 JSON：{{"concl":"","pts":[["",""]],"topics":[{{"text":"","cat":"","s":"","tw":true,"ids":[2,3],"r":2,"sum":"","cf":""}}],"q":{{}}}}
 
 新聞清單：
 {listing}"""
@@ -202,9 +218,11 @@ def main():
     topics, seen = [], set()
     for t in G.get("topics") or []:
         ids = [int(i) for i in t.get("ids") or [] if str(i).isdigit() and int(i) in valid]
-        name = clean(t.get("text"))[:12]
+        name = short(clean(t.get("text")))
         if not ids or not name or name in seen:
             continue
+        if not key & set(ids) and (str(t.get("r")) == "0" or NOISE.search(name + clean(t.get("sum")))):      # 你摘要的 10 件事不濾
+            print(f"   不放：{name}（和台股無關或例行公告）", flush=True); continue
         seen.add(name)
         tsrc = "\n".join(src_text[i - 2] for i in ids)
         raw = clean(t.get("sum")); summ = keep_backed(raw, tsrc, True)
@@ -216,13 +234,18 @@ def main():
             summ = tw(re.split(r"；", max(c, key=lambda r: len(grams(name) & grams(r[6])))[6])[0])[:70]
         topics.append({"text": name, "cat": t.get("cat") if t.get("cat") in CATS else "新興題材",
                        "s": t.get("s") if t.get("s") in ("up", "dn", "mix", "neu") else "neu",
-                       "tw": bool(t.get("tw")), "ids": ids, **({"key": 1} if key & set(ids) else {}), "sum": summ, "cf": keep_backed(clean(t.get("cf")), tsrc)})
+                       "tw": bool(t.get("tw")), "ids": ids, **({"key": 1} if key & set(ids) else {}), "sum": summ, "cf": keep_backed(clean(t.get("cf")), tsrc), "_r": 1 if str(t.get("r")) == "1" else 2})
     used, back = {i for t in topics for i in t["ids"]}, 0
     for t in old:                                # 重做時漏掉的早上題材，最多補 4 個
         n = grams(t["text"])
-        if back < 4 and not used & set(t["ids"]) and not any(len(n & grams(x["text"] + x["sum"])) >= max(2, .5 * len(n)) for x in topics):
+        if back < 4 and not NOISE.search(t["text"] + t["sum"]) and not used & set(t["ids"]) and not any(len(n & grams(x["text"] + x["sum"])) >= max(2, .5 * len(n)) for x in topics):
             topics.append({k: t[k] for k in ("text", "cat", "s", "tw", "ids", "sum", "cf") if k in t}); back += 1
             print(f"   保留早上的題材：{t['text']}", flush=True)
+    if len(topics) > MAX_TOPICS:                 # 太多時留：摘要的 10 件事 → 台股 → 關係近的 → 報導多的
+        keep = sorted(topics, key=lambda t: (-(t.get("key") or 0), -int(bool(t.get("tw"))), -t.get("_r", 2), -len(t["ids"])))[:MAX_TOPICS]
+        print("   題材太多，拿掉：" + "、".join(t["text"] for t in topics if t not in keep), flush=True); topics = [t for t in topics if t in keep]
+    for t in topics:
+        t.pop("_r", None)
     if len(topics) < 8:
         sys.exit(f"[錯誤] 題材太少（{len(topics)} 個），今天不產生新聞風向雲")
     for k, v in (G.get("q") or {}).items():

@@ -7,10 +7,12 @@ GitHub 的輸入框只有一行，貼上後換行會不見，所以段落用 ⓪
   2 Gemini 依摘要寫成草稿（格式同 hand_brief.py）
   3 Gemini 再檢查一次：標題和內文有沒有矛盾、主詞對不對、買賣建議
   4 程式檢查：數字要在摘要的同一段（或講同一件事的段落）找得到，找不到的句子刪掉；買賣建議的句子刪掉；連結只用新聞清單裡有的
-  5 hand_brief.py 補股價、族群漲跌，存檔（src: hand，自動版不會覆蓋；再貼一次會用新的蓋掉）
+  5 連結要真的在講同一件事才放（公司消息的標題一定要有那家公司）；對不到新聞的事件標 nl，頁面顯示「未對到新聞」
+  6 早上自動版有、摘要沒寫到的重點，挑最多 5 則放「另外留意」（al）；自動版原本的重點存在 au，再貼一次還用得到
+  7 hand_brief.py 補股價、族群漲跌，存檔（src: hand，自動版不會覆蓋；再貼一次會用新的蓋掉）
 輸入：text 摘要全文、date 日期（空白＝今天）、trial 只試跑（只寫 brief/test.json，網址 brief2.html?d=test）
 本機測試：python scripts/nb_brief.py 摘要.txt 2026-12-29 [trial]；NB_MOCK=檔案.json → 不呼叫 Gemini（{"draft":…,"fix":…}）"""
-import datetime as dt, json, os, re, sys
+import datetime as dt, json, math, os, re, sys
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
 sys.path.insert(0, f"{R}/scripts")
 import brief_auto as A
@@ -85,8 +87,8 @@ P = """你是台股盤前研究助理。下面是使用者用 NotebookLM 整理�
    c 分類（6 字內，照這件事的主題自己取，不要從族群名單抄；例如 總經、晶圓代工、半導體設備、HBM、AI 伺服器、先進封裝、機器人、石英元件、AI 軟體）；t 標題（32 字內，寫清楚誰做了什麼）；k 一句補充（28 字內，和 t 不重複，單獨看也要完整，例如「最大買家」要寫出買什麼）；
    b 1～3 點細節（每點 50 字內，先寫事實，最後一點可寫「市場觀點：…」，和 t、k 不重複）；
    ids 是「新聞清單」裡同一件事的編號，最多 2 個，要真的是同一件事；沒有就空陣列。
-3. gr：②的每個族群都要有，偏空的也要，不能漏。g 只能從「族群名單」照抄最接近的一個（一個族群可以拆成兩個名單裡的族群，沒有接近的就不寫），最多 6 個；d 只能寫 偏多、偏空、分歧（震盪寫分歧，「偏空至震盪」寫偏空）；w 原因，24 字內。
-4. st：③的每家台灣公司，一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、合作、籌資、法說、人事、報價…）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
+3. gr：②的每個族群都要有，偏空的也要，不能漏。g 只能從「族群名單」照抄最接近的一個（②的一個族群只對一個名單裡的族群，不要拆成好幾個；沒有接近的就不寫），最多 6 個；d 只能寫 偏多、偏空、分歧（震盪寫分歧，「偏空至震盪」寫偏空）；w 原因，24 字內。
+4. st：③的每家台灣上市櫃公司（外國公司不要放），一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、合作、籌資、法說、人事、報價、預估…；法人或 FactSet 的 EPS、目標價寫「預估」）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
 5. rk：④的每個風險，[風險名稱（20 字內）, 說明（80 字內）]。
 6. cal：摘要明確寫到日期的未來事件（今天是 {TODAY}），[日期（12/31、1 月初、1Q27 這種格式）, 事情（22 字內）, 相關族群]。沒有就空陣列。
 
@@ -121,6 +123,95 @@ where 用這種寫法：one、ev1.t、ev1.k、ev1.b1（第 1 件的第 1 點）�
 <<<
 {RAW}
 >>>"""
+
+
+SYN = [("收益率", "殖利率"), ("報價", "漲價"), ("國會", "眾院")]          # 同一件事常見的不同寫法
+
+
+def words(s):
+    s = V.tw(s)
+    for a, b in SYN:
+        s = s.replace(a, b)
+    out = {w.lower() for w in re.findall(r"[A-Za-z][A-Za-z0-9.\-]+", s)}
+    for r in re.findall(r"[\u4e00-\u9fff]+", s):
+        out |= {r[i:i + 2] for i in range(len(r) - 1)}
+    return out
+
+
+def body(x):
+    return "。".join([x["t"], x.get("k") or ""] + [y for y in x.get("b") or [] if not y.startswith("市場觀點")])
+
+
+class Match:
+    """新聞標題和摘要是不是同一件事：越少見的字分數越高，「公司、市場」這種到處都有的字幾乎不算"""
+    def __init__(s, news):
+        s.L = [y for x in (news or {}).get("items") or [] for y in [x] + [dict(m, ts=x["ts"]) for m in x.get("m") or []] if y.get("u")]
+        s.T = [words(x["t"]) for x in s.L]; s.df = {}; s.at = {x["u"]: i for i, x in enumerate(s.L)}
+        for t in s.T:
+            for g in t:
+                s.df[g] = s.df.get(g, 0) + 1
+
+    def w(s, S):
+        return sum(math.log(max(2, len(s.T)) / s.df.get(g, .5)) for g in S)
+
+    def score(s, i, x):
+        a, t, g = words(body(x)), words(x["t"] + (x.get("k") or "")), s.T[i]
+        return s.w(a & g) / max(s.w(g), 45), s.w(t & g)
+
+    def event(s, x, ids=()):
+        """事件 → 最像的新聞，最多 2 則。ids＝AI 挑的，門檻低一點"""
+        R = []
+        for i in range(len(s.L)):
+            a, t = s.score(i, x)
+            if a >= .25 and t >= 11 or s.L[i]["u"] in ids and a >= .1 and t >= 6:
+                R.append((a + t / 60, i))
+        return s.pick(R)
+
+    def firm(s, n, x):
+        """公司消息：標題要有公司名稱，扣掉名稱後還要在講同一件事"""
+        a = words(x["t"] + "。" + (x.get("b") or "")) - words(n)
+        return s.pick([(v, i) for i, y in enumerate(s.L) if n in V.tw(y["t"]) for v in [s.w(a & s.T[i])] if v >= 14])
+
+    def pick(s, R):
+        out = []
+        for _, i in sorted(R, key=lambda r: -r[0]):
+            n = V.src_name(s.L[i])
+            if len(out) < 2 and n.split(" ")[0] not in [a.split(" ")[0] for a, _ in out]:
+                out.append([n, s.L[i]["u"]])
+        return out
+
+
+def more(au, ev, st, Q):
+    """自動版有、摘要沒寫到的：先照重要順序拿 3 則，再補 2 則台股的，最多 5 則"""
+    urls = {u for x in ev + st for _, u in x.get("src") or [] if u}
+    S = [words(body(x)) for x in ev] + [words(x["n"] + x["t"] + (x.get("b") or "")) for x in st]
+
+    def had(x):
+        a, t = words(body(x)), words(x["t"])
+        return any(u in urls for _, u in x.get("src") or []) or any(Q.w(a & g) / max(1, min(Q.w(a), Q.w(g))) >= .3 or Q.w(t & g) / max(1, Q.w(t)) >= .5 for g in S)
+    L = [x for x in au if not had(x)]; out = L[:3]
+    out += [x for x in L[3:] if x.get("tw")][:2]
+    out += [x for x in L if x not in out][:5 - len(out)]
+    return [x for x in L if x in out]
+
+
+def merge(gr, M, S):
+    """理由一樣的族群其實是同一件事：只留一個（和摘要列的公司最合的），其他寫在理由後面"""
+    out = []; C = set(re.findall(r"[（(]\s*(\d{4})\s*[）)]", " ".join(S.get("②", []))))
+    fit = lambda n: len(C & set(M.G[n])) / (len(M.G[n]) ** .25)
+    for x in gr:
+        y = next((y for y in out if x["w"] and y["d"] == x["d"] and len(grams(x["w"]) & grams(y["w"])) >= .8 * max(len(grams(x["w"])), len(grams(y["w"])), 1)), None)
+        if not y:
+            out.append(dict(x, _o=[])); continue
+        if fit(x["n"]) > fit(y["n"]):
+            y["_o"].append(y["n"]); y["n"] = x["n"]
+        else:
+            y["_o"].append(x["n"])
+    for y in out:
+        o = y.pop("_o")
+        if o:
+            y["w"] = y["w"].rstrip("。") + f"（也牽涉{'、'.join(o)}）"; note(f"{y['n']}和{'、'.join(o)}的理由相同，合併成一個")
+    return out
 
 
 def years(t, own):
@@ -161,7 +252,8 @@ class Check:
         return V.backed(t, own) or V.backed(t, " ".join([own] + s.near(t)))
 
 
-def make(raw, day, news):
+def make(raw, day, news, old=None):
+    raw = re.sub(r"(谷歌|Google)(?=[A-Za-z])", "Google ", raw); Q = Match(news); old = old or {}
     S = split(raw); C = Check(S); M = V.Mkt(); T1, T3 = S.get("①", []), S.get("③", [])
     print(f"[1/4] 讀摘要：{len(raw)} 字，10 件事 {len(T1)}、個股 {len(T3)}、風險 {len(S.get('④', []))}", flush=True)
     if not T1:
@@ -229,16 +321,13 @@ def make(raw, day, news):
     def blk(L, i):
         return L[int(i) - 1] if str(i).isdigit() and 1 <= int(i) <= len(L) else ""
 
-    def links(ids, own, t, n=""):
-        """新聞清單裡同一件事的連結（用字要真的有重疊），再補摘要寫的網站名"""
-        out = []; g = grams(V.tw(own or t))
-        for k in ids if isinstance(ids, list) else []:
-            x = IT.get(str(k))
-            tt = V.tw((x or {}).get("t")); same = len(g & grams(tt))
-            if x and (same >= max(4, .18 * len(grams(tt))) or n and n in tt and same >= 3) and len(out) < 2 and V.src_name(x).split(" ")[0] not in [a.split(" ")[0] for a, _ in out]:
-                out.append([V.src_name(x), x["u"]])
-        have = {n.split(" ")[0][:2] for n, _ in out}
-        return (out + [s for s in srcs(own) if s[0][:2] not in have])[:3]
+    def links(L, own):
+        """新聞清單裡同一件事的連結，再補摘要寫的網站名"""
+        have = {n.split(" ")[0][:2] for n, _ in L}
+        return (L + [s for s in srcs(own) if s[0][:2] not in have])[:3]
+
+    def urls(ids):
+        return {IT[str(k)]["u"] for k in (ids if isinstance(ids, list) else []) if str(k) in IT}
 
     first = lambda s: V.fit(re.split(r"➔", s)[0], 40)
     ev = []
@@ -251,7 +340,10 @@ def make(raw, day, news):
             note(f"第 {j} 件的標題對不上，改用摘要原本的標題：{t[:40]}")
         k = V.fit(x.get("k"), 46)
         ev.append({"c": re.split(r"[／/（(]", V.txt(x.get("c"), 20))[0][:8], "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4],
-                   "src": links(x.get("ids"), own, t)})
+                   "src": []})
+        L = Q.event(ev[-1], urls(x.get("ids"))); ev[-1]["src"] = links(L, own)
+        if Q.L and not L:
+            ev[-1]["nl"] = 1
     if len(ev) < 3:
         sys.exit("[錯誤] 核對後剩不到 3 件，沒有更新網站")
     if T1 and len(ev) < len(T1):
@@ -266,6 +358,7 @@ def make(raw, day, news):
             continue
         w = V.fit(w, 30, 40)
         gr.append({"n": g, "d": d3, "w": w if w and not ADV.search(w) else ""}); note(f"②的「{V.tw(nm)}」AI 漏掉了，已補上（{g}，{d3}）")
+    gr = merge(gr, M, S)
     st = []; full = V.tw(raw)
     for x in G.get("st") or []:
         n = V.txt(x.get("n"), 14); c = M.N.get(n); i = str(x.get("id") or "")
@@ -278,13 +371,16 @@ def make(raw, day, news):
         t, b = V.fit(x.get("t"), 40), V.txt(x.get("b"), 120)
         if not n or n in [y["n"] for y in st] or not (n in full or (c and c in raw)):
             continue
+        if not c:
+            note(f"{n} 不是台股上市櫃公司，沒有放進公司動態"); continue
         if not good(t, own):
             m = re.search(r"【事實】(.+?)(?:。|【|$)", own, re.S); t = V.fit(m[1], 40) if m else ""
             if not t or ADV.search(t):
                 note(f"{n} 這則核對不過，沒有放"); continue
             note(f"{n} 的重點改用摘要原句")
         b = "".join(p for p in re.split(r"(?<=。)", b) if p and good(p, own))
-        st.append({"n": n, "c": V.txt(x.get("c"), 6), "t": t, "b": b, "src": links(x.get("ids"), own, t, n)})
+        st.append({"n": n, "c": "預估" if re.search(r"FactSet|EPS|目標價", t) else V.txt(x.get("c"), 6), "t": t, "b": b, "src": []})
+        st[-1]["src"] = links(Q.firm(n, st[-1]), own)
     rk = [[V.fit(a, 30), "".join(p for p in re.split(r"(?<=。)", V.txt(b, 160)) if p and good(p))] for a, b in (y for y in G.get("rk") or [] if isinstance(y, list) and len(y) == 2)]
     cal = [[V.txt(x[0], 8), "", V.txt(x[1], 30), V.txt(x[2], 12)] for x in G.get("cal") or [] if isinstance(x, list) and len(x) == 3 and dated(str(x[0]), raw) and C.near(str(x[1])) and good(str(x[1]))]
     one = V.txt(G.get("one"), 90).rstrip("。")
@@ -293,7 +389,12 @@ def make(raw, day, news):
         note("一句話有買賣建議或數字對不上，改用前兩件的標題")
     if cut:
         note(f"刪掉 {cut} 句（數字對不上或像買賣建議）")
-    return {"one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
+    nl = [x["t"] for x in ev if x.get("nl")]
+    if nl:
+        note(f"{len(nl)} 件在新聞清單找不到，頁面標「未對到新聞」，先看 NotebookLM 的原文：" + "；".join(t[:20] for t in nl))
+    au = old.get("au") or (old.get("ev") if old.get("src") == "auto" else []) or []; al = more(au, ev, st, Q)
+    note(f"「另外留意」補了 {len(al)} 則摘要沒寫到的" if al else "「另外留意」沒有東西可補" if au else "今天沒有自動版可以對照，沒有「另外留意」")
+    return {"al": al, "au": au, "one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
 
 
 def main():
@@ -313,7 +414,7 @@ def main():
         sys.exit(f"[錯誤] 摘要只有 {len(raw.strip())} 字，請把 NotebookLM 的內容整份貼上")
     if not A.KEY and not os.environ.get("NB_MOCK"):
         sys.exit("[錯誤] 沒有設定 GEMINI_API_KEY")
-    D = make(raw, day, V.load(f"news/{day}.json"))
+    D = make(raw, day, V.load(f"news/{day}.json"), V.load(f"brief/{day}.json"))
     H.save(D, day, trial)
     if os.environ.get("GITHUB_ENV"):
         open(os.environ["GITHUB_ENV"], "a").write(f"NB_DAY={day}\nNEWS_CLOUD_TEST={'1' if trial else '0'}\n")

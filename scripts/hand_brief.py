@@ -26,7 +26,7 @@ def save(D, day, trial=False):
     if not D.get("one") or not D.get("ev"):
         sys.exit("[錯誤] 草稿要有 one 和 ev")
     src = lambda x: [[str(a), str(u) if re.match(r"https?://", str(u)) else ""] for a, u in x.get("src") or []]
-    ev = [{"c": x.get("c", ""), "t": x["t"], "k": x.get("k", ""), "b": list(x.get("b") or []), "src": src(x)} for x in D["ev"]]
+    ev = [{"c": x.get("c", ""), "t": x["t"], "k": x.get("k", ""), "b": list(x.get("b") or []), "src": src(x), **({"nl": 1} if x.get("nl") else {})} for x in D["ev"]]
     gr = []
     for x in D.get("gr") or []:
         if x["n"] not in M.G or x.get("d") not in ("偏多", "偏空", "分歧"):
@@ -40,7 +40,8 @@ def save(D, day, trial=False):
         st.append({"n": x["n"], "c": x.get("c", ""), "t": x["t"], "y": (M.R.get(c) or [None] * 7)[6] if c else None, "p": M.chg(c) if c else None, "b": x.get("b", ""), "src": src(x)})
     b = {"v": 2, "d": day, "src": "hand", "nb": 1, **({"ai": 1} if D.get("ai") else {}), "at": f"{now:%H:%M}", "title": "週末整理" if dt.date.fromisoformat(day).weekday() > 4 else "盤前速覽", "one": D["one"],
          "us": old.get("us") or [], "ev": ev, "gd": M.d, "gr": gr or old.get("gr") or [], **({"rb": old["rb"]} if old.get("rb") else {}),
-         "st": st or old.get("st") or [], "cal": V.merge_cal(list(D.get("cal") or []), old.get("cal") or [], dt.date.fromisoformat(day)), "mk": old.get("mk") or [], **({"rk": D["rk"]} if D.get("rk") else {})}
+         "st": st or old.get("st") or [], "cal": V.merge_cal(list(D.get("cal") or []), old.get("cal") or [], dt.date.fromisoformat(day)), "mk": old.get("mk") or [], **({"rk": D["rk"]} if D.get("rk") else {}),
+         **{q: D[q] for q in ("al", "au") if D.get(q)}}      # al＝另外留意；au＝早上自動版的重點，再貼一次時對照用
     json.dump(b, open("brief/test.json" if trial else f"brief/{day}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     if trial:
         print("\n".join(bad + ["試跑完成：brief/test.json"])); return
