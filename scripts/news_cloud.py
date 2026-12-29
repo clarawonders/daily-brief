@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """新聞風向雲（自動版）：接在盤前新聞清單、盤前速覽後面跑，不需要 Muse。
-資料：news/今天.json（標題、合併的同一件事、公司公告內文）＋ brief/今天.json（速覽已經讀過全文的重點）
+資料：news/今天.json（標題、合併的同一件事、公司公告內文）＋ brief/今天.json（速覽選中的重點；2026-12-29 起速覽也只看標題）
 步驟：
   1 挑出最重要的新聞（速覽選中的、多家報導的、分數高的）和公司公告，整理成逐則清單（格式同 Muse，方便人工重做）
   2 請 Gemini 把同一件事歸成題材，寫結論與 5 點重點、判斷每個題材對台股族群偏多或偏空
@@ -67,7 +67,7 @@ def main():
     if not TEST and any(x.get("d") == day and x.get("src") == "muse" for x in IX):
         print(f"{day} 已有手動版（Muse），不覆蓋"); return
 
-    # 速覽已讀全文的重點：網址 → 內文摘要
+    # 速覽選中的重點：網址 → 整理過的說明
     full = {}
     for e in B.get("ev") or []:
         body = "；".join([e.get("t", ""), e.get("k", "")] + (e.get("b") or []))
@@ -84,9 +84,9 @@ def main():
         for r in reps:
             body = full.get(r.get("u"), "")
             point = body[:220] if body else clean(r.get("t"))
-            note = "—" if body else "僅標題"
+            note = "—" if body and not B.get("tl") else "僅標題"
             if r.get("_merged"):
-                note = "同一件事的其他報導" + ("" if body else "；僅標題")
+                note = "同一件事的其他報導" + ("" if body and not B.get("tl") else "；僅標題")
             prec = "估算" if r.get("_merged") else "精確"
             lines.append([site(r), hm(r["ts"]), prec, "新聞", "、".join(x.get("z") or []) or (x.get("y") or "—"), "事實",
                           point, "本站", "—", "—", note, r.get("u") or "—"])

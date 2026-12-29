@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """首頁「盤後精華」：把族群、籌碼、月營收整理成幾句重點，輸出 home-digest.js（window.HD）。
 不抓網路資料，只讀網站已經更新好的檔案；放在 daily-trade.yml 最後。"""
-import json, os, re, subprocess, statistics as st, datetime as dt
+import json, os, re, subprocess, sys, statistics as st, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import seal                       # 亞股資料（jk）只在記憶體裡是明文，存檔一律換成密文 jkx
 
 
 def jsobj(path, start="="):
@@ -216,10 +218,7 @@ def asia_focus(jk, d):
     if x:
         s = sorted(x["s"], key=lambda z: z[0] != "太陽誘電")                # 太陽誘電放第一個
         e.append(["件", "被動元件", "、".join(f"{n} {pc(p)}" for n, p in s) + (f"；台股被動元件 {pc(x['q'])}" if x["q"] is not None else "")])
-    hot = [f"{nm}{h[0]['g']} {pc(h[0]['p'])}（占{'追蹤股' if jk.get(k + '_src') else '前 100 大'}成交值 {h[0]['sh']:.0f}%{'，只有' + h[0]['s'][0][0] + ' 1 檔' if h[0].get('n') == 1 else ''}）" for k, nm in (("jp", "日本"), ("kr", "韓國")) for h in [jk.get(k + "_hot")] if h]
-    if hot:
-        e.append(["熱", "錢最集中的族群", "、".join(hot)])
-    elif len(G) >= 4:
+    if len(G) >= 4:
         r = sorted(G.values(), key=lambda x: -x["a"]); f = lambda x: f"{x['g']} {pc(x['a'])}（{x['n']} 檔）"
         e.append(["族", "追蹤股裡最強與最弱的族群", f"追蹤股最強是{f(r[0])}，最弱是{f(r[-1])}"])
     return {"h": mood + "，" + fr, "e": e, "off": [{"jp": "日本", "kr": "韓國", "cn": "中國"}[k] for k in jk.get("off") or []]}
@@ -230,6 +229,14 @@ def jk_part(d):
     J = json.load(open(f"{R}/data/jpkr.json", encoding="utf-8"))
     if J.get("d") != d:
         return None
+    if "jkx" in J:
+        if not seal.pw():
+            print("::warning::沒有設定 PAGE_PASSWORD，亞股資料解不開"); return None
+        J = seal.unlock(J["jkx"])
+    elif seal.pw():                                    # 12/29 以前的明文檔：拿掉日韓排行和題材，換成密文
+        for k in seal.HOT:
+            J.pop(k, None)
+        json.dump({"d": d, "jkx": seal.lock(J)}, open(f"{R}/data/jpkr.json", "w", encoding="utf-8"), separators=(",", ":"))
     SI = jsobj("sector-index.js")
     gp = {}
     if SI.get("dates") and SI["dates"][-1] == d:
@@ -241,9 +248,8 @@ def jk_part(d):
     st_.sort(key=lambda r: -abs(r[2] - r[4]) if r[4] is not None else 0)
     big = next(([n, p, g, q] for n, sym, p, g, q in st_ if q is not None and abs(p - q) >= 3), None)
     out = {"idx": J.get("idx", []), "fx": J.get("fx", []), "off": J.get("off", []), "st": st_, "big": big}
-    for k in ("jp_top", "jp_hot", "jp_src", "kr_top", "kr_hot", "kr_src", "kr_th", "ai"):   # 日韓熱族群、成交值、Gemini 總結
-        if J.get(k):
-            out[k] = J[k]
+    if J.get("ai"):                                    # Gemini 總結
+        out["ai"] = J["ai"]
     if out.get("ai"):                                  # 已存的摘要再核對一次，和漲跌對不上就不放
         try:
             from jpkr_hot import ai_bad, why_ok
@@ -436,17 +442,17 @@ def fill_focus():
             continue
         p = f"{R}/digest/{f}"
         H = json.load(open(p, encoding="utf-8"))
-        jk = H.get("jk")
+        jk = seal.peek(H)
         if "fo" in H and (not jk or "fo" in jk):
             continue
         try:
             if "fo" not in H:
                 H["fo"] = focus_part(H)
             if jk and "fo" not in jk:
-                jk["fo"] = asia_focus(jk, f[:-5])
+                jk["fo"] = asia_focus(jk, f[:-5]); H["jk"] = jk
         except Exception as e:
             print("[提醒] 補今日重點失敗：", f[:-5], type(e).__name__, e); continue
-        json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        json.dump(seal.hide(H), open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         print("補今日重點", f[:-5], H["fo"]["h"])
 
 
@@ -532,10 +538,11 @@ def main():
             out["dn"] = dn
     except Exception as e:
         print("[提醒] 盤後新聞失敗：", type(e).__name__, e)
-    open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    pub = seal.hide(out)
+    open(f"{R}/home-digest.js", "w", encoding="utf-8").write("window.HD=" + json.dumps(pub, ensure_ascii=False, separators=(",", ":")) + ";\n")
     if out.get("d"):                                   # 每天另存一份，首頁可用日期選單回看；清單新到舊
         os.makedirs(f"{R}/digest", exist_ok=True)
-        json.dump({k: v for k, v in out.items() if k != "bd"}, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        json.dump({k: v for k, v in pub.items() if k != "bd"}, open(f"{R}/digest/{out['d']}.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
         ds = sorted((f[:-5] for f in os.listdir(f"{R}/digest") if re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f)), reverse=True)
         json.dump(ds, open(f"{R}/digest/index.json", "w", encoding="utf-8"))
         try:                                           # 亞股（jk）只保留最近 7 份，更早的拿掉 jk、台股部分不動
@@ -543,13 +550,22 @@ def main():
             for d in ds:
                 fp = f"{R}/digest/{d}.json"
                 o = json.load(open(fp, encoding="utf-8"))
-                if "jk" not in o:
+                if "jk" not in o and "jkx" not in o:
                     continue
                 if len(keep) < 7:
                     keep.append(d)
+                    if "jk" not in o or not seal.pw():
+                        continue
+                    for k in seal.HOT:                 # 12/29 以前的明文：拿掉日韓排行和題材，再加密
+                        o["jk"].pop(k, None)
+                    try:
+                        o["jk"]["fo"] = asia_focus(o["jk"], d) or o["jk"].get("fo")
+                    except Exception as e:
+                        print("[提醒] 亞股重點重算失敗：", d, type(e).__name__, e)
+                    o = seal.hide(o); print("亞股舊資料加密：", d)
                 else:
-                    o.pop("jk")
-                    json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+                    o.pop("jk", None); o.pop("jkx", None)
+                json.dump(o, open(fp, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
             json.dump(keep, open(f"{R}/digest/asia-index.json", "w", encoding="utf-8"))
         except Exception as e:
             print("[提醒] 亞股舊資料清理失敗：", e)

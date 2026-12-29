@@ -3,7 +3,7 @@
 由 news.yml 每天早上在盤前速覽之後執行；calendar_build.py 把結果放進 calendar-auto.js，calendar.html 顯示。
   1 挑：4 天內剛過、還沒有結果的事件（watch.js 已手動寫 res 的、手動補的 man=1 都不動）
   2 找：法說會用 Yahoo 股市的個股 RSS；其他用富途搜尋＋本站盤前新聞。只看事件開始之後的標題
-  3 請 Gemini 挑出真的在講「結果」的標題，再讀內文寫一句。數字要在原文找得到，否則只留連結
+  3 請 Gemini 挑出真的在講「結果」的標題，再只依標題寫一句（2026-12-29 起不讀新聞內文）。數字要在標題找得到，否則只留連結
   找不到就先空著，隔天再找，過了 4 天就不找了。
 輸出：data/event-notes.json {"日期|事件": {"s": 一句結果, "l": [[來源, 標題, 網址]…], "at": 日期, "man": 1＝手動}}"""
 import datetime as dt, glob, json, os, re, sys, time
@@ -88,10 +88,10 @@ P1 = """下面是幾個剛發生過的事件，每個事件後面列出事後的
 只輸出 JSON：{{"r":[{{"i":事件編號,"n":[新聞編號]}}]}}
 
 {BLK}"""
-P2 = """下面每個事件附上事後報導的內文。請各寫一句「結果」，55 字內，繁體中文、台灣用語。
-- 只寫內文有的事實，數字照原文，不要計算；寫公司或官方說了什麼、公布了什麼，優先寫展望或最重要的數字。
+P2 = """下面每個事件附上事後報導的標題（你沒有看到內文，標題沒寫的不要補）。請各寫一句「結果」，55 字內，繁體中文、台灣用語。
+- 只寫標題有的事實，數字照原文，不要計算；寫公司或官方說了什麼、公布了什麼，優先寫展望或最重要的數字。
 - 用自己的話寫，不要照抄。不預測股價，不給買賣建議。不要用「會中表示」這種空話，也不要重複事件名稱。
-- 內文沒有講到這個事件的結果，s 就給空字串。
+- 標題沒有講到這個事件的結果，s 就給空字串。
 只輸出 JSON：{{"r":[{{"i":事件編號,"s":""}}]}}
 
 {BLK}"""
@@ -132,7 +132,7 @@ def ids(v, n):
     return [int(x) for x in v or [] if str(x).isdigit() and 1 <= int(x) <= n]
 
 
-def run(T, C, ask, read, V):
+def run(T, C, ask, V):
     """T 事件、C 每個事件的候選新聞；回傳 {事件: {s, l}}"""
     blk = "\n\n".join(f"事件 {i}：{e['d']} {e['t']}\n" + "\n".join(f"{j}. {V.tw(x['t'])}" for j, x in enumerate(c, 1)) for i, (e, c) in enumerate(zip(T, C), 1) if c)
     pick = {}
@@ -141,16 +141,11 @@ def run(T, C, ask, read, V):
             pick[i] = [C[i - 1][j - 1] for j in dict.fromkeys(ids(z.get("n"), len(C[i - 1])))][:3]
     txt = {}
     for i, L in pick.items():
-        for x in L[:2]:
-            try:
-                b = V.tw(read(x["u"]))
-            except Exception:
-                b = ""
-            if len(b) > 200 and V.about({"t": V.tw(x["t"])}, b):
-                txt.setdefault(i, []).append(V.tw(x["t"]) + "\n" + b[:2600])
+        if L:
+            txt[i] = ["- " + V.tw(x["t"]) for x in L]
     S = {}
     if txt:
-        blk = "\n\n".join(f"===== 事件 {i}：{T[i - 1]['d']} {T[i - 1]['t']} =====\n" + "\n---\n".join(v) for i, v in txt.items())
+        blk = "\n\n".join(f"===== 事件 {i}：{T[i - 1]['d']} {T[i - 1]['t']} =====\n" + "\n".join(v) for i, v in txt.items())
         for z in (ask(P2.format(BLK=blk), "寫事件結果") or {}).get("r") or []:
             for i in ids([z.get("i")], len(T)):
                 s, src = V.txt(z.get("s"), 200), " ".join(txt.get(i, []))
@@ -183,13 +178,12 @@ def main():
         except Exception as err:
             print(f"   搜尋失敗：{str(err)[:100]}", flush=True); L.append([])
         print(f"   [{i}/{len(T)}] {e['d']} {e['t'][:30]}：候選 {len(L[-1])} 則", flush=True)
-    with V.Web() as w:
-        def ask(p, tag):
-            try:
-                return V.ask(p, tag)
-            except SystemExit as err:                     # Gemini 沒回應：這次不寫，明天再找
-                print(f"   {err}", flush=True)
-        got = run(T, L, ask, w.body, V)
+    def ask(p, tag):
+        try:
+            return V.ask(p, tag)
+        except SystemExit as err:                         # Gemini 沒回應：這次不寫，明天再找
+            print(f"   {err}", flush=True)
+    got = run(T, L, ask, V)
     for k, v in got.items():
         notes[k] = {**v, "at": now.strftime("%Y-%m-%d")}
         print(f"   ✓ {k}：{v.get('s', '（只有連結）')}", flush=True)

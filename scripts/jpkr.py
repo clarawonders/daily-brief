@@ -1,11 +1,12 @@
-# 亞股盤後對照：抓日、韓、中指數、匯率與對照個股的當日漲跌，存成 data/jpkr.json（檔名沿用，前端與 digest.py 不用改）。
+# 亞股盤後對照：抓日、韓、中指數、匯率與對照個股的當日漲跌，加密存成 data/jpkr.json（{"d": 日期, "jkx": 密文}，做法見 seal.py；密碼＝PAGE_PASSWORD，沒設定就不存）。
 # 日韓 14:30、A 股 15:00 收盤（台北時間），放在 daily-trade.yml 的 digest.py 之前跑（16:30 時都已收）。
 # 來源：Yahoo Finance chart API（和 brief_auto.py 抓美股同一個接口，不需金鑰）。
 # 抓不到的個股會跳過並印出，不會讓整份失敗；某一國休市時，該國的資料會標 off（不拿舊收盤充當今天）。
-import json, os, time, datetime as dt
+import json, os, sys, time, datetime as dt
 import requests
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 TPE = dt.timezone(dt.timedelta(hours=8))
 
 # 指數：名稱、代號、市場
@@ -129,14 +130,16 @@ def main():
         print("  今天休市：", "、".join({"jp": "日本", "kr": "韓國", "cn": "中國"}[m] for m in out["off"]))
     if out["miss"]:
         print("  [提醒] 沒抓到：", "、".join(out["miss"]))
-    try:                                               # 最熱族群、成交值排行、新聞（任何一段失敗都不影響上面的對照）
-        import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:                                               # 新聞和一句話總結（失敗不影響上面的對照）
         import jpkr_hot
         jpkr_hot.collect(out, live)
     except Exception as e:
-        print("  [提醒] 熱族群／新聞失敗：", e)
+        print("  [提醒] 亞股新聞失敗：", e)
     os.makedirs(f"{R}/data", exist_ok=True)
-    json.dump(out, open(f"{R}/data/jpkr.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    import seal
+    if not seal.pw():
+        sys.exit("[錯誤] 沒有設定 PAGE_PASSWORD，亞股資料不存（不放明文）")
+    json.dump({"d": today, "jkx": seal.lock(out)}, open(f"{R}/data/jpkr.json", "w", encoding="utf-8"), separators=(",", ":"))
     print(f"亞股對照：指數 {len(out['idx'])}、個股 {len(out['st'])}／{len(ST)}")
 
 
