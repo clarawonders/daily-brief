@@ -1,0 +1,51 @@
+name: 貼上 NotebookLM 摘要
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: "把 NotebookLM 的摘要整份貼在這裡（只有一行沒關係，換行不見也沒關係）"
+        required: true
+        type: string
+      date:
+        description: "日期，空白＝今天（例如 2026-12-30）"
+        required: false
+        type: string
+      trial:
+        description: "只試跑，不更新正式頁面"
+        required: false
+        default: false
+        type: boolean
+permissions:
+  contents: write
+concurrency:
+  group: news                    # 和早上的盤前新聞清單排隊，不會同時改同一個檔
+  cancel-in-progress: false
+jobs:
+  brief:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main              # 排隊等早上那份跑完時，要拿到最新的
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests cryptography tzdata
+      - name: 摘要 → 盤前速覽（摘要原文由程式直接讀，不印在紀錄上）
+        run: python -u scripts/nb_brief.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 重做新聞文字雲（失敗時保留早上的自動版，不影響速覽）
+        continue-on-error: true
+        timeout-minutes: 10
+        run: python -u scripts/news_cloud.py
+        env:
+          NEWS_CLOUD_HAND: "1"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: 存檔上線
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A brief cloud news-cloud-index.json ':(glob)*-news-cloud.html'
+          git diff --cached --quiet || bash scripts/push_retry.sh "盤前速覽（NotebookLM）" theirs
