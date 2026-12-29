@@ -477,7 +477,7 @@ fetch('data/home-tiles.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{cons
  if(j.scr!=null)put('screen.html','主流強勢股 '+j.scr+' 檔');
  if(j.hold)put('holders.html','加碼 '+j.hold.u+w('、減碼 '+j.hold.d)+' 檔');
  if(j.rev)put('revenue.html',j.rev.m+' 月創高 '+j.rev.hi+' 家')}).catch(()=>{});
-let lv='';const sig=v=>{put('top-signal.html',[['偏空','中性','翻多'][v]||'',lv].filter(Boolean).join('・'))};
+let lv='';const sig=v=>{put('top-signal.html',[['偏空','中性','偏多','回檔','轉弱'][v]||'',lv].filter(Boolean).join('・'))};
 addEventListener('DOMContentLoaded',()=>{const b=((window.HD||{}).mkt||{}).br;if(b&&b.m20!=null)put('market.html','站上月線 '+b.m20+'%');
  const N=window.TSN;if(N&&N.d&&N.d.length){const i=N.d.length-1,x=N.x[i],a=N.nar[i];lv=!N.lv[i]?'不在高檔':x>=25&&a>=2?'真警報':x>=30?'警戒':x>=25||a>=2?'注意':'平靜';if(N.bd[i]>=0)lv='轉弱確認中';sig(-1)}});   /* 等級和 owl-home.js 同一套算法 */
 addEventListener('rbs',e=>sig(e.detail))})();</script>
