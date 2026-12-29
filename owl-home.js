@@ -1,7 +1,7 @@
 /* 藏金閣首頁：守夜鴞報信。讀 top-signal-new.js（頭部警報每天自動產生的檔），只照算好的狀態顯示，不另外判斷、不透露規則、不寫看法。
    平常（不在高檔、平靜、注意、警戒）首頁什麼都不顯示，py 指定的；要看狀態進頭部警報頁。
    會飛的四件事（2026-12-29 py 同意）：真警報、亮 4 燈以上、轉弱確認中（連 3 天破月線，不是跌破當天）、先別搶反彈（新低一波比一波多）。亮 3 燈不飛。
-   同一波同一件事只飛一次（記在 owl-seen），真警報飛過後升到 4 燈會再飛一次；飛走後標題下留紅框一條，狀態結束就消失。
+   同一波同一件事只飛一次（記在 owl-seen），真警報飛過後升到 4 燈會再飛一次；飛完停在「頭部警報」按鈕上（取代鈴鐺圖示），狀態結束才離開。原本標題下的紅框 2026-12-29 拿掉（py：不要多一個），只有資料沒更新時才出現那一條。
    4 燈、先別搶反彈讀 data/top-div.json 的 lt、nw（top_div.py 算好的），文字和 rebound.js 的 lts()、ltm() 一致，要一起改；讀不到就只看前兩件。
    資料超過 3 個工作天沒更新：一行提醒，免得「沒顯示」被當成沒事。
    試看：index.html?owl=4（真警報）、f（亮 4 燈）、c（轉弱確認）、n（先別搶反彈），畫面會寫「試看」。
@@ -27,7 +27,7 @@
   if (b >= 0) K.push(["c|" + b, "轉弱確認中", ""]);
   var t = K.filter(function (k) { return !(f && k[1] === NM[4]) }).map(function (k) { return k[1] }).join("，"), why = K.length ? K[0][2] : "";
   if (!t && !old) return;
-  if (t && (!old || G)) tile(f || u || l > 3, u ? "先別搶反彈" : f ? "真警報・亮 " + f + " 燈" : "");
+  var sit = null; if (t && (!old || G)) tile(f || u || l > 3, (G ? "試看・" : "") + (u ? "先別搶反彈" : f ? (G ? "" : "真警報・") + "亮 " + f + " 燈" : G ? t : ""));
   var w = (G ? "試看，不是真的警報" : md(d) + " 收盤") + (old && !G ? "，之後還沒更新" : "");
   var st = document.createElement("style"), a = document.createElement("a");
   st.textContent =
@@ -38,14 +38,15 @@
   document.head.appendChild(st);
   a.id = "hw"; a.href = "top-signal.html"; if (red) a.className = "on";
   a.innerHTML = (t ? '<img src="' + (window.OWL_IMG || "owl-stand.webp") + '" alt="">' : "") + '<span class="x"><b></b><small></small></span><em aria-hidden="true">→</em>';
-  a.querySelector("b").textContent = t ? "頭部警報：" + t : "頭部警報還沒更新"; a.querySelector("small").textContent = t ? (why ? why + "・" : "") + w : "資料停在 " + md(d) + "，先不要當成沒有警報"; p.after(a);
+  a.querySelector("b").textContent = t ? "頭部警報：" + t : "頭部警報還沒更新"; a.querySelector("small").textContent = t ? (why ? why + "・" : "") + w : "資料停在 " + md(d) + "，先不要當成沒有警報"; if (!sit) (p.closest(".wxrow") || p).after(a);      /* 天氣（weather.js）和標語同一行，紅框放在整行下面 */
   /* 首頁「頭部警報」按鈕（2026-12-29 py 提議）：真警報、4 燈、先別搶反彈＝整顆變紅；只有轉弱確認（常連續好幾週）＝淡紅底。平常不變 */
   function tile(hot, txt) {
     var e = document.querySelector('.nv2 a[href="top-signal.html"]'), m, y; if (!e) return;
     y = document.createElement("style");
     y.textContent = ".xnav.nv2 .nb.al{border-color:#dc2626;background:color-mix(in srgb,#dc2626 9%,var(--pn))}.xnav.nv2 .nb.al .ic{color:#dc2626}.xnav.nv2 .nb.al.al4{background:#c3122f;border-color:#c3122f;color:#fff;box-shadow:0 12px 24px -14px #c3122f}.xnav.nv2 .nb.al4 .ic{color:#fff;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}.xnav.nv2 .nb.al4 .tx small{color:#fff!important;font-weight:700}.xnav.nv2 .nb.al4 .nu{background:#fff}" +
-      "@media(prefers-reduced-motion:no-preference){.nb.al4 .ic svg{transform-origin:50% 15%;animation:albell .7s ease-in-out .6s 3}}@keyframes albell{0%,100%{transform:rotate(0)}25%{transform:rotate(14deg)}75%{transform:rotate(-14deg)}}";
-    document.head.appendChild(y); e.classList.add("al"); if (hot) e.classList.add("al4");
+      ".xnav.nv2 .nb.al .ic{position:relative}.xnav.nv2 .nb.al .ic svg{visibility:hidden}.nb.al .ic img{position:absolute;left:50%;bottom:-3px;width:44px;height:auto;max-width:none;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.35));transition:opacity .3s}.nb.al .ic img.w{opacity:0}@media(max-width:480px){.nb.al .ic img{width:38px}}";
+    document.head.appendChild(y); e.classList.add("al"); if (hot) e.classList.add("al4"); e.title = t + (why ? "：" + why : "");
+    sit = document.createElement("img"); sit.src = window.OWL_IMG || "owl-stand.webp"; sit.alt = "守夜鴞"; e.querySelector(".ic").appendChild(sit);
     if (!txt || !(m = e.querySelector("small"))) return;
     var put = function () { if (m.textContent !== txt) { m.textContent = txt; m.className = "on" } };      /* index.html 晚一點還會寫這格，寫了再改回來 */
     put(); new MutationObserver(put).observe(m, { childList: true, characterData: true, subtree: true });
@@ -62,8 +63,8 @@
   if (!nw.length) { if (f) mark(); return }
   function mark() { if (G) return; K.forEach(function (k) { if (k[0].slice(0, 2) === "f|") seen = seen.filter(function (x) { return x.slice(0, 2) !== "f|" }); if (seen.indexOf(k[0]) < 0) seen.push(k[0]) }); try { localStorage.setItem("owl-seen", JSON.stringify(seen.slice(-12))) } catch (e) { } }
   if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  a.style.display = "none";                       /* 先不破梗：牠飛走後紅框才出現；飛不成就直接顯示 */
-  function show() { a.style.display = "" }
+  if (sit) sit.className = "w";                   /* 先不破梗：牠飛到按鈕上才出現；飛不成就直接顯示 */
+  function show() { if (sit) sit.className = "" }
   function go() {
     fetch(window.OWL_SRC || "owl-fly.mp4").then(function (r) { if (!r.ok) throw 0; return r.blob() }).then(function (B) {
       var v = document.createElement("video"); v.muted = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "auto";
@@ -87,7 +88,7 @@
     o.querySelector(".m").textContent = nw[0][1]; o.querySelector(".d").textContent = (nw[0][2] ? nw[0][2] + "　" : "頭部警報・") + w; o.appendChild(c); C = o.querySelector(".c"); document.body.appendChild(o);
     var ov = h.style.overflow; h.style.overflow = "hidden"; void o.offsetWidth; o.classList.add("i");
     function land() { if (mode === "land" || mode === "out") return; mode = "land"; C.classList.add("s"); mark(); try { o.querySelector("button").focus({ preventScroll: true }) } catch (e) { } }
-    function out() { if (mode === "out") return; mark(); mode = "out"; ended = false; o.classList.add("o"); L0 = 0; show(); v.currentTime = .45; v.playbackRate = 1.7; v.play().catch(function () { }); setTimeout(function () { mode = "end"; h.style.overflow = ov; o.remove(); URL.revokeObjectURL(v.src); try { f0 && f0.focus && f0.focus({ preventScroll: true }) } catch (e) { } if (window.OWL_END) window.OWL_END() }, 1300) }
+    function out() { if (mode === "out") return; mark(); mode = "out"; ended = false; o.classList.add("o"); L0 = 0; setTimeout(show, 850); v.currentTime = .45; v.playbackRate = 1.7; v.play().catch(function () { }); setTimeout(function () { mode = "end"; h.style.overflow = ov; o.remove(); URL.revokeObjectURL(v.src); try { f0 && f0.focus && f0.focus({ preventScroll: true }) } catch (e) { } if (window.OWL_END) window.OWL_END() }, 1300) }
     o.addEventListener("click", function (e) { if (e.target.closest("a")) return mark(); if (e.target.closest("button")) return out(); if (e.target.closest(".c")) return; if (mode === "land") out(); else { mode = "fly"; v.currentTime = 4.7; v.play().catch(function () { }); land() } });
     o.addEventListener("keydown", function (e) { if (e.key === "Escape") out(); if (e.key === "Tab" && mode === "land") { var x = o.querySelectorAll("button,a"), y = document.activeElement === x[0] ? x[1] : x[0]; e.preventDefault(); y.focus() } });
     var es = function (x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x) };
@@ -106,7 +107,10 @@
         var u = es(vt / 2.9), bk = Math.sin(Math.min(1, vt / 3.4) * Math.PI); s = .22 + .78 * u + .3 * Math.pow(bk, 3); x = vw * .42 * (1 - u) - vw * .1 * bk * u; y = -vh * .34 * (1 - u) + vh * .04 * bk; r = 13 * (1 - u) - 5 * bk * u; K = es(vt / .9);
         if (vt > 4.05) land();
       }
-      if (mode === "out") { L0 = L0 || ts; var j = es((ts - L0) / 1150); s = 1 - .7 * j; x = -vw * .62 * j; y = -vh * .5 * j; r = -14 * j }
+      if (mode === "out") { L0 = L0 || ts; var j = es((ts - L0) / 1150); s = 1 - .7 * j; r = -10 * Math.sin(j * Math.PI);
+        var z = sit && sit.getBoundingClientRect();            /* 飛去停在按鈕上；按鈕不在畫面裡就照舊往左上飛走 */
+        if (z && z.width && z.bottom > 0 && z.top < vh) { s = 1 - (1 - z.width / (w0 * .3)) * j; x = (z.left + z.width / 2 - X) * j; y = (z.top + z.height / 2 - (Y + h0 * .07 * s)) * j }
+        else { x = -vw * .62 * j; y = -vh * .5 * j } }
       c.style.width = w0 + "px"; c.style.height = h0 + "px"; c.style.left = X - w0 / 2 + "px"; c.style.top = Y - h0 / 2 + "px"; c.style.transform = "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + r.toFixed(2) + "deg) scale(" + s.toFixed(4) + ")";
       if (v.readyState > 1) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, v); U("K", K); U("E", E); U("R", f ? .85 : .45); g.drawArrays(g.TRIANGLE_STRIP, 0, 4) }
     })();
