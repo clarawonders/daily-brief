@@ -125,5 +125,5 @@ const tn=()=>$('th').textContent=R.dataset.theme==='dark'?'淺色':'深色';tn()
  if(!(b.v>=2)){location.replace('brief.html?d='+d+location.hash);return}
  if(b.gd&&/^\d{4}-\d\d-\d\d$/.test(b.gd)&&matchMedia('(min-width:1401px)').matches)try{const r=await fetch('digest/'+b.gd+'.json',{cache:'no-cache'});if(r.ok)b.dg=await JKX.open(await r.json())}catch(z){}
  b.rd=await radar(b,d);if(!TQ&&d===(L[0]||{}).d)epi(d);
- const t='六日'.includes(W(d))?'週末整理':'盤前速覽';$('ti').textContent=t;document.title=t+' '+md(d)+'｜藏金閣';if(b.src==='auto'){const f=document.querySelector('footer');f.textContent=(TQ?'測試版・':'')+'AI 自動整理（'+(b.at||'')+'）：'+(b.tl?'只根據新聞標題整理，沒有讀內文，可能有誤':'內容依新聞內文撰寫，數字已和原文比對，但仍可能有誤')+'，請點出處確認。僅供參考，不構成投資建議。'}else if(b.nb)document.querySelector('footer').textContent='依 NotebookLM 重點摘要人工整理（'+(b.at||'')+'）。僅供參考，不構成投資建議。';draw(b)})();
+ const t='六日'.includes(W(d))?'週末整理':'盤前速覽';$('ti').textContent=t;document.title=t+' '+md(d)+'｜藏金閣';if(b.src==='auto'){const f=document.querySelector('footer');f.textContent=(TQ?'測試版・':'')+'AI 自動整理（'+(b.at||'')+'）：'+(b.tl?'只根據新聞標題整理，沒有讀內文，可能有誤':'內容依新聞內文撰寫，數字已和原文比對，但仍可能有誤')+'，請點出處確認。僅供參考，不構成投資建議。'}else if(b.nb)document.querySelector('footer').textContent=(TQ?'試跑版・':'')+'依 NotebookLM 重點摘要'+(b.ai?'，由 AI 整理成這一頁，數字已和摘要比對，但仍可能有誤':'人工整理')+'（'+(b.at||'')+'）。僅供參考，不構成投資建議。';draw(b)})();
 </script></body></html>

@@ -7,6 +7,8 @@
   3 檢查數字：結論、重點、題材說明裡的數字都要在清單裡找得到，找不到的句子刪掉
   4 用 scripts/cloud_build.py 產生 日期-news-cloud.html，更新 news-cloud-index.json
 清單與題材存在 cloud/news/，之後想用 Muse 資料重做或加上 X 對照，都從這裡開始。
+速覽是 NotebookLM 版（brief 的 nb 是 1）時：摘要的事件、個股、風險也放進清單，結論和 5 點重點以摘要為主；清單沒有的事件另外補一則。
+  貼上摘要後由 nb-brief.yml 重做（NEWS_CLOUD_HAND=1），標 "src":"hand"，早上的自動版不會再蓋回來。
 手動版（news-cloud-index.json 裡標 "src":"muse"）不會被覆蓋。測試：NEWS_CLOUD_TEST=1 → 只產生 cloud/news/test.html"""
 import datetime as dt, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -14,6 +16,7 @@ import brief_auto as A
 
 TPE = dt.timezone(dt.timedelta(hours=8))
 TEST = os.environ.get("NEWS_CLOUD_TEST") == "1"
+HAND = os.environ.get("NEWS_CLOUD_HAND") == "1"
 MAX_ITEMS, MAX_MERGED, MAX_MO = 70, 3, 10
 CATS = ["巨頭與核心", "半導體與製造", "台股供應鏈", "網通與材料", "個股催化劑", "政經與政策", "新興題材", "總經與市場"]
 
@@ -58,14 +61,17 @@ def keep_backed(text, src):
 
 
 def main():
-    day = dt.datetime.now(TPE).strftime("%Y-%m-%d")
+    day = os.environ.get("NB_DAY") or dt.datetime.now(TPE).strftime("%Y-%m-%d")
     N = load(f"news/{day}.json")
     if not N or not N.get("items"):
         sys.exit(f"[略過] news/{day}.json 不存在或沒有新聞")
-    B = load(f"brief/{day}.json", {}) or {}
+    B = load("brief/test.json" if TEST and HAND else f"brief/{day}.json", {}) or {}
+    nb = bool(B.get("nb"))
     IX = load("news-cloud-index.json", []) or []
     if not TEST and any(x.get("d") == day and x.get("src") == "muse" for x in IX):
         print(f"{day} 已有手動版（Muse），不覆蓋"); return
+    if not TEST and not HAND and any(x.get("d") == day and x.get("src") == "hand" for x in IX):
+        print(f"{day} 已有 NotebookLM 版，不覆蓋"); return
 
     # 速覽選中的重點：網址 → 整理過的說明
     full = {}
@@ -74,6 +80,12 @@ def main():
         for _, u in e.get("src") or []:
             if u:
                 full[u] = clean(body)
+    if nb:
+        for x in B.get("st") or []:
+            for _, u in x.get("src") or []:
+                if u:
+                    full.setdefault(u, clean("；".join([x["n"] + "：" + x["t"], x.get("b") or ""])))
+    LONG = 420 if nb else 220                    # NotebookLM 版的細節多留一點
 
     # 1. 挑新聞：速覽選中的 → 今天最重要 → 多家報導 → 分數
     it = N["items"]
@@ -83,7 +95,7 @@ def main():
         reps = [x] + [dict(m, ts=x["ts"], _merged=1) for m in (x.get("m") or [])[:MAX_MERGED]]
         for r in reps:
             body = full.get(r.get("u"), "")
-            point = body[:220] if body else clean(r.get("t"))
+            point = body[:LONG] if body else clean(r.get("t"))
             note = "—" if body and not B.get("tl") else "僅標題"
             if r.get("_merged"):
                 note = "同一件事的其他報導" + ("" if body and not B.get("tl") else "；僅標題")
@@ -91,19 +103,30 @@ def main():
             lines.append([site(r), hm(r["ts"]), prec, "新聞", "、".join(x.get("z") or []) or (x.get("y") or "—"), "事實",
                           point, "本站", "—", "—", note, r.get("u") or "—"])
             src_text.append(clean(r.get("t")) + " " + body)
+    if nb:                                       # 摘要有、新聞清單沒有連結的，各補一則
+        used = {r[11] for r in lines}
+        for x in [dict(e, _p="；".join(y for y in [e.get("t"), e.get("k")] + (e.get("b") or []) if y)) for e in B.get("ev") or []] + [dict(e, _p=e["n"] + "：" + e["t"] + "；" + (e.get("b") or "")) for e in B.get("st") or []]:
+            if any(u in used for _, u in x.get("src") or []):
+                continue
+            s0 = (x.get("src") or [["", ""]])[0]; m = re.search(r"(\d{1,2})/(\d{1,2})$", s0[0]); p = clean(x["_p"])
+            lines.append([clean(re.sub(r"\s*\d{1,2}/\d{1,2}$", "", s0[0])) or "NotebookLM", f"{int(m[1]):02}/{int(m[2]):02}" if m else day[5:].replace("-", "/"), "估算", "新聞",
+                          clean(x.get("c")) or "—", "事實", p[:LONG], "本站", "—", "—", "NotebookLM 摘要", s0[1] or "—"])
+            src_text.append(p)
     for x in (N.get("mo") or [])[:MAX_MO]:
         dx = clean(x.get("dx"))[:220]
         lines.append([clean(x.get("src") or "公司公告"), hm(x["ts"]), "精確", "公司公告", x.get("y") or "—", "事實",
                       clean(x["t"]) + ("：" + dx if dx else ""), "公司公告", "—", "是", "—", x.get("u") or "—"])
         src_text.append(clean(x["t"]) + " " + dx)
 
-    head = f"新聞風向雲自動版｜盤前新聞清單 {N.get('at')} 整理、最近 {N.get('h')} 小時｜選入 {len(lines)} 則"
+    head = f"新聞風向雲{'NotebookLM 版' if nb else '自動版'}｜盤前新聞清單 {N.get('at')} 整理、最近 {N.get('h')} 小時｜選入 {len(lines)} 則"
     rows = ["｜".join(head.split("｜"))] + ["｜".join(r) for r in lines]      # 第 1 行是說明，新聞從第 2 行開始
-    allsrc = "\n".join(src_text)
+    rk = "\n".join(f"- {clean(a)}：{clean(b)}" for a, b in B.get("rk") or []) if nb else ""
+    allsrc = "\n".join(src_text + [rk])
 
     # 2. Gemini 歸組
-    listing = "\n".join(f"{i}｜{l[0]}｜{l[1]}｜{l[6][:160]}" for i, l in enumerate(lines, 2))
+    listing = "\n".join(f"{i}｜{l[0]}｜{l[1]}｜{l[6][:LONG if nb else 160]}" for i, l in enumerate(lines, 2))
     brief_one = clean(B.get("one"))
+    EXTRA = ("\n今天有使用者整理好的重點摘要：清單裡內容較長的就是。concl 和 pts 以這些重點為主，寫出其中的具體數字；它們都要歸進題材。市場風險：\n" + rk) if nb else ""
     P = f"""你是台股盤前新聞分析師。下面是今天的新聞清單（編號｜網站｜時間｜內容），請把同一件事的新聞歸成題材，做成「新聞風向雲」的資料。用繁體中文、台灣用語。
 
 規則：
@@ -118,7 +141,7 @@ def main():
 9. pts：5 點重點摘要，每點 [標題（6 字內）, 內容（90 字內，附數字與出處）]。
 10. q：消息性質不是「已發生的事實」的編號，寫 預估、傳聞 或 評論，例如 {{"12":"傳聞"}}。
 11. 不預測股價，不給買賣建議。
-參考（今天的 AI 盤前速覽一句話）：{brief_one or "無"}
+參考（今天的 AI 盤前速覽一句話）：{brief_one or "無"}{EXTRA}
 
 只輸出 JSON：{{"concl":"","pts":[["",""]],"topics":[{{"text":"","cat":"","s":"","tw":true,"ids":[2,3],"sum":"","cf":""}}],"q":{{}}}}
 
@@ -166,7 +189,7 @@ def main():
     if TEST:
         print("測試完成：", out); return
     IX = [x for x in IX if x.get("d") != day]
-    IX.insert(0, {"d": day, "s": "早", "f": out, "src": "auto"})
+    IX.insert(0, {"d": day, "s": "早", "f": out, "src": "hand" if nb else "auto"})
     json.dump(IX[:60], open("news-cloud-index.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"完成：{out}，{len(topics)} 個題材")
 
