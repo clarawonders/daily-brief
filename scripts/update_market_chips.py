@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """
-大盤籌碼：期貨三大法人未平倉（期交所：臺股期貨／小型臺指／微型臺指）。
-- 歷史累積在 data/market-chips.json，頁面讀 market-chips.js（同內容，window.MC）。
+加權指數每日收盤 → market-chips.js（window.MC.idx；歷次重挫、個股總覽、盤後整理、VIX 對照線都讀這個檔）。
+- 2026-12-29 起不再抓期貨法人、大額交易人；以前的留在 data/market-chips.json，抓取的函式也留著，要恢復時再接回 main()。
 - 抓不到就略過，不會讓 workflow 失敗；已存的資料不會被覆蓋成較少。
 - 環境變數 BACKFILL_DAYS：往前回補幾個日曆天（預設 0＝只抓今天；第一次可手動跑 90）。
 """
@@ -262,58 +262,8 @@ def complete(d):
 def main():
     db = load()
     today = dt.datetime.now(TZ).date()
-    n_fut = 0
     db.pop("spot", None)                               # 現貨三大法人 2026-12-29 停用
-    # 期貨、大額每次至少回看 7 天：openapi 只給「最新一天」，若當天資料較晚公布，隔天就會漏掉一天
-    EFF = max(BACKFILL, 7)
-
-    # 期貨：先試 openapi（最新日），回補時再試 CSV 區間
-    try:
-        r = fut_from_openapi()
-        for d, v in r.items():
-            if complete(v) and d not in db["fut"]: db["fut"][d] = v; n_fut += 1
-        print(f"[期貨 openapi] 取得 {len(r)} 天")
-    except Exception as e:
-        print(f"[期貨 openapi] 失敗：{e}")
-    if EFF > 0:
-        try:
-            start = today - dt.timedelta(days=EFF)
-            # 期交所一次查詢區間有上限，分段（每段約 1 個月）
-            s = start
-            while s <= today:
-                e_ = min(s + dt.timedelta(days=30), today)
-                r = chunked(fut_from_csv, s, e_)
-                for d, v in r.items():
-                    if complete(v) and d not in db["fut"]: db["fut"][d] = v; n_fut += 1
-                print(f"[期貨 CSV] {s}～{e_} 取得 {len(r)} 天")
-                s = e_ + dt.timedelta(days=1); time.sleep(SLEEP)
-        except Exception as e:
-            print(f"[期貨 CSV] 失敗：{e}")
-    print(f"[期貨] 新增 {n_fut} 天，共 {len(db['fut'])} 天")
-
-
-    # 大額交易人（臺股期貨）
-    n_lg = 0
-    try:
-        r = lg_aggregate(lg_records_from_openapi())
-        for d, v in r.items():
-            if d not in db["lg"]: db["lg"][d] = v; n_lg += 1
-        print(f"[大額 openapi] 取得 {len(r)} 天")
-    except Exception as e:
-        print(f"[大額 openapi] 失敗：{e}")
-    if EFF > 0:
-        try:
-            s = today - dt.timedelta(days=EFF)
-            while s <= today:
-                e_ = min(s + dt.timedelta(days=30), today)
-                r = chunked(lg_csv, s, e_)
-                for d, v in r.items():
-                    if d not in db["lg"]: db["lg"][d] = v; n_lg += 1
-                print(f"[大額 CSV] {s}～{e_} 取得 {len(r)} 天")
-                s = e_ + dt.timedelta(days=1); time.sleep(SLEEP)
-        except Exception as e:
-            print(f"[大額 CSV] 失敗：{e}")
-    print(f"[大額] 新增 {n_lg} 天，共 {len(db['lg'])} 天")
+    # 期貨法人、大額交易人 2026-12-29 起不再抓；舊資料留在 data/market-chips.json，頁面用的 market-chips.js 只放加權指數
 
     # 加權指數收盤（逐月）
     n_ix = 0
@@ -332,9 +282,9 @@ def main():
     db["updated"] = dt.datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
     os.makedirs(os.path.dirname(OUT_JSON) or ".", exist_ok=True)
     json.dump(db, open(OUT_JSON, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-    open(OUT_JS, "w", encoding="utf-8").write("window.MC=" + json.dumps(db, ensure_ascii=False, separators=(",", ":")) + ";")
-    if not db["fut"] and not db["lg"]:
-        print("沒有任何資料（可能來源暫時抓不到，或今天休市）；頁面會顯示「累積中」。")
+    open(OUT_JS, "w", encoding="utf-8").write("window.MC=" + json.dumps({"idx": db["idx"], "updated": db["updated"]}, ensure_ascii=False, separators=(",", ":")) + ";")
+    if not n_ix:
+        print("加權指數沒有新資料（來源暫時抓不到，或今天休市）")
 
 
 if __name__ == "__main__":

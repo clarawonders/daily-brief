@@ -416,7 +416,7 @@ function msg(H,X){const d=H.d,R=(l,h)=>'<div class="row"><i>'+l+'</i><div>'+h+'<
  const K=new Set(),G=CE.filter(e=>e.d===nx).filter(e=>{const k=e.k==='法說會'?e.t:String(e.t).replace(/\s/g,'').slice(0,2)+(e.g||'');return K.has(k)?0:K.add(k)}),f1=G.filter(e=>e.k==='法說會').map(e=>ae(String(e.g||e.t))),o=G.filter(e=>e.k!=='法說會').map(e=>(e.tm?ae(e.tm)+' ':'')+ae(e.t));
  if(f1.length)o.push('法說會：'+f1.join('、'));s+=R('下個交易日','<p><b>'+md(nx)+'（'+wk(nx)+'）</b> '+(o.join('；')||'<span class="mut">沒有排定的事件</span>')+'　<a class="mut" href="calendar.html">事件日曆 →</a></p>');
  return s}
-function draw(H){const F=H.fo,A=H.ai,M=H.mkt||{},sp=M.spot,br=M.br,ch=H.chip||{};
+function draw(H){if(H.fo&&H.fo.num)H.fo.num=H.fo.num.filter(x=>!/台指期/.test(x[0]));const F=H.fo,A=H.ai,M=H.mkt||{},sp=M.spot,br=M.br,ch=H.chip||{};
  let L='<div class="hl"><div class="dt"><span class="tag">盤後</span><b>'+H.d.slice(5).replace('-','/')+'</b><i>週'+wk(H.d)+' · '+H.d.slice(0,4)+'</i><span class="aib" title="由 AI 依當日資料整理，可能有誤，非投資建議">AI 整理</span></div>';
  L+=F?'<h2 class="foh">'+ae(F.h)+'</h2><ol class="t3 foe">'+F.e.map(x=>'<li><span class="n" title="'+ae(x[0])+'">'+ae(x[0][0])+'</span><span>'+ae(x[1])+'</span></li>').join('')+'</ol>':'<h2>'+ae(A&&A.h||'盤後整理')+'</h2><p class="sm">'+ae(A&&A.s||H.sec||'')+'</p>';
  if(F&&A&&A.h)L+='<details class="foa"><summary>AI 補充</summary><p><b>'+ae(A.h)+'</b><br>'+ae(A.s)+'</p></details>';

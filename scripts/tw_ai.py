@@ -16,8 +16,6 @@ def material(o):
         M["族群摘要（規則產生）"] = o["sec"]
     if o.get("mk"):
         M["大類族群漲跌家數"] = {"加權漲跌%": o["mk"].get("t0"), "上漲族群": o["mk"].get("up"), "下跌族群": o["mk"].get("dn"), "族群總數": o["mk"].get("n")}
-    if mk.get("fut"):
-        M["外資台指期淨部位（口）"] = {"淨口數": mk["fut"]["n"], "較前日": mk["fut"].get("chg")}
     if mk.get("mg"):
         g = mk["mg"]; M["融資"] = {"資料日（可能不是今天）": g["d"], "餘額億元": g["loan"], "增減億元": g["chg"], "維持率%": g["r"], "維持率變化點": g["rc"]}
     if mk.get("br"):
@@ -76,7 +74,7 @@ def tw_summary(o):
               "規則：\n"
               "1. 只能用資料裡的事實與數字，數字照抄、不要自己換算或加總；資料沒有的就不寫。\n"
               "2. 融資資料日不是今天時，要寫成「融資（某月某日）」或乾脆不提，不可說成今天。\n"
-              "3. 特別點出背離：例如現貨買超但期貨空單增加、指數漲但新低家數多、族群盤中強但收盤回落。\n"
+              "3. 特別點出背離：例如指數漲但新低家數多、族群盤中強但收盤回落。\n"
               "4. 只描述與對照，不預測漲跌、不做任何買賣或操作建議，不用「建議、買進、賣出、加碼、目標價」等字。\n\n"
               + json.dumps(M, ensure_ascii=False))
     for model in [os.environ.get("GEMINI_MODEL", "") or "gemini-flash-latest", "gemini-flash-lite-latest"]:

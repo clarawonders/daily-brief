@@ -51,45 +51,39 @@ def sector_line():
     return s + "。", {"t0": round(t0, 2), "up": up, "dn": dn, "n": n}
 
 
-def chips_of(MC, d):
-    """指定日期 d 的外資台指期；那天還沒公布就不給，不拿別天的數字代替。"""
-    o = {}
-    fd = sorted(MC["fut"])
-    if d in fd:
-        k = fd.index(d)
-        fn = lambda x: MC["fut"][x]["TX"]["foreign"]["n"]
-        o["fut"] = {"d": d, "n": fn(d), "chg": fn(d) - fn(fd[k - 1]) if k else None}
-    return o
-
-
 def fix_past():
-    """核對 digest/ 裡過去每一天的期貨，和大盤籌碼對不上就改正（只動 fut）。"""
-    MC = jsobj("market-chips.js")
+    """過去的整理拿掉期貨（2026-12-29 起不看期貨）：數字欄、AI 總結裡的那幾句。已經沒有的不動。"""
     for f in sorted(os.listdir(f"{R}/digest")):
         if not re.fullmatch(r"\d{4}-\d\d-\d\d\.json", f):
             continue
         p = f"{R}/digest/{f}"
-        H = json.load(open(p, encoding="utf-8"))
-        m = H.setdefault("mkt", {})
-        new = chips_of(MC, f[:-5])
-        bad = [k for k in ("fut",) if k in new and m.get(k) != new[k]]
-        if bad:
-            m.update({k: new[k] for k in bad})
+        H = json.load(open(p, encoding="utf-8")); a = json.dumps(H, ensure_ascii=False); fut = re.compile("台指期|期貨")
+        (H.get("mkt") or {}).pop("fut", None)
+        fo = H.get("fo") or {}
+        if fo.get("num"):
+            fo["num"] = [x for x in fo["num"] if not fut.search(x[0])]
+        if fut.search(json.dumps([fo.get("h"), fo.get("e")], ensure_ascii=False)):
+            try:
+                H["fo"] = focus_part(H)
+            except Exception as e:
+                print("[提醒]", f[:-5], "今日重點重算失敗，維持原樣：", type(e).__name__, e)
+        ai = H.get("ai") or {}
+        for k in ("pts", "watch"):
+            if ai.get(k):
+                ai[k] = [x for x in ai[k] if not fut.search(json.dumps(x, ensure_ascii=False))]
+        if fut.search(ai.get("s") or ""):
+            ai["s"] = "".join(x + "。" for x in ai["s"].split("。") if x and not fut.search(x))
+        if fut.search(ai.get("h") or "") or (ai and not ai.get("s")):
+            H.pop("ai", None)
+        if json.dumps(H, ensure_ascii=False) != a:
             json.dump(H, open(p, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-            print("改正", f[:-5], "、".join(bad))
+            print("拿掉期貨", f[:-5])
 
 
 def market_part(day):
-    """大盤籌碼頁＋股價創高頁的重點：外資台指期、融資、創高／新低、站上均線。day＝這份整理的日期"""
+    """大盤籌碼頁＋股價創高頁的重點：融資、創高／新低、站上均線。day＝這份整理的日期"""
     o = {}
     upto = lambda x: not day or x <= day          # 只用到整理當天為止的資料
-    try:
-        MC = jsobj("market-chips.js")
-        o.update(chips_of(MC, day or max(MC["fut"])))
-        if "fut" not in o:
-            print("[提醒] 期貨法人還沒有", day, "的資料，先不顯示，等下一次更新補上")
-    except Exception as e:
-        print("[提醒] 大盤籌碼讀取失敗：", e)
     try:
         MG = [r for r in jsobj("margin-data.js")["days"] if upto(r["d"])]
         x, y = MG[-1], MG[-2]
@@ -361,17 +355,8 @@ def focus_part(o):
         tx = f"一年新低 {a} → {b} 家，一年新高 {br['h1p']} → {br['h1']} 家；站上月線 {br['m20p']}% → {br['m20']}%" + (f"、季線 {br['m60']}%" if br.get("m60") is not None else "")
         hit = k >= 1.7 and max(a, b) >= 30
         c.append((k * 1.2 if hit else .5, f"一年新低{'增' if b > a else '減'}到 {b} 家" if hit else "", "高低", tx))
-    # 4 近 60 日極端值：外資台指期、融資維持率
+    # 4 近 60 日極端值：融資維持率
     num = []
-    if day in MC["fut"]:
-        a = [MC["fut"][d]["TX"]["foreign"]["n"] for d in sorted(MC["fut"]) if d <= day][-60:]
-        side = "空" if a[-1] < 0 else "多"
-        rk = 1 + sum(x < a[-1] if a[-1] < 0 else x > a[-1] for x in a)
-        ch = abs(a[-1]) - abs(a[-2])
-        num.append([f"外資台指期淨{side}", f"{abs(a[-1]):,} 口", f"{'增' if ch > 0 else '減'} {abs(ch):,}・近 60 日第 {rk} 多"])
-        if rk == 1 and len(a) == 60:
-            w = f"外資台指期淨{side} {abs(a[-1]):,} 口，近 60 日最多"
-            c.append((3.2, w, "", ""))
     MG = [r for r in jsobj("margin-data.js")["days"] if r["d"] <= day]
     if len(MG) >= 60:
         x, y = MG[-1], MG[-2]
