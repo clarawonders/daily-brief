@@ -83,7 +83,7 @@ function day(){const x=M[cur],w=$('dy');w.textContent='';const h=el('div','dh');
  const o=el('ol');top3(x).forEach((e,k)=>{const l=el('li');l.append(el('b','',k+1),el('span','',e.t));if(e.c)l.append(el('em',e.c==='修正'?'f':'',e.c));o.append(l)});if(o.childNodes.length)w.append(o);else if(x.summary)w.append(el('p','',x.summary));
  const g=el('div','gr');[['偏多','u',z=>z.s>0],['偏空','d',z=>z.s<0]].forEach(([t,c,f])=>{const a=(x.groups||[]).filter(f).map(z=>z.n);if(a.length){const r=el('div');r.append(el('b',c,t),el('span','',a.join('、')));g.append(r)}});if(g.childNodes.length)w.append(g);
  if(ok(x.url)){const a=el('a','go','看完整速覽 →');a.href=x.url;w.append(a)}
- const ls=[];N.filter(z=>z.d===cur).forEach(z=>ls.push(['新聞風向雲',z.f]));X.filter(z=>z.d===cur).sort((a,b)=>a.s==='早'?-1:1).forEach(z=>ls.push(['X 風向雲・'+z.s,z.f]));
+ const ls=[];N.filter(z=>z.d===cur).forEach(z=>ls.push(['新聞風向雲',z.f]));
  if(DG.has(cur))ls.push(['盤後整理','close.html?d='+cur]);if(AS.has(cur))ls.push(['亞股盤後','asia.html?d='+cur]);
  (x.card?[{t:'今日重點圖',u:x.card}]:[]).concat(x.extra||[]).forEach(l=>{if(!ls.some(z=>z[1]===l.u))ls.push([String(l.t).replace(/^[^\u4e00-\u9fffA-Za-z]+/,''),l.u])});
  const k=el('div','lk');ls.forEach(([t,u])=>{if(ok(u)){const a=el('a','',t);a.href=u;k.append(a)}});if(k.childNodes.length)w.append(k);

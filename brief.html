@@ -244,7 +244,7 @@ let h='<div class="hero"><div class="hd"><span>'+ds+'</span><em>🤖 AI 盤前�
 const mk=(B.mk&&B.mk.length)?B.mk:(B.us||[]).filter(x=>/費城|台積電/.test(x[0])).map(x=>({n:x[0],p:x[1]}));
 if(mk.length)h+='<div class="hk">'+mk.map(m=>'<div><small>'+esc(m.n)+'</small>'+(m.v?'<b>'+esc(m.v)+'</b>':'')+'<em class="'+(m.p<0?'dn':'')+'">'+pc(m.p)+'</em></div>').join('')+'</div>';
 h+='</div>';
-h+='<div class="ai">🤖 AI 依新聞標題自動整理（'+esc(B.at||'')+'），未經查證・<a href="news.html?d='+esc(d)+'">看原始新聞清單</a>'+(list.length>1?'<select id="ds">'+list.map(x=>'<option'+(x.d===d?' selected':'')+'>'+esc(x.d)+'</option>').join('')+'</select>':'')+'</div>';
+h+='<div class="ai">🤖 AI 依新聞標題自動整理（'+esc(B.at||'')+'），未經查證'+(list.length>1?'<select id="ds">'+list.map(x=>'<option'+(x.d===d?' selected':'')+'>'+esc(x.d)+'</option>').join('')+'</select>':'')+'</div>';
 const tl=[['hot','🔥 最高熱度','a1'],['div','⚖️ 最大分歧','a2'],['due','👀 待觀察','a3']].filter(x=>T[x[0]]&&T[x[0]][0]);
 if(tl.length)h+='<div class="top3">'+tl.map(([k,n,c])=>{const v=T[k],j=+v[2];return '<div class="t3 '+c+'"><small>'+n+'</small><b>'+esc(v[0])+'</b><span>'+esc(v[1]||'')+(j>0&&j<=ev.length?'（<a href="#'+id(j-1)+'">'+id(j-1)+'</a>）':'')+'</span></div>'}).join('')+'</div>';
 if(ev.length){h+='<h2>'+ev.length+' 大催化事件<small>點一則展開事實與觀點</small></h2><div class="evg">'+ev.map((e,i)=>'<details class="sr" id="'+id(i)+'"><summary><b class="sn">'+id(i)+'</b><div><div class="st1">'+(e.c?'<i class="ct c'+cc(e.c)+'">'+esc(e.c)+'</i>':'')+esc(e.t)+'</div><div class="st2">'+esc(e.k)+'</div></div></summary><div class="bd">'+(e.f?'<p><span class="lb">事實</span>'+esc(e.f)+'</p>':'')+(e.o?'<p><span class="lb v">觀點</span>'+esc(e.o)+'</p>':'')+'</div></details>').join('')+'</div>'}

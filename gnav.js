@@ -24,7 +24,7 @@
     podium: '<path d="M9 20V8h6v12M3 20v-7h6M15 20v-9h6v9M2.5 20h19"/>'
   };
   var G = [
-    { t: "每日情報", p: [["news.html", "盤前新聞", "news", "#3b5bfd"], ["x-cloud.html", "X 風向雲", "cloud", "#0e9fc4"], ["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["close.html", "盤後整理", "moon", "#0f8a7e"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
+    { t: "每日情報", p: [["calendar.html", "事件日曆", "cal", "#8b5cf6"], ["close.html", "盤後整理", "moon", "#0f8a7e"], ["asia.html", "亞股盤後", "globe", "#d97706"]] },
     { t: "看大盤", p: [["market.html", "大盤籌碼", "bars", "#0f8a7e"], ["top-signal.html", "頭部警報", "bell", "#d6336c"], ["crash.html", "歷次重挫", "down", "#0b7a55"], ["highprice.html", "高價股", "gem", "#7c5cff"], ["top100.html", "成交值100", "list", "#0e8fb0"], ["sector.html", "板塊熱點", "layers", "#b7821a"]] },
     { t: "選股", p: [["screen.html", "綜合選股", "funnel", "#d6246e"], ["my.html", "我的自選", "star", "#d97706"], ["chips.html", "個股總覽", "card", "#3b5bfd"], ["holders.html", "大戶持股", "tri", "#3a66b0"], ["stock.html", "股價創高", "up", "#e8730c"], ["revenue.html", "營收財報", "coin", "#b7821a"], ["pattern.html", "型態篩選", "wave", "#7c5cff"]] }
   ];

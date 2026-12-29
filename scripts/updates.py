@@ -6,8 +6,6 @@ import json, os, re, subprocess
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARDS = {
-    "news.html": [(r"news\.html", "")],
-    "x-cloud.html": [(r"20\d\d-\d\d-\d\d-(am|pm)-x\.html", "新的 X 風向雲"), (r"x-cloud\.html", "")],
     "calendar.html": [(r"calendar\.html", ""), (r"watch\.js", "新事件")],
     "market.html": [(r"market\.html", ""), (r"top-signal\.html", "頭部警報"), (r"highprice\.html", "高價股")],
     "sector.html": [(r"sector\.html", "")],

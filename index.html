@@ -357,7 +357,7 @@ a.hxv:hover{border-color:var(--ac)}
 .nu::before{content:"";width:7px;height:7px;border-radius:50%;background:#fff;animation:nup 1.5s ease-out infinite}@keyframes nup{0%{box-shadow:0 0 0 0 #ffffffcc}80%,100%{box-shadow:0 0 0 7px #ffffff00}}
 .nu.ok{color:var(--mu);background:var(--pn);border:1px solid var(--ln);line-height:17px;box-shadow:none;font-weight:500}.nu.ok::before{display:none}
 .nb.fr1 .tx small{color:color-mix(in srgb,var(--h) 78%,var(--tx));font-weight:700}@media(max-width:480px){.nu{right:8px;top:-8px;font-size:10.5px;line-height:17px;padding:0 7px}.nu span{display:none}.xnav.nv2{row-gap:13px!important}}@media(prefers-reduced-motion:reduce){.nu::before{animation:none}}
-.xnav.nv2{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:10px;margin:14px 0 18px}
+.xnav.nv2{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px;margin:14px 0 18px}
 .nb{--h:#3b5bfd;position:relative;display:flex;align-items:center;gap:12px;padding:11px 14px;min-width:0;background:var(--pn);border:1px solid var(--ln);border-radius:14px;text-decoration:none;color:var(--tx);box-shadow:0 10px 24px -22px #26336b;transition:border-color .15s,transform .15s,box-shadow .15s}
 .nb:hover{border-color:color-mix(in srgb,var(--h) 55%,var(--ln));transform:translateY(-2px);box-shadow:0 14px 28px -18px color-mix(in srgb,var(--h) 70%,transparent)}
 .nb:focus-visible{outline:2px solid var(--h);outline-offset:2px}
@@ -368,7 +368,7 @@ a.hxv:hover{border-color:var(--ac)}
 .nb .lvdot{position:absolute;top:9px;right:10px;margin:0;background:#e8730c}
 :root[data-theme=dark] .nb{background:var(--pn);border-color:var(--ln);box-shadow:none}
 :root[data-theme=dark] .nb .ic{background:color-mix(in srgb,var(--h) 20%,var(--pn));color:color-mix(in srgb,var(--h) 70%,#fff)}
-@media(max-width:860px){.xnav.nv2{grid-template-columns:repeat(2,minmax(0,1fr))!important}}.xnav.nv2 .nb:last-child{grid-column:span 2}
+@media(max-width:860px){.xnav.nv2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.xnav.nv2 .nb:last-child{grid-column:span 2}}
 @media(max-width:480px){.xnav.nv2{gap:8px}.nb{gap:9px;padding:9px 10px;border-radius:12px}.nb .ic{width:34px;height:34px;border-radius:10px}.nb svg{width:18px;height:18px}.nb .tx b{font-size:14px}.nb .tx small{font-size:11px}}
 
 /* 12/22：盤前／週末卡片對齊盤後整理的樣式（主色藍） */
@@ -439,7 +439,7 @@ a.hxv:hover{border-color:var(--ac)}
 
 <p class="sub" id="t2">收羅市場線索，以眼，不斷言</p>
 <div id="wx" hidden></div>
-<nav class="xnav nv2"><a class="nb" href="news.html" style="--h:#3b5bfd"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h12v14H6a2 2 0 0 1-2-2z"/><path d="M16 9h4v8a2 2 0 0 1-2 2h-2"/><path d="M7 9h6M7 12.5h6M7 16h4"/></svg></span><span class="tx"><b>盤前新聞</b><small>每天早上整理</small></span></a><a class="nb" href="x-cloud.html" id="xh" style="--h:#0e9fc4"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.3 4.4 4.4 0 0 0 7 18z"/></svg></span><span class="tx"><b>X 熱詞雲</b><small>X 與新聞風向</small></span></a><a class="nb" href="calendar.html" style="--h:#8b5cf6"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span class="tx"><b>事件日曆</b><small>待追蹤事件</small></span></a><a class="nb" href="market.html" style="--h:#0f766e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg></span><span class="tx"><b>大盤籌碼</b><small>廣度・期貨・融資</small></span></a><a class="nb" href="sector.html" style="--h:#c08a1e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span><span class="tx"><b>板塊熱點</b><small>主流雷達</small></span></a><a class="nb" href="screen.html" style="--h:#db2777"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tx"><b>綜合選股</b><small>多條件選股</small></span></a><a class="nb" href="pattern.html" style="--h:#4f46e5"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/></svg></span><span class="tx"><b>核心策略</b><small>名單・題材雷達</small></span></a></nav>
+<nav class="xnav nv2"><a class="nb" href="calendar.html" style="--h:#8b5cf6"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 17h.01M12 17h.01"/></svg></span><span class="tx"><b>事件日曆</b><small>待追蹤事件</small></span></a><a class="nb" href="market.html" style="--h:#0f766e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h16"/><path d="M7 16v-4M11 16V8M15 16v-6M19 16V5"/></svg></span><span class="tx"><b>大盤籌碼</b><small>廣度・期貨・融資</small></span></a><a class="nb" href="sector.html" style="--h:#c08a1e"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 17l9 5 9-5"/></svg></span><span class="tx"><b>板塊熱點</b><small>主流雷達</small></span></a><a class="nb" href="screen.html" style="--h:#db2777"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg></span><span class="tx"><b>綜合選股</b><small>多條件選股</small></span></a><a class="nb" href="pattern.html" style="--h:#4f46e5"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 3 5-7 4 4"/><path d="M3 21h18"/></svg></span><span class="tx"><b>核心策略</b><small>名單・題材雷達</small></span></a></nav>
 <div class="qk"><a class="myb" id="myb" href="my.html"><i aria-hidden="true">★</i><b>我的自選</b><span></span><em aria-hidden="true">→</em></a><form class="fsb" id="fsb" role="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="fsq" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" placeholder="查個股：代號或名稱" aria-label="查個股，輸入代號或名稱"><a href="chips.html">個股總覽 →</a><div id="fsl" hidden></div></form></div>
 <style>.qk{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:-8px 0 18px}.qk .myb{margin:0}.fsb{position:relative;display:flex;align-items:center;gap:9px;margin:0;padding:0 14px;background:var(--pn);border:1px solid var(--ln);border-radius:14px}.fsb:focus-within{border-color:var(--ac)}.fsb svg{flex:none;width:18px;height:18px;fill:none;stroke:var(--ac);stroke-width:2.2;stroke-linecap:round}.fsb input{flex:1;min-width:0;border:0;outline:0;background:none;color:var(--tx);font:inherit;font-size:16px;min-height:44px;padding:0}.fsb>a{flex:none;color:var(--mu);font-size:13px;text-decoration:none;padding:12px 0}.fsb>a:hover{color:var(--ac)}#fsl{position:absolute;left:-1px;right:-1px;top:calc(100% + 4px);z-index:30;background:var(--pn);border:1px solid var(--ln);border-radius:12px;box-shadow:0 12px 32px rgba(20,30,70,.18);overflow:hidden}#fsl a{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;color:var(--tx);text-decoration:none;font-size:15px}#fsl a small{color:var(--mu)}#fsl a.on,#fsl a:hover{background:color-mix(in srgb,var(--ac) 9%,transparent)}#fsl p{margin:0;padding:12px 14px;color:var(--mu);font-size:14px}@media(max-width:720px){.qk{grid-template-columns:minmax(0,1fr);gap:8px}}</style>
 <script>/* 查個股：點進輸入框才載股票清單（chips-data.js），選了就開個股總覽 */
@@ -754,14 +754,13 @@ lab();tick();renderHero(heroRow());renderBrief(rows.slice(1))}
 
 renderAll();
 
-/* ---- 文字雲入口：讀 news-cloud-index.json、x-index.json，自動掛到當天速覽的按鈕列 ----
-   新聞風向雲：同一天那份；X 風向雲：同一天「早」那份，或前一天「晚」那份（盤前看的是前一晚的 X） */
+/* ---- 文字雲入口：讀 news-cloud-index.json，自動掛到當天速覽的按鈕列 ----
+   新聞風向雲：同一天那份。X 風向雲 2026-12-29 起不再放入口 */
 (function(){const get=u=>fetch(u,{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]);
- const ok=f=>/^[\w.-]+\.html$/.test(f||''),prev=d=>{const t=new Date(d+'T12:00:00+08:00');t.setDate(t.getDate()-1);return t.toISOString().slice(0,10)};
- Promise.all([get('news-cloud-index.json'),get('x-index.json')]).then(([N,X])=>{let add=0;
+ const ok=f=>/^[\w.-]+\.html$/.test(f||'');
+ get('news-cloud-index.json').then(N=>{let add=0;
   rows.forEach(r=>{const ex=r.extra||(r.extra=[]),put=(t,u)=>{if(ok(u)&&!ex.some(l=>l.u===u)){ex.push({t,u});add++}};
-   const n=(N||[]).find(x=>x&&x.d===r.d);if(n)put('☁️ 新聞風向雲',n.f);
-   const x=(X||[]).find(z=>z&&((z.d===r.d&&z.s!=='晚')||(z.d===prev(r.d)&&z.s==='晚')));if(x)put('☁️ X 風向雲',x.f)});
+   const n=(N||[]).find(x=>x&&x.d===r.d);if(n)put('☁️ 新聞風向雲',n.f);});
   if(add)try{renderAll()}catch(e){}})})();
 
 /* 搜尋在歷史速覽頁（2026-12-28 從首頁移走）；舊的 #q= 連結轉過去。下面這行把速覽寫過的「公司 代號」記進 SNM */
