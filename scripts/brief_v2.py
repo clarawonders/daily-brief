@@ -190,7 +190,7 @@ def when(s):
     return d.timestamp()
 
 
-# ---------- 美股成交額 TOP20（只讀來寫一句資金重點，不公開排行） ----------
+# ---------- 美股成交額 TOP20（只讀來寫 3 則重點，不公開排行） ----------
 NAME = {"ANT": "Anthropic", "SPCX": "SpaceX", "MU": "美光", "NVDA": "輝達", "AAPL": "蘋果", "AVGO": "博通", "MSFT": "微軟", "AMZN": "亞馬遜", "TSLA": "特斯拉",
         "AMD": "超微", "GOOGL": "Google-A", "GOOG": "Google-C", "META": "Meta", "BRK-B": "波克夏-B", "SNDK": "閃迪", "CSCO": "思科", "INTC": "英特爾",
         "PLTR": "Palantir", "ORCL": "甲骨文", "TSM": "台積電 ADR", "ARM": "Arm", "MRVL": "邁威爾", "LITE": "Lumentum", "QCOM": "高通", "ASML": "艾司摩爾"}
@@ -304,11 +304,14 @@ P2 = """你是台股盤前研究助理。下面是 {N} 件事的新聞內文，�
 
 {BODY}"""
 
-P3 = """你是台股盤前研究助理。下面是美股成交額排行的報導。請用繁體中文、台灣用語，用自己的話寫，不要照抄，也不要列出名次或整張排行。
-只能用原文有的事實；不預測、不給建議。
-main：資金主要集中在哪（18 字內，名詞片語）。weak：逆勢走弱的是哪些（18 字內，沒有就寫「不明顯」）。
+P3 = """你是台股盤前研究助理。下面是美股成交額排行的報導。請挑出 3 件對台股投資人最有用的事，用繁體中文、台灣用語，用自己的話寫，不要照抄。
+- 要有具體原因（消息、訂單、報價、財報、政策）。只說漲跌、沒有原因的不要挑；講同一件事的幾家公司合成一則。
+- 優先挑和台股供應鏈有關的：晶片、記憶體、設備、AI 伺服器、網通、資安、蘋果供應鏈。三則盡量是不同族群。
+- 只能用原文有的事實，數字照原文；原文是傳聞或預期的，要寫「傳」「市場預期」。不預測、不給建議。
+- 不要寫名次、成交額，也不要列出整張排行。不要提台股的漲跌。
+h：重點，12 字內，例如「記憶體被拋售」。b：發生什麼事、為什麼、主要個股漲跌多少，55 字內。r：這則講的是哪幾名（最主要的放最前面）。
 
-只輸出 JSON：{{"main":"","weak":""}}
+只輸出 JSON：{{"pts":[{{"h":"","b":"","r":[1]}}]}}
 
 總述：{HEAD}
 
@@ -525,11 +528,16 @@ def build():
         except SystemExit as err:
             print(f"   TOP20 說明失敗：{err}", flush=True)
         raw = head + " ".join(f"{x['n']} {x['p']} {x['a']} {x['r']} {x['_x']}" for x in rows)
-        mw = [v if v and backed(v, raw) and not ADV.search(v) else "" for v in (txt(z.get("main"), 30), txt(z.get("weak"), 30))]
-        if mw[0]:                                            # 只存一句重點和原文連結，不存排行、股價（富途條款不准匯編）
-            top.update(main=mw[0], weak=mw[1] or "不明顯")
-        else:
-            top = None
+        raw += " ".join(str(abs(x["p"])) for x in rows); R = {x["r"]: x for x in rows}; pts = []
+        for q in z.get("pts") or []:                         # 只存 3 則重點和原文連結，不存排行（富途條款不准匯編）
+            h, v = txt(q.get("h"), 18), fit(q.get("b"), 70, 90); r = q.get("r") if isinstance(q.get("r"), list) else [q.get("r")]
+            y = next((R[int(k)]["y"] for k in r if str(k).isdigit() and int(k) in R), None)
+            if not h or not v or not y or not backed(h + " " + v, raw) or ADV.search(h + v):
+                continue
+            g = LINK.get(y); p = M.grp(g)[0] if g else None  # 台股對應由程式查，不讓 AI 寫
+            pts.append([h, v, g if p is not None else None, p])
+        print(f"   美股資金重點 {min(len(pts), 3)} 則", flush=True)
+        top = {**top, "pts": pts[:3]} if pts else None
     else:
         top = None
     # 族群、公司、日程
