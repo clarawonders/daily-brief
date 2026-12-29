@@ -103,6 +103,48 @@ def pick(r, names):
             return r[n]
     return None
 
+def concept_flow(rows, totv):
+    """概念分類（data/concepts.json）。一檔可屬多個概念，所以占比加總會超過 100%。
+    codes＝直接指定；groups＝帶入 groups.json 的族群成員；industry＝前兩種都沒對到，才用證交所產業別。"""
+    con = []
+    CF = os.environ.get("CONCEPT_FILE", "data/concepts.json")
+    if not os.path.exists(CF):
+        return con
+    try:
+        cj = json.load(open(CF, encoding="utf-8")).get("concepts", [])
+        try:
+            TH = json.load(open("groups.json", encoding="utf-8"))["themes"]
+        except Exception as e:
+            TH = {}; print("[提醒] groups.json 讀取失敗，只用直接指定的股票：", e)
+        for c in cj:
+            for g in c.get("groups", []):
+                if TH and g not in TH:
+                    print(f"[提醒] 概念「{c['name']}」對應的族群「{g}」不在 groups.json，可能改名了")
+        for r in rows:
+            cc = [c["name"] for c in cj if r["c"] in c.get("codes", []) or any(r["c"] in TH.get(g, []) for g in c.get("groups", []))]
+            cc = cc or [c["name"] for c in cj if r["i"] in c.get("industry", [])]
+            r.pop("cc", None)
+            if cc:
+                r["cc"] = cc
+
+        def line(k, mem):
+            v = sum(r["val"] for r in mem)
+            return dict(k=k, cnt=len(mem), share=round(v / totv * 100, 1), avg=round(sum(r["val"] * r["chg"] for r in mem) / v, 2),
+                        mem=[[r["c"], r["n"], r["chg"]] for r in sorted(mem, key=lambda r: -r["val"])])
+        for c in cj:
+            mem = [r for r in rows if c["name"] in r.get("cc", [])]
+            if mem:
+                con.append(line(c["name"], mem))
+        con.sort(key=lambda a: -a["share"])
+        un = [r for r in rows if "cc" not in r]
+        if un:
+            con.append(dict(line("未歸類", un), un=True))
+            print("未歸類：", "、".join(f"{r['c']} {r['n']}（{r['i']}）" for r in un))
+    except Exception as e:
+        print("[提醒] 概念清單讀取失敗，略過：", e)
+    return con
+
+
 def load_ohlc():
     """回傳 {代號: (開, 高, 低)}；失敗回傳空 dict"""
     out = {}
@@ -305,30 +347,7 @@ def run():
         a["cnt"] += 1; a["v"] += r["val"]; a["vc"] += r["val"] * r["chg"]
     ind = sorted(({"i": a["i"], "cnt": a["cnt"], "share": round(a["v"] / totv * 100, 1), "avg": round(a["vc"] / a["v"], 2)} for a in g.values()),
                  key=lambda a: -a["share"])
-    # 概念分類（data/concepts.json，手動維護；一檔可屬多個概念，所以占比加總會超過 100%）
-    con = []
-    CF = os.environ.get("CONCEPT_FILE", "data/concepts.json")
-    if os.path.exists(CF):
-        try:
-            cj = json.load(open(CF, encoding="utf-8"))
-            for cdef in cj.get("concepts", []):
-                cs_ = set(cdef.get("codes", []))
-                mem = [r for r in rows if r["c"] in cs_]
-                for r in mem:
-                    r.setdefault("cc", []).append(cdef["name"])
-                if mem:
-                    v = sum(r["val"] for r in mem)
-                    con.append(dict(k=cdef["name"], cnt=len(mem), share=round(v / totv * 100, 1),
-                                    avg=round(sum(r["val"] * r["chg"] for r in mem) / v, 2),
-                                    mem=[[r["c"], r["n"], r["chg"]] for r in sorted(mem, key=lambda r: -r["val"])]))
-            con.sort(key=lambda a: -a["share"])
-            un = [r for r in rows if "cc" not in r]
-            if un:
-                v = sum(r["val"] for r in un)
-                con.append(dict(k="未歸類", cnt=len(un), share=round(v / totv * 100, 1), avg=round(sum(r["val"] * r["chg"] for r in un) / v, 2),
-                                mem=[[r["c"], r["n"], r["chg"]] for r in sorted(un, key=lambda r: -r["val"])], un=True))
-        except Exception as e:
-            print("[提醒] 概念清單讀取失敗，略過：", e)
+    con = concept_flow(rows, totv)
     # 歷史
     H = json.load(open(HIST, encoding="utf-8")) if os.path.exists(HIST) else {"days": []}
     H["days"] = [x for x in H["days"] if x["d"] != D]
