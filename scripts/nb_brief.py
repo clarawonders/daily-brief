@@ -8,7 +8,7 @@ GitHub 的輸入框只有一行，貼上後換行會不見，所以段落用 ⓪
   3 Gemini 再檢查一次：標題和內文有沒有矛盾、主詞對不對、買賣建議
   4 程式檢查：數字要在摘要的同一段（或講同一件事的段落）找得到，找不到的句子刪掉；買賣建議的句子刪掉；連結只用新聞清單裡有的
   5 連結要真的在講同一件事才放（公司消息的標題一定要有那家公司）；對不到新聞的事件標 nl，頁面顯示「未對到新聞」
-  6 早上自動版有、摘要沒寫到的重點，挑最多 5 則放「另外留意」（al）；自動版原本的重點存在 au，再貼一次還用得到
+  6 早上自動版有、摘要沒寫到的重點，挑最多 5 則放「另外留意」（al）；③的海外公司 10 件事沒寫過的也放這裡；自動版原本的重點存在 au，再貼一次還用得到
   7 hand_brief.py 補股價、族群漲跌，存檔（src: hand，自動版不會覆蓋；再貼一次會用新的蓋掉）
 輸入：text 摘要全文、date 日期（空白＝今天）、trial 只試跑（只寫 brief/test.json，網址 brief2.html?d=test）
 本機測試：python scripts/nb_brief.py 摘要.txt 2026-12-29 [trial]；NB_MOCK=檔案.json → 不呼叫 Gemini（{"draft":…,"fix":…}）"""
@@ -86,13 +86,14 @@ P = """你是台股盤前研究助理。下面是使用者用 NotebookLM 整理�
 2. ev：①的每一件事都要寫，順序照原文，i 是原本的編號。
    c 分類（6 字內，照這件事的主題自己取，不要從族群名單抄；例如 總經、晶圓代工、半導體設備、HBM、AI 伺服器、先進封裝、機器人、石英元件、AI 軟體）；t 標題（32 字內，寫清楚誰做了什麼）；k 一句補充（28 字內，和 t 不重複，單獨看也要完整，例如「最大買家」要寫出買什麼）；
    b 1～3 點細節（每點 50 字內，先寫事實，最後一點可寫「市場觀點：…」，和 t、k 不重複）；
+   g 和這件事直接相關的台股族群，只能從「族群名單」照抄一個（海外公司的事件也要想：例如面板廠出事寫面板族群）；牽涉整個大盤或關係不明就空字串；
    ids 是「新聞清單」裡同一件事的編號，最多 2 個，要真的是同一件事；沒有就空陣列。
 3. gr：②的每個族群都要有，偏空的也要，不能漏。g 只能從「族群名單」照抄最接近的一個（②的一個族群只對一個名單裡的族群，不要拆成好幾個；沒有接近的就不寫），最多 6 個；d 只能寫 偏多、偏空、分歧（震盪寫分歧，「偏空至震盪」寫偏空）；w 原因，24 字內。
-4. st：③的每家台灣上市櫃公司（外國公司不要放），一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、合作、籌資、法說、人事、報價、預估…；法人或 FactSet 的 EPS、目標價寫「預估」）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
+4. st：③的每家公司都要寫，外國公司也要，一家一則（兩家寫在一起的要拆開）。i 是③的編號；n 公司名稱；id 股票代號（沒寫就空字串）；c 類別（擴產、訂單、合作、籌資、法說、人事、報價、預估…；法人或 FactSet 的 EPS、目標價寫「預估」）；t 重點（28 字內）；b 說明（1～2 句，70 字內）；ids 同上。現金增資要提到股本會增加。
 5. rk：④的每個風險，[風險名稱（20 字內）, 說明（80 字內）]。
 6. cal：摘要明確寫到日期的未來事件（今天是 {TODAY}），[日期（12/31、1 月初、1Q27 這種格式）, 事情（22 字內）, 相關族群]。沒有就空陣列。
 
-只輸出 JSON：{{"one":"","ev":[{{"i":1,"c":"","t":"","k":"","b":[],"ids":[]}}],"gr":[{{"g":"","d":"","w":""}}],"st":[{{"i":1,"n":"","id":"","c":"","t":"","b":"","ids":[]}}],"rk":[["",""]],"cal":[["","",""]]}}
+只輸出 JSON：{{"one":"","ev":[{{"i":1,"c":"","t":"","k":"","b":[],"g":"","ids":[]}}],"gr":[{{"g":"","d":"","w":""}}],"st":[{{"i":1,"n":"","id":"","c":"","t":"","b":"","ids":[]}}],"rk":[["",""]],"cal":[["","",""]]}}
 
 族群名單：{GR}
 
@@ -193,6 +194,12 @@ def more(au, ev, st, Q):
     out += [x for x in L[3:] if x.get("tw")][:2]
     out += [x for x in L if x not in out][:5 - len(out)]
     return [x for x in L if x in out]
+
+
+def covered(x, ev, Q):
+    """海外公司的消息 10 件事寫過了沒：公司名稱出現在標題，而且在講同一件事"""
+    n = x["t"].split("：")[0]; a = words(body(x)) - words(n)
+    return any(n in y["t"] and Q.w(a & words(body(y))) >= .3 * max(1, Q.w(a)) for y in ev)
 
 
 def merge(gr, M, S):
@@ -339,7 +346,7 @@ def make(raw, day, news, old=None):
                 continue
             note(f"第 {j} 件的標題對不上，改用摘要原本的標題：{t[:40]}")
         k = V.fit(x.get("k"), 46)
-        ev.append({"c": re.split(r"[／/（(]", V.txt(x.get("c"), 20))[0][:8], "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4],
+        ev.append({"c": re.split(r"[／/（(]", V.txt(x.get("c"), 20))[0][:8], "t": t, "k": k if good(k, own) else "", "b": [b for b in (V.fit(y, 100, 130) for y in (x.get("b") if isinstance(x.get("b"), list) else [])) if good(b, own)][:4], "g": x.get("g") if x.get("g") in M.G else "",
                    "src": []})
         L = Q.event(ev[-1], urls(x.get("ids"))); ev[-1]["src"] = links(L, own)
         if Q.L and not L:
@@ -359,7 +366,7 @@ def make(raw, day, news, old=None):
         w = V.fit(w, 30, 40)
         gr.append({"n": g, "d": d3, "w": w if w and not ADV.search(w) else ""}); note(f"②的「{V.tw(nm)}」AI 漏掉了，已補上（{g}，{d3}）")
     gr = merge(gr, M, S)
-    st = []; full = V.tw(raw)
+    st, fo = [], []; full = V.tw(raw)           # fo＝海外公司，不放公司動態，改放「另外留意」
     for x in G.get("st") or []:
         n = V.txt(x.get("n"), 14); c = M.N.get(n); i = str(x.get("id") or "")
         if not c and i in M.R and i in raw:                      # 名稱寫法不同（例如「眾達」）時用代號找
@@ -371,8 +378,6 @@ def make(raw, day, news, old=None):
         t, b = V.fit(x.get("t"), 40), V.txt(x.get("b"), 120)
         if not n or n in [y["n"] for y in st] or not (n in full or (c and c in raw)):
             continue
-        if not c:
-            note(f"{n} 不是台股上市櫃公司，沒有放進公司動態"); continue
         if not good(t, own):
             m = re.search(r"【事實】(.+?)(?:。|【|$)", own, re.S); t = V.fit(m[1], 40) if m else ""
             if not t or ADV.search(t):
@@ -381,6 +386,8 @@ def make(raw, day, news, old=None):
         b = "".join(p for p in re.split(r"(?<=。)", b) if p and good(p, own))
         st.append({"n": n, "c": "預估" if re.search(r"FactSet|EPS|目標價", t) else V.txt(x.get("c"), 6), "t": t, "b": b, "src": []})
         st[-1]["src"] = links(Q.firm(n, st[-1]), own)
+        if not c:
+            y = st.pop(); fo.append({"c": y["c"] or "公司", "t": f"{n}：{y['t']}", "k": "", "b": [b] if b else [], "src": y["src"]})
     rk = [[V.fit(a, 30), "".join(p for p in re.split(r"(?<=。)", V.txt(b, 160)) if p and good(p))] for a, b in (y for y in G.get("rk") or [] if isinstance(y, list) and len(y) == 2)]
     cal = [[V.txt(x[0], 8), "", V.txt(x[1], 30), V.txt(x[2], 12)] for x in G.get("cal") or [] if isinstance(x, list) and len(x) == 3 and dated(str(x[0]), raw) and C.near(str(x[1])) and good(str(x[1]))]
     one = V.txt(G.get("one"), 90).rstrip("。")
@@ -393,8 +400,11 @@ def make(raw, day, news, old=None):
     if nl:
         note(f"{len(nl)} 件在新聞清單找不到，頁面標「未對到新聞」，先看 NotebookLM 的原文：" + "；".join(t[:20] for t in nl))
     au = old.get("au") or (old.get("ev") if old.get("src") == "auto" else []) or []; al = more(au, ev, st, Q)
-    note(f"「另外留意」補了 {len(al)} 則摘要沒寫到的" if al else "「另外留意」沒有東西可補" if au else "今天沒有自動版可以對照，沒有「另外留意」")
-    return {"al": al, "au": au, "one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
+    fo = [x for x in fo if not covered(x, ev, Q)][:4]
+    if fo:
+        note("海外公司放到「另外留意」：" + "、".join(x["t"].split("：")[0] for x in fo))
+    note(f"「另外留意」補了 {len(al)} 則摘要沒寫到的" if al else "自動版沒有東西可補" if au else "今天沒有自動版可以對照，沒有「另外留意」")
+    return {"al": fo + al, "au": au, "one": one, "ev": ev, "gr": gr[:8], "st": st[:10], "cal": cal, "rk": [x for x in rk if x[0] and x[1]], "ai": 1}
 
 
 def main():
