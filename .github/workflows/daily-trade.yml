@@ -85,6 +85,14 @@ jobs:
           pip install -q numpy pandas
           printf '%s' "$TOPSWING" | tr -d ' \r\n' | base64 -d | gunzip > /tmp/sw.py
           python -u /tmp/sw.py
+      - name: 頭部警報的觀察項目「新高新低、櫃買背離」（計算程式存在 GitHub Secrets 的 TOPDIV，不放在公開倉庫；要在大盤轉折檢核卡資料之後跑；失敗不影響其他更新）
+        continue-on-error: true
+        env:
+          TOPDIV: ${{ secrets.TOPDIV }}
+        run: |
+          if [ -z "$TOPDIV" ]; then echo "還沒設定 TOPDIV，跳過"; exit 0; fi
+          printf '%s' "$TOPDIV" | tr -d ' \r\n' | base64 -d | gunzip > /tmp/dv.py
+          python -u /tmp/dv.py
       - name: 日韓盤後對照（日韓指數、匯率、15 檔對照個股；失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -124,6 +132,7 @@ jobs:
           git add data/events.json data/tv-history.json || true
           git add top-signal-new.js data/tv || true
           git add data/top-swing.json || true
+          git add data/top-div.json || true
           git add home-digest.js digest || true
           git add data/ixw.json || true
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
