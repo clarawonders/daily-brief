@@ -29,7 +29,7 @@ function plot(){var CH=$('ph');if(!W||!CH||CH.hidden)return;var g=RG.textContent
  if(!HS){HC=document.createElement('div');HC.className='cap';HC.innerHTML='<span><i style="background:var(--up)"></i>一年新高（近 20 日內創過）</span><span><i style="background:#f59e0b"></i>一個月新高（3 日平均）</span><span><i style="background:var(--dn)"></i>一年新低（當天）</span><span><i style="background:var(--dn);opacity:.3"></i>底色：新低多過一月新高</span><span>虛線：每波高點、低點</span>';CH.appendChild(HC);HS=document.createElementNS('http://www.w3.org/2000/svg','svg');HS.id='hc';HS.setAttribute('role','img');HS.setAttribute('aria-label','創一年新高、一個月新高、一年新低的股票占比走勢');CH.appendChild(HS);
   ['onpointerdown','onpointermove','onpointerleave'].forEach(function(k){HS[k]=function(e){if(MA[k])MA[k](e)}})}
  var D=T.d,s=D.indexOf(iso(g[0])),e=D.indexOf(iso(g[1])),k=D.indexOf(iso(dt.textContent)),i;if(s<0||e<=s)return;
- var m=innerWidth<700,WD=m?380:940,H=m?272:innerHeight<820?216:268,L=m?42:56,P=WD-L-6,T0=20,G=H-T0-36,n=e-s,u=5,w=5,A=function(i,j){var r=X[D[i]];return r?r[j]:null};
+ var m=innerWidth<700,WD=CHW(),H=m?272:TAB()?290:innerHeight<820?216:268,L=m?42:56,P=WD-L-6,T0=20,G=H-T0-36,n=e-s,u=5,w=5,A=function(i,j){var r=X[D[i]];return r?r[j]:null};
  for(i=s;i<=e;i++){u=Math.max(u,A(i,'v')||0,A(i,'n')||0);w=Math.max(w,A(i,'l')||0)}var sp=u+w>70?20:u+w>30?10:5;u=Math.ceil(u/5)*5;w=Math.ceil(w/5)*5;   /* 上下留白貼近資料（12/29 py：筆電上太高），格線照 sp；最深的新低不截斷，要比每次有沒有變少 */
  var x=function(i){return L+(i-s)*P/n},y=function(v){return T0+(u-v)/(u+w)*G},h='',LN=[['n','#f59e0b',1.5,1],['v','var(--up)',2.4,1],['l','var(--dn)',1.8,-1]];
  /* 底色：一年新低（3 日平均）多過一個月新高（3 日平均） */

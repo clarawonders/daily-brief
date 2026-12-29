@@ -21,7 +21,7 @@ function plot(){if(!J||!CH||!RG||!MA||!window.TS)return;var q=RG.textContent.mat
   S=document.createElementNS('http://www.w3.org/2000/svg','svg');S.id='wc';S.setAttribute('role','img');S.setAttribute('aria-label','漲過又跌回去、漲超過 10% 的比例走勢');CH.appendChild(S);
   ['onpointerdown','onpointermove','onpointerleave'].forEach(function(k){S[k]=function(e){if(MA[k])MA[k](e)}})}
  var D=window.TS.d,iso=function(x){return x.trim().replace(/\//g,'-')},s=D.indexOf(iso(q[0])),e=D.indexOf(iso(q[1])),k=D.indexOf(iso(dt.textContent));if(s<0||e<=s)return;
- var m=innerWidth<700,W=m?380:940,H=m?130:160,L=m?42:56,P=W-L-6,G=H-28,n=e-s,A=function(a,i){var j=X[D[i]];return j==null?null:a[j]},top=60,i;
+ var m=innerWidth<700,W=CHW(),H=m?130:TAB()?200:160,L=m?42:56,P=W-L-6,G=H-28,n=e-s,A=function(a,i){var j=X[D[i]];return j==null?null:a[j]},top=60,i;
  for(i=s;i<=e;i++)top=Math.max(top,A(J.rt,i)||0,A(J.far,i)||0);top=Math.ceil(top/20)*20;
  var x=function(i){return L+(i-s)*P/n},y=function(v){return 8+(top-v)/top*G},h='';
  for(i=s;i<=e;i++)if(A(J.lit,i)){var w=Math.max(4,P/n);h+='<rect x="'+(x(i)-w/2).toFixed(1)+'" y="8" width="'+w.toFixed(1)+'" height="'+G+'" style="fill:#f59e0b;opacity:.4"/>'}
