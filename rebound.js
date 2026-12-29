@@ -79,5 +79,6 @@ fetch('data/index.json').then(function(r){return r.json()}).then(function(j){if(
   var r=A[i],x=c[i],q=state(r,x),p=function(v){return Math.abs((v/x-1)*100).toFixed(1)+'%'},a=document.createElement('a');
   a.id='rbl';a.href='top-signal.html#rb';a.innerHTML='<b>大盤態度：'+['偏空','中性','翻多'][r.v]+'</b> <small>'+q[0]+'，'+q[1]+(r.up?'':'。離季線 '+p(r.m60))+(x>r.low?'，離前低 '+p(r.low):'')+' →</small>';
   var e=l.querySelector('.foe')||l.querySelector('h2');if(e)e.after(a);else l.appendChild(a)}
+ var Z=A[D.length-1];if(Z&&Z.v!=null)dispatchEvent(new CustomEvent('rbs',{detail:Z.v}));   /* 首頁「頭部警報」按鈕的小字用 */
  put();new MutationObserver(put).observe(hd,{childList:true})}).catch(function(){})}
 })();

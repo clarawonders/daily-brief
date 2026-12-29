@@ -26,7 +26,7 @@
   });
   if (!no.length) return;
   var s = document.createElement("style");
-  s.textContent = no.join(",") + "{display:none!important}" + (!P ? "@media(min-width:861px){.xnav.nv2{grid-template-columns:repeat(4,minmax(0,1fr))!important}}" : "");
+  s.textContent = no.join(",") + "{display:none!important}" + (!P ? ".xnav.nv2 .nb:last-child{grid-column:span 2}" : "");
   (document.head || document.documentElement).appendChild(s);
   /* 簡易版的疫情那行留著看，只是不連過去 */
   if (!W) document.addEventListener("DOMContentLoaded", function () { var e = document.getElementById("ep"); if (e) e.removeAttribute("href"); });
