@@ -75,7 +75,7 @@ function sum(){if(window.RBA!==rbs.a||!window.RBS){rbs();rbs.a=window.RBA}var i=
  var a=window.RBA&&RBA[i],w=window.RBS&&RBS[i],at=w?RBN[w.s]:'',last=i===T.d.length-1,on=[];
  /* 五個燈：只在高檔算，同時亮幾個比單看哪一個準（回測見私人 SITE.md）；3 個以上變紅。新高占比連縮、融資殺到低檔沒算進燈數，放在提醒 */
  on=lights(i);
- /* 固定四行、每行保留固定高度（#sm-css 的 min-height），換日期時下面的圖才不會上下跳；要加內容就併進現有的行 */
+ /* 固定五行、每行保留固定高度（#sm-css 的 min-height），換日期時下面的圖才不會上下跳；要加內容就併進現有的行 */
  var f=function(v){return Math.round(v).toLocaleString('en-US')},L=[],c=T.c[i],pc=function(v){return sg((v/c-1)*100)+'%'},R=[],vv=window.RBV&&RBV[i],k=-1;
  L.push(['位置','離半年高點 '+(T.dd[i]===0?0:T.dd[i])+'%，'+(near?'在高檔':'不在高檔')]);
  L.push(['大盤',a&&a.m60?(w&&w.s===4?(a.b?'跌破季線第 '+a.b+' 天，櫃買也在季線下。':w.q?'破月線，櫃買破季線。':'還在月線下，櫃買剛站回季線。'):w&&w.s===3?(a.b?'跌破季線第 '+a.b+' 天。':'破月線，櫃買還在季線上。'):a.on&&(a.v!==2||a.b)?txt('rs')+'。':'站在月線、季線上。')+'季線 '+f(a.m60)+'（'+pc(a.m60)+'）'+(a.on&&a.low&&c<a.m60&&a.v!==2?'，前低 '+f(a.low)+'（'+pc(a.low)+'）':''):'缺資料']);
@@ -87,6 +87,8 @@ function sum(){if(window.RBA!==rbs.a||!window.RBS){rbs();rbs.a=window.RBA}var i=
  if(vv&&!vv.off&&vv.t>=0)R.push('<b class="am">'+fd(T.d[vv.t]).slice(5)+' 亮 V 轉試單</b>');
  var rc=RC(i);if(rc&&rc.b<0&&rc.n<=20)R.push('<b class="am">'+fd(rc.r[1]).slice(5)+' 長黑收復'+(rc.r[2]?'，守 '+f(rc.r[2]):'')+(rc.r[3]?'':'（年線往下）')+'</b>');else if(rc&&rc.b>=0&&i-rc.b<=5)R.push(fd(rc.r[1]).slice(5)+' 長黑收復已失效');
  L.push(['提醒',R.length?R.join('、'):'沒有']);
+ /* 第五行：3、4 燈該注意什麼，文字在 rebound.js 的 ltm()，首頁和 close.html 共用 */
+ var G=window.LTM&&LTM(function(q){return lights(q).length},i,w?w.s:-1,T.d);L.push(['留意',G?'<b class="lt k'+G.k+(G.o?' old':'')+'">'+G.t+'</b>':'<span class="no">近 40 個交易日沒有亮過 3 燈</span>']);
  var S=$('sm'),h=L.map(function(q){return'<div><span>'+q[0]+'</span><p>'+q[1]+'</p></div>'}).join('');if(S&&S.innerHTML!==h)S.innerHTML=h;
  /* 不在高檔時，大字改寫大盤態度；class 不動，守夜鴞照原本的狀態睜眼 */
  var s=$('s'),t=lv===0&&at?'大盤'+at:null;if(t&&s.textContent!==t)s.textContent=t;s.dataset.v=t&&w?w.s:'';var y=fd(T.d[i])+(at&&lv!==0?'　大盤'+at:'');if($('why').textContent!==y)$('why').textContent=y}
