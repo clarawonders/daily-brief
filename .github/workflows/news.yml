@@ -22,10 +22,7 @@ jobs:
           NEWS_FOCUS: ${{ secrets.NEWS_FOCUS }}         # 重點追蹤的個股（逗號分隔），存在 GitHub Secrets
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}   # 和型態篩選同一組密碼
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }} # 翻譯英文、韓文標題
-      - name: 準備瀏覽器（讀新聞內文用；失敗時速覽會退回舊版）
-        continue-on-error: true
-        run: pip install playwright && python -m playwright install --with-deps chromium
-      - name: 盤前速覽（讀內文的新版；失敗會改用舊版，不影響新聞清單）
+      - name: 盤前速覽（只依新聞標題整理；失敗會改用舊版，不影響新聞清單；當天已有手動版就不覆蓋）
         continue-on-error: true
         timeout-minutes: 25
         run: python -u scripts/brief_v2.py

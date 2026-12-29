@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests cryptography openpyxl numpy
+      - run: pip install requests cryptography numpy
       - run: python scripts/update_trade.py
       - name: 更新加權與櫃買指數（失敗不影響其他更新）
         continue-on-error: true
@@ -96,12 +96,14 @@ jobs:
       - name: 日韓盤後對照（日韓指數、匯率、15 檔對照個股；失敗不影響其他更新）
         continue-on-error: true
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 日韓一句話總結、韓國主題翻譯；沒有也能跑
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 亞股一句話總結；沒有也能跑
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}        # 亞股資料加密（seal.py）；沒有就不輸出亞股
         run: python -u scripts/jpkr.py
       - name: 首頁盤後整理（16:30 先出一版，21:30 融資出來後再補；失敗不影響其他更新）
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}        # 亞股資料加密（seal.py）；沒有就不輸出亞股
         run: python scripts/digest.py
       - name: 每檔股票影響加權幾點（戰情室「拉指數／拖指數」用；失敗就沿用舊檔）
         continue-on-error: true
@@ -111,7 +113,7 @@ jobs:
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add revenue-trade.js revenue-breadth.js data/prices.json data/breadth.json
-          git add data/jpkr.json data/jpx-sectors.json || true
+          git add data/jpkr.json || true
           git add revenue-index.js data/index.json || true
           git add top100-data.js data/top100-history.json || true
           git add pattern-secret.js || true

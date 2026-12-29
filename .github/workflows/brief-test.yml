@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests cryptography tzdata playwright && python -m playwright install --with-deps chromium
+      - run: pip install requests cryptography tzdata
       - name: 產生測試版速覽（只寫 brief/test.json，不動正式的速覽）
         run: python -u scripts/brief_v2.py
         env:

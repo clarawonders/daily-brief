@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests cryptography
       - name: 大盤融資與維持率（歷史分批回補到約 3 年，每次最多補 200 天）
         run: python scripts/margin.py
         env:
@@ -42,6 +42,7 @@ jobs:
         continue-on-error: true
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
+          PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}        # 亞股資料加密（seal.py）；沒有就不輸出亞股
         run: |
           python scripts/events.py
           python scripts/digest.py
@@ -56,4 +57,5 @@ jobs:
           git add screener-data.js || true
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
+          git add data/jpkr.json || true
           git diff --cached --quiet || (git commit -m "更新大盤融資" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)
