@@ -1,0 +1,47 @@
+/* 藏金閣：頭部警報頁的「底部觀察」（py 2026-12-31）：第六顆按鈕 u、走勢圖 #pu、細節 #xu，和加權圖底部的藍色標籤。大盤跌深時才適用，分三段：便宜、止跌、確認。
+   資料 data/bottom.json 每天由 daily-trade.yml 更新，計算程式在 GitHub Secrets 的 BOTSIG；規則不寫在公開檔案。只當觀察，不影響警報等級和亮燈數。
+   國安基金的任務期間寫在下面 NS，宣布開始或停止時手動改（結束日留空＝進行中）。 */
+(function(){var $=function(i){return document.getElementById(i)},B=$('bt'),dt=$('dt'),IG=$('ig'),CH=$('pu'),RG=$('rgx'),MA=$('a'),T=window.TS;if(!B||!dt||!IG||!CH||!T)return;var BT=IG.querySelector('[data-p=u]');
+var NS=[['2015-08-25','2016-04-12'],['2020-03-19','2020-10-12'],['2022-07-12','2023-04-13'],['2025-04-08','2026-01-12'],['2026-11-06','']],J=null,X={},Q={},LW=[],S=null,open=false;
+var iso=function(x){return x.trim().replace(/\//g,'-')},md=function(d){return d.slice(5).replace('-','/')},f=function(v){return Math.round(v).toLocaleString('en-US')},sg=function(v){return(v>0?'+':'')+v.toFixed(1)};
+var st=document.createElement('style');st.textContent='#bt .g{margin-top:0}#bt .k b{font-size:20px}#bt .k.y{background:color-mix(in srgb,var(--ac) 9%,var(--pn))}#bt .k.y b{color:var(--ac)}#bt .k small{font-size:12.5px;line-height:1.5;margin-top:2px}#bt .ls{margin-top:10px}#bt .r{align-items:baseline}#bt .r i{font-style:normal;display:inline-block;width:20px;color:var(--mu)}#bt .r i.y{color:var(--ac)}#bt .r span:first-child{white-space:nowrap}#bt .hd{margin-bottom:8px}#bt .why{white-space:normal}#bt .r span:last-child{color:var(--mu);text-align:right;white-space:normal}#bt .r.y span:last-child{color:var(--tx)}#bt details{margin-top:10px}#bt .f{margin:6px 0 10px}#bt .f a em{color:var(--ac);font-size:12px}#bt .cap{display:block}#pu .m1{display:none}#ig button[data-p=u] b span{font-size:16px!important}@media(max-width:700px){#ig button[data-p=u] b span{font-size:13.5px!important}#pu>.cap{display:none!important}#pu .m1{display:flex;margin-top:2px}#ch>#ig{grid-template-columns:repeat(6,minmax(0,1fr))!important}#ig button b,#ig button b.na{letter-spacing:-.3px}#bt .g{grid-template-columns:minmax(0,1fr)}#bt .k{display:grid;grid-template-columns:auto 1fr;gap:0 10px;align-items:baseline}#bt .k b{text-align:right}#bt .k small{grid-column:1/-1}}';document.head.appendChild(st);
+function draw(){if(!J)return;var d=iso(dt.textContent),r=X[d],h='',i=T.d.indexOf(d),px=i>=0?T.c[i]:null;
+ if(!r){var nd=d>J.day||d<'2014-07-01';btn(nd?'—':'不適用','na');B.innerHTML='<p class="cap">'+(nd?'資料到 '+J.day.replace(/-/g,'/')+'。':'大盤沒有跌深，或已經站穩季線。')+'</p>';return}
+ var n=r[3][0]+r[3][1]+r[3][2]+r[3][3],up=r[15],mm=r[13],lo=mm&&mm[0]<=140,ns=NS.filter(function(z){return d>=z[0]&&(!z[1]||d<=z[1])})[0],c=(lo?1:0)+(ns?1:0);
+ var gap=px?((r[14]/px-1)*100).toFixed(1)+'%':'',big=up?'站回季線':n>1?'殺盤趨緩，還沒確認':'還在殺',ld=r[11]?Math.round(r[10]/r[11]*100):0;
+ var k=function(on,a,b,s){return'<div class="k'+(on?' y':'')+'"><span>'+a+'</span><b>'+b+'</b><small>'+s+'</small></div>'},row=function(on,a,b){return'<div class="r'+(on?' y':'')+'"><span><i class="'+(on?'y':'')+'">'+(on?'●':'○')+'</i>'+a+'</span><span>'+b+'</span></div>'};
+ btn(up?'站回季線':'止跌 '+n+'／4','');h+='<div class="hd"><span class="big '+(up?'l1':n>1?'l2':'l4')+'">'+big+'</span><span class="why">'+md(r[1])+' 起跌深，離高點 '+r[2].toFixed(1)+'%</span></div>';
+ h+='<div class="g">'+k(c>0,'① 夠不夠便宜',c+'／2',(mm?'融資最低 '+mm[0].toFixed(1)+'%（'+md(mm[1])+'）'+(lo?'，到過低檔':'，沒到 140%')+(r[12]?'，現在 '+Math.round(r[12])+'%':''):'融資缺資料')+'<br>國安基金'+(ns?' '+md(ns[0])+' 起護盤':'沒有進場'))
+  +k(n>1,'② 有沒有止跌',n+'／4','看下面四項')
+  +k(up,'③ 站回季線',up?'站回了':gap?'還差 '+gap:'還沒','季線 '+f(r[14])+(up?'，跌破就不算':''))+'</div>';
+ h+='<div class="ls">'+row(r[3][0],'新低大減','創 60 日新低 '+r[4].toFixed(1)+'%，最多時 '+r[5].toFixed(1)+'%')+row(r[3][1],'前低守住',f(r[7])+'（'+md(r[6])+'），'+(r[8]?'守了 '+r[8]+' 天':'今天破底'))+row(r[3][2],'櫃買站上季線','離季線 '+sg(r[9])+'%')+row(r[3][3],'龍頭轉強',r[10]+'／'+r[11]+' 檔站上季線（'+ld+'%）')+'</div>';
+ if(J.L&&d===J.L.d){var a=function(z){return'<a href="chips.html#'+z[0]+'">'+z[1]+(z[2]!==z[3]?'<em>'+(z[2]?'新站上':'剛跌破')+'</em>':'')+'</a>'},u=J.L.l.filter(function(z){return z[2]}),w=J.L.l.filter(function(z){return!z[2]}),s=function(p,q){return(q[2]!==q[3])-(p[2]!==p[3])};
+  h+='<details'+(open?' open':'')+'><summary>龍頭名單：誰站上季線</summary><div class="cap">站上 '+u.length+' 檔（標記：和 5 個交易日前比）</div><div class="f">'+u.sort(s).map(a).join('')+'</div><div class="cap">還在季線下 '+w.length+' 檔</div><div class="f">'+w.sort(s).map(a).join('')+'</div></details>'}
+ h+='<p class="cap">2014 年 7 月以來，之後 120 個交易日又破前低的天數：還在季線下時，止跌 0～1 項 64%、2 項以上 60%，差別不大；站回季線後 35%。便宜和止跌都不等於見底。只有 11 波，次數少，只當觀察。</p>';
+ B.innerHTML=h;var D=B.querySelector('details');if(D)D.ontoggle=function(){open=D.open}}
+/* 按鈕：手機只寫 3／4 */
+function btn(t,c){var h='<span class="ln">底部觀察</span><span class="sn">底部</span><b class="'+c+'"><span class="ln">'+t+'</span><span class="sn">'+t.replace('止跌 ','').replace('站回季線','站回')+'</span></b>';if(BT.innerHTML!==h)BT.innerHTML=h}
+/* 走勢圖：龍頭站上季線的比例（座標算法同 top-signal.html 的 chart()，要一起改）。底色＝跌深期間；虛線＝指數每次低點，數字是那天的比例 */
+function plot(){if(!J||CH.hidden)return;var g=RG.textContent.match(/\d{4}\/\d\d\/\d\d/g);if(!g||g.length<2)return;
+ if(!S){CH.innerHTML='<div class="m1"><span><i style="background:var(--ac)"></i>龍頭站上季線</span><span>底色＝跌深，虛線＝指數低點</span></div><div class="cap"><span><i style="background:var(--ac)"></i>題材龍頭站上季線的比例</span><span><i style="background:var(--ac);opacity:.2"></i>大盤跌深期間</span><span>虛線：指數每次低點，數字是當天的比例</span><span>加權圖底部的藍色標籤：那一段最多止跌幾項</span></div>';
+  S=document.createElementNS('http://www.w3.org/2000/svg','svg');S.id='uc';S.setAttribute('role','img');S.setAttribute('aria-label','題材龍頭站上季線的比例走勢');CH.appendChild(S);
+  ['onpointerdown','onpointermove','onpointerleave'].forEach(function(k){S[k]=function(e){if(MA[k])MA[k](e)}})}
+ var D=T.d,s=D.indexOf(iso(g[0])),e=D.indexOf(iso(g[1])),k=D.indexOf(iso(dt.textContent)),i,j;if(s<0||e<=s)return;
+ var m=innerWidth<700,W=CHW(),H=m?160:TAB()?230:190,L=m?42:56,P=W-L-6,O=32,G=H-O-20,n=e-s,x=function(i){return L+(i-s)*P/n},y=function(v){return O+(100-v)/100*G},h='',A=function(i){return Q[D[i]]};
+ for(i=s;i<=e;i++)if(X[D[i]]){j=i;while(j<e&&X[D[j+1]])j++;h+='<rect x="'+x(i-.5).toFixed(1)+'" y="'+O+'" width="'+Math.max(1.5,x(j+.5)-x(i-.5)).toFixed(1)+'" height="'+G+'" style="fill:var(--ac);opacity:.12"/>';i=j}
+ [0,25,50,75,100].forEach(function(t){h+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+y(t)+'" y2="'+y(t)+'" style="stroke:var(--ln)"/>'+(t%50?'':'<text x="'+(L-6)+'" y="'+(y(t)+4)+'" text-anchor="end">'+t+'%</text>')});
+ var p='',on=0;for(i=s;i<=e;i++){var v=A(i);if(v==null){on=0;continue}p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=1}h+='<path d="'+p+'" fill="none" stroke-width="2" stroke-linejoin="round" style="stroke:var(--ac)"/>';
+ var ed=[[],[]];LW.slice().reverse().forEach(function(r){var i=D.indexOf(r[0]),v=A(i);if(i<s||i>e||v==null)return;var c=x(i),q=Math.max(L+14,Math.min(W-20,c));h+='<line x1="'+c+'" x2="'+c+'" y1="'+(O-3)+'" y2="'+(O+G)+'" stroke-dasharray="3 3" style="stroke:var(--mu)"/><circle cx="'+c+'" cy="'+y(v)+'" r="3.5" style="fill:var(--pn);stroke:var(--ac)" stroke-width="2"/>';
+  var o=[0,1].filter(function(a){return ed[a].every(function(z){return Math.abs(z-q)>32})})[0];if(o!=null){h+='<text x="'+q+'" y="'+(25-o*13)+'" text-anchor="middle" style="font-weight:700;fill:var(--tx)">'+v+'%</text>';ed[o].push(q)}});
+ for(i=0;i<5;i++){var u=Math.round(s+n*i/4);h+='<text x="'+x(u)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+(n<180?D[u].slice(5):D[u].slice(2,7)).replace('-','/')+'</text>'}
+ if(k>=s&&k<=e){h+='<line x1="'+x(k)+'" x2="'+x(k)+'" y1="'+O+'" y2="'+(O+G)+'" style="stroke:var(--tx)"/>';if(A(k)!=null)h+='<circle cx="'+x(k)+'" cy="'+y(A(k))+'" r="5" stroke-width="2" style="fill:var(--ac);stroke:var(--pn)"/>'}
+ S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h}
+/* 加權圖底部：接在 top-div.js 的 OTB() 後面，畫在「亮幾燈」的紅色標籤底下（重疊時紅的在上面）。一段跌深一個標籤，寫那一段最多止跌幾項；太近的併成一個 */
+function strip(){var F=window.OTB;if(!F||F.bt)return !!F;window.OTB=function(s,e,x,y){var h=F(s,e,x,y),R=[],Z=16,t='';
+  for(var i=s;i<=e;i++){var r=X[T.d[i]],q=R[R.length-1];if(!r)continue;var n=r[3][0]+r[3][1]+r[3][2]+r[3][3];if(q&&(q.w===r[1]||x(i)-Math.max(x(q.b),x(q.a)+Z)<2)){q.b=i;q.n=Math.max(q.n,n);q.w=r[1]}else R.push({a:i,b:i,n:n,w:r[1]})}
+  R.forEach(function(q){var w=Math.max(Z,x(q.b)-x(q.a)),l=Math.max(x(s),Math.min(x(e)-w,(x(q.a)+x(q.b)-w)/2));t+='<rect x="'+l.toFixed(1)+'" y="'+(y-16)+'" width="'+w.toFixed(1)+'" height="16" rx="4" style="fill:color-mix(in srgb,var(--ac) 26%,var(--pn))"/><text x="'+(l+w/2).toFixed(1)+'" y="'+(y-3.8)+'" text-anchor="middle" style="font-size:12px;font-weight:800;fill:var(--ac)">'+q.n+'</text>'});
+  var c=h.indexOf('/>')+2;return h.slice(0,c)+t+h.slice(c)};window.OTB.bt=1;return true}
+var all=function(){draw();plot()};
+[dt,RG].forEach(function(e){new MutationObserver(all).observe(e,{childList:true,characterData:true,subtree:true})});IG.addEventListener('click',function(){setTimeout(plot,0)});addEventListener('resize',function(){setTimeout(plot,170)});
+Promise.all([fetch('data/bottom.json').then(function(r){if(!r.ok)throw 0;return r.json()}),fetch('data/top-div.json').then(function(r){return r.json()}).catch(function(){return{}})]).then(function(z){J=z[0];LW=z[1].lw||[];J.r.forEach(function(r){X[r[0]]=r});J.D.forEach(function(d,i){Q[d]=J.P[i]});all();
+ var c=0,t=setInterval(function(){if(strip()||++c>60){clearInterval(t);dispatchEvent(new Event('resize'))}},100)}).catch(function(){BT.hidden=true;if(window.TSP&&BT.getAttribute('aria-pressed')==='true')TSP('b')})})();
