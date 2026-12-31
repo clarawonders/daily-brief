@@ -35,6 +35,9 @@ function plot(){if(!J||CH.hidden)return;var g=RG.textContent.match(/\d{4}\/\d\d\
   var o=[0,1].filter(function(a){return ed[a].every(function(z){return Math.abs(z-q)>32})})[0];if(o!=null){h+='<text x="'+q+'" y="'+(25-o*13)+'" text-anchor="middle" style="font-weight:700;fill:var(--tx)">'+v+'%</text>';ed[o].push(q)}});
  for(i=0;i<5;i++){var u=Math.round(s+n*i/4);h+='<text x="'+x(u)+'" y="'+(H-4)+'" text-anchor="'+(i===0?'start':i===4?'end':'middle')+'">'+(n<180?D[u].slice(5):D[u].slice(2,7)).replace('-','/')+'</text>'}
  if(k>=s&&k<=e){h+='<line x1="'+x(k)+'" x2="'+x(k)+'" y1="'+O+'" y2="'+(O+G)+'" style="stroke:var(--tx)"/>';if(A(k)!=null)h+='<circle cx="'+x(k)+'" cy="'+y(A(k))+'" r="5" stroke-width="2" style="fill:var(--ac);stroke:var(--pn)"/>'}
+ /* 直接標數字：圖上最後一天，和目前點的那一天。白邊讓字不被線蓋住；靠右就寫在點的左邊，線在上面就寫到下面 */
+ var lb=function(i,b){var v=A(i);if(v==null)return;var c=x(i),r=c>W-60,z=Math.max(O+13,Math.min(O+G-5,v>85?y(v)+20:y(v)-11));h+='<text x="'+(r?c-2:c+2)+'" y="'+z.toFixed(1)+'" text-anchor="'+(r?'end':'start')+'" stroke-width="4" paint-order="stroke" style="font-size:'+(b?15:13)+'px;font-weight:800;fill:var(--ac);stroke:var(--pn)">'+v+'%</text>'};
+ lb(e,1);if(k>=s&&k<e&&x(e)-x(k)>44)lb(k,0);if(k!==e&&A(e)!=null)h+='<circle cx="'+x(e)+'" cy="'+y(A(e))+'" r="4" stroke-width="2" style="fill:var(--ac);stroke:var(--pn)"/>';
  S.setAttribute('viewBox','0 0 '+W+' '+H);S.innerHTML=h}
 /* 加權圖底部：接在 top-div.js 的 OTB() 後面，畫在「亮幾燈」的紅色標籤底下（重疊時紅的在上面）。一段跌深一個標籤，寫那一段最多止跌幾項；太近的併成一個 */
 function strip(){var F=window.OTB;if(!F||F.bt)return !!F;window.OTB=function(s,e,x,y){var h=F(s,e,x,y),R=[],Z=16,t='';
