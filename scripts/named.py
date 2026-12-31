@@ -92,7 +92,8 @@ def caps():
 
 
 def watch(m=None):
-    """要標出法說會的公司（py 2026-12-31 定）：龍頭（市值前 TOPN 名，不含金融）、成交值大、營收爆發的題材股（不含營建，入帳起伏大）。只因為速覽寫過的不標"""
+    """要標出法說會的公司（py 2026-12-31 定）：龍頭（市值前 TOPN 名，不含金融）、成交值大、營收爆發的題材股（不含營建，入帳起伏大）。只因為速覽寫過的不標。
+    回傳 {代號: 順序}：1 營收爆發、2 龍頭、3 成交值大（同時符合取前面的），速覽照這個順序排"""
     m = months() if m is None else m
     K = caps(); fin = re.compile(r"28|58|60")
     lead = set(sorted((c for c in K if not fin.match(c)), key=lambda c: -K[c])[:TOPN])
@@ -102,7 +103,7 @@ def watch(m=None):
             n[c] = n.get(c, 0) + 1
     G = {c for g, v in (jload("groups.json", {}) or {}).get("themes", {}).items() if g != "營建" for c in v}
     hot = {c for c in G if K.get(c, 0) >= CAP and len(m.get(c, [])) == 3 and sum(m[c]) / 3 >= HOT and min(m[c]) >= LOW}
-    return lead | {c for c in n if n[c] >= TVD} | hot
+    return {**{c: 3 for c in n if n[c] >= TVD}, **{c: 2 for c in lead}, **{c: 1 for c in hot}}
 
 
 def main():

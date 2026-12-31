@@ -4,7 +4,7 @@
   1 挑：4 天內剛過、還沒有結果的事件（watch.js 已手動寫 res 的、手動補的 man=1 都不動）
   2 找：法說會用 Yahoo 股市的個股 RSS；其他用富途搜尋＋本站盤前新聞。只看事件開始之後的標題
   3 請 Gemini 挑出真的在講「結果」的標題，再只依標題寫一句（2026-12-29 起不讀新聞內文）。數字要在標題找得到，否則只留連結
-  龍頭、成交值大、營收爆發的公司（named.py 的 watch()），法說會優先找，結果多記 nm＝1，盤前速覽「今天重點」上方會列一行（brief2.html 的 calls()）
+  龍頭、成交值大、營收爆發的公司（named.py 的 watch()），法說會優先找，結果多記 nm＝順序（1 營收爆發、2 龍頭、3 成交值大），盤前速覽「今天重點」上方會列一行（brief2.html 的 calls()）
   找不到就先空著，隔天再找，過了 4 天就不找了。
 輸出：data/event-notes.json {"日期|事件": {"s": 一句結果, "l": [[來源, 標題, 網址]…], "at": 日期, "man": 1＝手動}}"""
 import datetime as dt, glob, json, os, re, sys, time
@@ -13,7 +13,7 @@ import calendar_build as B
 
 R, OUT = B.R, "data/event-notes.json"
 TPE = dt.timezone(dt.timedelta(hours=8))
-DAYS, MAXN, SLEN = 4, 10, 64
+DAYS, MAXN, SLEN = 4, 20, 64
 SKIP = ("休市", "月營收", "台指期結算")
 INVITE = re.compile(r"受邀|參加.{0,14}(舉辦|座談|法說)|將?於?.{0,6}召開.{0,8}(法說|法人說明)|法人說明會相關|注意交易資訊|庫藏股")
 QUERY = {"FOMC": ["聯準會 利率決議", "FOMC"], "美國 CPI": ["美國 CPI", "通膨 CPI"], "美國非農": ["美國 非農", "非農就業"]}
@@ -36,7 +36,7 @@ def todo(evs, notes, now, first=()):
         if start(e) < now and now - end < dt.timedelta(days=DAYS + 1) and not n.get("man") and (not n.get("s") or n.get("at", "") <= e.get("e", "")):
             out.append(e)
     out.sort(key=lambda e: e["d"], reverse=True)
-    return sorted(out, key=lambda e: not call(e, first))[:MAXN]
+    return sorted(out, key=lambda e: first[e["c0"]] if call(e, first) else 9)[:MAXN]
 
 
 def call(e, first):
@@ -197,9 +197,9 @@ def main():
         except SystemExit as err:                         # Gemini 沒回應：這次不寫，明天再找
             print(f"   {err}", flush=True)
     got = run(T, L, ask, V)
-    nm = {B.eid(e) for e in T if call(e, first)}
+    nm = {B.eid(e): first[e["c0"]] for e in T if call(e, first)}
     for k, v in got.items():
-        notes[k] = {**v, "at": now.strftime("%Y-%m-%d"), **({"nm": 1} if k in nm else {})}
+        notes[k] = {**v, "at": now.strftime("%Y-%m-%d"), **({"nm": nm[k]} if k in nm else {})}
         print(f"   ✓ {k}：{v.get('s', '（只有連結）')}", flush=True)
     json.dump(notes, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(f"完成：這次補了 {len(got)} 件", flush=True)
