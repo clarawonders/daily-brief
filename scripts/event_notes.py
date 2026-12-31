@@ -4,6 +4,7 @@
   1 挑：4 天內剛過、還沒有結果的事件（watch.js 已手動寫 res 的、手動補的 man=1 都不動）
   2 找：法說會用 Yahoo 股市的個股 RSS；其他用富途搜尋＋本站盤前新聞。只看事件開始之後的標題
   3 請 Gemini 挑出真的在講「結果」的標題，再只依標題寫一句（2026-12-29 起不讀新聞內文）。數字要在標題找得到，否則只留連結
+  近 20 天速覽寫過的公司，法說會優先找，結果多記 nm＝1，盤前速覽「今天重點」上方會列一行（brief2.html 的 calls()）
   找不到就先空著，隔天再找，過了 4 天就不找了。
 輸出：data/event-notes.json {"日期|事件": {"s": 一句結果, "l": [[來源, 標題, 網址]…], "at": 日期, "man": 1＝手動}}"""
 import datetime as dt, glob, json, os, re, sys, time
@@ -24,8 +25,8 @@ def start(e):
     return dt.datetime.combine(dt.date.fromisoformat(e["d"]), dt.time(h, m), TPE)
 
 
-def todo(evs, notes, now):
-    """剛過、還沒有結果的事件，新的排前面"""
+def todo(evs, notes, now, first=()):
+    """剛過、還沒有結果的事件，新的排前面；速覽寫過的公司（first）的法說會最先"""
     out = []
     for e in evs:
         if e.get("p", "d") != "d" or e.get("k") in SKIP or e.get("res"):
@@ -34,7 +35,12 @@ def todo(evs, notes, now):
         n = notes.get(B.eid(e)) or {}
         if start(e) < now and now - end < dt.timedelta(days=DAYS + 1) and not n.get("man") and (not n.get("s") or n.get("at", "") <= e.get("e", "")):
             out.append(e)
-    return sorted(out, key=lambda e: e["d"], reverse=True)[:MAXN]
+    out.sort(key=lambda e: e["d"], reverse=True)
+    return sorted(out, key=lambda e: not call(e, first))[:MAXN]
+
+
+def call(e, first):
+    return e.get("k") == "法說會" and e.get("c0") in first
 
 
 def local():
@@ -166,7 +172,14 @@ def main():
     notes = B.jload(OUT, {}) or {}
     C = B.jsobj("calendar-auto.js")
     evs = [{**e, "k": C["k"].get(B.eid(e), "其他")} for e in B.watch()] + C["e"]
-    T = todo(evs, notes, now)
+    have = {B.eid(e) for e in evs}                        # 今天早上才收到的公告，日曆還沒重建，先補進來
+    evs += [e for e in B.collect() if e["k"] == "法說會" and e.get("c0") and B.eid(e) not in have and not have.add(B.eid(e))]
+    try:
+        import named
+        first = named.names(20, now.date())
+    except Exception as err:
+        print(f"速覽點名名單讀不到（不影響其他）：{str(err)[:80]}", flush=True); first = {}
+    T = todo(evs, notes, now, first)
     print(f"要找結果的事件：{len(T)} 件", flush=True)
     if not T:
         return
@@ -184,8 +197,9 @@ def main():
         except SystemExit as err:                         # Gemini 沒回應：這次不寫，明天再找
             print(f"   {err}", flush=True)
     got = run(T, L, ask, V)
+    nm = {B.eid(e) for e in T if call(e, first)}
     for k, v in got.items():
-        notes[k] = {**v, "at": now.strftime("%Y-%m-%d")}
+        notes[k] = {**v, "at": now.strftime("%Y-%m-%d"), **({"nm": 1} if k in nm else {})}
         print(f"   ✓ {k}：{v.get('s', '（只有連結）')}", flush=True)
     json.dump(notes, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     print(f"完成：這次補了 {len(got)} 件", flush=True)

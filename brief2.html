@@ -103,6 +103,10 @@ async function radar(b,d){const J=u=>fetch(u,{cache:'no-cache'}).then(r=>r.ok?r.
  if(a.length)h+='<b>'+md(b.gd)+' 放量長紅，今天又有新聞：</b>'+a.map(x=>e(sh(x.k))+'（'+x.m.slice(0,3).map(m=>e(m[1])).join('、')+'）').join('、');
  const w=((N||{}).w||[]).filter(x=>x.d===d);if(w.length)h+=(h?'<br>':'')+'<b>新名詞：</b>'+w.slice(0,3).map(x=>e(x.w)).join('、');
  return h?'<p class="ln">'+h+'　<a href="pattern.html#day" style="color:var(--ac);text-decoration:none">題材雷達 →</a></p>':''}
+/* 剛開完的法說會：近 20 天速覽寫過的公司、早上找到結果的（data/event-notes.json 的 nm，event_notes.py）。最多 3 家，沒有就不顯示；週一連週末找到的一起列 */
+async function calls(d){try{const r=await fetch('data/event-notes.json',{cache:'no-cache'});if(!r.ok)return '';const j=await r.json(),t=x=>Date.parse(x+'T12:00:00+08:00')/864e5,n=new Date(d+'T12:00:00+08:00').getUTCDay()===1?2:0;
+ const L=Object.keys(j).filter(k=>{const v=j[k],g=t(d)-t(v.at||'2000-01-01');return v.nm&&v.s&&/ 法說會$/.test(k)&&g>=0&&g<=n}).sort().reverse().slice(0,3);
+ return L.length?'<p class="ln">'+L.map(k=>{const v=j[k],l=(v.l||[])[0];return '<b>'+e(k.slice(11).replace(/ 法說會$/,''))+' '+md(k.slice(0,10))+' 法說：</b>'+e(v.s)+(l&&l[2]?' <a href="'+e(url(l[2]))+'" target="_blank" rel="noopener" style="color:var(--ac);text-decoration:none;white-space:nowrap">'+e(l[0]||'出處')+' ↗</a>':'')}).join('<br>')+'</p>':''}catch(q){return ''}}
 const D={},sec=(i,h,s,b)=>b?'<section id="s'+i+'"><h2><b class="pc">'+[0,1,2,4,5,3][i]+'</b>'+h+'<small>'+s+'</small></h2>'+b+'</section>':'';
 function draw(b){let h=b.one?'<div class="hero pc"><div><small>'+(b.d||'').replace(/-/g,'／')+'　'+$('ti').textContent+'</small><q>'+e(b.one).replace(/【(.+?)】/g,'<mark>$1</mark>')+'</q></div><div class="hk">'+(b.mk||[]).map(x=>[x.n,x.v,x.p]).concat((b.us||[]).map(x=>[x[0],'',x[1]])).slice(0,8).map(x=>'<div><span>'+e(x[0])+'</span>'+(x[1]?'<b>'+e(x[1])+'</b><em class="'+(x[2]<0?'dn':'up')+'">'+sg(x[2])+'</em>':'<b class="'+(x[2]<0?'dn':'up')+'">'+sg(x[2])+'</b>')+'</div>').join('')+'</div></div>':'';
  let cfh='';if(b.dg){const L=clash(b,b.dg);if(L.length)cfh='<section class="cf"><h2>訊號打架<small>'+md(b.dg.d)+' 盤後資料，依固定規則計算</small></h2><div class="cg">'+L.map(x=>'<div><i>'+e(x.k)+'</i><strong>'+e(x.a)+'<u>但</u>'+e(x.z)+'</strong><p>'+e(x.n)+'</p></div>').join('')+'</div></section>'}
@@ -132,7 +136,7 @@ const tn=()=>$('th').textContent=R.dataset.theme==='dark'?'淺色':'深色';tn()
  if(!(b.v>=2)){location.replace('brief.html?d='+d+location.hash);return}
  if(b.gd&&/^\d{4}-\d\d-\d\d$/.test(b.gd)&&matchMedia('(min-width:1401px)').matches)try{const r=await fetch('digest/'+b.gd+'.json',{cache:'no-cache'});if(r.ok)b.dg=await JKX.open(await r.json())}catch(z){}
  try{const r=await fetch('data/us-sectors.json',{cache:'no-cache'});if(r.ok)b.usx=((await r.json()).k||{})[d]}catch(z){}
- b.rd=await radar(b,d);if(!TQ&&d===(L[0]||{}).d)epi(d);
+ {const a=await Promise.all([calls(d),radar(b,d)]);b.rd=a.join('')}if(!TQ&&d===(L[0]||{}).d)epi(d);
  const t='六日'.includes(W(d))?'週末整理':'盤前速覽';$('ti').textContent=t;document.title=t+' '+md(d)+'｜藏金閣';if(b.src==='auto'){const f=document.querySelector('footer');f.textContent=(TQ?'測試版・':'')+'AI 自動整理（'+(b.at||'')+'）：'+(b.tl?'只根據新聞標題整理，沒有讀內文，可能有誤':'內容依新聞內文撰寫，數字已和原文比對，但仍可能有誤')+'，請點出處確認。僅供參考，不構成投資建議。'}else if(b.nb)document.querySelector('footer').textContent=(TQ?'試跑版・':'')+'依 NotebookLM 重點摘要'+(b.ai?'，由 AI 整理成這一頁，數字已和摘要比對，但仍可能有誤':'人工整理')+'（'+(b.at||'')+'）。僅供參考，不構成投資建議。';draw(b);
  /* 看全部新聞：那天有新聞清單才顯示 */
  fetch('news/index.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{if((j.days||[]).includes(d)){$('an').href='news.html?d='+d;$('an').hidden=false}}).catch(()=>{})})();
