@@ -189,6 +189,28 @@ def values(D, C):
     return V
 
 
+def listed(pwd):
+    """型態篩選其他名單（均線糾結、週線大底的買點區和等拉回）的代號，讀 top100.py 剛加密好的 pattern-secret.js。用來讓每一檔都附 K 線，點開的版面才會一致"""
+    try:
+        import base64
+        from cryptography.hazmat.primitives import hashes
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+        from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
+        e = js("pattern-secret.js"); b = lambda k: base64.b64decode(e[k])
+        x = AESGCM(PBKDF2HMAC(algorithm=hashes.SHA256(), length=32, salt=b("s"), iterations=e["n"]).derive(pwd.encode())).decrypt(b("i"), b("c"), None)
+        S = json.loads(gzip.decompress(x) if x[:2] == b"\x1f\x8b" else x); out = {r["c"] for r in S.get("ext") or []}
+        for r in js("top100-data.js")["rows"]:               # 條件和 pattern.html 的 maHit() 相同，要一起改
+            m = {**r, **(S.get("rx") or {}).get(r["c"], {})}; g = m.get
+            if None in (g("z"), g("mg"), g("m20"), g("m60"), g("m120"), g("s20"), g("r120"), g("r60"), g("dd")):
+                continue
+            if m["z"] >= 30 and m["mg"] <= 9 and m["z"] > max(m["m20"], m["m60"], m["m120"], g("m240") or 0) and m["s20"] > 0 and -15 <= m["r120"] <= 25 and m["r60"] <= 20 and m["dd"] >= -40:
+                out.add(r["c"])
+        return out | {r["c"] for r in (S.get("wb") or {}).get("rows") or [] if r.get("g") in ("b", "w")}
+    except Exception as e:
+        print("[提醒] 讀不到其他名單，那些股票點開只有收盤線圖：", type(e).__name__, flush=True)
+        return set()
+
+
 def old_hist(pwd):
     """上一次的名單成績（加密在輸出檔裡）"""
     p = f"{R}/pattern-day.js"
@@ -428,12 +450,13 @@ def build():
            "w": sorted(rw, key=lambda o: (-o["days"], -o["r5"]))}
     print(f"名單外一起漲：跟著題材 {len(clu['a'])} 個、新組合 {len(clu['w'])} 組", flush=True)
 
-    # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝150 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
+    # K 線壓成整數差值（倉庫每天只多約 100 KB）：u＝1 元切成幾格；c＝210 日收盤（逐日差）；k＝近 90 日 [開−收, 高−max(開,收), min(開,收)−低, 量（兩位有效數字）]，開是 null 表示沒有開盤價；w＝週線 [收盤差, 開−收, 高…, 低…]；y＝年線
     we = weeks(N - 1); K = {}
     r2 = lambda v: int(float(f"{v:.2g}")) if v > 0 else 0
+    used |= {c for c in listed(os.environ.get("PAGE_PASSWORD", "")) if c in ci and live[-1, ci[c]]}
     for c in sorted(used):
         i = ci[c]; last = float(F[-1, i]); u = 100 if last < 100 else 10 if last < 1000 else 1; I = lambda x: int(round(x * u))
-        cl = [0 if P[t, i] != P[t, i] else I(float(P[t, i])) for t in range(N - KDAY - 60, N)]
+        cl = [0 if P[t, i] != P[t, i] else I(float(P[t, i])) for t in range(N - KDAY - 120, N)]
         k = []
         for t in range(N - KDAY, N):
             p = float(P[t, i])
@@ -462,7 +485,7 @@ def build():
     for c in C:
         if IND.get(c) and TV[-1, ci[c]] >= .5:
             mem[IND[c]] = mem.get(IND[c], 0) + 1
-    seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]}
+    seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]} | used
     return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "clu": clu, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
             "rv": {c: RV[c] for c in sorted(seen) if c in RV}, "h13": [c for c in sorted(RV) if RV[c][4] >= 0], "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
 
