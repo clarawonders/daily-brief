@@ -67,6 +67,9 @@ jobs:
       - name: 今日指標性事件（失敗不影響其他更新）
         continue-on-error: true
         run: python scripts/events.py
+      - name: 股價創高頁的題材成群和每月飆股（要在核心策略、今日指標性事件之後跑；失敗不影響其他更新）
+        continue-on-error: true
+        run: python -u scripts/theme_high.py
       - name: 頭部警報（計算程式存在 GitHub Secrets 的 TOPSIG，不放在公開倉庫；要在今日指標性事件之後跑；失敗不影響其他更新）
         continue-on-error: true
         env:
@@ -143,6 +146,7 @@ jobs:
           git add screener-data.js || true
           git add data/intraday/flow-tv.json data/intraday/lead.json data/intraday/qd-log.json || true
           git add data/events.json data/tv-history.json || true
+          git add data/theme-high.json data/theme-high-log.json data/movers.json data/movers-state.json || true
           git add top-signal-new.js data/tv || true
           git add data/top-swing.json || true
           git add data/top-div.json || true
