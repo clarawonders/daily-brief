@@ -146,7 +146,7 @@ jobs:
           git add screener-data.js || true
           git add data/intraday/flow-tv.json data/intraday/lead.json data/intraday/qd-log.json || true
           git add data/events.json data/tv-history.json || true
-          git add data/theme-high.json data/theme-high-log.json data/movers.json data/movers-state.json || true
+          git add data/theme-high.json data/theme-high-log.json data/movers.json data/movers-state.json data/index-week.json || true
           git add top-signal-new.js data/tv || true
           git add data/top-swing.json || true
           git add data/top-div.json || true
