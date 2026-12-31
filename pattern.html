@@ -162,7 +162,7 @@ const maHit=r=>r.z>=30&&r.mg!=null&&r.mg<=9&&r.z>r.m20&&r.z>r.m60&&r.z>r.m120&&(
 function maBot(){const R=T.rows.filter(r=>r.mg!=null&&r.mg<=10&&r.sp),O=R.filter(r=>!maHit(r)).sort((a,b)=>a.mg-b.mg);
  const rest=O.length?'<details class="note" style="margin:10px 0 0"><summary>均線也算靠近、但沒有全部符合的 '+O.length+' 檔</summary><div class="wrap" style="max-height:none"><table><thead><tr><th>名稱</th><th>均線差距</th><th>站上三線</th><th>20日線</th><th>半年</th><th>一季</th><th>離一年高</th></tr></thead><tbody>'+O.map(r=>'<tr><td>'+nm(r)+fzTag(r)+'</td><td>'+r.mg.toFixed(1)+'%</td><td>'+(r.z>r.m20&&r.z>r.m60&&r.z>r.m120?'是':'否')+'</td><td>'+(r.s20>0?'上彎':'下彎')+'</td><td class="'+cs(r.r120)+'">'+sg(r.r120,0)+'%</td><td class="'+cs(r.r60)+'">'+sg(r.r60,0)+'%</td><td>'+(r.dd==null?'—':r.dd.toFixed(0)+'%')+'</td></tr>').join('')+'</tbody></table></div></details>':'';
  return '<details class="hd" style="margin-top:12px"><summary>篩選條件和欄位說明</summary><p><b>條件</b>：股價 30 元以上、成交值 1 億以上（或前 100 名）；20、60、120 日線的差距在 9% 以內；收盤站上這三條線和 240 日線；20 日線 5 天來上彎；半年報酬 −15%～+25%、一季不超過 +20%；離一年高點不超過 40%。「鈊象型」更嚴：均線差距 5% 以內、近 120 日收盤區間 25% 以內、離一年高點 8% 以內。條件是整理者設的。<br><b>近一季贏大盤</b>：近 60 日漲跌減掉加權指數。<b>大跌日</b>：近 20 日加權跌 1% 以上的日子，平均每天多贏加權幾 %；大跌日不到 3 天就不算。<b>位階</b>：比近一年最低、最高收盤價高低多少。<b>營收</b>：最新月營收年增，和連續幾個月年增為正。</p></details>'+fzNote()+rest}
-const maTop=()=>'<select id="mso" aria-label="排序" hidden><option value="">排序：★ 優先，再看均線靠多近</option>'+MH.filter(x=>x[1]).map(x=>'<option value="'+x[1]+'">排序：'+x[0]+'</option>').join('')+'</select><div class="fl" id="mfl"></div>';
+const maTop=()=>'<select id="mso" aria-label="排序" hidden><option value="">排序：同族群、★ 優先，再看均線靠多近</option>'+MH.filter(x=>x[1]).map(x=>'<option value="'+x[1]+'">排序：'+x[0]+'</option>').join('')+'</select><div class="fl" id="mfl"></div>';
 
 const kz=v=>(v>0?'+':'')+v.toLocaleString('en-US');
 
@@ -206,12 +206,15 @@ function logBind(){const b=$('lgb');if(!b)return;const m=()=>{const x=$('lgm');i
 /* 均線型態：成交值前 100 名和 100 名外合在一起，新題材排前面、基期已高排最後 */
 let MK='',MS=new Set(['h13']),PD=null,H13=null,MO=false;/* H13：近 3 個月營收創過 13 個月新高的代號（pattern-day.js 的 h13）；還沒有資料時只看最新一個月 */
 const h13=r=>H13?H13.has(r.c):!!(r.rv&&r.rv[4]);
+/* 同族群：均線糾結名單裡，同一個題材（groups.json）有 2 檔以上。屬於好幾個題材時，算檔數最多的那個。只標示和排序，不影響入選 */
+let TM={};
+function tmSet(th){const A=new Set(maAll().map(r=>r.c)),G=Object.entries(th).map(([g,l])=>[g,l.filter(c=>A.has(c))]).filter(x=>x[1].length>1).sort((a,b)=>b[1].length-a[1].length);TM={};G.forEach(([g,l],i)=>l.forEach(c=>{if(!TM[c])TM[c]=[g,l.length,i]}))}
 const maAll=()=>T.rows.filter(r=>r.sp&&maHit(r)).concat(T.ext||[]);
 const MF=[['h13','★ 營收創 13 個月新高',h13],['nt','新題材',r=>!!r.nt],['rs','抗跌',r=>!!(r.rs&&r.rs[3])],['lo','基期不高',r=>loUp(r)<=BASE],['xz','鈊象型',r=>xz(r)],['rv','營收年增連 6 月為正',r=>{const x=rvOf(r);return !!x&&x.s>=6}],['hc','營收連 2 月創高',r=>{const x=rvOf(r);return !!x&&x.hc>=2}]];
 const nn=(v,d=1e9)=>v==null?d:v,MH=[['族群'],['收盤','chg',r=>-r.chg],['一年走勢'],['近一季贏大盤','x60',r=>-nn(r.x60,-1e9)],['大跌日','rs',r=>r.rs?-r.rs[0]:1e9],['位階','lo',r=>nn(loUp(r))],['均線差距','mg',r=>r.mg],['營收年增','rv',r=>rvOf(r)?-rvOf(r).y:1e9],['成交值(億)','val',r=>-r.val]];
 /* 已拉開：離季線超過 10%，排最後（回測：離季線愈遠，賺錢比例愈低） */
 const offQ=r=>{const S=smaS(r.sp,60),a=S[S.length-1];return a?(r.z/a-1)*100:null},far=r=>(offQ(r)||0)>10;
-const maA=()=>{const A=maAll().filter(r=>MF.every(f=>!MS.has(f[0])||f[2](r))),h=MH.find(x=>x[1]&&x[1]===MK);return h?A.sort((a,b)=>h[2](a)-h[2](b)):A.sort((a,b)=>far(a)-far(b)||h13(b)-h13(a)||(zn(a)===2)-(zn(b)===2)||a.mg-b.mg)};
+const maA=()=>{const A=maAll().filter(r=>MF.every(f=>!MS.has(f[0])||f[2](r))),h=MH.find(x=>x[1]&&x[1]===MK);return h?A.sort((a,b)=>h[2](a)-h[2](b)):A.sort((a,b)=>far(a)-far(b)||!TM[a.c]-!TM[b.c]||(TM[a.c]?TM[a.c][2]-TM[b.c][2]:0)||h13(b)-h13(a)||(zn(a)===2)-(zn(b)===2)||a.mg-b.mg)};
 function maTab(){const all=maAll(),op=MO||!!MK||MF.slice(1).some(f=>MS.has(f[0])),bt=f=>{const n=all.filter(f[2]).length,on=MS.has(f[0]);return '<button type="button" data-mf="'+f[0]+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'"'+(n||on?'':' disabled')+'>'+f[1]+'<em>'+n+'</em></button>'};
  $('mfl').innerHTML=MF.slice(0,op?99:1).map(bt).join('')+'<button type="button" data-mx="1" aria-expanded="'+op+'">'+(op?'收起':'更多篩選')+'</button>';$('mso').hidden=!op;$('mso').value=MK;if(PD)PD.re()}
 // ---- 週線大底 ----
@@ -279,11 +282,11 @@ const has={wb:new Set(LK||!T.wb?[]:zone('b').map(r=>r.c)),ma:new Set(Object.keys
 const PAT={d:T.d,has,num(c){const w=WR[c],m=MR[c],l=LR[c],r=m||l||w||{},h=(T.wb&&T.wb.hb||{})[c]||[],q=w?w.bq:r.sp?offQ(r):null;return{z:r.z,q,dd:(m||l||{}).dd,sup:h[3],res:h[4],sp:(m||l||{}).sp||(w||{}).sp}},hi(x){H13=x;maTab()},name:c=>(WR[c]||MR[c]||LR[c]||{}).n,
  base:k=>k==='wb'?cc(T.wb?zone('b').sort((a,b)=>b.up-a.up||b.bl-a.bl):[]):k==='ma'?cc(byZn(maAll().sort((a,b)=>nn(b.x60,-1e9)-nn(a.x60,-1e9)))):cc(posL),
  view(k){if(k==='wb'){if(!T.wb)return[{t:'週線大底',w:'還沒有資料，下一次盤後更新後會出現',c:[]}];const A=wbA();return WZ==='b'?[{t:'已轉強',w:'站上 5 週線和 20 週線，而且這週沒跌',c:cc(A.filter(r=>r.up))},{t:'還沒轉強',w:'在買點區，等站上短均線',c:cc(A.filter(r=>!r.up))}]:[WZ==='w'?{t:'等拉回',w:'高於季線 4%～10%，等拉回買點上緣再看',c:cc(A)}:{t:'已拉開',w:'高於季線 10% 以上，不追',c:cc(A)}]}
-  if(k==='ma'){const A=maA(),w='20、60、120 日均線靠在一起，收盤站上，而且還沒大漲';return[{t:'均線糾結後站上',w:w+(MK?'':'。離季線超過 10% 的標「已拉開」，排最後'),c:cc(A)}]}
+  if(k==='ma'){const A=maA(),w='20、60、120 日均線靠在一起，收盤站上，而且還沒大漲';return[{t:'均線糾結後站上',w:w+(MK?'':'。同題材有 2 檔以上的排前面，離季線超過 10% 的標「已拉開」，排最後'),c:cc(A)}]}
   const hi=posInfo().A.filter(r=>zn(r)===2);return[{t:'低基期轉強',w:posW(posInfo()),c:cc(posL)}].concat(hi.length?[{t:'基期已高',w:posHi,c:cc(hi)}]:[])},
  info(c,k){const w=WR[c],m=MR[c],l=LR[c],r=w||m||l;if(!r)return null;const x=rvOf(r),f=fzOf(r),q=w?w.bq:offQ(r),nt=(m||w||l).nt;
   const s=k==='wb'&&w?(w.nw===1?'<em>今天新進</em>・':w.nw===2?'<em>今天轉強</em>・':'')+'打底 '+wbL(w):k==='ma'&&m?'均線差距 '+m.mg.toFixed(1)+'%・近一季'+(m.x60==null?'—':(m.x60>=0?'贏':'輸')+'大盤 '+Math.abs(m.x60).toFixed(0)+'%')+(xz(m)?'・鈊象型':'')+(far(m)?'・<b style="font-size:inherit">已拉開</b>':'')+(zn(m)===2?'・基期已高':''):l?'一季 '+sg(l.r60,0)+'%・一年 '+sg(l.r240,0)+'%':'';
-  return{n:r.n,g:nt?'新題材 '+nt[0].split(/[（／]/)[0]:ngT(r),s:s+(r.rs&&r.rs[3]?'・抗跌':''),rv:x?+x.m.split('/')[1]+' 月營收 <span class="'+cs(x.y)+'" style="display:inline">'+sg(x.y,0)+'%</span>'+(x.s>1?'，連 '+x.s+' 月為正':''):'',sp:m||l?(m||l).sp.slice(-60):(w.sp||[]).slice(-52),q,z:r.z,fz:!f?'':f.p?'籌資公告中':f.l==='r'?'籌資風險高':f.l==='y'?'籌資留意':''}},
+  return{tm:k==='ma'&&TM[c]?'同族群・'+TM[c][0].split(/[（(]/)[0]+' '+TM[c][1]+' 檔':'',n:r.n,g:nt?'新題材 '+nt[0].split(/[（／]/)[0]:ngT(r),s:s+(r.rs&&r.rs[3]?'・抗跌':''),rv:x?+x.m.split('/')[1]+' 月營收 <span class="'+cs(x.y)+'" style="display:inline">'+sg(x.y,0)+'%</span>'+(x.s>1?'，連 '+x.s+' 月為正':''):'',sp:m||l?(m||l).sp.slice(-60):(w.sp||[]).slice(-52),q,z:r.z,fz:!f?'':f.p?'籌資公告中':f.l==='r'?'籌資風險高':f.l==='y'?'籌資留意':''}},
  /* 展開的內容放在 <slot>，留在外層頁面，樣式和按鈕沿用這頁的 */
  mount(L){const h=$('pday'),want=new Set(L.map(x=>'x-'+x[0]));h.querySelectorAll('.dt').forEach(e=>{if(!want.has(e.slot))e.remove()});let n=0;L.forEach(([c,nm,core])=>{if(h.querySelector('[slot="x-'+c+'"]'))return;const e=document.createElement('div');e.className='dt wc';e.slot='x-'+c;e.innerHTML=dtl(c,nm);h.appendChild(e);n=1});if(n)nwFill()}};
 /* 週線大底名單下方：每一檔離季線多遠（12/28 從頁首移到名單下方，頁首各分頁一樣高） */
@@ -316,7 +319,7 @@ $('body').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.
  else if(d.st){const a=my(),i=a.indexOf(d.st);i<0?a.push(d.st):a.splice(i,1);try{localStorage.setItem('chips-my',JSON.stringify(a))}catch(x){return}document.querySelectorAll('[data-st="'+d.st+'"]').forEach(s=>{s.classList.toggle('on',i<0);s.textContent=i<0?'★':'☆';s.setAttribute('aria-pressed',i<0)})}};
 if($('hbi'))$('hbi').oninput=e=>{$('hbo').innerHTML=hbFind(e.target.value.trim())};if(!LK)logBind();if(!LK&&T.wb)keepPage(()=>({WZ,WK,WO,MK,MS}),s=>{({WZ,WK,WO,MK,MS}=s);wbList();if($('mso'))$('mso').value=MK});
 if(!LK&&typeof SF!=='undefined')SF.load().then(nwFill);if(!LK){maTab();$('mso').onchange=e=>{MK=e.target.value;maTab()}}
-if(!LK){PD=PDUI($('pday'),PAT,mark);PD.go(KEY)}let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(T.wb&&!LK)map()},150)};
+if(!LK){PD=PDUI($('pday'),PAT,mark);PD.go(KEY);fetch('groups.json').then(r=>r.json()).then(g=>{tmSet(g.themes||{});maTab()}).catch(()=>{})}let rt;window.onresize=()=>{clearTimeout(rt);rt=setTimeout(()=>{if(T.wb&&!LK)map()},150)};
 })();
 </script><script src="site-footer.js" defer></script>
 </body></html>
