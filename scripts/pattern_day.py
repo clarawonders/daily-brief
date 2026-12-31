@@ -25,6 +25,7 @@
     13、24、36 個月差不多（核心 2.9／3.1／3.2，長紅 4.7／4.9／5.1），13 個月是常用的算法，也涵蓋比較多她的買點，所以 ★ 用 13 個月，創兩年新高只多寫出來。
     中位數仍是負的（-1.7），勝率約 46%，靠少數大漲股，要配合停損。
     近 3 個月年增 ≥15% 只多 0.3～1 點、≥50% 反而更差，不要做成條件。前一版用季報、只看年增，所以沒看出來。
+  均線糾結名單也用這個當唯一的主要開關（h13＝近 3 個月創過 13 個月新高的全部代號；py 2026-12-31：原本的均線糾結就夠用，其他名單和篩選收進「更多」）。
   做法：`f-hi`「營收創 13 個月新高」可勾、預設不勾；名單上標 ★，同一族群裡排前面。
 題材雷達（12/27 加）：groups.json 的題材裡，有成分股當天漲 7% 以上、量 ≥ 前 50 日均量 2 倍、收盤不低於開盤（均成交值 ≥ 0.5 億），就列出那個題材，附 Google 趨勢連結讓人自己看熱度。前 10 個交易日沒出現過的標「新」。
   個股還在季線下的會標出來：60 日內翻倍的 2026 年 0／31、2018～2025 年 0.7%，站在季線上的是 13.3%、4.1%。大盤在季線下 2026 年 21 次平均 -5.9%，但 2018～2025 年和季線上差不多，所以不擋。
@@ -463,7 +464,7 @@ def build():
             mem[IND[c]] = mem.get(IND[c], 0) + 1
     seen = {x["c"] for y in days for x in y["l"]} | {x["c"] for x in hab} | {c for x in rad for c in x["a"]}
     return {"mem": mem, "dates": D[-DAYS:], "days": days, "hab": hab, "rad": rad, "clu": clu, "kd": D[N - KDAY:], "wd": [D[k] for k in we[-KWEEK:]], "nm": {c: [NM.get(c, c), IND.get(c, "")] for c in sorted(seen)},
-            "rv": {c: RV[c] for c in sorted(seen) if c in RV}, "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
+            "rv": {c: RV[c] for c in sorted(seen) if c in RV}, "h13": [c for c in sorted(RV) if RV[c][4] >= 0], "fu": {c: fund(c) for c in sorted(seen) if fund(c)}, "K": K, "hist": hist}
 
 
 def main():
