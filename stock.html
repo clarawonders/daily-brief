@@ -57,7 +57,7 @@ td.sp1 svg{width:84px;height:38px}.c-nm{overflow:hidden}.in{flex-wrap:wrap;gap:3
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 :root{--o2:#b85500}:root[data-t=dark]{--o2:#ffa24d}
 .h1r{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0 2px}.h1r h1{margin:0}
-.h1r button,.sw button,.mb button,.gm{min-height:44px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:11px;padding:0 15px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}.h1r button{color:var(--ac);font-weight:700}
+.h1r button,.sw button,.mb button,.gm{min-height:44px;border:1px solid var(--ln);background:var(--pn);color:var(--tx);border-radius:11px;padding:0 15px;font:inherit;font-size:15px;cursor:pointer;white-space:nowrap}.h1r button{border:0;background:none;padding:0 2px 0 14px;color:var(--ac);font-size:14.5px;font-weight:500}.h1r button:hover{text-decoration:underline}
 .wh{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 10px}.wh h2{margin:0;font-size:19px;font-weight:800}.sw{display:flex;gap:6px}.sw [aria-pressed=true],.mb [aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}:root[data-t=dark] .sw [aria-pressed=true],:root[data-t=dark] .mb [aria-pressed=true]{color:#0b1020}
 .two.on{grid-template-columns:minmax(0,1fr)}.two.on #ind{display:none}.two.on .bk{grid-template-columns:repeat(6,minmax(0,1fr))}
 .gs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
@@ -73,7 +73,7 @@ td.sp1 svg{width:84px;height:38px}.c-nm{overflow:hidden}.in{flex-wrap:wrap;gap:3
 </style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
-<div class="h1r"><h1 id="ti">股價創高</h1><button id="mbt" type="button">每月飆股</button></div>
+<div class="h1r"><h1 id="ti">股價創高</h1><button id="mbt" type="button">每月飆股 ›</button></div>
 <section id="p2" hidden></section><div id="p1"><div class="sub" id="sub"></div>
 <div class="pk" id="kpi" role="group" aria-label="選創高期間"></div>
 <p class="say" id="say"></p>
@@ -100,7 +100,7 @@ const rows=Object.entries(TR.v).map(([c,a])=>({c,tv:a[0],tq:a[1],px:a[2],f:a[3]|
 let TH=null,P=null,st=0,HC=null,cur='h8',sk='tv',asc=false,LIM=50;
 const bitOf=k=>k=='all'?0:+k.slice(1),ixOf=k=>k=='all'?3:Math.log2(+k.slice(1));
 const cards=[8,4,2,1].map(b=>['h'+b,NM[Math.log2(b)]+'新高',rows.filter(t=>t.f&b).length]).concat([['all','全部股票',rows.length]]);
-$('sub').textContent=TR.d+' 收盤'+(HASD?'・營收 '+META.lbl:'')+'・每個交易日傍晚自動更新';
+$('sub').textContent=TR.d+' 收盤'+(HASD?'・營收 '+META.lbl:'');
 const CH={brk:0,rhi:0,yup:0,nospike:0};
 if(!HASD)document.querySelectorAll('.chip:not([data-c=brk])').forEach(c=>c.hidden=true);
 $('fi').innerHTML='<option value="">全部</option>'+[...new Set(rows.map(t=>t.i))].sort((a,b)=>a.localeCompare(b,'zh-Hant')).map(x=>'<option>'+esc(x)+'</option>').join('');
@@ -174,7 +174,7 @@ function mon(){const A=MV.m,r=A[MI],live=r.m>=MV.live,go=MI==A.length-1&&r.m==TR
  L.map(({x,i,p})=>'<div class="mr"><span>'+i+'</span><div><a class="nm" href="chips.html#'+x[0]+'">'+esc(x[1])+'</a><span class="cd">'+x[0]+'</span> <i class="tg r" style="margin:0 0 0 4px">'+esc(x[3])+'</i>'+(x[4]?'<p>'+esc(x[4])+'</p>':'')+(p?'<dl>'+(p[5]?'<dt>最早出現</dt><dd>'+p[5][0]+'　'+num(p[5][1])+' 元</dd>':'')+'<dt>本月選出</dt><dd><b>'+p[0]+'</b>　'+num(p[2])+' 元</dd><dt>條件</dt><dd>'+esc(p[1])+'</dd>'+(p[3]==null?'':'<dt>隔天'+(r.m<'2018'?'收盤':'開盤')+'起</dt><dd>到'+(go?'目前':'月底')+' <b class="'+cl(p[3])+'">'+sq(p[3])+'</b></dd>')+'</dl>'+(p[4]?'<i class="tg">隔天鎖漲停，買不到</i>':'')+(p[6]?'<i class="tg">量小</i>':''):'<p>當月沒被選出</p>')+'</div><b class="'+cl(x[2])+'">'+(x[2]>=100?'+'+Math.round(x[2])+'%':sg(x[2]))+'</b></div>').join('')+'</div><details class="note"><summary>怎麼算、有什麼限制</summary><p>當月漲幅前 10 名，只看當月平均每天成交 1 億以上的股票，股票分割已還原，除權息沒有還原。<br><b>本月選出</b>＝當月第一次收盤創一年新高、在★主流族群裡創高，或公布營收創 13 個月新高而且站上月線。收盤後才知道，最快隔天開盤。<b>最早出現</b>＝往回找，兩次相隔不超過 20 個交易日算同一波。<b>量小</b>＝選出時近 5 日均成交值不到 3 億，不會出現在題材卡。<br>2010～2026 年是 2027/1/1 事後回推（營收統一從 11 日起算）；2017 年以前沒有開盤價，改從隔天收盤算；營收資料 2014 年起、★主流 2022 年起才有；題材和產業用現在的分類。2027 年起記的是當天真的選出的日期，之後不再更改。<br><b>這是漲完之後的名單</b>：2010 年以來成交值 3 億以上被選出的約 1.2 萬筆，最後進前 10 名的不到 5%，隔天進場、抱到月底賺錢的有 47%。</p></details>'}
 $('p2').onchange=e=>{if(e.target.id!='yr')return;const y=e.target.value,go=()=>{const k=MV.m.map(yOf).lastIndexOf(y);if(k>=0)MI=k;mon()};if(MV.m.some(x=>yOf(x)==y))return go();e.target.disabled=true;fetch('data/movers-hist.json').then(r=>r.ok?r.json():Promise.reject()).then(h=>{const a=MV.m[0].m,o=h.m.filter(x=>x.m<a);MV.m=o.concat(MV.m);MI+=o.length;go()}).catch(()=>mon())};
 $('p2').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.i!=null){const x=$('p2').querySelector('.mb').scrollLeft;MI=+d.i;mon();$('p2').querySelector('.mb').scrollLeft=x}else if(d.by!=null){MBY=+d.by;mon()}};
-function pg(){const on=location.hash=='#month';$('p1').hidden=on;$('p2').hidden=!on;$('ti').textContent=on?'每月飆股':'股價創高';$('mbt').textContent=on?'回股價創高':'每月飆股';if(!on||MV)return;$('p2').innerHTML='<span class="sk" style="height:160px;margin-top:14px"></span>';
+function pg(){const on=location.hash=='#month';$('p1').hidden=on;$('p2').hidden=!on;$('ti').textContent=on?'每月飆股':'股價創高';$('mbt').textContent=on?'‹ 回股價創高':'每月飆股 ›';if(!on||MV)return;$('p2').innerHTML='<span class="sk" style="height:160px;margin-top:14px"></span>';
  fetch('data/movers.json').then(r=>r.ok?r.json():Promise.reject()).then(m=>{MV=m;MI=m.m.length-1;mon()}).catch(()=>{$('p2').innerHTML='<p class="say">資料暫時讀不到。</p>'})}
 $('mbt').onclick=()=>{if(location.hash=='#month')history.pushState(null,'',location.pathname);else history.pushState(null,'','#month');pg();scrollTo(0,0)};addEventListener('popstate',pg);addEventListener('hashchange',pg);
 const form=ids=>Object.fromEntries(ids.map(i=>[i,$(i).value])),fill=o=>Object.keys(o).forEach(i=>$(i).value=o[i]),chip=o=>{Object.assign(CH,o);document.querySelectorAll('#chips .chip').forEach(b=>{b.classList.toggle('on',!!CH[b.dataset.c]);b.setAttribute('aria-pressed',!!CH[b.dataset.c])})},advo=o=>{$('adv').hidden=!o;$('ab').setAttribute('aria-expanded',o)};
