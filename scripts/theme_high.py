@@ -10,6 +10,9 @@
   當月漲幅前 10 名，當月平均每日成交值 ≥ 1 億。單日漲跌超過 10.5% 的跳動當成分割或減資：1 拆 2、3、4… 會還原，其他不計入。
   本月選出＝當月第一次：創一年新高、★主流族群的創高股、或公布營收創 13 個月新高而且站上月線。選出後不再更改。
   最早出現＝往回找，相隔不超過 20 個交易日算同一波。
+  當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
+  每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
+  data/index-week.json 是加權 t、櫃買 o 每週最後一天的收盤，畫圖用。
   data/movers-state.json 是這個月的選出紀錄和進行中的波段，給隔天接著算。
 收盤價沒有還原除權息。題材名單用當天的 groups.json。"""
 import gzip, json, os, re, sys
@@ -205,11 +208,47 @@ def month(P, t, st, avg, nm, th, note=None):
     return out
 
 
+def lead(P, t, s, avg, nm, themes, ix, old):
+    R_ = []
+    for g, l in themes.items():
+        z = [(100 * float(P.a[P.ci[c], t] / P.a[P.ci[c], s] - 1), c) for c in set(l) if c in P.ci and avg.get(c, 0) >= .5]
+        z = sorted((x for x in z if x[0] == x[0]), reverse=True)
+        if len(z) >= 4:
+            R_.append((float(np.median([r for r, _ in z])), 100 * sum(r > 0 for r, _ in z) / len(z), g, z))
+    R_.sort(reverse=True)
+    out, S = [], []
+    for med, up, g, z in R_:
+        q = {c for _, c in z}
+        if med >= 8 and med - (ix or 0) >= 8 and up >= 70 and not any(len(q & x) >= .5 * min(len(q), len(x)) for x in S):
+            w = old.get(g, ["", ""])
+            out.append([g, round(med, 1), round(up), len(z), [[c, nm.get(c, (c,))[0], round(r)] for r, c in z[:3]], w[0], w[1]])
+            S.append(q)
+        if len(out) == 3:
+            break
+    return out
+
+
+def week(tx, ox):
+    """補上每週最後一天的加權、櫃買"""
+    W = jl("data/index-week.json", {"d": [], "t": [], "o": []})
+    import datetime
+    k = lambda d: datetime.date.fromisoformat(d).isocalendar()[:2]
+    for d in sorted(tx):
+        if not tx[d] or (W["d"] and d <= W["d"][-1]):
+            continue
+        if W["d"] and k(d) == k(W["d"][-1]):
+            for a in "dto":
+                W[a].pop()
+        W["d"].append(d); W["t"].append(round(tx[d])); W["o"].append(round(ox[d], 1) if ox.get(d) else None)
+    save("data/index-week.json", W)
+
+
 def main():
     A, tvh, themes = jl("data/prices.json"), jl("data/tv-history.json", {}), jl("groups.json")["themes"]
     P = Px(A["dates"], A["c"])
     T = len(P.D) - 1
-    tx = jl("data/index.json", {}).get("t", {})
+    IX = jl("data/index.json", {})
+    tx, ox = IX.get("t", {}), IX.get("o", {})
     nm = {}
     for x in jl("data/history.json", {}).values():
         for c, z in x.items():
@@ -278,10 +317,13 @@ def main():
             g = [float(z) for z in g if not np.isnan(z)]
             if g:
                 p["a"], p["up"], p["n"] = round(100 * sum(g) / len(g), 1), sum(z > 0 for z in g), len(g)
-        mv["m"].append(dict(m=ym, e=P.D[t], ix=x, a=None, up=None, n=None, i=i))
+        y = round((ox[P.D[t]] / ox[P.D[s]] - 1) * 100, 1) if ox.get(P.D[t]) and ox.get(P.D[s]) else old.get("ox")
+        g = lead(P, t, s, avg, nm, themes, x, {q[0]: q[5:7] for q in old.get("g", [])})
+        mv["m"].append(dict(m=ym, e=P.D[t], ix=x, ox=y, a=None, up=None, n=None, g=g, i=i))
         print(f"每月飆股：{P.D[t]}，" + "、".join(f"{r[1]} {r[2]}%" for r in i[:3]))
     save("data/movers-state.json", dict(at=st["at"], m=st["m"], rv=st["rv"], f=st["f"], p=st["p"]), "p")
     save("data/movers.json", mv, "m")
+    week(tx, ox)
 
 
 if __name__ == "__main__":
