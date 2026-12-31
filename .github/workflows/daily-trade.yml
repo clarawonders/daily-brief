@@ -113,6 +113,9 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}       # 台股盤後 AI 總結（tw_ai.py）；沒有也能跑
           PAGE_PASSWORD: ${{ secrets.PAGE_PASSWORD }}        # 亞股資料加密（seal.py）；沒有就不輸出亞股
         run: python scripts/digest.py
+      - name: 點名後追蹤的背景紀錄（速覽寫過的股票；只記錄，不顯示；失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/named.py
       - name: 每檔股票影響加權幾點（戰情室「拉指數／拖指數」用；失敗就沿用舊檔）
         continue-on-error: true
         run: python scripts/ixw.py
@@ -146,6 +149,7 @@ jobs:
           git add data/bottom.json data/bottom-raw.json || true
           git add home-digest.js digest || true
           git add data/ixw.json || true
+          git add data/named-log.json || true
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git commit -q -m "更新成交值與成交量"
           git stash push -u -q -m leftovers || true
