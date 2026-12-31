@@ -309,6 +309,15 @@ def main():
         g = groups(e, px)
         if g:
             e["gs"] = g
+    try:                                               # 還沒開的法說會：值得看的公司標 w＝近 3 個月營收平均年增（盤前速覽「今天法說會」用）
+        import named
+        now = (dt.datetime.utcnow() + dt.timedelta(hours=8)).date()
+        y = named.months(); nw = named.watch(y)
+        for e in auto:
+            if e.get("k") == "法說會" and e.get("c0") in nw and e["d"] >= str(now):
+                e["w"] = round(sum(y[e["c0"]]) / len(y[e["c0"]])) if e["c0"] in y else None
+    except Exception as err:
+        print(f"法說會標記沒做成（不影響日曆）：{str(err)[:100]}")
     N = jload("data/event-notes.json", {}) or {}         # 事後的一句結果和連結
     ns = {eid(e): {k: N[eid(e)][k] for k in ("s", "l") if N[eid(e)].get(k)} for e in evs if eid(e) in N}
     s = jload("data/site-status.json", {}) or {}

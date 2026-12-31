@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """公司公告：證交所、櫃買中心開放資料的每日重大訊息（公開資訊觀測站同一份），給盤前新聞清單用。
 只收：近 5 個交易日成交值前 100 名、市值前 100 大、概念股名單，以及重點追蹤的公司。
-近 20 天速覽寫到的公司（named.py），不在上面名單也收法說會公告（其他公告不收）。
+龍頭、成交值大、營收爆發的公司（named.py 的 watch()），不在上面名單也收法說會公告（其他公告不收）。
 只留對股票有意義的公告（法說會、獲利、投資擴產、籌資、併購、庫藏股、澄清、重大事件），捐贈、防詐騙、股東會程序等略過。"""
 import datetime as dt, json, os, re, time
 import requests
@@ -98,9 +98,9 @@ def run(focus=(), now=None):
     """回傳公告清單（格式和新聞一樣：t 標題、ts 時間、y 類型、dx 公告內容）；兩個來源都失敗回傳 None"""
     try:
         import named
-        X = set(named.names(20))
+        X = set(named.watch())
     except Exception as e:
-        print(f"   速覽點名名單讀不到（不影響其他）：{str(e)[:80]}", flush=True); X = set()
+        print(f"   法說會名單讀不到（不影響其他）：{str(e)[:80]}", flush=True); X = set()
     now = now or time.time(); W = watch(); out = {}; bad = 0; raw = 0
     for n, (mk, url) in enumerate(URL, 1):
         rows = get(url)

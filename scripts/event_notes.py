@@ -4,7 +4,7 @@
   1 挑：4 天內剛過、還沒有結果的事件（watch.js 已手動寫 res 的、手動補的 man=1 都不動）
   2 找：法說會用 Yahoo 股市的個股 RSS；其他用富途搜尋＋本站盤前新聞。只看事件開始之後的標題
   3 請 Gemini 挑出真的在講「結果」的標題，再只依標題寫一句（2026-12-29 起不讀新聞內文）。數字要在標題找得到，否則只留連結
-  近 20 天速覽寫過的公司，法說會優先找，結果多記 nm＝1，盤前速覽「今天重點」上方會列一行（brief2.html 的 calls()）
+  龍頭、成交值大、營收爆發的公司（named.py 的 watch()），法說會優先找，結果多記 nm＝1，盤前速覽「今天重點」上方會列一行（brief2.html 的 calls()）
   找不到就先空著，隔天再找，過了 4 天就不找了。
 輸出：data/event-notes.json {"日期|事件": {"s": 一句結果, "l": [[來源, 標題, 網址]…], "at": 日期, "man": 1＝手動}}"""
 import datetime as dt, glob, json, os, re, sys, time
@@ -26,7 +26,7 @@ def start(e):
 
 
 def todo(evs, notes, now, first=()):
-    """剛過、還沒有結果的事件，新的排前面；速覽寫過的公司（first）的法說會最先"""
+    """剛過、還沒有結果的事件，新的排前面；要標的公司（first）的法說會最先"""
     out = []
     for e in evs:
         if e.get("p", "d") != "d" or e.get("k") in SKIP or e.get("res"):
@@ -176,9 +176,9 @@ def main():
     evs += [e for e in B.collect() if e["k"] == "法說會" and e.get("c0") and B.eid(e) not in have and not have.add(B.eid(e))]
     try:
         import named
-        first = named.names(20, now.date())
+        first = named.watch()
     except Exception as err:
-        print(f"速覽點名名單讀不到（不影響其他）：{str(err)[:80]}", flush=True); first = {}
+        print(f"法說會名單讀不到（不影響其他）：{str(err)[:80]}", flush=True); first = {}
     T = todo(evs, notes, now, first)
     print(f"要找結果的事件：{len(T)} 件", flush=True)
     if not T:

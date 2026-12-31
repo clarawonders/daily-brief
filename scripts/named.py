@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""速覽點名過的股票。兩個用途：
-  1 names()：近 N 天盤前速覽寫到的公司（代號 → 哪幾天）。news_mops.py 用來多收這些公司的法說會公告，event_notes.py 用來標記要放進速覽的法說會。
-  2 直接執行：點名後追蹤的背景紀錄 data/named-log.json（daily-trade.yml 收盤後跑）。只記錄，不顯示在任何頁面（py 2026-12-31 決定）。
+"""速覽點名過的股票。三個用途：
+  1 names()：近 N 天盤前速覽寫到的公司（代號 → 哪幾天），給下面 3 的紀錄用。
+  2 watch()：龍頭、成交值大、營收爆發的公司。盤前速覽「今天法說會」標這些公司（calendar_build.py 的 w，brief2.html 的 today()），公告和事後結果也用同一份。
+  3 直接執行：點名後追蹤的背景紀錄 data/named-log.json（daily-trade.yml 收盤後跑）。只記錄，不顯示在任何頁面（py 2026-12-31 決定）。
 紀錄規則（看結果之前先定好，不要事後改；要改就把 RULE 加 1、重新累計）：
   - 名單：速覽「偏多」族群列出的個股，點名當天起算 5 個交易日內。
   - 抗跌 k：加權當天跌 1.5% 以上，個股跌不到 0.2%。
@@ -62,6 +63,46 @@ def names(days=20, today=None, up=False):
             if n in M and d not in out.setdefault(M[n], []):
                 out[M[n]].append(d)
     return out
+
+
+def months():
+    """近 3 個月每月的營收年增：{代號: [%…]}（data/history.json，官方公布的去年同月增減）"""
+    H = jload("data/history.json", {}) or {}
+    ms, v = sorted(H, key=lambda m: tuple(map(int, m.split("/"))))[-3:], {}
+    for m in ms:
+        for c, x in H[m].items():
+            if len(x) > 4 and isinstance(x[4], (int, float)):   # 第 5 欄＝去年同月增減
+                v.setdefault(c, []).append(x[4])
+    return v
+
+
+CAP, TOPN, TVD = 100, 50, 3                            # 高成長的市值下限（億元）；市值前幾名算龍頭；近 5 天有幾天進成交值前 100 名
+HOT, LOW = 50, 30                                      # 高成長：近 3 個月營收年增平均 HOT% 以上，而且每個月都有 LOW% 以上（排除單月暴衝）
+
+
+def caps():
+    """市值（億元）：收盤價 × 股本（千元，面額以 10 元算，面額不同的會有誤差）"""
+    try:
+        t = open(f"{R}/revenue-trade.js", encoding="utf-8").read()
+        V = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0]["v"]
+        Q = jload("data/funding-bs.json", {})["q"]; Q = Q[max(Q)]
+    except Exception:
+        return {}
+    return {c: v[2] * Q[c][1] * 1e-6 for c, v in V.items() if re.fullmatch(r"[1-9]\d{3}", c) and v[2] and Q.get(c) and Q[c][1]}
+
+
+def watch(m=None):
+    """要標出法說會的公司（py 2026-12-31 定）：龍頭（市值前 TOPN 名，不含金融）、成交值大、營收爆發的題材股（不含營建，入帳起伏大）。只因為速覽寫過的不標"""
+    m = months() if m is None else m
+    K = caps(); fin = re.compile(r"28|58|60")
+    lead = set(sorted((c for c in K if not fin.match(c)), key=lambda c: -K[c])[:TOPN])
+    n = {}
+    for d in ((jload("data/top100-history.json", {}) or {}).get("days") or [])[-5:]:
+        for c in d.get("top") or []:
+            n[c] = n.get(c, 0) + 1
+    G = {c for g, v in (jload("groups.json", {}) or {}).get("themes", {}).items() if g != "營建" for c in v}
+    hot = {c for c in G if K.get(c, 0) >= CAP and len(m.get(c, [])) == 3 and sum(m[c]) / 3 >= HOT and min(m[c]) >= LOW}
+    return lead | {c for c in n if n[c] >= TVD} | hot
 
 
 def main():
