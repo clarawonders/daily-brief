@@ -327,16 +327,20 @@ a.hxv:hover{border-color:var(--ac)}
 .jkx{display:block;margin-top:16px}.jkx .hero{--ac2:#d98a14;--dk:#c2410c}.jkx .evr .q{font:700 13px var(--mono);white-space:nowrap}.jkx .jkm{color:var(--mu);font-weight:500;font-size:12.5px}.jkx .jkw{color:var(--tx);font-weight:400;font-size:12.5px;opacity:.85}.jkx .jkb{grid-template-columns:minmax(0,1fr) auto!important}.jkx .jkb small{color:var(--mu);font-size:11.5px;margin-left:6px}.jkx .jfx{font-size:12.5px;color:var(--mu)}
 .jkx .jkmo{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 26px;border-top:1px solid var(--ln);text-decoration:none;color:var(--tx);background:color-mix(in srgb,var(--ac2) 6%,var(--pn))}.jkx .jkmo span{font-weight:700;font-size:14.5px;color:var(--ac2)}.jkx .jkmo small{color:var(--mu);font-size:12.5px}.jkx .jkmo b{margin-left:auto;color:var(--ac2);font-size:18px}.jkx .jkmo:hover span{text-decoration:underline}@media(max-width:600px){.jkx .jkmo{flex-wrap:wrap;gap:2px 10px;padding:12px 16px}.jkx .jkmo small{order:3;flex-basis:100%}}
 .jkx .kp .kpr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px dashed var(--ln);font-size:14px;line-height:1.75}.jkx .kp .kpr:first-of-type{border-top:0}.jkx .kpl{font-style:normal;font-size:12px;font-weight:700;color:var(--ac2);padding-top:3px}.jkx .kp a{color:var(--tx);text-decoration:none;font-weight:600}.jkx .kp a:hover{color:var(--ac)}@media(max-width:600px){.jkx .kp .kpr{grid-template-columns:1fr;gap:2px}}
-.jkx .cmp2 .gh{display:flex;align-items:baseline;gap:8px;margin:14px 0 2px;padding-bottom:4px;border-bottom:1px solid var(--ln)}.jkx .cmp2 .gh b{font-size:14px}.jkx .cmp2 .gh span{font:700 12px var(--mono);color:var(--pn);background:var(--mu);border-radius:999px;padding:0 7px}.jkx .cmp2 .gh small{color:var(--mu);font-size:12px}
-.jkx .gr{display:grid;grid-template-columns:minmax(0,1.25fr) 58px 58px minmax(140px,1fr);gap:4px 14px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--ln);font-size:14px}
-.jkx .gr.ghd{border-bottom:0;padding:0;font-size:11.5px;color:var(--mu)}.jkx .gv{font:700 13.5px var(--mono);text-align:right;white-space:nowrap}.jkx .gv.a{font-weight:500}.jkx .ghd .gv{font-family:inherit;font-size:11.5px;font-weight:500}
-.jkx .gn{min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px}.jkx .gn a{font-weight:700;color:var(--tx);text-decoration:none}.jkx .gn a:hover{color:var(--ac)}.jkx .gn small{flex-basis:100%;font-size:12px;color:var(--mu)}
-.jkx .op{font-style:normal;font-size:11px;font-weight:700;color:var(--fx);border:1px solid color-mix(in srgb,var(--fx) 50%,transparent);border-radius:5px;padding:0 5px}
-.jkx .db{position:relative;height:18px}.jkx .db::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:color-mix(in srgb,var(--mu) 18%,transparent);border-radius:2px}
-.jkx .db .z0{position:absolute;left:50%;top:1px;bottom:1px;width:1px;background:var(--mu);opacity:.55}.jkx .db .sg2{position:absolute;top:50%;height:4px;margin-top:-2px;background:color-mix(in srgb,var(--mu) 45%,transparent);border-radius:2px}
-.jkx .dt2{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;box-sizing:border-box}.jkx .dt2.tw{width:10px;height:10px;margin:-5px 0 0 -5px;background:var(--ac);box-shadow:0 0 0 2px var(--pn)}.jkx .dt2.as{border:2.5px solid var(--ac2);background:var(--pn)}
-.jkx .lg3{display:flex;align-items:center;gap:4px;white-space:nowrap}.jkx .lg3 .dt2{position:static;margin:0;width:10px;height:10px;display:inline-block}
-@media(max-width:640px){.jkx .gr{grid-template-columns:minmax(0,1fr) 52px 52px}.jkx .gr .db{grid-column:1/-1}.jkx .gr.ghd .lg3{grid-column:1/-1;order:-1;margin-bottom:4px}}
+/* 2027-01-01：台股和亞股同業比（twc-）。藍＝台股、橘＝同業，共用一條 0 軸；原本的 .gv 和 gnav.js 選單撞名，不再使用 */
+.hdx .twc{padding:24px 28px 22px}.hdx .twc h4{font-size:12.5px;letter-spacing:.08em;margin:0 0 4px}
+.hdx .twc .twc-s{margin:0;color:var(--tx);font-size:20px;font-weight:700;line-height:1.5;text-wrap:balance}.hdx .twc .twc-n{margin:4px 0 0;font-size:13px;line-height:1.7;color:var(--mu)}
+.twc-w{display:flex;gap:3px;height:6px;margin:16px 0 7px}.twc-w i{border-radius:3px;background:var(--k)}
+.twc-l{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:13px;color:var(--mu)}.twc-l span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--k)}.twc-l b{font:700 14px var(--mono);color:var(--tx);margin-left:5px}
+.twc-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:26px 0 0;padding-bottom:8px;border-bottom:1px solid var(--ln)}.twc-h b{font-size:15px}.twc-h span{font-size:12.5px;color:var(--mu)}
+.twc-r{display:grid;grid-template-columns:270px minmax(0,1fr) 124px;gap:0 16px;align-items:center;min-height:66px;border-bottom:1px solid color-mix(in srgb,var(--ln) 60%,transparent)}.twc-r:last-child{border-bottom:0}.twc-r:hover{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ac) 5%,transparent) 20% 80%,transparent)}
+.twc-a{min-width:0;padding:9px 0;line-height:1.5}.twc-a a{font-size:15.5px;font-weight:700;color:var(--tx);text-decoration:none}.twc-a a:hover{color:var(--ac)}.twc-a small{display:block;font-size:12.5px;color:var(--mu)}.twc-a small span{white-space:nowrap}
+.twc-v{order:3;text-align:right;font-size:13px;color:var(--mu)}
+.twc-c{position:relative;align-self:stretch;display:grid;align-content:center;gap:2px}.twc-c::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:color-mix(in srgb,var(--mu) 38%,transparent)}
+.twc-b{position:relative;height:19px}.twc-b i{position:absolute;top:5px;height:9px;background:var(--k);width:calc((50% - 60px)*var(--f));min-width:2px}.twc-b b{position:absolute;top:0;font:700 13px/19px var(--mono);white-space:nowrap}
+.twc-b.p i{left:calc(50% + 1px);border-radius:0 4px 4px 0}.twc-b.p b{left:calc(50% + 9px + (50% - 60px)*var(--f))}.twc-b.m i{right:50%;border-radius:4px 0 0 4px}.twc-b.m b{right:calc(50% + 8px + (50% - 60px)*var(--f))}
+.hdx .twc .twc-x{margin:16px 0 0;font-size:12.5px;color:var(--mu)}
+@media(max-width:760px){.hdx .twc{padding:20px 16px 16px}.hdx .twc .twc-s{font-size:18px}.twc-r{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:11px 0}.twc-a{padding:0}.twc-v{order:0;align-self:start;padding-top:2px}.twc-c{grid-column:1/-1}.twc-c::before{top:2px;bottom:2px}}
 .aib{font-size:11px;font-weight:700;color:var(--mu);border:1px dashed color-mix(in srgb,var(--mu) 60%,transparent);border-radius:6px;padding:0 7px;align-self:center;white-space:nowrap;cursor:help}
 .hdx .aip{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:5px}.hdx .aip li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:baseline;font-size:14px;line-height:1.65}.hdx .aip i{font-style:normal;font-size:11.5px;font-weight:700;color:var(--ac2);border:1px solid color-mix(in srgb,var(--ac2) 45%,transparent);border-radius:6px;padding:0 6px}
 .hdx .aiw{margin-top:12px;padding:9px 12px;border-radius:10px;border:1px dashed var(--ln);font-size:13.5px;line-height:1.7;display:grid;gap:2px}.hdx .aiw b{font-size:12px;color:var(--mu)}.hdx .aiw span::before{content:"・";color:var(--ac2)}
@@ -384,7 +388,7 @@ const nm=x=>esc(x.n)+' '+pc(x.p);
 /* 族群：日韓同業平均 vs 台股 */
 const GM={},G=[];ST.forEach(x=>{if(!x.g)return;if(!GM[x.g]){GM[x.g]={g:x.g,q:x.q,s:[]};G.push(GM[x.g])}GM[x.g].s.push(x);if(GM[x.g].q==null&&x.q!=null)GM[x.g].q=x.q});
 G.forEach(r=>{r.s.sort((a,b)=>b.p-a.p);r.a=r.s.reduce((t,x)=>t+x.p,0)/r.s.length;r.gap=r.q==null?null:r.q-r.a});
-const GA=[...G].sort((a,b)=>b.a-a.a),GQ=G.filter(r=>r.q!=null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap)),same=GQ.filter(r=>(r.a>=0)===(r.q>=0)).length;
+const GA=[...G].sort((a,b)=>b.a-a.a),GQ=G.filter(r=>r.q!=null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
 const vd=(p,q)=>Math.abs(q-p)<0.3?'同步':p>0&&q<=0?'台股沒跟上':p<0&&q>=0?'台股逆勢強':p>q?(q>0?'台股漲得少':'台股跌得多'):(q>0?'台股漲得多':'台股跌得少');
 /* 一句話摘要（由數據組成） */
 const MS=['jp','kr','cn'].filter(m=>IDX.some(x=>x.m===m)||ST.some(x=>x.m===m)||OFF.has(m)),mi=MS.filter(m=>!OFF.has(m)).map(m=>IDX.find(x=>x.m===m)).filter(Boolean);let sm='';
@@ -400,7 +404,7 @@ const mline=(m,lab)=>{if(OFF.has(m))return '<b>'+lab+'</b> <span class="jkna">�
 const it=[],IC=[];MS.forEach(m=>{it.push(mline(m,MK[m].n));IC.push(MK[m].b)});
 if(GA.length){const up=GA.filter(r=>r.a>0).slice(0,3),dn=GA.filter(r=>r.a<0).slice(-2).reverse(),g=r=>'<b>'+esc(sk(r.g))+'</b> '+pc(r.a);
  it.push('主線 '+(up.length?up.map(g).join('、'):'<span class="jkna">無明顯強勢族群</span>')+(dn.length?'<br><small class="jkm">轉弱：</small>'+dn.map(g).join('、'):''));IC.push('主')}
-if(GQ.length){const b=GQ[0];it.push('對照台股 <b>'+same+'</b> 同向、<b>'+(GQ.length-same)+'</b> 背離<br><small class="jkm">落差最大 </small><b>'+esc(sk(b.g))+'</b><small class="jkm">：台股 </small>'+pc(b.q)+'<small class="jkm"> vs 亞股同業 </small>'+pc(b.a)+' → <b class="'+(b.gap>=0?'u':'d')+'">'+vd(b.a,b.q)+'</b>');IC.push('台')}
+if(GQ.length){const b=GQ[0];const wk=GQ.filter(r=>r.gap<=-0.3).length,sg=GQ.filter(r=>r.gap>=0.3).length;it.push('和亞股同業比：台股較弱 <b>'+wk+'</b> 個族群、較強 <b>'+sg+'</b> 個<br><small class="jkm">差最多的是 </small><b>'+esc(sk(b.g))+'</b><small class="jkm">：台股 </small>'+pc(b.q)+'<small class="jkm">，亞股同業 </small>'+pc(b.a));IC.push('台')}
 /* 金流：jk.flow = {kr:{f,i,p,u,lbl}, kq:{…}, jp:{…}}（scripts/jk_flow.py）；f 外資、i 機構、p 個人 */
 const FL=jk.flow||{},FK=['kr','kq','jp'].filter(k=>FL[k]),fs=(v)=>(v>0?'+':v<0?'−':'')+nf(Math.abs(v)),fw=k=>{const x=FL[k];return '<b>'+esc(x.lbl||k)+'</b> 外資 <span class="'+c(x.f)+'">'+fs(x.f)+'</span>、機構 <span class="'+c(x.i)+'">'+fs(x.i)+'</span>、個人 <span class="'+c(x.p)+'">'+fs(x.p)+'</span> <small class="jkm">'+esc(x.u||'')+'</small>'};
 const fl=FK.map(fw);
@@ -416,16 +420,19 @@ FK.forEach(k=>{const x=FL[k],mx=Math.max(1,Math.abs(x.f),Math.abs(x.i),Math.abs(
 if(ST.length){const a=[...ST].sort((x,y)=>Math.abs(y.p)-Math.abs(x.p)).slice(0,full?8:5).sort((x,y)=>y.p-x.p),mx=Math.max(2,...a.map(x=>Math.abs(x.p)));R+='<div'+(FO&&!full?' class="jkhide"':'')+'><h4>追蹤股漲跌</h4><div class="heat">'+a.map(x=>bar(MB(x.m)+esc(x.n),x.p,mx,f(x.p)+'%')).join('')+'</div></div>'}
 if((jk.fx||[]).length&&(full||!FO))R+='<div class="jfx">'+jk.fx.map(([n,v,p])=>esc(n)+' '+v+'（'+(p>0?'貶':p<0?'升':'平')+' '+Math.abs(p).toFixed(1)+'%）').join('　')+'</div>';
 R+='</div>';
-/* 對照台股族群表 */
-let E='';if(G.length){const X=Math.max(2,...G.map(r=>Math.max(Math.abs(r.a),Math.abs(r.q==null?0:r.q)))),ps=v=>(50+v/X*46).toFixed(1)+'%';
- const row=r=>{const opp=r.q!=null&&Math.abs(r.gap)>=0.3&&(r.a>0)!==(r.q>0)&&r.a!==0&&r.q!==0;let db='<span class="db"><i class="z0"></i>';
-  if(r.q!=null){const lo=Math.min(r.a,r.q),hi=Math.max(r.a,r.q);db+='<i class="sg2" style="left:'+ps(lo)+';width:calc('+ps(hi)+' - '+ps(lo)+')"></i>'}
-  db+='<i class="dt2 as" style="left:'+ps(r.a)+'"></i>'+(r.q!=null?'<i class="dt2 tw" style="left:'+ps(r.q)+'"></i>':'')+'</span>';
-  return '<div class="gr"><span class="gn"><a href="sector.html">'+esc(sk(r.g))+'</a>'+(opp?'<em class="op">反向</em>':'')+'<small>'+r.s.map(x=>MB(x.m)+esc(x.n)+' '+pc(x.p)).join('　')+'</small></span><span class="gv">'+(r.q==null?'<span class="z">—</span>':pc(r.q))+'</span><span class="gv a">'+pc(r.a)+'</span>'+db+'</div>'};
- const weak=GQ.filter(r=>r.gap<=-0.3).sort((a,b)=>a.gap-b.gap),strong=GQ.filter(r=>r.gap>=0.3).sort((a,b)=>b.gap-a.gap),sync=GQ.filter(r=>Math.abs(r.gap)<0.3),na=G.filter(r=>r.q==null);
- const grp=(t,sub,a)=>a.length?'<div class="gh"><b>'+t+'</b><span>'+a.length+'</span><small>'+sub+'</small></div>'+a.map(row).join(''):'';
- E='<div class="evx cmp2"><h4>對照台股族群<small>同一族群：台股當日漲跌 vs 日韓陸同業平均</small></h4><div class="gr ghd"><span></span><span class="gv">台股</span><span class="gv a">亞股</span><span class="lg3"><i class="dt2 tw"></i>台股　<i class="dt2 as"></i>亞股同業　兩點距離＝落差</span></div>'
-  +grp('台股較弱','亞股同業表現比台股好',weak)+grp('台股較強','台股表現比亞股同業好',strong)+grp('同步','差距不到 0.3 點',sync)+grp('無台股對照','台股族群名稱未對上',na)+'</div>'}
+/* 台股和亞股同業比：分較弱／較強兩組，右上角寫誰漲誰跌 */
+let E='';if(G.length){const X=Math.max(2,...GQ.map(r=>Math.max(Math.abs(r.a),Math.abs(r.q)))),TWC='var(--ac)',ASC='var(--ac2)';
+ const ln=(t,k,v)=>'<div class="twc-b '+(v<0?'m':'p')+'" style="--k:'+k+';--f:'+(Math.abs(v)/X).toFixed(3)+'" title="'+esc(t)+' '+f(v)+'%"><i></i><b>'+pc(v)+'</b></div>';
+ const ud=v=>v>0?'漲':v<0?'跌':'平盤',vt=r=>Math.abs(r.gap)<0.3?'差不多':r.a*r.q<=0?'同業'+ud(r.a)+'、台股'+ud(r.q):'台股'+ud(r.q)+'得'+(Math.abs(r.q)>Math.abs(r.a)?'較多':'較少');
+ const who=r=>r.s.length>1?r.s.length+' 檔平均：'+r.s.map(x=>'<span>'+MB(x.m)+esc(x.n)+' '+pc(x.p)+'</span>').join(' 　'):MB(r.s[0].m)+esc(r.s[0].n);
+ const row=r=>'<div class="twc-r"><div class="twc-a"><a href="sector.html">'+esc(sk(r.g))+'</a><small>'+who(r)+'</small></div><div class="twc-v">'+vt(r)+'</div><div class="twc-c">'+ln('台股'+sk(r.g),TWC,r.q)+ln(r.s.length>1?'同業 '+r.s.length+' 檔平均':r.s[0].n,ASC,r.a)+'</div></div>';
+ const wk=GQ.filter(r=>r.gap<=-0.3),sg=GQ.filter(r=>r.gap>=0.3),eq=GQ.filter(r=>Math.abs(r.gap)<0.3),na=G.filter(r=>r.q==null),off=[...OFF].map(m=>MK[m].n).join('、'),EQ='var(--pd)';
+ const say=!GQ.length?'今天沒有可以比的台股族群':wk.length>sg.length?'今天台股比亞股同業弱，'+GQ.length+' 個族群裡有 '+wk.length+' 個落後':sg.length>wk.length?'今天台股比亞股同業強，'+GQ.length+' 個族群裡有 '+sg.length+' 個領先':'今天台股和亞股同業互有強弱';
+ const W=[['台股較弱',ASC,wk],['差不多',EQ,eq],['台股較強',TWC,sg]].filter(x=>x[2].length),sec=x=>'<div class="twc-h"><b>'+x[0]+'</b><span>'+(x[0]==='差不多'?'相差不到 0.3 個百分點':'差最多的排前面')+'</span></div><div>'+x[2].map(row).join('')+'</div>';
+ E='<div class="evx twc"><h4>台股和亞股同業比</h4><p class="twc-s">'+say+'</p><p class="twc-n">'+(off?off+'休市，今天只和'+MS.filter(m=>!OFF.has(m)).map(m=>MK[m].n).join('、')+'比。':'')+'同業是追蹤的指標股，不少族群只有 1 檔，當參考就好。</p>'
+  +(GQ.length?'<div class="twc-w">'+W.map(x=>'<i style="--k:'+x[1]+';flex:'+x[2].length+'"></i>').join('')+'</div><div class="twc-l">'+W.map(x=>'<span style="--k:'+x[1]+'">'+x[0]+'<b>'+x[2].length+'</b></span>').join('')+'</div>':'')
+  +[W.find(x=>x[2]===wk),W.find(x=>x[2]===sg),W.find(x=>x[2]===eq)].filter(Boolean).map((x,i)=>i?sec(x):sec(x).replace(/<span>.*?<\/span>/,m=>'<span class="twc-l"><span style="--k:'+TWC+'">台股</span><span style="--k:'+ASC+'">亞股同業</span></span>')).join('')
+  +(na.length?'<p class="twc-x">還沒有台股數字可比：'+na.map(r=>esc(sk(r.g))+'（'+r.s.map(x=>esc(x.n)+' '+pc(x.p)).join('、')+'）').join('、')+'</p>':'')+'</div>'}
 /* 新聞 */
 let NW='';if((jk.news||[]).length){const tm=t=>{const d=new Date((t+8*3600)*1000);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')},nk=t=>/韓|KOSPI|KOSDAQ|三星|SK海力士|SK 海力士|現代/.test(t)?'kr':/日股|日經(?!亞洲)|日本|東京|日圓|円|軟銀|豐田|東證/.test(t)?'jp':/A股|陸股|滬|深市|深成|上證|創業板|科創|恒生|恒指|港股|人民幣|中芯|華為/.test(t)?'cn':'';
  const NK=[...ST.map(x=>x.n),...G.map(r=>sk(r.g))].filter((v,i,A)=>v&&A.indexOf(v)===i),hit=t=>NK.filter(k=>t.includes(k)||t.includes(k.replace(/\s/g,''))),NS=jk.news.map(x=>({...x,h:hit(x.t)})).sort((a,b)=>(b.h.length>0)-(a.h.length>0)||b.ts-a.ts);
