@@ -26,8 +26,8 @@ function paint(el){var o=el._s;if(!o)return;var M=o.M,i=o.i,c=M[i],p=M[i-1],Y=M.
   bh+='<text x="'+(L-bw-4).toFixed(1)+'" y="'+(by-hh(mg)+9).toFixed(1)+'" text-anchor="end">'+mg+'</text>'}
  v.innerHTML=h+bh+fl+'<path class="m3" d="'+pl(af)+'"/><path class="m2" d="'+pl(p.v)+'"/><path class="m1" d="'+pl(cv)+'"/><line class="cu" x1="'+X+'" x2="'+X+'" y1="'+T+'" y2="'+(H-B)+'"/><circle cx="'+X+'" cy="'+py(a).toFixed(1)+'" r="4.5"/>'}
 window.STG={
- /* 溫度＝同一天數在前 12 個月裡贏過幾個月，換成 0～100 度；25 以下偏冷、75 以上偏熱。這個月還沒滿 5 天就看上個月整月。回 {i 第幾筆,k 第幾天,t 溫度,n 說法} */
- temp(M){var i=M.length-1;if(M[i].v.length<5)i--;var k=M[i].v.length,w=M.slice(i-12,i).filter(y=>at(y,k)<M[i].v[k-1]).length,t=Math.round(w/12*100);return{i,k,w,t,n:t>=75?'偏熱':t<=25?'偏冷':'普通'}},
+ /* 溫度＝同一天數在前 12 個月裡贏過幾個月，換成 0～100 度；25 以下偏冷、75 以上偏熱。這個月還沒滿 5 天就看上個月整月；j 不填＝最新月份。回 {i 第幾筆,k 第幾天,t 溫度,n 說法} */
+ temp(M,j){var i=j==null?M.length-1:j;if(M[i].v.length<5)i--;var k=M[i].v.length,w=M.slice(i-12,i).filter(y=>at(y,k)<M[i].v[k-1]).length,t=Math.round(w/12*100);return{i,k,w,t,n:t>=75?'偏熱':t<=25?'偏冷':'普通'}},
  load:()=>pr||(pr=fetch('data/strength.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>j&&j.m).catch(()=>null)),
  idx:(M,m)=>M?M.findIndex((x,i)=>i>=12&&x.m===m):-1,
  draw(el,M,i,n){el.classList.add('stg');el.innerHTML='<h3></h3><p></p><div class="lz"></div><svg role="img" aria-label="這個月和上個月同一天數的飆股強度"></svg>';el._s={M,i,n:n||M[i].v.length,k:0};var v=el.children[3];
