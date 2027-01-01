@@ -391,7 +391,7 @@ a.hxv:hover{border-color:var(--ac)}
 <nav id="gn"></nav><script src="gnav.js"></script>
 <div id="hd"><p class="sub">載入中…</p></div>
 <footer>新聞為標題整理，點了看原文。僅供參考，不構成投資建議。紅漲綠跌。</footer></div>
-<script src="calendar-auto.js"></script><script src="strength.js"></script>
+<script>document.write('<script src="brief/off.js?v='+Date.now()+'"><\/script>')</script><script src="calendar-auto.js"></script><script src="strength.js"></script>
 <script>
 /* 盤面反查：scripts/reverse_check.py 的 rv；預設只露一句結論，點開看族群，再點看個股 */
 function rvHTML(V,ae){if(!V)return'';const f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%',c=v=>v>0?'u':v<0?'d':'',sp=v=>'<span class="'+c(v)+'">'+f(v)+'</span>',nm=a=>a.slice(0,3).map(g=>g.k).join('、'),one=[];
@@ -410,9 +410,9 @@ async function extra(H){const d=H.d,dn=H.dn||{};if(!ND)ND=((await J('news/index.
  const bf=ND.filter(x=>x>d&&x<=plus(d,5)).sort()[0]||'',early=!bf,ab=/台股|台灣|台積|台廠|台企|外資|投信|央行/,rk=x=>Math.min(x.c||1,8)*2+(x.z||[]).length+(ab.test(x.t)?2:0);
  return{ns:early?(dn.news||[]).slice().sort((x,y)=>rk(y)-rk(x)||y.ts-x.ts).slice(0,8).sort((x,y)=>y.ts-x.ts):[],early,at:dn.at,bf}}
 function msg(H,X){const d=H.d,R=(l,h)=>'<div class="row"><i>'+l+'</i><div>'+h+'</div></div>';let s='';
- s+=R('收盤後新聞',X.ns.length?'<div class="nl">'+X.ns.map(x=>'<a href="'+url(x.u)+'" target="_blank" rel="noopener"><time>'+hm(x.ts)+'</time><span>'+ae(x.t)+'</span><small>'+ae((x.src||'富途').split('・')[0])+'</small></a>').join('')+'</div>':X.early?'<p class="mut">'+(X.at?'到 '+ae(X.at)+' 沒有整理到新聞。':'晚上 9:30 左右更新。')+'</p>':'<p><a href="brief2.html?d='+X.bf+'">已收進 '+md(X.bf)+' 盤前速覽 →</a></p>');
+ s+=R('收盤後新聞',X.ns.length?'<div class="nl">'+X.ns.map(x=>'<a href="'+url(x.u)+'" target="_blank" rel="noopener"><time>'+hm(x.ts)+'</time><span>'+ae(x.t)+'</span><small>'+ae((x.src||'富途').split('・')[0])+'</small></a>').join('')+'</div>':X.early?'<p class="mut">'+(X.at?'到 '+ae(X.at)+' 沒有整理到新聞。':'晚上 9:30 左右更新。')+'</p>':'<p><a href="brief2.html?d='+X.bf+'">已收進 '+md(X.bf)+' '+(/[06]/.test(new Date(X.bf+'T00:00:00Z').getUTCDay())?'週末整理':(window.TWOFF||{})[X.bf]?'休市':'盤前速覽')+' →</a></p>');
  /* 下一個交易日的事；更後面的看事件日曆 */
- const CE=(window.CAL||{}).e||[],shut=x=>{const w=new Date(x+'T00:00:00Z').getUTCDay();return w===0||w===6||CE.some(e=>e.d===x&&/台股休市/.test(e.t))};let nx=plus(d,1);for(let i=0;i<14&&shut(nx);i++)nx=plus(nx,1);
+ const CE=(window.CAL||{}).e||[],shut=x=>{const w=new Date(x+'T00:00:00Z').getUTCDay();return w===0||w===6||(window.TWOFF||{})[x]||CE.some(e=>e.d===x&&/台股休市/.test(e.t))};let nx=plus(d,1);for(let i=0;i<14&&shut(nx);i++)nx=plus(nx,1);
  const K=new Set(),G=CE.filter(e=>e.d===nx).filter(e=>{const k=e.k==='法說會'?e.t:String(e.t).replace(/\s/g,'').slice(0,2)+(e.g||'');return K.has(k)?0:K.add(k)}),f1=G.filter(e=>e.k==='法說會').map(e=>ae(String(e.g||e.t))),o=G.filter(e=>e.k!=='法說會').map(e=>(e.tm?ae(e.tm)+' ':'')+ae(e.t));
  if(f1.length)o.push('法說會：'+f1.join('、'));s+=R('下個交易日','<p><b>'+md(nx)+'（'+wk(nx)+'）</b> '+(o.join('；')||'<span class="mut">沒有排定的事件</span>')+'　<a class="mut" href="calendar.html">事件日曆 →</a></p>');
  return s}

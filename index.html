@@ -510,7 +510,7 @@ addEventListener('rbs',e=>sig(e.detail))})();</script>
 </style>
 <footer id="ft"><div class="ft1"><button id="ftu" type="button" hidden><i class="dwr" aria-hidden="true"><s></s></i><span><small><em hidden>新</em><time></time></small><b></b></span><i>拉開抽屜</i></button><nav aria-label="網站說明"><a href="changelog.html">各頁用途</a><a href="changelog.html#log">更新紀錄</a></nav></div><dl id="ft-legal"><dt>網站整理</dt><dd id="t5">由 Claude 協助整理</dd></dl></footer>
 <script src="changelog.js" defer></script><script src="guide.js" defer></script><script src="top-signal-new.js" defer></script><script src="owl-home.js" defer></script><script src="weather.js" defer></script></div>
-<script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="brief/off.js?v='+Date.now()+'"><\/script>')</script><script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 const hero=document.getElementById('hero'),ar=document.getElementById('ar');
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
@@ -540,18 +540,20 @@ function renderMk(x){const mk=document.getElementById('mk');mk.textContent='';mk
 x.mkt.forEach(m=>{const t=el('div','mt');t.style.setProperty('--c',m.p==null?'var(--ac2)':m.p>0?'var(--up)':m.p<0?'var(--dn)':'var(--pd)');t.appendChild(el('small','',m.n));const v=el('b','',m.v||'');if(m.p!=null){const e2=el('em',m.p>0?'u':m.p<0?'d':'z',(m.p>0?'+':m.p<0?'−':'')+Math.abs(m.p).toFixed(2)+'%');if(m.v){v.appendChild(document.createTextNode(' '))}t.appendChild(v);if(m.v)t.appendChild(e2);else{v.textContent='';v.appendChild(e2);v.firstChild.style.fontSize='20px'}}else t.appendChild(v);if(m.x)t.appendChild(el('span','',m.x));mk.appendChild(t)});
 mk.style.setProperty('--n',x.mkt.length);if(x.mktNote)mk.appendChild(el('p','mkn',x.mktNote));mk.hidden=false}
 const WE=w=>/週[六日]/.test(w||'');
-function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6);return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
+/* 平日休市（國定假日、颱風假）：brief/off.js；標題寫「休市」 */
+const OFD=d=>(window.TWOFF||{})[d]||'',dstr=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+function nextTd(d){const t=new Date(d+'T00:00:00');do{t.setDate(t.getDate()+1)}while(t.getDay()===0||t.getDay()===6||OFD(dstr(t)));return (t.getMonth()+1)+'/'+String(t.getDate()).padStart(2,'0')+'（'+'日一二三四五六'[t.getDay()]+'）'}
 /* 盤前卡片右上角選日期（電腦才顯示，手機／平板維持下方歷史清單） */
 let HDAY='';const heroRow=()=>rows.find(x=>x.d===HDAY)||rows[0];
-function heroSel(cur){const s=el('select','hds');s.setAttribute('aria-label','選盤前速覽日期');rows.forEach((x,i)=>{const o=el('option','',fmt(x.d).slice(5)+(i?WE(x.w)?'（週末）':'':'（最新）'));o.value=x.d;o.selected=x.d===cur;s.appendChild(o)});
+function heroSel(cur){const s=el('select','hds');s.setAttribute('aria-label','選盤前速覽日期');rows.forEach((x,i)=>{const o=el('option','',fmt(x.d).slice(5)+(i?WE(x.w)?'（週末）':OFD(x.d)?'（休市）':'':'（最新）'));o.value=x.d;o.selected=x.d===cur;s.appendChild(o)});
 s.onchange=async()=>{const d=HDAY=s.value;if(window.loadUS)await loadUS(d);if(HDAY!==d)return;renderHero(heroRow());const n=hero.querySelector('.hds');if(n)n.focus({preventScroll:true})};return s}
 function renderHero(x){hero.textContent='';renderMk(x);if(!x){hero.appendChild(el('p','sub',tr('none')));return}
 const url=x.url,ok=okUrl(url);const a=el('div','hero');a.dataset.d=x.d;
-const L=el('div','hl'),dt=el('div','dt');dt.appendChild(el('span','tag',WE(x.w)?'週末':'盤前'));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));if(rows.length>1)dt.appendChild(heroSel(x.d));L.appendChild(dt);
-const we=WE(x.w);L.appendChild(el('h2','',we?'週末整理':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
+const L=el('div','hl'),dt=el('div','dt');if(WE(x.w)||!OFD(x.d))dt.appendChild(el('span','tag',WE(x.w)?'週末':'盤前'));dt.appendChild(el('b','',fmt(x.d).slice(5)));dt.appendChild(el('i','',(x.w||'')+' · '+x.d.slice(0,4)));{const ab=el('span','aib','AI 整理');ab.title='由 AI 整理，可能有誤，非投資建議';dt.appendChild(ab)}if(WE(x.w))dt.appendChild(el('span','off','休市'));if(rows.length>1)dt.appendChild(heroSel(x.d));L.appendChild(dt);
+const we=WE(x.w),of=!we&&OFD(x.d);L.appendChild(el('h2','',we?'週末整理':of?'休市':(x.title||tr('dflt'))));if(we)L.appendChild(el('p','nx','為 '+nextTd(x.d)+' 開盤做準備・美股週末無新交易'));if(x.summary)L.appendChild(el('p','sm',x.summary));
 const ev=x.events||[],top=(x.top||[]).map(id=>ev.find(e=>e.id===id)).filter(Boolean);
 if(top.length){const ol=el('ol','t3');top.forEach((e,i)=>{const li=el('li');li.appendChild(el('span','n',String(i+1)));li.appendChild(el('span','',e.t));if(e.c)li.appendChild(stTag(e.c));ol.appendChild(li)});L.appendChild(ol)}
-const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 今日重點圖');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go');g.appendChild(el('i','',WE(x.w)?'週':'速'));g.appendChild(el('b','',WE(x.w)?'進入週末整理 →':tr('go')));g.href=url;acts.appendChild(g)}
+const acts=el('div','acts');if(okUrl(x.card)){const cd=el('a','go2 cdb','🖼 今日重點圖');cd.href=x.card;acts.appendChild(cd)}if(ok){const g=el('a','go');g.appendChild(el('i','',we?'週':'速'));g.appendChild(el('b','',we?'進入週末整理 →':tr('go')));g.href=url;acts.appendChild(g)}
 (x.extra||[]).forEach(l=>{if(!okUrl(l.u))return;const cw=/風向雲/.test(l.t);let k;
  if(cw){const nx=/新聞/.test(l.t);k=el('a','go2 cld '+(nx?'cn':'cx'));k.appendChild(el('i','',nx?'新':'X'));const tx=el('span','');tx.appendChild(el('b','',nx?'新聞風向雲':'X 風向雲'));tx.appendChild(el('small','',nx?'媒體在報什麼':'KOL 在吵什麼'));k.appendChild(tx)}
  else k=el('a','go2',l.t);k.href=l.u;acts.appendChild(k)});L.appendChild(acts);a.appendChild(L);
@@ -569,7 +571,7 @@ const bx=el('div','hz'),tb=el('div','hzt'),bs=[];let pn=null;
 const show=n=>{const x=rows[n],ok=okUrl(x.url),we=WE(x.w),evs=x.events||[],top=(x.top&&x.top.length?x.top.map(id=>evs.find(e=>e.id===id)).filter(Boolean):evs)[0];
  bs.forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
  const a=el(ok?'a':'div','hzp');if(ok)a.href=x.url;
- const t=el('div');t.appendChild(el('b','',top?top.t:(we?'週末整理':(x.summary||'').slice(0,40))));
+ const t=el('div');t.appendChild(el('b','',top?top.t:(we?'週末整理':OFD(x.d)?'休市':(x.summary||'').slice(0,40))));
  const gs=x.groups||[],ln=(k,c,f)=>{const l=gs.filter(f).slice(0,3).map(z=>z.n);if(l.length){const q=el('span');q.appendChild(el('i',c,k));q.appendChild(document.createTextNode(l.join('、')));t.appendChild(q)}};
  ln('偏多','u',z=>z.s>0);ln('偏空','d',z=>z.s<0);a.appendChild(t);if(ok)a.appendChild(el('em','','→'));
  if(pn)pn.replaceWith(a);else bx.appendChild(a);pn=a};
@@ -582,7 +584,7 @@ rows.forEach(x=>{const url=x.url,ok=okUrl(url),we=WE(x.w),cc=cnt(x.events),ct=cc
 const r=el('div','hxd'+(we?' we':''));
 const n=el('i','hxn');if(ct){let p=0,st=[];[['查證',cc.查證],['修正',cc.修正],['待查',cc.待查]].forEach(([k,v])=>{if(v){st.push(SC[k]+' '+(p/ct*100)+'% '+((p+v)/ct*100)+'%');p+=v}});n.style.background='conic-gradient('+st.join(',')+')'}r.appendChild(n);
 const c=el('div','hxc');
-const h=el('div','hxh');const dd=el(ok?'a':'div','hxdt');if(ok)dd.href=url;dd.appendChild(el('b','',fmt(x.d).slice(5)));dd.appendChild(el('span','',(x.w||'')+(we?'・休市':'')));h.appendChild(dd);
+const h=el('div','hxh');const dd=el(ok?'a':'div','hxdt');if(ok)dd.href=url;dd.appendChild(el('b','',fmt(x.d).slice(5)));dd.appendChild(el('span','',(x.w||'')+(we||OFD(x.d)?'・休市':'')));h.appendChild(dd);
 if(ct){const m=el('div','hxm');const bar=el('div','hxb');['查證','修正','待查'].forEach(k=>{if(cc[k]){const i=el('i');i.style.cssText='background:'+SC[k]+';flex:'+cc[k];bar.appendChild(i)}});m.appendChild(bar);
 const nb=el('div','hxk');['查證','修正','待查'].forEach(k=>{const sp=el('span','',k+' ');sp.appendChild(el('b','',String(cc[k])));sp.style.setProperty('--c',SC[k]);nb.appendChild(sp)});m.appendChild(nb);h.appendChild(m)}
 c.appendChild(h);

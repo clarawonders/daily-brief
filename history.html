@@ -41,7 +41,7 @@ details{margin-top:12px;font-size:14px;color:var(--mu)}summary{cursor:pointer;co
 <div class="g" id="g"><section class="bx" aria-label="選日期"><div class="mh"><button type="button" id="pm" aria-label="上個月">‹</button><b id="mt"></b><button type="button" id="nm" aria-label="下個月">›</button></div><div class="cal" id="cal"></div><div class="lg"><span><i style="background:var(--up)"></i>偏多族群</span><span><i style="background:var(--dn)"></i>偏空族群</span></div></section>
 <section class="bx dy" id="dy" aria-live="polite"></section></div>
 </main>
-<script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
+<script>document.write('<script src="brief/off.js?v='+Date.now()+'"><\/script>')</script><script>document.write('<script src="brief/days.js?v='+Date.now()+'"><\/script>')</script>
 <script>
 /* 12/14 以前的速覽（不會再變動）；之後的每天由 brief/days.js 自動帶入，不用改這個檔 */
 const OLD=[
@@ -78,7 +78,7 @@ function cal(){const [y,m]=mon.split('-').map(Number),c=$('cal'),f=(new Date(y,m
   const b=el('button','',k),g=x.groups||[],u=g.filter(z=>z.s>0).length,w=g.filter(z=>z.s<0).length;b.type='button';b.setAttribute('aria-pressed',d===cur);b.setAttribute('aria-label',m+' 月 '+k+' 日'+(u||w?'，偏多 '+u+'、偏空 '+w:''));
   if(u||w){const t=el('i');[[u,'var(--up)'],[w,'var(--dn)']].forEach(([v,co])=>{if(v){const s=el('u');s.style.cssText='flex:'+v+';background:'+co;t.append(s)}});b.append(t)}
   b.onclick=()=>pick(d,true);c.append(b)}}
-function day(){const x=M[cur],w=$('dy');w.textContent='';const h=el('div','dh');h.append(el('b','',md(cur)),el('span','','週'+WD[dt(cur).getDay()]+(/[06]/.test(dt(cur).getDay())?'・週末整理':'')));
+function day(){const x=M[cur],w=$('dy');w.textContent='';const h=el('div','dh');h.append(el('b','',md(cur)),el('span','','週'+WD[dt(cur).getDay()]+(/[06]/.test(dt(cur).getDay())?'・週末整理':(window.TWOFF||{})[cur]?'・休市':'')));
  const nv=el('nav'),i=L.indexOf(cur);[['‹',-1,'前一天'],['›',1,'後一天']].forEach(([t,s,a])=>{const b=el('button','',t);b.type='button';b.setAttribute('aria-label',a);b.disabled=!L[i+s];b.onclick=()=>pick(L[i+s]);nv.append(b)});h.append(nv);w.append(h);
  const o=el('ol');top3(x).forEach((e,k)=>{const l=el('li');l.append(el('b','',k+1),el('span','',e.t));if(e.c)l.append(el('em',e.c==='修正'?'f':'',e.c));o.append(l)});if(o.childNodes.length)w.append(o);else if(x.summary)w.append(el('p','',x.summary));
  const g=el('div','gr');[['偏多','u',z=>z.s>0],['偏空','d',z=>z.s<0]].forEach(([t,c,f])=>{const a=(x.groups||[]).filter(f).map(z=>z.n);if(a.length){const r=el('div');r.append(el('b',c,t),el('span','',a.join('、')));g.append(r)}});if(g.childNodes.length)w.append(g);

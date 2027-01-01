@@ -116,6 +116,8 @@ def write_days():
     except Exception:
         return
     W = "一二三四五六日"
+    import offday
+    OFF = offday.sync()
     out = []
     for x in idx[:60]:
         try:
@@ -128,7 +130,7 @@ def write_days():
                "s": "、".join(e.get("s") or []) if isinstance(e.get("s"), list) else str(e.get("s") or "")}
               for i, e in enumerate(b.get("ev", []))]
         out.append({"d": b["d"], "w": "週" + W[dt.date.fromisoformat(b["d"]).weekday()],
-                    "title": b.get("title") or "盤前速覽（AI 自動整理）",
+                    "title": "休市" if OFF.get(b["d"]) else b.get("title") or "盤前速覽（AI 自動整理）",
                     "url": f"brief{2 if b.get('v', 1) >= 2 else ''}.html?d={b['d']}",
                     "summary": re.sub(r"[【】]", "", b.get("one", "")), "top": [e["id"] for e in ev[:3]], "events": ev,
                     "groups": [{"n": g.get("n", ""), "s": 1 if "多" in g.get("d", "") and "空" not in g.get("d", "") else

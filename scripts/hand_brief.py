@@ -14,6 +14,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); os.chdir(R)
 sys.path.insert(0, f"{R}/scripts")
 import brief_auto as A
 import brief_v2 as V
+import offday
 
 
 def save(D, day, trial=False):
@@ -42,7 +43,7 @@ def save(D, day, trial=False):
         if not c:
             bad.append(f"公司查不到代號，股價空著：{x['n']}")
         st.append({"n": x["n"], "c": x.get("c", ""), "t": x["t"], "y": (M.R.get(c) or [None] * 7)[6] if c else None, "p": M.chg(c) if c else None, "b": x.get("b", ""), "src": src(x)})
-    b = {"v": 2, "d": day, "src": "hand", "nb": 1, **({"ai": 1} if D.get("ai") else {}), "at": f"{now:%H:%M}", "title": "週末整理" if dt.date.fromisoformat(day).weekday() > 4 else "盤前速覽", "one": D["one"],
+    b = {"v": 2, "d": day, "src": "hand", "nb": 1, **({"ai": 1} if D.get("ai") else {}), "at": f"{now:%H:%M}", "title": offday.title(day, (V.load(f"news/{day}.json", {}) or {}).get("items") or []), "one": D["one"],
          "us": old.get("us") or [], "ev": ev, "gd": M.d, "gr": gr or old.get("gr") or [], **({"rb": old["rb"]} if old.get("rb") else {}),
          "st": st or old.get("st") or [], "cal": V.merge_cal(list(D.get("cal") or []), old.get("cal") or [], dt.date.fromisoformat(day)), "mk": old.get("mk") or [], **({"rk": D["rk"]} if D.get("rk") else {}),
          **({"al": al} if al else {}), **({"au": D["au"]} if D.get("au") else {})}      # al＝另外留意；au＝早上自動版的重點，再貼一次時對照用

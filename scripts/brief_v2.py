@@ -12,6 +12,7 @@
 import datetime as dt, json, os, re, sys, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import brief_auto as A
+import offday
 import story
 
 TPE = dt.timezone(dt.timedelta(hours=8))
@@ -466,7 +467,7 @@ def build():
     mk = [{"n": x["n"].replace("指數", ""), "v": x["v"].split(".")[0] if "加權" in x["n"] else x["v"], "p": x["p"]} for x in A.tw_close()]
     for x in out + st:
         x.pop("_a", None); x.pop("_c", None); x.pop("_l", None); x.pop("_t", None)
-    return {"v": 2, "d": nd if TEST else day, "src": "auto", "tl": 1, "at": now.strftime("%H:%M"), "title": "週末整理" if now.weekday() > 4 else "盤前速覽", "one": one,
+    return {"v": 2, "d": nd if TEST else day, "src": "auto", "tl": 1, "at": now.strftime("%H:%M"), "title": offday.title(nd if TEST else day, news["items"]), "one": one,
             "us": [[k, us[k]] for k in ("那斯達克", "費半", "台積電 ADR", "輝達", "美光", "超微", "博通", "標普 500") if k in us][:8], "ev": out,
             "gd": M.d, "gr": gr[:6], **({"rb": rb} if rb else {}), "st": st[:8], "cal": merge_cal(story.soon(now.date()) + cal, OB.get("cal") or [], now.date()), "mk": mk}
 
