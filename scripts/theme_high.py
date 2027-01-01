@@ -14,7 +14,9 @@
   當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
   每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
   強度 data/strength.json（py 2027-01-01）：每月一筆，d＝每個交易日是幾號，v[k]＝當月第 k+1 個交易日收盤時，漲最多 30 檔從月初到那天的平均漲幅（%）。
-    只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。動能溫度計 heat.html、盤後整理 close.html（都用 strength.js）和 brief2.html 的週末整理拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
+    只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。動能溫度計 heat.html（用 strength.js）和 brief2.html 的週末整理拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
+    r＝不歸零的版本（py 2027-01-01，動能溫度計「一整年」用）：d 日期、s 漲最多 30 檔近 20 個交易日的平均漲幅、t 贏過前 240 天裡幾 % 的日子、x 加權。
+      2025/12 起每天接在後面；更早的在 data/strength-hist.json，不再變動。
     g[k]＝同一天符合「當月主流」條件的族群個數（條件同 lead()，不限 3 個，從月初算到那天；2017 年起，題材用現在的名單回推）。
   data/index-week.json 是加權 t、櫃買 o 每週最後一天的收盤，畫圖用。
   data/movers-state.json 是這個月的選出紀錄和進行中的波段，給隔天接著算。
@@ -267,6 +269,33 @@ def strength(P, t, vol, themes=None, tx=None):
     return r
 
 
+def roll(P, T, vol, tx, r):
+    """接上還沒算的日子（平常只有今天）。股票池：20 天前那時，近 20 日均成交值 1 億以上"""
+    kd = {d: k for k, d in enumerate(vol["dates"])}
+    for t in range(max(40, T - 5), T + 1):
+        D = P.D[t]
+        if D <= r["d"][-1] or not tx.get(D):
+            continue
+        s = t - 20
+        ks = [(kd[P.D[j]], j) for j in range(s - 19, s + 1) if P.D[j] in kd]
+        if len(ks) < 15:
+            print(f"[提醒] 近 20 日強度：{D} 的成交量不夠算，跳過"); continue
+        U = np.zeros(len(P.codes), bool)
+        for c, a in vol["v"].items():
+            if c in P.ci:
+                i = P.ci[c]
+                U[i] = sum((a[k] or 0) * (0 if np.isnan(P.cl[i, j]) else P.cl[i, j]) for k, j in ks) / 1e5 / len(ks) >= POOL
+        with np.errstate(all="ignore"):
+            q = P.a[U, t] / P.a[U, s] - 1
+        q = np.sort(q[~np.isnan(q)])[-30:]
+        if len(q) < 30:
+            continue
+        v, b = round(float(q.mean()) * 100, 1), r["s"][-240:]
+        r["d"].append(D); r["s"].append(v); r["x"].append(round(tx[D]))
+        r["t"].append(round(100 * sum(z < v for z in b) / len(b)))
+    return r
+
+
 def week(tx, ox):
     """補上每週最後一天的加權、櫃買"""
     W = jl("data/index-week.json", {"d": [], "t": [], "o": []})
@@ -369,6 +398,11 @@ def main():
     sg, z = jl("data/strength.json"), strength(P, T, vol, themes, tx)
     if sg and z:
         sg["m"] = [x for x in sg["m"] if x["m"] != z["m"]] + [z]
+        if sg.get("r"):
+            try:
+                sg["r"] = roll(P, T, vol, tx, sg["r"])
+            except Exception as e:                         # 這段失敗不影響原本的月版
+                print("[提醒] 近 20 日強度沒算出來：", type(e).__name__, e)
         save("data/strength.json", sg, "m")
         print(f"強度：{z['m']} 第 {len(z['v'])} 天 {z['v'][-1]}%")
 
