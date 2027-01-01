@@ -4,6 +4,7 @@
 步驟：
   1 讀當天的盤前新聞清單（news/日期.json，只有標題和連結），請 Gemini 挑最多 18 件並標重要度；重要的全留、不重要的不湊，不分國內外（看對台股供應鏈的影響、是不是新消息、有沒有具體數字；人名不加分）
   2 請 Gemini 只依標題寫重點。同一件事有好幾家報導時，其他標題多出來的資訊寫成補充；只有一則標題的就只放標題和出處
+  2b 一件事併了好幾則標題時，AI 要挑出其實是別件事的標題（程式拿掉它的出處），寫完再單獨檢查一次補充和標題是不是同一件事，不是就刪（2027-01-01）
   3 寫出來的每個數字都要在標題找得到，找不到的那一句直接刪掉
   4 族群漲跌、營收年增、股價由程式用網站自己的資料計算，不讓 AI 填
 輸出：brief/YYYY-MM-DD.json（手動版不覆蓋；"tl": 1＝只依標題）。測試：BRIEF_TEST=1 → 只寫 brief/test.json，網址 brief2.html?d=test
@@ -144,6 +145,7 @@ def ask(p, tag):
 
 P1 = """你是台股盤前新聞編輯。從下面的新聞標題，挑出對「台股接下來的盤勢與供應鏈」最重要的事，依重要性排序，至少 {MIN} 件、最多 {N} 件。真正重要的有幾件就標幾件，其餘照實標 lv 1，程式會再篩，不要為了湊數提高重要度。
 同一件事的多則標題要合併成一件（ids 把編號都列出來，內容最具體的放最前面）。
+「同一件事」是指同一個公司或機構的同一個動作。只是同產業、同一家公司的另一件事、同一位人物的另一則新聞，都不算，寧可不合併。
 
 評分看三件事：
 1. 影響有多直接：會改變整個市場或一個大族群的看法（龍頭公司財報財測、資本支出、漲價缺貨、訂單、擴產、出口管制、央行決策、重大併購）。
@@ -176,12 +178,22 @@ P2 = """你是台股盤前研究助理。下面是 {N} 件事的新聞標題，�
 - 數字照標題，不要自己計算或換算單位。
 - 用自己的話寫短句。不要用問句、驚嘆號或「震撼」「暴衝」這類詞。
 - t：標題，26 字內，寫清楚「誰做了什麼」，盡量帶一個最重要的數字。
-- k：一句補充，28 字內，寫其他標題才有、t 沒寫到的資訊。沒有就給空字串。
+- 每件事的標題前面有編號，(1) 是主要的那件事。其他標題如果不是在講 (1) 的同一件事（別的公司、同一家公司的另一件事、只是同產業），把編號列在 x，而且不要用它的內容。都是同一件事就給空陣列。
+- 一個標題講兩件事時（例如「美晶片管制是挑戰　經長：GDP 有信心成長 7%」），只取和 (1) 有關的那一半。
+- k：一句補充，28 字內，寫其他標題才有、t 沒寫到的資訊，要直接補充 t 這件事。沒有就給空字串，不要拿別的消息來湊。
 - b：0～3 點，每點 40 字內，寫其他標題多出來的細節，和 t、k 不重複。只有一則標題、或標題內容都一樣的，給空陣列。
 - 標題之間說法不一致、或寫明傳聞的，要寫出來（例如「公司否認」「媒體報導，尚未證實」）。
 - 不預測股價，不給買賣建議。
 
-只輸出 JSON：{{"ev":[{{"i":編號數字,"t":"","k":"","b":[]}}]}}
+只輸出 JSON：{{"ev":[{{"i":編號數字,"x":[],"t":"","k":"","b":[]}}]}}
+
+{BODY}"""
+
+P3 = """你是校對。下面每一行是「編號｜標題｜補充」。請檢查補充是不是在補充標題那件事。
+不相干的意思：換了一件事、換了主角，讀者會覺得這兩句放在一起很奇怪。例如標題是「晶片出口管制生效」，補充是「經濟部長看好明年 GDP 成長 7%」；標題是「SpaceX 建月球星鏈」，補充是「馬斯克成為戰場關鍵人物」。
+這些算相關，不要列：同一件事的細節、原因、時程、金額、各方回應，直接造成的股價反應，或競爭對手對這件事的動作。
+拿不準的不要列。
+只輸出 JSON：{{"bad":["不相干的編號"]}}
 
 {BODY}"""
 
@@ -226,6 +238,34 @@ def choose(L):
         if x not in a and len(a) < SHOW and (len(a) < LEAST or (x.get("tw") and sum(bool(y.get("tw")) for y in a) < TWMIN)):
             a.append(x)
     return sorted(a, key=lambda x: (-x["_l"], L.index(x)))
+
+
+def offtopic(out):
+    """寫完再檢查一次：補充（k）和細節（b）跟標題不是同一件事的刪掉。這一步失敗就照原樣，不影響速覽"""
+    Q = {}
+    for i, x in enumerate(out, 1):
+        for j, y in enumerate([x["k"]] + x["b"]):
+            if y:
+                Q[f"{i}-{j}"] = (x, j, y)
+    if not Q:
+        return 0
+    try:
+        r = ask(P3.format(BODY="\n".join(f"{k}｜{x['t']}｜{y}" for k, (x, j, y) in Q.items())), "檢查補充是否相干")
+        bad = [k for k in dict.fromkeys(str(z) for z in (r.get("bad") or [])) if k in Q]
+    except (Exception, SystemExit) as err:
+        print(f"   相干檢查失敗（不影響速覽）：{type(err).__name__} {str(err)[:80]}", flush=True)
+        return 0
+    if len(bad) > max(3, len(Q) * .4):                       # 一次要刪掉四成以上，比較像是 AI 判斷錯，不採用
+        print(f"   相干檢查列了 {len(bad)}／{len(Q)} 句，太多，不採用", flush=True)
+        return 0
+    for k in bad:
+        x, j, y = Q[k]
+        print(f"   不相干，刪掉：{x['t'][:20]} ← {y[:30]}", flush=True)
+        if j == 0:
+            x["k"] = ""
+        else:
+            x["b"] = [z for z in x["b"] if z != y]
+    return len(bad)
 
 
 def src_name(x):
@@ -311,7 +351,7 @@ def build():
             print(f"   自動追蹤失敗（不影響速覽）：{type(err).__name__} {err}", flush=True)
     # 2
     print("[2/4] 依標題寫重點，檢查數字", flush=True)
-    for e in EV:
+    def fill(e):
         e["tt"] = [IT[k]["t"] for k in e["ids"]]
         e["all"] = " ".join(e["tt"] + [str(IT[k].get("o") or "") for k in e["ids"]]); e["all"] += " " + units(e["all"])
         e["src"], site = [], set()
@@ -320,11 +360,13 @@ def build():
             if n.split(" ")[0] not in site:
                 site.add(n.split(" ")[0]); e["src"].append([n, IT[k]["u"]])
         e["src"] = (e["src"] + [[src_name(IT[k]), IT[k]["u"]] for k in e["ids"] if IT[k]["u"] not in [u for _, u in e["src"]]])[:3]
+    for e in EV:
+        fill(e)
     R2 = {}
     al = list(range(1, len(EV) + 1))
     for part in (al[:10], al[10:]):
         if part:
-            blk = "\n\n".join(f"===== 第 {i} 件 =====\n" + "\n".join("- " + t for t in EV[i - 1]["tt"]) for i in part)
+            blk = "\n\n".join(f"===== 第 {i} 件 =====\n" + "\n".join(f"({n}) {t}" for n, t in enumerate(EV[i - 1]["tt"], 1)) for i in part)
             try:
                 for z in ask(P2.format(N=len(part), BODY=blk), f"撰寫第 {part[0]}～{part[-1]} 件").get("ev", []):
                     R2[int(z.get("i", 0))] = z
@@ -333,6 +375,11 @@ def build():
     out, cutn = [], 0
     for i, e in enumerate(EV, 1):
         z = R2.get(i) or {}
+        xs = {int(n) for n in (z.get("x") if isinstance(z.get("x"), list) else []) if str(n).isdigit() and 2 <= int(n) <= len(e["ids"])}
+        if xs:                                               # 併錯的標題：出處和數字比對都不再用它
+            for n in sorted(xs):
+                print(f"   不是同一件事，拿掉：{e['tt'][0][:22]} ← {e['tt'][n - 1][:30]}", flush=True)
+            e["ids"] = [k for n, k in enumerate(e["ids"], 1) if n not in xs]; fill(e)
         b = [fit(y, 80, 110) for y in z.get("b") or []]
         keep = [y for y in b if y and backed(y, e["all"]) and not ADV.search(y)][:4]; cutn += len([y for y in b if y]) - len(keep)
         t = fit(z.get("t"), 34); k = fit(z.get("k"), 46)
@@ -344,6 +391,7 @@ def build():
                     **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
     out = choose(stale(story.dedupe(out), OLD, SL))                                        # 照重要性
     print(f"   完成 {len(out)} 件（必看 {sum(x['_l'] == 3 for x in out)}、重要 {sum(x['_l'] == 2 for x in out)}、可看 {sum(x['_l'] == 1 for x in out)}），直接影響台股 {sum(bool(x.get('tw')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
+    offtopic(out)
     print("[3/4] 族群、公司動態、日程", flush=True)
     # 族群、公司、日程
     mo = [x for x in (news.get("mo") or []) if x.get("c0") and not re.search(r"受邀|注意標準", x["t"])][:40]

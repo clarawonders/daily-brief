@@ -12,7 +12,11 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TPE = dt.timezone(dt.timedelta(hours=8))
 MAXQ = 10                                              # 一次最多搜幾檔
 WHY = re.compile(r"訂單|接單|營收|財測|財報|獲利|EPS|毛利|法說|展望|指引|外資|下修|上修|調升|調降|降評|升評|擴產|擴廠|漲價|降價|報價|缺貨|供應|認證|驗證|量產|出貨|合作|結盟|併購|收購|入股|處置|管制|制裁|關稅|庫存|產能|新產品|客戶|設計|需求|題材|公告")
-BAD = re.compile(r"目標價|投顧|還能追|能追嗎|買點|飆股|存股|上車|抄底|分析師|老師|排行|受邀參加|注意交易資訊|盤後定價|買賣超.*名")
+# 台灣新聞不會這樣寫公司：出現就是同名的陸股、港股或中國國企（2027-01-01：東陽 1319 配到「東陽國資入股 ST 華誼」）
+CNX = re.compile(r"(?<![A-Za-z])\*?ST(?=[\u4e00-\u9fff])|國資|國企|央企|證監會|滬深|滬市|深市|上交所|深交所|港交所|財聯社|管委會|[縣市區]政府.{0,6}(?:國資|簽約)|重整.{0,8}(?:進展|投資人)")
+# 例行公告：是這家公司沒錯，但跟當天漲跌無關
+ROUT = re.compile(r"更正公告|設置.{0,8}主管|主管.{0,4}(?:異動|任命)|股利事宜|發放.{0,6}股利|除權|除息|不動產|使用權資產|背書保證|資金貸與|會計師|股東(?:臨時)?會|召開董事會|人事|內部稽核|補充\d+/")
+BAD = re.compile(r"復盤|\d+ ?檔.{0,4}概念股|怎麼看|目標價|投顧|還能追|能追嗎|買點|飆股|存股|上車|抄底|分析師|老師|排行|受邀參加|注意交易資訊|盤後定價|買賣超.*名")
 
 
 def load(p, d=None):
@@ -113,7 +117,7 @@ def news(day, prev, todo):
         if a is not None:
             ok = True
             L += [(N.clean(x.get("title")), x.get("url") or x.get("news_url") or "", N.ts(x.get("publish_time") or x.get("time")), "富途") for x in a]
-        S = [z for z in L if z[1].startswith("http") and z[2] and t0 <= z[2] <= t1 and n in z[0] and WHY.search(z[0]) and not BAD.search(z[0])]
+        S = [z for z in L if z[1].startswith("http") and z[2] and t0 <= z[2] <= t1 and about(c, n, z[0], z[3])]
         S.sort(key=lambda z: (-len(set(WHY.findall(z[0]))), -z[2]))
         if ok:
             out[c] = {"n": n, "t": S[0][0][:90], "u": S[0][1], "o": S[0][3]} if S else None
@@ -123,6 +127,17 @@ def news(day, prev, todo):
             print("[反查新聞] 來源連不上或太慢，先停，其他照常", flush=True); break
         time.sleep(1)
     return out
+
+
+def about(c, n, t, src=""):
+    """這則標題是不是真的在講台股這家公司、而且不是例行公告。富途是用名字搜的，同名的中國公司最多，查得比較嚴"""
+    import news_filter as F
+    if n not in t or BAD.search(t) or not WHY.search(t) or ("公告" in t[:5] and ROUT.search(t)):
+        return False
+    tw = re.search(rf"(?<!\d){c}(?!\d)|台股|台廠|台灣|臺灣|上櫃|上市櫃", t)
+    if CNX.search(t) or re.search(F.CN1, t) and not tw or re.search(F.CN2, t):
+        return False
+    return not (src == "富途" and n in F.AMB and not tw)       # 兩個字又容易撞名的，要有股號或「台股」這類字才算
 
 
 def groups_ret(B):
@@ -202,7 +217,7 @@ def reverse_part(day, search=True, old=None):
             F = news(day, B["ds"][B["ds"].index(day) - 2], todo)   # 從前兩個交易日收盤後找起，法說隔天才大跌的才找得到
         except Exception as e:
             print("[提醒] 反查新聞失敗：", type(e).__name__, e); F = {}
-        K = {x["c"]: x for g in (old or {}).get("a", []) + (old or {}).get("x", []) + (old or {}).get("c", []) for x in g.get("n", [])}
+        K = {x["c"]: x for g in (old or {}).get("a", []) + (old or {}).get("x", []) + (old or {}).get("c", []) for x in g.get("n", []) if about(x["c"], x["n"], x["t"], x.get("o"))}   # 已存的也用現在的規則再看一次
         for g, x in P:
             c = x[0]
             v = F.get(c) or K.get(c)
