@@ -7,12 +7,13 @@
 每天的名單另存 data/theme-high-log.json（live 那天起是當天真的算出來的；之前的是 2027/1/1 回推）。
 
 每月飆股（data/movers.json）
-  當月漲幅前 10 名，當月平均每日成交值 ≥ 1 億。單日漲跌超過 10.5% 的跳動當成分割或減資：1 拆 2、3、4… 會還原，其他不計入。
+  當月漲幅前 20 名（2027-01-01 由 10 名增加；下個月表現 a、up、n 和頁面的平均仍只算前 10 名，才能和以前比），當月平均每日成交值 ≥ 1 億。單日漲跌超過 10.5% 的跳動當成分割或減資：1 拆 2、3、4… 會還原，其他不計入。
   本月選出＝當月第一次：創一年新高、★主流族群的創高股、或公布營收創 13 個月新高而且站上月線。選出後不再更改。
   最早出現＝往回找，相隔不超過 20 個交易日算同一波。
   h＝當月漲 30% 以上的檔數（日均成交值 1 億以上）。
-  當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
-  每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
+  當月主流 g：同題材至少 4 檔，貨櫃航運 3 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個（貨櫃航運另計，見 LESS），成分股重複一半以上只留漲最多的。
+  每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址, 後來, 成分股]；受惠原因、來源網址是人工補的，重算時會保留。
+  後來＝從當月底算起 [1 個月後族群漲幅中位數, 同期加權, 3 個月後族群, 同期加權]，after() 每天補，還沒滿的是 null；成分股是當月算漲幅用的那幾檔，滿 3 個月就拿掉。給 heat-find.js（對照以前的事件）用。
   強度 data/strength.json（py 2027-01-01）：每月一筆，d＝每個交易日是幾號，v[k]＝當月第 k+1 個交易日收盤時，漲最多 30 檔從月初到那天的平均漲幅（%）。
     只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。動能溫度計 heat.html（用 strength.js）和 brief2.html 的週末整理拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
     r＝不歸零的版本（py 2027-01-01，動能溫度計「一整年」用）：d 日期、s 漲最多 30 檔近 20 個交易日的平均漲幅、t 贏過前 240 天裡幾 % 的日子、x 加權。
@@ -26,7 +27,8 @@ import numpy as np
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MIN5, NEAR, MINMEM, QUIET, FRESH = 3, 5, 2, 20, 5     # 億、天、檔、天、天
-GAP, POOL, TOP, LIM = 20, 1, 10, .105
+GAP, POOL, TOP, AVG, LIM = 20, 1, 20, 10, .105      # 名單 20 檔；下個月表現只算前 10 名
+LESS = {"貨櫃航運": 3}      # 當月主流至少 4 檔，這幾個族群本來就只有 3 檔，放寬；排進前 3 名才列，而且不佔 3 個名額（py 2027-01-01）
 
 
 def jl(p, d=None):
@@ -193,7 +195,7 @@ def step(P, t, st, tv, ohl, main, rev):
 
 
 def month(P, t, st, avg, nm, th, note=None):
-    """這個月到第 t 天的漲幅前 10 名"""
+    """這個月到第 t 天的漲幅前 TOP 名"""
     ym = P.D[t][:7]
     s = max(k for k in range(t) if P.D[k][:7] < ym)
     with np.errstate(all="ignore"):
@@ -219,7 +221,7 @@ def lead(P, t, s, avg, nm, themes, ix, old, cap=3):
     for g, l in themes.items():
         z = [(100 * float(P.a[P.ci[c], t] / P.a[P.ci[c], s] - 1), c) for c in set(l) if c in P.ci and avg.get(c, 0) >= .5]
         z = sorted((x for x in z if x[0] == x[0]), reverse=True)
-        if len(z) >= 4:
+        if len(z) >= LESS.get(g, 4):
             R_.append((float(np.median([r for r, _ in z])), 100 * sum(r > 0 for r, _ in z) / len(z), g, z))
     R_.sort(reverse=True)
     out, S = [], []
@@ -227,11 +229,38 @@ def lead(P, t, s, avg, nm, themes, ix, old, cap=3):
         q = {c for _, c in z}
         if med >= 8 and med - (ix or 0) >= 8 and up >= 70 and not any(len(q & x) >= .5 * min(len(q), len(x)) for x in S):
             w = old.get(g, ["", ""])
-            out.append([g, round(med, 1), round(up), len(z), [[c, nm.get(c, (c,))[0], round(r)] for r, c in z[:3]], w[0], w[1]])
+            out.append([g, round(med, 1), round(up), len(z), [[c, nm.get(c, (c,))[0], round(r)] for r, c in z[:3]], w[0], w[1], None, " ".join(c for _, c in z)])
             S.append(q)
-        if len(out) == cap:
+        if sum(x[0] not in LESS for x in out) == cap:
             break
     return out
+
+
+def after(P, T, M, tx):
+    """當月主流後來怎麼了：月底之後 1、3 個月，族群漲幅中位數和同期加權。那個月走完才填，填了就不再改"""
+    me = {}
+    for k, d in enumerate(P.D[:T + 1]):
+        me[d[:7]] = k
+    ms = sorted(me)
+    for m in M:
+        if m["m"] not in me:
+            continue
+        k, a = ms.index(m["m"]), me[m["m"]]
+        for g in m["g"]:
+            if len(g) < 9:
+                continue
+            o = g[7] or [None] * 4
+            for j, h in ((0, 1), (2, 3)):
+                if o[j] is not None or k + h >= len(ms) - 1:      # 最後一個月還在走，不算
+                    continue
+                b = me[ms[k + h]]
+                q = [100 * float(P.a[P.ci[c], b] / P.a[P.ci[c], a] - 1) for c in g[8].split() if c in P.ci]
+                q = [x for x in q if x == x]
+                if q and tx.get(P.D[a]) and tx.get(P.D[b]):
+                    o[j], o[j + 1] = round(float(np.median(q)), 1), round((tx[P.D[b]] / tx[P.D[a]] - 1) * 100, 1)
+            g[7] = o if o[0] is not None else None
+            if o[2] is not None:
+                del g[8]
 
 
 def strength(P, t, vol, themes=None, tx=None):
@@ -378,10 +407,10 @@ def main():
         old = mv["m"].pop() if mv["m"] and mv["m"][-1]["m"] == ym else {}
         i = [r for r in month(P, t, st, avg, nm, th)]
         x = round((tx[P.D[t]] / tx[P.D[s]] - 1) * 100, 1) if tx.get(P.D[t]) and tx.get(P.D[s]) else old.get("ix")
-        # 上個月那 10 檔，這個月到目前的平均
+        # 上個月的前 10 名，這個月到目前的平均
         if mv["m"]:
             p = mv["m"][-1]
-            g = [P.a[P.ci[r[0]], t] / P.a[P.ci[r[0]], s] - 1 for r in p["i"] if r[0] in P.ci]
+            g = [P.a[P.ci[r[0]], t] / P.a[P.ci[r[0]], s] - 1 for r in p["i"][:AVG] if r[0] in P.ci]
             g = [float(z) for z in g if not np.isnan(z)]
             if g:
                 p["a"], p["up"], p["n"] = round(100 * sum(g) / len(g), 1), sum(z > 0 for z in g), len(g)
@@ -392,6 +421,7 @@ def main():
         h = sum(1 for c, v in avg.items() if v >= POOL and r[P.ci[c]] >= .3)      # 漲 30% 以上的檔數
         mv["m"].append(dict(m=ym, e=P.D[t], ix=x, ox=y, a=None, up=None, n=None, h=h, g=g, i=i))
         print(f"每月飆股：{P.D[t]}，" + "、".join(f"{r[1]} {r[2]}%" for r in i[:3]))
+    after(P, T, mv["m"][-5:], tx)
     save("data/movers-state.json", dict(at=st["at"], m=st["m"], rv=st["rv"], f=st["f"], p=st["p"]), "p")
     save("data/movers.json", mv, "m")
     week(tx, ox)
