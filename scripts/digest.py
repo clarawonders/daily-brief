@@ -400,6 +400,19 @@ def focus_part(o):
     except Exception as ex:
         print("[提醒] 題材長紅讀取失敗：", type(ex).__name__, ex)
 
+    # 強度：當月漲最多 30 檔的平均漲幅，走到同一個交易日數時，和上個月、前 12 個月比（theme_high.py 的 strength.json；算法和 stock.html 的 sgD() 相同，要一起改）
+    try:
+        M = json.load(open(f"{R}/data/strength.json", encoding="utf-8"))["m"]
+        i = next(i for i, x in enumerate(M) if x["m"] == day[:7])
+        k = sum(d[:7] == day[:7] and d <= day for d in SI["dates"])
+        at = lambda x: x["v"][min(k, len(x["v"])) - 1]
+        if i >= 12 and 5 <= k <= len(M[i]["v"]):           # 滿 5 天才比；資料還沒到這天就不寫
+            a, b = at(M[i]), at(M[i - 1]); w = sum(at(x) < a for x in M[i - 12:i]); g = round(a) - round(b)
+            e.append(["強度", f"{int(day[5:7])} 月第 {k} 天，漲最多 30 檔平均 {pc(a, 0)}，" + (f"和 {int(M[i - 1]['m'][5:])} 月同期（{pc(b, 0)}）差不多" if abs(a - b) < 2 else f"比 {int(M[i - 1]['m'][5:])} 月同期（{pc(b, 0)}）{'強' if g > 0 else '弱'} {abs(g)} 點")
+                      + f"；近 13 個月排第 {13 - w}"])
+    except (OSError, StopIteration, IndexError, KeyError, TypeError) as ex:
+        print("[提醒] 強度讀取失敗：", type(ex).__name__, ex)
+
     # 主流今天：同一批領頭股的族群只留一個（概念股優先），還亮著的排前面
     up = {g[0]: [g[2], g[3]] for g in (o.get("bd") or {}).get("g", [])} if (o.get("bd") or {}).get("d") == day else {}
     od = {"概念股": 0, "類股": 1, "細產業": 2}

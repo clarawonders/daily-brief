@@ -13,6 +13,8 @@
   h＝當月漲 30% 以上的檔數（日均成交值 1 億以上）。
   當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
   每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
+  強度 data/strength.json（py 2027-01-01）：每月一筆，v[k]＝當月第 k+1 個交易日收盤時，漲最多 30 檔從月初到那天的平均漲幅（%）。
+    只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。頁面拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
   data/index-week.json 是加權 t、櫃買 o 每週最後一天的收盤，畫圖用。
   data/movers-state.json 是這個月的選出紀錄和進行中的波段，給隔天接著算。
 收盤價沒有還原除權息。題材名單用當天的 groups.json。"""
@@ -229,6 +231,27 @@ def lead(P, t, s, avg, nm, themes, ix, old):
     return out
 
 
+def strength(P, t, vol):
+    """當月強度：把這個月每一天都重算一次，漏跑也會自己補上"""
+    ym, N = P.D[t][:7], 30
+    s = max(k for k in range(t) if P.D[k][:7] < ym)
+    ks = [(k, P.D.index(d)) for k, d in enumerate(vol["dates"]) if d in P.D and d <= P.D[s]][-20:]
+    if len(ks) < 15:
+        return None
+    U = np.zeros(len(P.codes), bool)
+    for c, a in vol["v"].items():
+        if c in P.ci:
+            i = P.ci[c]
+            U[i] = sum((a[k] or 0) * (0 if np.isnan(P.cl[i, j]) else P.cl[i, j]) for k, j in ks) / 1e5 / len(ks) >= POOL
+    o = []
+    for k in range(s + 1, t + 1):
+        with np.errstate(all="ignore"):
+            r = P.a[U, k] / P.a[U, s] - 1
+        r = np.sort(r[~np.isnan(r)])[-N:]
+        o.append(round(float(r.mean()) * 100, 1) if len(r) == N else None)
+    return dict(m=ym, v=o)
+
+
 def week(tx, ox):
     """補上每週最後一天的加權、櫃買"""
     W = jl("data/index-week.json", {"d": [], "t": [], "o": []})
@@ -328,6 +351,11 @@ def main():
     save("data/movers-state.json", dict(at=st["at"], m=st["m"], rv=st["rv"], f=st["f"], p=st["p"]), "p")
     save("data/movers.json", mv, "m")
     week(tx, ox)
+    sg, z = jl("data/strength.json"), strength(P, T, vol)
+    if sg and z:
+        sg["m"] = [x for x in sg["m"] if x["m"] != z["m"]] + [z]
+        save("data/strength.json", sg, "m")
+        print(f"強度：{z['m']} 第 {len(z['v'])} 天 {z['v'][-1]}%")
 
 
 if __name__ == "__main__":
