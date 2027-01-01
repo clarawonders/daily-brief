@@ -10,6 +10,7 @@
   當月漲幅前 10 名，當月平均每日成交值 ≥ 1 億。單日漲跌超過 10.5% 的跳動當成分割或減資：1 拆 2、3、4… 會還原，其他不計入。
   本月選出＝當月第一次：創一年新高、★主流族群的創高股、或公布營收創 13 個月新高而且站上月線。選出後不再更改。
   最早出現＝往回找，相隔不超過 20 個交易日算同一波。
+  h＝當月漲 30% 以上的檔數（日均成交值 1 億以上）。
   當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
   每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
   data/index-week.json 是加權 t、櫃買 o 每週最後一天的收盤，畫圖用。
@@ -319,7 +320,10 @@ def main():
                 p["a"], p["up"], p["n"] = round(100 * sum(g) / len(g), 1), sum(z > 0 for z in g), len(g)
         y = round((ox[P.D[t]] / ox[P.D[s]] - 1) * 100, 1) if ox.get(P.D[t]) and ox.get(P.D[s]) else old.get("ox")
         g = lead(P, t, s, avg, nm, themes, x, {q[0]: q[5:7] for q in old.get("g", [])})
-        mv["m"].append(dict(m=ym, e=P.D[t], ix=x, ox=y, a=None, up=None, n=None, g=g, i=i))
+        with np.errstate(all="ignore"):
+            r = P.a[:, t] / P.a[:, s] - 1
+        h = sum(1 for c, v in avg.items() if v >= POOL and r[P.ci[c]] >= .3)      # 漲 30% 以上的檔數
+        mv["m"].append(dict(m=ym, e=P.D[t], ix=x, ox=y, a=None, up=None, n=None, h=h, g=g, i=i))
         print(f"每月飆股：{P.D[t]}，" + "、".join(f"{r[1]} {r[2]}%" for r in i[:3]))
     save("data/movers-state.json", dict(at=st["at"], m=st["m"], rv=st["rv"], f=st["f"], p=st["p"]), "p")
     save("data/movers.json", mv, "m")
