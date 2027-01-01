@@ -365,7 +365,7 @@ const sn=new Set();let lg=[0,n-1];for(let i=0;i<n;i++){tip.innerHTML=html(i);con
 put(lg[1]);put(n-1);if(hs)bt.style.minHeight=Math.max(hs,bt.offsetHeight)+'px'}
 function drawAll(){if(!DT)return;drawPx();finDraw();const d=DT.d,n=d.length;
 /* 2 融資融券 */
-{const g=geo('c2'),m=DT.m,s=DT.s;if(!m.some(x=>x!=null)){g.mk('text',{x:g.W/2,y:g.H/2,'text-anchor':'middle','font-size':14,fill:cv('--mu')}).textContent='融資融券資料累積中（每晚約 21:30 更新）';}
+{const g=geo('c2'),m=DT.m,s=DT.s;if(!m.some(x=>x!=null)){g.mk('text',{x:g.W/2,y:g.H/2,'text-anchor':'middle','font-size':14,fill:cv('--mu')}).textContent='融資融券資料累積中（每晚約 21:30 更新，官方較晚公布時隔天早上補）';}
 else{const X=i=>g.L+i/Math.max(1,n-1)*(g.W-g.L-g.Rr),rg=a=>{const p=a.filter(x=>x!=null);let lo=Math.min(...p),hi=Math.max(...p),pd=(hi-lo)*.1||Math.max(1,hi*.05);return[Math.max(0,lo-pd),hi+pd]};
 const[a,b]=rg(m),Y=x=>g.T+(1-(x-a)/(b-a))*(g.H-g.T-g.B);axis(g,a,b,'l',kfmt);line(g,X,Y,m,cv('--or'),2.2);
 if(s.some(x=>x!=null)){const[c2,d2]=rg(s),Y2=x=>g.T+(1-(x-c2)/(d2-c2))*(g.H-g.T-g.B);axis(g,c2,d2,'r',kfmt);line(g,X,Y2,s,cv('--mg'),1.8)}

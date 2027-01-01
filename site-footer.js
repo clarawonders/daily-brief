@@ -8,8 +8,8 @@
     '資料來源：公開資訊觀測站、臺灣證券交易所、證券櫃檯買賣中心、臺灣期貨交易所、臺灣集中保管結算所。',
     '本站內容為個人資訊整理與觀察紀錄，數據由程式自動抓取，可能有延遲或錯誤，請以官方公告為準。所有內容僅供參考，不構成任何投資建議，投資決策與盈虧請自行評估與負責。'
   ];
-  /* 政府資料開放授權條款要求的來源標示（提供機關、年份、資料名稱、條款連結），少了就視同沒有授權，不要刪。只列真的走 OpenAPI 的資料；融資融券、指數改走 OpenAPI 後再加進來 */
-  var OD='每日行情、月營收與財報取自證交所、櫃買中心 OpenAPI：金融監督管理委員會證券期貨局，'+new Date().getFullYear()+'，個股日成交資訊、上櫃股票行情、上市／上櫃公司每月營業收入彙總表、綜合損益表、資產負債表，依',odl=function(p){p.appendChild(document.createTextNode(OD));var a=document.createElement('a');a.href='https://data.gov.tw/license';a.target='_blank';a.rel='noopener';a.style.color='inherit';a.textContent='政府資料開放授權條款第1版';p.appendChild(a);p.appendChild(document.createTextNode('釋出。'))};
+  /* 政府資料開放授權條款要求的來源標示（提供機關、年份、資料名稱、條款連結），少了就視同沒有授權，不要刪。只列真的走 OpenAPI 的資料；個股融資融券 2027-01-01 起走 OpenAPI；大盤融資金額、指數還沒有，不要寫進來 */
+  var OD='每日行情、個股融資融券、月營收與財報取自證交所、櫃買中心 OpenAPI：金融監督管理委員會證券期貨局，'+new Date().getFullYear()+'，個股日成交資訊、上櫃股票行情、集中市場融資融券餘額、上櫃股票融資融券餘額、上市／上櫃公司每月營業收入彙總表、綜合損益表、資產負債表，依',odl=function(p){p.appendChild(document.createTextNode(OD));var a=document.createElement('a');a.href='https://data.gov.tw/license';a.target='_blank';a.rel='noopener';a.style.color='inherit';a.textContent='政府資料開放授權條款第1版';p.appendChild(a);p.appendChild(document.createTextNode('釋出。'))};
   if(extra==='news')lines.splice(1,0,'新聞與社群觀點整理自公開報導及 X 貼文，未逐一查證。');
   if(extra==='x')lines.splice(1,0,'X 貼文內容僅代表發文者個人觀點，未經查證。');
   function add(){

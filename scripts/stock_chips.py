@@ -3,7 +3,7 @@
 
 用法
   python scripts/stock_chips.py --tdcc     抓集保股權分散表（每週一份，同一週不重複存），再重建網頁資料（daily-trade.yml，16:40）
-  python scripts/stock_chips.py --margin   抓個股融資融券（官方約 21:00 公布），再重建網頁資料（daily-margin.yml，21:30／22:30）
+  python scripts/stock_chips.py --margin   抓個股融資融券，再重建網頁資料（daily-margin.yml 21:30／22:30；margin-stock.yml 隔天早上 07:50 補當晚還沒更新的）
   python scripts/stock_chips.py            只重建網頁資料
 
 資料
@@ -13,12 +13,14 @@
   revenue-data.js          股票名稱；top100-data.js 前 100 名名單
 
 資料來源（官方公開資料）
-  證交所 融資融券彙總 MI_MARGN（selectType=ALL）
-  櫃買中心 融資融券餘額 margin_bal_result
+  融資融券 2027-01-01 起只用政府開放資料，不再抓證交所、櫃買的一般網頁：
+    上市 https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN      沒有日期欄位，用「前日餘額」比對已存的前一天來判斷（when_twse）
+    上櫃 https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance   有日期
+    兩支都只有最新一天，漏掉的日子補不回來（圖上會空一天），所以早晚都跑
   集保結算所 集保戶股權分散表 https://opendata.tdcc.com.tw/getOD.ashx?id=1-5 （只提供最新一週，歷史要靠每週存下來累積）
 任何一段抓不到都只印提醒、不中斷，網頁資料照樣用已有的資料重建（workflow 也設 continue-on-error）。
 """
-import csv, io, json, os, re, sys, time, datetime as dt
+import csv, io, json, os, re, sys, datetime as dt
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(R, "scripts"))
@@ -26,7 +28,6 @@ MH = f"{R}/data/margin-stock.json"
 TH = f"{R}/data/tdcc.json"
 KEEP_M = 130
 KEEP_W = 26             # 半年；大戶默默收要 12 週。更早的在 github.com/wirelessr/tdcc-opendata-archive
-SLEEP = 1.5
 STOCK = re.compile(r"\d{4}")
 
 
@@ -47,95 +48,111 @@ def jsobj(path):
     return json.loads(t[t.index("=") + 1:].strip().rstrip(";"))
 
 
-# ───────────── 個股融資融券 ─────────────
-def m_twse(d):
-    from margin import rget, pairs_of, clean, num
-    r = rget("https://www.twse.com.tw/rwd/zh/marginTrading/MI_MARGN",
-             params=dict(date=d.strftime("%Y%m%d"), selectType="ALL", response="json"))
-    r.raise_for_status()
-    j = r.json()
-    if j.get("stat") not in (None, "OK"):
-        return {}
+# ───────────── 個股融資融券（政府開放資料）─────────────
+M_TWSE = "https://openapi.twse.com.tw/v1/exchangeReport/MI_MARGN"
+M_TPEX = "https://www.tpex.org.tw/openapi/v1/tpex_mainboard_margin_balance"
+M_KEY = {"上市": ("股票代號", "融資前日餘額", "融資今日餘額", "融券今日餘額"),
+         "上櫃": ("SecuritiesCompanyCode", "MarginPurchaseBalancePreviousDay", "MarginPurchaseBalance", "ShortSaleBalance")}
+
+
+def m_rows(mk, arr):
+    """→ {代號: [融資前日, 融資今日, 融券今日]}（張）；空白＝0。欄位對不上或檔數太少就丟錯誤，不存"""
+    from margin import num
+    if not isinstance(arr, list) or not arr:
+        raise ValueError("沒有資料")
+    kc, kp, kt, ks = M_KEY[mk]
+    miss = [k for k in M_KEY[mk] if k not in arr[0]]
+    if miss:
+        raise ValueError(f"找不到欄位 {miss}；實際欄位：{list(arr[0])}")
     out = {}
-    for fields, data in pairs_of(j):
-        f = [clean(x) for x in fields]
-        if f and f[0] in ("代號", "股票代號"):
-            ix = [i for i, x in enumerate(f) if x == "今日餘額"]
-            if len(ix) < 2:
-                print(f"[提醒] 上市融資融券找不到兩個「今日餘額」欄位；實際欄位：{fields}")
-                return {}
-            for row in data:
-                c = str(row[0]).strip()
-                a, b = num(row[ix[0]]), num(row[ix[1]])
-                if STOCK.fullmatch(c) and a is not None:
-                    out[c] = [round(a), round(b or 0)]
+    for x in arr:
+        c = str(x[kc]).strip()
+        if STOCK.fullmatch(c):
+            out[c] = [round(num(x[k]) or 0) for k in (kp, kt, ks)]
+    if len(out) < 300 or sum(v[1] for v in out.values()) <= 0:
+        raise ValueError(f"只有 {len(out)} 檔或餘額全是 0")
     return out
 
 
-def m_tpex(d):
-    from margin import rget, clean, num
-    roc = f"{d.year - 1911}/{d.month:02d}/{d.day:02d}"
-    r = rget("https://www.tpex.org.tw/web/stock/margin_trading/margin_balance/margin_bal_result.php",
-             params=dict(l="zh-tw", o="json", d=roc))
-    r.raise_for_status()
-    j = r.json()
-    tabs = [(t.get("fields") or [], t.get("data") or t.get("aaData") or []) for t in (j.get("tables") or [])]
-    if j.get("aaData"):
-        tabs.append((j.get("fields") or [], j["aaData"]))
-    out = {}
-    for fields, data in tabs:
-        f = [clean(x) for x in fields]
-        ia = next((i for i, x in enumerate(f) if x == "資餘額"), None)
-        ib = next((i for i, x in enumerate(f) if x == "券餘額"), None)
-        if ia is None or ib is None:
-            if data and f:
-                print(f"[提醒] 上櫃融資融券找不到「資餘額／券餘額」欄位；實際欄位：{fields}")
-            continue
-        for row in data:
-            c = clean(row[0]) if row else ""
-            if STOCK.fullmatch(c) and len(row) > max(ia, ib):
-                a, b = num(row[ia]), num(row[ib])
-                if a is not None:
-                    out[c] = [round(a), round(b or 0)]
-    return out
+def same(cur, i, day):
+    """cur 第 i 欄和某一天已存的融資餘額，相同的檔數占比（只看 200 張以上；相鄰兩天本來就相同的約一成）"""
+    cs = [c for c, v in cur.items() if v[i] > 200 and c in day]
+    return sum(cur[c][i] == day[c][0] for c in cs) / len(cs) if len(cs) >= 100 else 0
 
 
-def fetch_margin():
+def when_twse(cur, H, days, now):
+    """上市資料沒有日期：今日餘額＝某天已存的 → 就是那天；前日餘額＝某天已存的 → 是下一個交易日。判斷不出來回傳 None，不存"""
+    last = sorted(H)[-10:]
+    for k in reversed(last):
+        if same(cur, 1, H[k]) >= .9:
+            return k
+    for k in reversed(last):
+        if same(cur, 0, H[k]) >= .7:
+            nx = next((d for d in days if d > k), None)
+            if nx is None:
+                print(f"[提醒] 上市融資融券是 {k} 的下一個交易日，但收盤價還沒更新到那天，下次再存")
+            return nx
+    # 中間漏了一天以上，接不起來：早上跑的一定是前一個交易日；晚上分不出是今天還是昨天，留給早上
+    if 5 <= now.hour < 16:
+        k = next((d for d in reversed(days) if d < now.date().isoformat()), None)
+        if k and k not in H:
+            print(f"[提醒] 上市融資融券和已存的接不起來（中間漏了幾天），依時間當成 {k}")
+            return k
+    print("[提醒] 上市融資融券判斷不出日期，這次不存，早上再試")
+    return None
+
+
+def when_tpex(arr):
+    s = re.sub(r"\D", "", str(arr[0].get("Date", "")))       # 民國 1151231 或西元 20261231
+    y, r = (int(s[:-4]) + (1911 if len(s) == 7 else 0), s[-4:]) if len(s) in (7, 8) else (0, "")
+    return f"{y}-{r[:2]}-{r[2:]}" if y else None
+
+
+def fetch_margin(get=None, now=None):
+    from margin import rget
+
+    def web(u):
+        r = rget(u)
+        r.raise_for_status()
+        return r.json()
+    get = get or web
+    now = now or dt.datetime.now(dt.timezone(dt.timedelta(hours=8)))
     H = load(MH, {})
+    if not H:
+        print("[提醒] 讀不到 data/margin-stock.json，不更新，免得把歷史蓋掉")
+        return
     P = load(f"{R}/data/prices.json", {"dates": [], "off": []})
     off = set(P.get("off", []))
-    # 要抓的交易日：最近的價格日期（不足 KEEP_M 天時往回補，之後只補最近 5 天缺的）
     days = [x for x in P["dates"] if x not in off]
-    want = days[-KEEP_M:] if len(H) < KEEP_M * 0.9 else days[-5:]   # 不足約半年就往回補
-    today = dt.date.today().isoformat()
-    if today not in days and dt.date.today().weekday() < 5 and today not in off:
-        want.append(today)                     # 價格檔還沒更新到今天時，也試試今天
-    got = 0
-    for k in want:
-        if k in H:
-            continue
-        d = dt.date.fromisoformat(k)
-        row = {}
+    for mk, url in (("上市", M_TWSE), ("上櫃", M_TPEX)):
         try:
-            row.update(m_twse(d))
+            arr = get(url)
+            cur = m_rows(mk, arr)
+            k = when_twse(cur, H, days, now) if mk == "上市" else when_tpex(arr)
+            if not k:
+                if mk == "上櫃":
+                    print(f"[提醒] 上櫃融資融券看不懂日期：{arr[0].get('Date')}")
+                continue
+            if k not in days:
+                print(f"[提醒] {mk}融資融券的日期 {k} 不在收盤價的交易日裡，這次不存")
+                continue
+            row = {c: [v[1], v[2]] for c, v in cur.items()}
+            old = H.setdefault(k, {})
+            new = sum(old.get(c) != v for c, v in row.items())
+            old.update(row)
+            print(f"{k} {mk}融資融券 {len(row)} 檔" + (f"，更新 {new} 檔" if new else "，已存過"))
         except Exception as e:
-            print(f"[提醒] {k} 上市融資融券抓取失敗：{e}")
-        time.sleep(SLEEP)
-        try:
-            row.update(m_tpex(d))
-        except Exception as e:
-            print(f"[提醒] {k} 上櫃融資融券抓取失敗：{e}")
-        time.sleep(SLEEP)
-        if len(row) > 500:
-            H[k] = row
-            got += 1
-            print(f"{k} 融資融券 {len(row)} 檔")
-        else:
-            print(f"{k} 融資融券資料不足（{len(row)} 檔），先略過（可能尚未公布或休市）")
+            print(f"[提醒] {mk}融資融券抓取失敗：{type(e).__name__} {e}")
     for k in sorted(H)[:-KEEP_M]:
         del H[k]
     save(MH, H)
-    print(f"融資融券：新增 {got} 天，共 {len(H)} 天")
+    print(f"融資融券共 {len(H)} 天，兩個市場都有的最新一天是 {full_day(H)}")
+
+
+def full_day(H):
+    """上市、上櫃都到齊的最新一天（只到一個市場時，檔數會少三成以上）"""
+    n = max((len(v) for v in H.values()), default=0)
+    return max((k for k, v in H.items() if len(v) >= n * .8), default=None)
 
 
 # ───────────── 集保大戶 ─────────────
@@ -294,7 +311,7 @@ def build():
         IX = json.JSONDecoder().raw_decode(t[t.index("=") + 1:].lstrip())[0].get("idx", {})
     except Exception as e:
         print("[提醒] 加權指數讀取失敗：", e); IX = {}
-    out = {"ix": {d: IX[d] for d in dates if d in IX}, "d": dates[-1], "md": max(MS) if MS else None, "tw": weeks[-1] if weeks else None, "S": S,
+    out = {"ix": {d: IX[d] for d in dates if d in IX}, "d": dates[-1], "md": full_day(MS), "tw": weeks[-1] if weeks else None, "S": S,
            "L": {"top100": top100, "hp": hp100}}
     open(f"{R}/chips-data.js", "w", encoding="utf-8").write("window.CK=" + json.dumps(out, ensure_ascii=False, separators=(",", ":")) + ";\n")
     print(f"個股籌碼：{len(S)} 檔，{len(dates)} 天，最新 {dates[-1]}；融資融券 {len(MS)} 天；集保 {len(weeks)} 週")
