@@ -46,6 +46,10 @@ jobs:
         run: |
           python scripts/events.py
           python scripts/digest.py
+      - name: 當天沒有交易資料就把速覽標成「休市」（失敗不影響其他更新）
+        if: always()
+        continue-on-error: true
+        run: python scripts/offday.py
       - name: 有變動才提交
         if: always()
         run: |
@@ -58,4 +62,5 @@ jobs:
           git add data/events.json data/tv-history.json || true
           git add home-digest.js digest || true
           git add data/jpkr.json || true
+          git add brief/off.js brief/days.js || true
           git diff --cached --quiet || (git commit -m "更新大盤融資" && (git stash push -u -q -m leftovers || true) && git pull --rebase -X theirs && git push)

@@ -122,6 +122,9 @@ jobs:
       - name: 每檔股票影響加權幾點（戰情室「拉指數／拖指數」用；失敗就沿用舊檔）
         continue-on-error: true
         run: python scripts/ixw.py
+      - name: 當天沒有交易資料就把速覽標成「休市」（失敗不影響其他更新）
+        continue-on-error: true
+        run: python scripts/offday.py
       - name: 有變動才提交
         run: |
           git config user.name "github-actions"
@@ -153,6 +156,7 @@ jobs:
           git add data/bottom.json data/bottom-raw.json || true
           git add home-digest.js digest || true
           git add data/ixw.json || true
+          git add brief/off.js brief/days.js || true
           git add data/named-log.json || true
           if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
           git commit -q -m "更新成交值與成交量"
