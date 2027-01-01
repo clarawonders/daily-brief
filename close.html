@@ -391,7 +391,7 @@ a.hxv:hover{border-color:var(--ac)}
 <nav id="gn"></nav><script src="gnav.js"></script>
 <div id="hd"><p class="sub">載入中…</p></div>
 <footer>新聞為標題整理，點了看原文。僅供參考，不構成投資建議。紅漲綠跌。</footer></div>
-<script src="calendar-auto.js"></script>
+<script src="calendar-auto.js"></script><script src="strength.js"></script>
 <script>
 /* 盤面反查：scripts/reverse_check.py 的 rv；預設只露一句結論，點開看族群，再點看個股 */
 function rvHTML(V,ae){if(!V)return'';const f=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(1)+'%',c=v=>v>0?'u':v<0?'d':'',sp=v=>'<span class="'+c(v)+'">'+f(v)+'</span>',nm=a=>a.slice(0,3).map(g=>g.k).join('、'),one=[];
@@ -430,12 +430,15 @@ function draw(H){if(H.fo&&H.fo.num)H.fo.num=H.fo.num.filter(x=>!/台指期/.test
   if(F.ms.length||F.brew.length)a='<a class="fom" href="sector.html"><h4>新主流今天的表現<span>板塊熱點 →</span></h4>'+F.ms.map(x=>'<div class="fomr'+(x.on?'':' off')+'"><i>'+(x.on?'★':'☆')+'</i><span><b>'+ae(x.k)+'</b><small>'+(x.on?'':'已熄・')+x.d.slice(5).replace('-','/')+' ★'+(x.u?'・'+x.u[0]+'／'+x.u[1]+' 檔漲':'')+'</small></span><em class="'+(x.m5&&x.m10?'':'lo')+'">'+ma(x)+'</em><strong class="'+c(x.c)+'">'+f(x.c,1)+'%</strong></div>').join('')+(F.brew.length?'<p>醞釀中：'+F.brew.map(ae).join('、')+'</p>':'')+'</a>';
   if(F.df.length)b+='<div class="fod"><h4>跟前一日不同</h4>'+F.df.map(x=>'<p><b>'+ae(x[0])+'</b>'+ae(x[1])+'</p>').join('')+'</div>';
   const r=rvHTML(H.rv,ae);if(r)b+=(b?'<div style="height:18px"></div>':'')+r;
+  b+='<div id="stw" hidden style="margin-top:'+(b?20:0)+'px"><a class="fom" href="heat.html" style="margin:0"><h4>動能溫度計<span id="sttp">看每個月 →</span></h4></a><div id="stg"></div></div>';
   if(a||b)S+='<div class="evx"><h4>主流與族群</h4><div class="cx"><div>'+a+'</div><div>'+b+'</div></div></div>'}
  const cl=(t,a)=>(a||[]).length?'<div><h5>'+t+'</h5>'+a.map(x=>'<a href="chips.html#'+ae(x[0])+'"><span>'+ae(x[1])+'</span><b class="'+c(x[2])+'">'+f(x[2],1)+'</b></a>').join('')+'</div>':'',cs=cl('外資買超',ch.fb)+cl('外資賣超',ch.fs)+cl('投信買超',ch.tb)+cl('投信賣超',ch.ts);
  if(cs)S+='<div class="evx"><h4>法人買賣超前三<small>單位：億元</small></h4><div class="chg">'+cs+'</div></div>';
  $('hd').className='hdx';$('hd').innerHTML='<div class="hero">'+L+Q+S+'</div>'}
+/* 飆股強度趨勢圖（strength.js，和每月飆股同一份）：只畫到這一天；沒有那天的資料就不顯示 */
+async function stg(d){const M=window.STG&&await STG.load(),i=window.STG?STG.idx(M,d.slice(0,7)):-1,w=$('stw');if(i<0||!w||$('ds').value!==d)return;const k=(M[i].d||[]).indexOf(+d.slice(8))+1;if(k){w.hidden=false;STG.draw($('stg'),M,i,k)}}
 async function go(d){const me=++seq,H=await J('digest/'+d+'.json');if(me!==seq)return;if(!H||!H.d){$('hd').innerHTML='<p class="sub">這天的資料讀取失敗，請重新整理。</p>';return}
- draw(H);$('ds').value=d;try{history.replaceState(history.state,'','?d='+d)}catch(e){}
+ draw(H);stg(d);$('ds').value=d;try{history.replaceState(history.state,'','?d='+d)}catch(e){}
  const X=await extra(H);if(me===seq)$('msg').innerHTML=msg(H,X)}
 {const R=document.documentElement,b=$('th'),dk=()=>R.dataset.theme==='dark';try{R.dataset.theme=localStorage.getItem('brief-theme-v2')||'light'}catch(e){}b.onclick=()=>{R.dataset.theme=dk()?'light':'dark';try{localStorage.setItem('brief-theme-v2',R.dataset.theme)}catch(e){}}}
 J('digest/index.json').then(L=>{DL=L||[];if(!DL.length){$('hd').innerHTML='<p class="sub">資料讀取失敗，請重新整理。</p>';return}

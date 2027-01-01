@@ -14,7 +14,8 @@
   當月主流 g：同題材至少 4 檔（日均成交值 5,000 萬以上），漲幅中位數 ≥ 8%、比加權多 ≥ 8 點、七成以上上漲；最多 3 個，成分股重複一半以上只留漲最多的。
   每筆 [題材, 漲幅中位數, 上漲比例, 檔數, 領漲 3 檔, 受惠原因, 來源網址]；後兩個是人工補的，重算時會保留。
   強度 data/strength.json（py 2027-01-01）：每月一筆，d＝每個交易日是幾號，v[k]＝當月第 k+1 個交易日收盤時，漲最多 30 檔從月初到那天的平均漲幅（%）。
-    只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。stock.html 的趨勢圖和 brief2.html 的週末整理拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
+    只看上個月底時近 20 日均成交值 ≥ 1 億的股票，名單月中不變；漲最多的 30 檔每天重挑。動能溫度計 heat.html、盤後整理 close.html（都用 strength.js）和 brief2.html 的週末整理拿同一天數跟上個月、前 12 個月比。2009 年起，更早的是回推。
+    g[k]＝同一天符合「當月主流」條件的族群個數（條件同 lead()，不限 3 個，從月初算到那天；2017 年起，題材用現在的名單回推）。
   data/index-week.json 是加權 t、櫃買 o 每週最後一天的收盤，畫圖用。
   data/movers-state.json 是這個月的選出紀錄和進行中的波段，給隔天接著算。
 收盤價沒有還原除權息。題材名單用當天的 groups.json。"""
@@ -211,7 +212,7 @@ def month(P, t, st, avg, nm, th, note=None):
     return out
 
 
-def lead(P, t, s, avg, nm, themes, ix, old):
+def lead(P, t, s, avg, nm, themes, ix, old, cap=3):
     R_ = []
     for g, l in themes.items():
         z = [(100 * float(P.a[P.ci[c], t] / P.a[P.ci[c], s] - 1), c) for c in set(l) if c in P.ci and avg.get(c, 0) >= .5]
@@ -226,13 +227,13 @@ def lead(P, t, s, avg, nm, themes, ix, old):
             w = old.get(g, ["", ""])
             out.append([g, round(med, 1), round(up), len(z), [[c, nm.get(c, (c,))[0], round(r)] for r, c in z[:3]], w[0], w[1]])
             S.append(q)
-        if len(out) == 3:
+        if len(out) == cap:
             break
     return out
 
 
-def strength(P, t, vol):
-    """當月強度：把這個月每一天都重算一次，漏跑也會自己補上"""
+def strength(P, t, vol, themes=None, tx=None):
+    """當月強度和主流族群個數：把這個月每一天都重算一次，漏跑也會自己補上"""
     ym, N = P.D[t][:7], 30
     s = max(k for k in range(t) if P.D[k][:7] < ym)
     ks = [(k, P.D.index(d)) for k, d in enumerate(vol["dates"]) if d in P.D and d <= P.D[s]][-20:]
@@ -249,7 +250,21 @@ def strength(P, t, vol):
             r = P.a[U, k] / P.a[U, s] - 1
         r = np.sort(r[~np.isnan(r)])[-N:]
         o.append(round(float(r.mean()) * 100, 1) if len(r) == N else None)
-    return dict(m=ym, d=[int(x[8:]) for x in P.D[s + 1:t + 1]], v=o)
+    r = dict(m=ym, d=[int(x[8:]) for x in P.D[s + 1:t + 1]], v=o)
+    if themes and tx:
+        M = [(P.ci[c], a) for c, a in vol["v"].items() if c in P.ci]
+        kd = {d: k for k, d in enumerate(vol["dates"])}
+        tot, n, g = {}, 0, []
+        for j in range(s + 1, t + 1):
+            k = kd.get(P.D[j])
+            if k is not None:
+                n += 1
+                for i, a in M:
+                    tot[P.codes[i]] = tot.get(P.codes[i], 0) + (a[k] or 0) * (0 if np.isnan(P.cl[i, j]) else P.cl[i, j]) / 1e5
+            x0, x1 = tx.get(P.D[s]), tx.get(P.D[j])
+            g.append(len(lead(P, j, s, {c: v / n for c, v in tot.items()}, {}, themes, (x1 / x0 - 1) * 100, {}, 99)) if n and x0 and x1 else None)
+        r["g"] = g
+    return r
 
 
 def week(tx, ox):
@@ -351,7 +366,7 @@ def main():
     save("data/movers-state.json", dict(at=st["at"], m=st["m"], rv=st["rv"], f=st["f"], p=st["p"]), "p")
     save("data/movers.json", mv, "m")
     week(tx, ox)
-    sg, z = jl("data/strength.json"), strength(P, T, vol)
+    sg, z = jl("data/strength.json"), strength(P, T, vol, themes, tx)
     if sg and z:
         sg["m"] = [x for x in sg["m"] if x["m"] != z["m"]] + [z]
         save("data/strength.json", sg, "m")

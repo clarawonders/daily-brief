@@ -8,7 +8,7 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARDS = {
     "calendar.html": [(r"calendar\.html", ""), (r"watch\.js", "新事件")],
     "market.html": [(r"market\.html", ""), (r"highprice\.html", "高價股")],
-    "top-signal.html": [(r"top-signal\.html", "")],
+    "top-signal.html": [(r"top-signal\.html", ""), (r"heat\.html", "動能溫度計")],
     "holders.html": [(r"holders\.html", "")],
     "revenue.html": [(r"revenue\.html", "")],
     "sector.html": [(r"sector\.html", "")],
