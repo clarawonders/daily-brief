@@ -177,7 +177,7 @@ P2 = """你是台股盤前研究助理。下面是 {N} 件事的新聞標題，�
 - 你沒有看到內文。標題沒寫的事實、原因、背景、數字、日期都不要補，寧可寫少。
 - 數字照標題，不要自己計算或換算單位。
 - 用自己的話寫短句。不要用問句、驚嘆號或「震撼」「暴衝」這類詞。
-- t：標題，26 字內，寫清楚「誰做了什麼」，盡量帶一個最重要的數字。
+- t：標題，26 字內，寫清楚「誰做了什麼」，盡量帶一個最重要的數字。只看 t 就要知道發生什麼事：把媒體的比喻和賣關子的說法換成實際動作。例如「輝達再次搬出黃仁勳的供應鏈 playbook，砸下 61 億美元向三星採購 FC-BGA」，要寫「輝達砸 61 億美元向三星採購 FC-BGA」，不要寫「輝達再次搬出供應鏈錦囊妙計」。標題真的沒寫做了什麼，就照標題寫，不要猜。
 - 每件事的標題前面有編號，(1) 是主要的那件事。其他標題如果不是在講 (1) 的同一件事（別的公司、同一家公司的另一件事、只是同產業），把編號列在 x，而且不要用它的內容。都是同一件事就給空陣列。
 - 一個標題講兩件事時（例如「美晶片管制是挑戰　經長：GDP 有信心成長 7%」），只取和 (1) 有關的那一半。
 - k：一句補充，28 字內，寫其他標題才有、t 沒寫到的資訊，要直接補充 t 這件事。沒有就給空字串，不要拿別的消息來湊。
@@ -194,6 +194,11 @@ P3 = """你是校對。下面每一行是「編號｜標題｜補充」。請檢
 這些算相關，不要列：同一件事的細節、原因、時程、金額、各方回應，直接造成的股價反應，或競爭對手對這件事的動作。
 拿不準的不要列。
 只輸出 JSON：{{"bad":["不相干的編號"]}}
+
+{BODY}"""
+
+P5 = """下面幾則新聞重點的標題用了比喻，看不出發生什麼事。請只根據原始標題重寫，26 字內，寫「誰做了什麼」，有數字就帶一個最重要的。用繁體中文、台灣用語，不要用比喻，原始標題沒寫的不要補。
+只輸出 JSON：{{"t":[{{"i":編號數字,"t":""}}]}}
 
 {BODY}"""
 
@@ -238,6 +243,27 @@ def choose(L):
         if x not in a and len(a) < SHOW and (len(a) < LEAST or (x.get("tw") and sum(bool(y.get("tw")) for y in a) < TWMIN)):
             a.append(x)
     return sorted(a, key=lambda x: (-x["_l"], L.index(x)))
+
+
+VAGUE = re.compile(r"playbook|錦囊|妙計|劇本|殘羹|大招|絕招|祕密武器|秘密武器|王牌|底牌|葫蘆裡|意外的是|竟然|原因曝光|關鍵曝光|內幕", re.I)
+
+
+def plain(out):
+    """標題是比喻、看不出發生什麼事的（VAGUE），請 AI 重寫一次（2027-01-01，起因：「輝達再次搬出黃仁勳的供應鏈 playbook」）。數字對不上、還是比喻，或這一步失敗，就照原樣"""
+    Q = {i: x for i, x in enumerate(out, 1) if VAGUE.search(x["t"])}
+    if not Q:
+        return 0
+    n = 0
+    try:
+        r = ask(P5.format(BODY="\n\n".join(f"===== 第 {i} 則 =====\n目前標題：{x['t']}\n原始標題：\n" + "\n".join("- " + y for y in x["_t"]) for i, x in Q.items())), "重寫看不出重點的標題")
+        for z in r.get("t") or []:
+            x = Q.get(int(z.get("i") or 0)); t = fit(z.get("t"), 34)
+            if x and t and not VAGUE.search(t) and backed(t, x["_a"]) and not ADV.search(t):
+                print(f"   標題重寫：{x['t'][:24]} → {t}", flush=True)
+                x["t"] = t; n += 1
+    except (Exception, SystemExit) as err:
+        print(f"   標題重寫失敗（不影響速覽）：{type(err).__name__} {str(err)[:80]}", flush=True)
+    return n
 
 
 def offtopic(out):
@@ -388,9 +414,10 @@ def build():
         if not backed(k, e["all"]) or ADV.search(k):
             k = ""; cutn += 1
         out.append({"c": e["c"], "t": t, "k": k, "b": keep, "src": e["src"],
-                    **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
+                    **({"tw": 1} if e["tw"] and (TWN.search(e["all"]) or TWX.search(e["all"])) else {}), "_a": e["all"], "_t": e["tt"], "_l": e["lv"]})   # AI 說直接影響台股，內容也真的提到台灣公司才算
     out = choose(stale(story.dedupe(out), OLD, SL))                                        # 照重要性
     print(f"   完成 {len(out)} 件（必看 {sum(x['_l'] == 3 for x in out)}、重要 {sum(x['_l'] == 2 for x in out)}、可看 {sum(x['_l'] == 1 for x in out)}），直接影響台股 {sum(bool(x.get('tw')) for x in out)} 件；刪掉數字對不上的 {cutn} 句", flush=True)
+    plain(out)
     offtopic(out)
     print("[3/4] 族群、公司動態、日程", flush=True)
     # 族群、公司、日程
@@ -438,7 +465,7 @@ def build():
     us = {("費半" if n == "費城半導體" else n): v for n, v in A.us_moves()}
     mk = [{"n": x["n"].replace("指數", ""), "v": x["v"].split(".")[0] if "加權" in x["n"] else x["v"], "p": x["p"]} for x in A.tw_close()]
     for x in out + st:
-        x.pop("_a", None); x.pop("_c", None); x.pop("_l", None)
+        x.pop("_a", None); x.pop("_c", None); x.pop("_l", None); x.pop("_t", None)
     return {"v": 2, "d": nd if TEST else day, "src": "auto", "tl": 1, "at": now.strftime("%H:%M"), "title": "週末整理" if now.weekday() > 4 else "盤前速覽", "one": one,
             "us": [[k, us[k]] for k in ("那斯達克", "費半", "台積電 ADR", "輝達", "美光", "超微", "博通", "標普 500") if k in us][:8], "ev": out,
             "gd": M.d, "gr": gr[:6], **({"rb": rb} if rb else {}), "st": st[:8], "cal": merge_cal(story.soon(now.date()) + cal, OB.get("cal") or [], now.date()), "mk": mk}
