@@ -1,0 +1,34 @@
+name: 個股融資融券（早上補抓）
+on:
+  schedule:
+    - cron: "50 23 * * 1-5"      # 台北時間 07:50（週二到週六）：政府開放資料當晚可能還沒更新，隔天早上補前一個交易日
+  workflow_dispatch:             # 也可以在 Actions 頁面手動按「Run workflow」
+permissions:
+  contents: write
+concurrency:
+  group: margin-stock
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: 個股融資融券＋重建個股籌碼頁
+        run: python -u scripts/stock_chips.py --margin
+      - name: 綜合選股補上融資（失敗不影響）
+        continue-on-error: true
+        run: python scripts/screener.py
+      - name: 有變動才提交
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add chips-data.js chips data/margin-stock.json
+          git add screener-data.js || true
+          if git diff --cached --quiet; then echo "沒有變動"; exit 0; fi
+          git stash push -k -u -q -m leftovers || true
+          bash scripts/push_retry.sh "補個股融資融券" theirs
