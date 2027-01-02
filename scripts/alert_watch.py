@@ -68,7 +68,10 @@ COMM = [("原油", r"油價|原油|布蘭特|布油|美油|西德州|WTI", 5), (
         ("黃金", r"金價|黃金|現貨金|期金", 5), ("白銀", r"銀價|白銀", 8), ("鋼鐵", r"鋼價|鐵礦砂|鐵礦石", 5), ("穀物", r"小麥|黃豆|玉米", 5)]
 # 運價指數：貨櫃 SCFI 每週五公布，看一週漲跌；散裝 BDI 每天公布，看一天。只看總指數，不看單一航線、船型。平常 SCFI 一週約 1～3%、BDI 一天 2.5% 以內
 SHIP = [("貨櫃運價", r"SCFI|上海.{0,2}(出口|集裝箱).{0,8}指數|貨櫃運價指數", 8), ("BDI", r"BDI|波羅的海.{0,8}指數|散裝運價指數", 5)]
-SHIPN = {"貨櫃運價", "BDI"}
+# 貨櫃主要航線一週 20%：2020-06-12 美西線先漲 29.2%，總指數到 11/6 才確定超過 8%，晚了約 5 個月。是提醒不是買賣訊號（2025 年 5 月底也大漲，長榮之後反而跌）
+ROUTE, RLIM = re.compile(r"(美西|美東|歐洲|地中海)(航?線)?"), 20
+SHIPN = {"貨櫃運價", "BDI", "美西線", "美東線", "歐洲線", "地中海線"}
+RNO = re.compile(r"可能|上看|下看|擬|計[畫劃]|拚|目標|若|恐|預測|預估|看好|有望|明年|去年|今年|全年|年[漲跌]|本月|單月|上月|月[漲跌]|累計|累[漲跌]|航空|機票|客運|空運|[股台]")
 SNO = re.compile(r"可能|若|恐|預測|預估|看好|有望|明年|去年|今年|全年|年[漲跌]|本月|單月|上月|月[漲跌]|累計|累[漲跌]|線|歐洲|地中海|美西|美東|海岬|巴拿馬|輕便|股")
 PCT = re.compile(r"(漲|升|飆|彈|揚|噴|跌|挫|崩|瀉|殺|墜)[^\d%％]{0,6}(\d{1,2}(?:\.\d+)?)\s?[%％]")
 CNO = re.compile(r"可能|若|恐|預測|預估|預期|看好|上看|下看|有望|明年|去年|今年|全年|年[漲跌]|本週|本周|一週|一周|上週|上周|單週|單周|本月|單月|上月|月[漲跌]|本季|上季|累計|累[漲跌]|連\S{0,2}[漲跌]|代幣|概念股|ETF|附加費|類股|[股礦企]")
@@ -90,6 +93,13 @@ def comm(t):
             if m and (re.search(r, s) or re.match(r"(運價)?(指數)?(單?[週周日]|大|漲幅|跌幅|勁|飆|狂|崩|重挫|急)", s)) and lim <= float(m[2]) <= 60 and not SNO.search(s[:m.end()]) \
                     and not (n == "BDI" and re.search(r"[週周]", s[:m.end()])):
                 return n, "漲" if m[1] in "漲升飆彈揚噴" else "跌", float(m[2]), False
+    if re.search(r"SCFI|運價|貨櫃|海運|運費", t) and not re.search(r"^20\d\d|回顧|盤點|空運|航空|機票|喊[漲價]", t):
+        for s in re.split(r"[，。！；｜|、\s/／〉》]+", t):
+            for m in PCT.finditer(s):
+                pre = s[:m.end()]
+                r = list(ROUTE.finditer(pre))
+                if r and RLIM <= float(m[2]) <= 99 and not RNO.search(pre):
+                    return r[-1][1] + "線", "漲" if m[1] in "漲升飆彈揚噴" else "跌", float(m[2]), False
 
 
 def nums(s):
@@ -261,9 +271,9 @@ def run(L, J, now, judge=ask):
         if any(x.get("c") == "原物料" and x.get("e") == [n, w] and x["d"] >= str(F.date() - dt.timedelta(days=1)) for x in A):
             continue                                                      # 前一天或今天已經記過
         rep = max(g["L"], key=lambda x: sum(like(x["t"], y["t"]) for y in g["L"]))["t"]
-        nm = {"原油": "國際油價", "銅": "國際銅價", "鋁": "國際鋁價", "鎳": "國際鎳價", "貨櫃運價": "貨櫃運價指數 SCFI ", "BDI": "散裝運價指數 BDI "}.get(n, n + "價格")
+        nm = {"原油": "國際油價", "銅": "國際銅價", "鋁": "國際鋁價", "鎳": "國際鎳價", "貨櫃運價": "貨櫃運價指數 SCFI ", "BDI": "散裝運價指數 BDI "}.get(n, f"貨櫃{n}運價" if n.endswith("線") else n + "價格")
         A.append({"id": f"auto-{N:%Y%m%d%H%M}-{n}{w}", "auto": 1, "c": "原物料", "e": [n, w], "n": n, "d": f"{F:%Y-%m-%d}", "h": f"{F:%H:%M}", "at": at,
-                  "until": str(day + dt.timedelta(days=KEEP)), "t": f"{nm}{'一週' if n == '貨櫃運價' else '一天'}大{w}約 {p:g}%", "s": [f"當時新聞：{rep[:60]}"], "src": srcs(g), "upat": at})
+                  "until": str(day + dt.timedelta(days=KEEP)), "t": f"{nm}{'一天' if n not in SHIPN or n == 'BDI' else '一週'}大{w}約 {p:g}%", "s": [f"當時新聞：{rep[:60]}"], "src": srcs(g), "upat": at})
         ch = True; log.append("新事件　" + A[-1]["t"] + "　" + name)
     for g in group(L):
         name = f"{g['c']}／{'、'.join(sorted(g['e'])) or '－'}　{g['src']} 家 {len(g['L'])} 則　{g['L'][-1]['t'][:30]}"
