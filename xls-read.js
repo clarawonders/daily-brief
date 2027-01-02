@@ -1,4 +1,4 @@
-/* 讀舊版 Excel（.xls，BIFF8），給交易日誌匯入券商「歷史對帳單」用；只在瀏覽器內讀，不上傳。
+/* 讀 Excel（.xls 是 BIFF8、.xlsx 見最下面），給交易日誌匯入券商對帳單用；只在瀏覽器內讀，不上傳。
    XLSR(ArrayBuffer) 回傳第一張工作表的二維陣列（全部是文字）。只取文字和數字，不管格式、公式、日期格式。 */
 window.XLSR=buf=>{
  const D=new DataView(buf),B=new Uint8Array(buf),u2=o=>D.getUint16(o,true),u4=o=>D.getUint32(o,true),bad=m=>{throw Error(m||'不是 Excel 檔')};
@@ -32,4 +32,16 @@ window.XLSR=buf=>{
    else if(id==0xBD)for(let i=0;i<(n-6)/6;i++)put(r,c+i,num(rk(w4(p+4+i*6+2))));
    else if(id==0x204){const m=w2(p+6),w=S[p+8]&1;let s='';for(let i=0;i<m;i++)s+=String.fromCharCode(w?w2(p+9+i*2):S[p+9+i]);put(r,c,s)}
    else if(id==6&&w2(p+12)!=0xFFFF)put(r,c,num(W.getFloat64(p+6,true)))}}
+ return Array.from(R,a=>Array.from(a||[],v=>v??''))};
+/* 新版 Excel（.xlsx）：壓縮檔裡的 XML，回傳格式同上，第一張工作表 */
+window.XLSXR=async buf=>{
+ const D=new DataView(buf),B=new Uint8Array(buf),td=new TextDecoder(),bad=()=>{throw Error('檔案不完整')};let e=buf.byteLength-22;
+ while(e>=0&&D.getUint32(e,true)!=0x06054b50)e--;if(e<0)bad();
+ const F={};for(let p=D.getUint32(e+16,true),n=D.getUint16(e+10,true);n--;){if(D.getUint32(p,true)!=0x02014b50)bad();const a=D.getUint16(p+28,true);F[td.decode(B.subarray(p+46,p+46+a))]=[D.getUint16(p+10,true),D.getUint32(p+20,true),D.getUint32(p+42,true)];p+=46+a+D.getUint16(p+30,true)+D.getUint16(p+32,true)}
+ const xml=async n=>{const f=F[n];if(!f)return null;const s=f[2]+30+D.getUint16(f[2]+26,true)+D.getUint16(f[2]+28,true),z=B.subarray(s,s+f[1]),t=f[0]?await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():td.decode(z);return new DOMParser().parseFromString(t,'application/xml')};
+ const T=(x,n)=>x?[...x.getElementsByTagNameNS('*',n)]:[],tx=x=>T(x,'t').filter(t=>t.parentNode.localName!='rPh').map(t=>t.textContent).join('');
+ const wb=await xml('xl/workbook.xml'),rl=await xml('xl/_rels/workbook.xml.rels'),s0=T(wb,'sheet')[0],id=s0&&[...s0.attributes].find(a=>a.localName=='id'&&a.prefix)?.value,tg=T(rl,'Relationship').find(r=>r.getAttribute('Id')==id)?.getAttribute('Target');
+ const sh=await xml(tg?(tg[0]=='/'?tg.slice(1):'xl/'+tg):'xl/worksheets/sheet1.xml');if(!sh)bad();
+ const S=T(await xml('xl/sharedStrings.xml'),'si').map(tx),R=[];
+ for(const c of T(sh,'c')){const m=(c.getAttribute('r')||'').match(/^([A-Z]+)(\d+)$/);if(!m)continue;const k=[...m[1]].reduce((a,h)=>a*26+h.charCodeAt(0)-64,0)-1,t=c.getAttribute('t'),v=T(c,'v')[0]?.textContent??'';(R[m[2]-1]??=[])[k]=t=='s'?S[+v]??'':t=='inlineStr'?tx(c):t||v===''?v:String(+(+v).toFixed(6))}
  return Array.from(R,a=>Array.from(a||[],v=>v??''))};
