@@ -171,11 +171,20 @@ a.qr{color:var(--tx);text-decoration:none}.qn small{color:var(--mu);font-size:12
 .off{display:none!important}.gd.ev{margin:6px 0 2px}
 </style><script src="door.js"></script><style id="ph13">/* 手機：小字放大到 12～13px；行距、留白略縮，頁面高度不變（2026-12-29） */@media(max-width:700px){.note,.note b,.fqr small,.lg .dk,.pre button,.pre span,.pmb button,.sh small,h3 small,h2 small,.qm,.bar button,.bar span,th,.bx,summary,.mrh small{font-size:13px!important}
 .mrg span,.mrg button,.mtg b,.mc>b,.tn em,.tn small,.qn em,small>i,small>span{font-size:12.5px!important}.mv>i,.n3 .fg,.lg .lx{font-size:12px!important}#c text[font-size="12.5"]{font-size:13px}
-.note{line-height:1.5!important}section.card{padding-top:11px!important;padding-bottom:11px!important}main{padding-bottom:20px!important}.qr{padding-top:8px!important;padding-bottom:8px!important}#cn{margin:8px 0!important}}</style></head><body><main>
+.note{line-height:1.5!important}section.card{padding-top:11px!important;padding-bottom:11px!important}main{padding-bottom:20px!important}.qr{padding-top:8px!important;padding-bottom:8px!important}#cn{margin:8px 0!important}}</style><style id="sgs">/* 訊號成績單（2027-01-02） */
+#sgd>summary{cursor:pointer;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;list-style:none}#sgd>summary::-webkit-details-marker{display:none}#sgd>summary b{font-size:18px;font-weight:800}#sgd>summary small{color:var(--mu);font-size:12.5px;flex:1 1 160px}#sgd>summary::after{content:"展開";color:var(--ac);font-size:13px}#sgd[open]>summary::after{content:"收合"}
+#sgb .bar{margin:12px 0 10px}
+.sgk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--ln);border-radius:12px;overflow:hidden;background:var(--ln);gap:1px}.sgk div{background:var(--pn);padding:10px 12px;min-width:0}.sgk small{display:block;color:var(--mu);font-size:12.5px}.sgk b{display:block;font-size:20px;line-height:1.35}.sgk div>span{font-size:12.5px;color:var(--mu)}
+.sgp{margin:10px 0 0;font-size:14px;line-height:1.75}
+#sgb h3{font-size:15px;margin:18px 0 4px}
+.sgt td:first-child{min-width:0}.sgt th{cursor:default;position:static}.sgt td small{color:var(--mu);font-size:12.5px}
+.sgt .few{color:var(--mu);font-size:12.5px}
+@media(max-width:640px){.sgk{grid-template-columns:1fr 1fr}.sgk b{font-size:18px}.sgt th,.sgt td{padding-left:4px;padding-right:4px}.sgt .hp{display:none}}
+</style></head><body><main>
 <div class="top"><a href="./">← 回首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
 <div class="hd"><div><h1>板塊熱點</h1><div class="sub">現在哪些族群最強、哪些抗跌、哪些要避開</div></div></div>
-<nav class="jn" aria-label="本頁導覽"><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#qd">抗跌觀察</a><a href="#fq">避開名單</a></nav>
+<nav class="jn" aria-label="本頁導覽"><a href="#mr">主流雷達</a><a href="#cht">走勢圖</a><a href="#rk">強弱排行</a><a href="#qd">抗跌觀察</a><a href="#fq">避開名單</a><a href="#sg">訊號成績單</a></nav>
 <section class="card sm" id="sum" hidden></section>
 <section class="card mr" id="mr" hidden></section>
 <section class="card" id="cht"><div class="pgb"><div class="pgt" id="pgt"></div><select id="pgf" style="visibility:hidden"></select><select id="pgb2" style="visibility:hidden" aria-label="挑選依據"><option value="mix">挑選：綜合最強</option><option value="e1">挑選：今日最強</option><option value="e5">挑選：5 日最強</option><option value="e20">挑選：20 日最強</option></select></div><div class="bar"><div class="seg" id="mode"><button data-m="rel" class="on">相對加權（強弱線）</button><button data-m="idx">指數走勢</button></div><span class="sp"></span><div class="seg" id="rng"><button data-n="22">1 個月</button><button data-n="63" class="on">3 個月</button><button data-n="126">半年</button><button data-n="999">1 年</button></div></div>
@@ -193,6 +202,7 @@ a.qr{color:var(--tx);text-decoration:none}.qn small{color:var(--mu);font-size:12
 <section class="card" id="fq" hidden></section>
 <section class="card off" id="nhc" hidden></section>
 <section class="card off" id="rdr" hidden></section>
+<section class="card" id="sg"><details id="sgd"><summary><b>訊號成績單</b><small>★ 和 △ 亮了之後，實際漲跌如何</small></summary><div id="sgb"><p class="note">載入中…</p></div></details></section>
 
 <p class="note" style="text-align:center;margin-top:18px">藏金閣</p></main>
 <script src="sector-index.js"></script><script src="sector-marks.js" onerror="void 0"></script>
@@ -702,6 +712,37 @@ const $$=id=>document.getElementById(id);
 if($$('nhx'))$$('nhx').onclick=()=>{ALL=!ALL;render()};
 }
 render()})();
+</script>
+<script>
+/* 訊號成績單：展開時才讀 signal-score.js（scripts/signal_score.py 每天收盤後更新） */
+(()=>{const box=document.getElementById('sgd'),el=document.getElementById('sgb');if(!box)return;
+let S='★',H='20',ALL=false,st=0;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length,med=a=>{const b=a.slice().sort((x,y)=>x-y),n=b.length>>1;return b.length%2?b[n]:(b[n-1]+b[n])/2};
+const f1=v=>Math.abs(v).toFixed(1)+'%',cl=v=>+v.toFixed(1)>0?'u':+v.toFixed(1)<0?'d':'';
+const vs=v=>{const c=cl(v);return '<span class="'+c+'">'+(c==='u'?'贏 '+f1(v):c==='d'?'輸 '+f1(v):'平手')+'</span>'};
+const pc=v=>{const c=cl(v);return '<span class="'+c+'">'+(c==='u'?'漲 '+f1(v):c==='d'?'跌 '+f1(v):'平盤')+'</span>'};
+const md=d=>d.slice(2).replace(/-/g,'/');
+function line(t,R){const a=R.filter(r=>r.o[H]).map(r=>r.o[H]);if(!a.length)return '<tr><td>'+t+'</td><td>0</td><td colspan="3" class="few">還沒有滿 '+H+' 天的紀錄</td></tr>';
+ const x=a.map(z=>z[1]);if(a.length<30)return '<tr><td>'+t+'</td><td>'+a.length+'</td><td colspan="3" class="few">樣本不足（未滿 30 次），贏 '+x.filter(v=>v>0).length+' 次</td></tr>';
+ return '<tr><td>'+t+'</td><td>'+a.length+'</td><td>'+Math.round(x.filter(v=>v>0).length/x.length*100)+'%</td><td>'+vs(avg(x))+'</td><td>'+vs(med(x))+'</td></tr>'}
+function draw(){const R=SGS.rows.filter(r=>r.s===S),F=R.filter(r=>r.o[H]),x=F.map(r=>r.o[H][1]),g=F.map(r=>r.o[H][0]),w=x.filter(v=>v>0),l=x.filter(v=>v<=0);
+ let h='<div class="bar"><div class="seg" id="sg1">'+[['★','★ 新主流'],['△','△ 轉強觀察']].map(z=>'<button type="button" data-v="'+z[0]+'" class="'+(z[0]===S?'on':'')+'">'+z[1]+'</button>').join('')+'</div><span class="sp"></span><div class="seg" id="sg2">'+['5','10','20','60'].map(z=>'<button type="button" data-v="'+z+'" class="'+(z===H?'on':'')+'">'+z+' 天</button>').join('')+'</div></div>';
+ if(x.length){const k=Math.min(10,x.length-1),cut=x.slice().sort((a,b)=>b-a).slice(k);
+ h+='<div class="sgk"><div><small>贏加權的次數</small><b>'+w.length+' / '+x.length+'</b><span>'+Math.round(w.length/x.length*100)+'%</span></div><div><small>平均和加權比</small><b>'+vs(avg(x))+'</b><span>族群本身平均'+pc(avg(g))+'</span></div><div><small>中間那一次（中位數）</small><b>'+vs(med(x))+'</b><span>族群本身中位數'+pc(med(g))+'</span></div><div><small>贏的時候／輸的時候</small><b>'+(w.length?vs(avg(w)):'—')+'</b><span>'+(l.length?'輸的時候平均'+vs(avg(l)):'')+'</span></div></div>';
+ h+='<p class="sgp">'+(x.length>=30?'拿掉最好的 '+k+' 次，和加權比的平均變成'+vs(avg(cut))+'。':'樣本不足（未滿 30 次），先不要下結論。')+' 和其他概念股的中間水準比，平均'+vs(avg(F.map(r=>r.o[H][2])))+'。';
+ if(S==='△'){const T=R.filter(r=>r.o['20']&&r.t!=null),y=T.filter(r=>r.t>0);if(T.length)h+=' 已滿 20 天的 '+T.length+' 次裡，有 '+y.length+' 次（'+Math.round(y.length/T.length*100)+'%）後來亮 ★，中間那一次等了 '+Math.round(med(y.map(r=>r.t)))+' 天。'}
+ h+='</p>'}
+ h+='<h3>分開看</h3><div class="sc"><table class="sgt"><thead><tr><th>'+H+' 天後</th><th>次數</th><th>贏的比例</th><th>平均</th><th>中位數</th></tr></thead><tbody>'+line('加權在季線上',R.filter(r=>r.b===1))+line('加權在季線下',R.filter(r=>r.b===0))+line('當天記錄',R.filter(r=>r.l))+line('事後回推',R.filter(r=>!r.l))+'</tbody></table></div>';
+ const L=R.slice().reverse(),V=ALL?L:L.slice(0,10);
+ h+='<h3>每一次的結果</h3><div class="sc"><table class="sgt"><thead><tr><th>亮燈日・族群</th><th>族群漲跌</th><th>和加權比</th><th class="hp">20 天內最多跌</th></tr></thead><tbody>'+V.map(r=>{const o=r.o[H];return '<tr><td><b>'+esc(r.k)+'</b><br><small>'+md(r.d)+(S==='△'&&r.t>0?'・'+r.t+' 天後亮 ★':'')+(S==='△'&&r.t===0?'・沒亮 ★':'')+(r.l?'・當天記錄':'')+'</small></td>'+(o?'<td>'+pc(o[0])+'</td><td>'+vs(o[1])+'</td>':'<td colspan="2" class="few">追蹤中</td>')+'<td class="hp">'+(r.x==null?'—':r.x<0?f1(r.x):'沒跌破')+'</td></tr>'}).join('')+'</tbody></table></div>'+(L.length>10?'<button type="button" class="bx" id="sg3">'+(ALL?'只看最近 10 次':'看全部 '+L.length+' 次')+'</button>':'');
+ h+='<details class="nd"><summary>怎麼算、有哪些限制</summary><p class="note">只算概念股。★ 取 60 個交易日內第一次亮的那天；△ 隔 20 個交易日以上才算新的一次。都從<b>隔天收盤</b>起算，天數是交易日。「贏 3.5%」＝族群漲跌幅減加權漲跌幅，相差 3.5 個百分點；贏加權不等於賺錢，要一起看族群本身的漲跌。</p><p class="note">「事後回推」是 '+md(SGS.live)+' 以前的訊號，用現在整理的族群名單往回算，成績會偏高；之後每天收盤記錄的才是「當天記錄」，名單和結果記下後不再改。★ 從 2022 年 2 月起，△ 從 2025 年 12 月起。股價沒有還原除權息，也沒有扣手續費和稅。同一段行情常有好幾個族群一起亮，次數看起來多，不代表都是獨立的例子。</p><p class="note">資料到 '+md(SGS.upto)+'。過去的統計，不是買賣建議。</p></details>';
+ el.innerHTML=h;
+ const on=(id,f)=>el.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{f(b.dataset.v);draw()});on('sg1',v=>{S=v;ALL=false});on('sg2',v=>H=v);const m=document.getElementById('sg3');if(m)m.onclick=()=>{ALL=!ALL;draw()}}
+function go(){if(!box.open||st)return;st=1;const j=document.createElement('script');j.src='signal-score.js';j.onload=()=>{try{draw()}catch(e){el.innerHTML='<p class="note">成績單資料有問題，明天收盤更新後再看。</p>'}};j.onerror=()=>{st=0;j.remove();el.innerHTML='<p class="note">讀不到成績單資料，收合後再展開試一次。</p>'};document.head.appendChild(j)}
+box.addEventListener('toggle',go);
+const jump=()=>{if(location.hash==='#sg')box.open=true};jump();addEventListener('hashchange',jump);document.querySelectorAll('.jn a[href="#sg"]').forEach(a=>a.addEventListener('click',()=>box.open=true));
+})();
 </script>
 <script src="site-footer.js" defer></script>
 <script src="tip-top.js"></script></body></html>
