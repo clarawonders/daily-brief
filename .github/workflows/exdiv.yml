@@ -1,11 +1,11 @@
 name: 歷年除息紀錄
 on:
   push:
-    paths:                       # 上傳這兩個檔就會自動跑第一次，約 1 小時內
+    paths:                       # 上傳這兩個檔就會自動跑一次
       - scripts/exdiv.py
       - .github/workflows/exdiv.yml
   schedule:
-    - cron: "40 11 * * 1-5"      # 平日台北 19:40，只補新的，通常 1 分鐘內
+    - cron: "40 11 5 * *"        # 每月 5 日台北 19:40，只補新的（py：一個月一次就好）
   workflow_dispatch:
 permissions:
   contents: write
