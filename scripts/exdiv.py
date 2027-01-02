@@ -1,7 +1,7 @@
 """歷年除息紀錄 → data/exdiv.json（交易日誌「自動找漏記的股利」用；只有公開資料，沒有任何個人持股）
 
 來源：證交所「除權除息計算結果表」TWT49U、權息同一天的再查明細 TWT49UDetail；櫃買中心同名的表 exDailyQ_result。
-每次只抓還沒抓過的月份，最近兩個月每次重抓。做不完會存進度，下次接著做。
+每次只抓還沒抓過的月份，最近三個月每次重抓（一個月跑一次，漏跑一次也補得回來）。做不完會存進度，下次接著做。
 格式：{"u":更新日, "done":{"T":[月份],"O":[月份]}, "wait":[["代號","日期"]], "r":{"代號":[["2019-07-02",5.0], …]}}
 wait 是還沒查到現金部分的權息股票。
 """
@@ -109,7 +109,7 @@ def main():
         a = dt.date(y, m, 1)
         b = min(now, (a + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1))
         for s, fn in (("T", twse), ("O", tpex)):
-            if k in done[s] and i >= 2 or left() < 60:
+            if k in done[s] and i >= 3 or left() < 60:
                 continue
             x = fn(a, b)
             time.sleep(GAP)
