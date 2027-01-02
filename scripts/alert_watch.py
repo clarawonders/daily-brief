@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """重大事件自動偵測：一天兩次（台北約 6:30、18:30）掃新聞標題，有大事就寫進 data/alert.json，交易日誌「今天」頁最上面會顯示。
 由 .github/workflows/alert.yml 執行（全天、含週末）。只讀 RSS 標題，不讀內文。
-  1 挑：標題符合 CATS（戰事、股市異常、央行緊急動作、大地震海嘯、核災、半導體停工、領袖出事、重大政策、金融機構出事、大停電、疫情），猜測和評論（NO）不算
+  1 挑：標題符合 CATS（戰事、股市異常、央行緊急動作、大地震海嘯、核災、半導體停工、領袖出事、重大政策、金融機構出事、大停電、疫情），另外記原物料、運價指數大漲大跌（goods），猜測和評論（NO）不算
   2 併：最近 HOURS 小時內，同一類、提到同一對象的併成一件；至少 MIN_SRC 家媒體、MIN_N 則才往下走（Yahoo 轉載別家的不算一家，見 indep）
   3 判：交給 Gemini 判斷是不是「可能讓台股單日跳動 2% 以上」的新事件，並只依標題寫標題和一段摘要；數字要在標題找得到，出現買賣建議就不用
      沒有金鑰或 Gemini 失敗：門檻提高到 ALONE 家，只放新聞原標題
@@ -21,7 +21,7 @@ FEEDS = [("中央社", "https://feeds.feedburner.com/rsscna/intworld"), ("中央
          ("中央社", "https://feeds.feedburner.com/rsscna/mainland"), ("中央社", "https://feeds.feedburner.com/rsscna/lifehealth"),
          ("自由時報", "https://news.ltn.com.tw/rss/world.xml"), ("自由時報", "https://news.ltn.com.tw/rss/business.xml"), ("自由時報", "https://news.ltn.com.tw/rss/life.xml"),
          ("經濟日報", "https://money.udn.com/rssfeed/news/1001/5588?ch=money"), ("經濟日報", "https://money.udn.com/rssfeed/news/1001/5591?ch=money"),
-         ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=intl-markets"), ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=tw-market"), ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=news"),
+         ("經濟日報", "https://money.udn.com/rssfeed/news/1001/5612?ch=money"), ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=intl-markets"), ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=tw-market"), ("Yahoo股市", "https://tw.stock.yahoo.com/rss?category=news"),
          ("香港電台", "https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_cinternational.xml"), ("香港電台", "https://rthk9.rthk.hk/rthk/news/rss/c_expressnews_greaterchina.xml")]
 
 TW = "台灣|全台|花蓮|台東|宜蘭|嘉義|台南|高雄|屏東|南投|集集|台中|新竹|台北"
@@ -61,6 +61,35 @@ def area(e, t=""):
 
 def cat(t):
     return next((k for k, r in CATS.items() if r.search(t)), None) if not NO.search(t) else None
+
+
+# 原物料一天漲跌超過門檻就記（py 2027-01-02 要的；比特幣討論過，不收）。用標題裡的數字判斷，不問 Gemini；只進事件日曆，交易日誌不顯示
+COMM = [("原油", r"油價|原油|布蘭特|布油|美油|西德州|WTI", 5), ("天然氣", r"天然氣", 8), ("銅", r"銅價|倫銅|期銅|紐約銅|LME ?銅", 5), ("鋁", r"鋁價|倫鋁|期鋁", 5), ("鎳", r"鎳價|倫鎳|期鎳", 5),
+        ("黃金", r"金價|黃金|現貨金|期金", 5), ("白銀", r"銀價|白銀", 8), ("鋼鐵", r"鋼價|鐵礦砂|鐵礦石", 5), ("穀物", r"小麥|黃豆|玉米", 5)]
+# 運價指數：貨櫃 SCFI 每週五公布，看一週漲跌；散裝 BDI 每天公布，看一天。只看總指數，不看單一航線、船型。平常 SCFI 一週約 1～3%、BDI 一天 2.5% 以內
+SHIP = [("貨櫃運價", r"SCFI|上海.{0,2}(出口|集裝箱).{0,8}指數|貨櫃運價指數", 8), ("BDI", r"BDI|波羅的海.{0,8}指數|散裝運價指數", 5)]
+SHIPN = {"貨櫃運價", "BDI"}
+SNO = re.compile(r"可能|若|恐|預測|預估|看好|有望|明年|去年|今年|全年|年[漲跌]|本月|單月|上月|月[漲跌]|累計|累[漲跌]|線|歐洲|地中海|美西|美東|海岬|巴拿馬|輕便|股")
+PCT = re.compile(r"(漲|升|飆|彈|揚|噴|跌|挫|崩|瀉|殺|墜)[^\d%％]{0,6}(\d{1,2}(?:\.\d+)?)\s?[%％]")
+CNO = re.compile(r"可能|若|恐|預測|預估|預期|看好|上看|下看|有望|明年|去年|今年|全年|年[漲跌]|本週|本周|一週|一周|上週|上周|單週|單周|本月|單月|上月|月[漲跌]|本季|上季|累計|累[漲跌]|連\S{0,2}[漲跌]|代幣|概念股|ETF|附加費|類股|[股礦企]")
+
+
+def comm(t):
+    """標題說某項原物料或運價指數大漲大跌 → (名稱, 漲或跌, 幾%, 是不是盤中價)；只看同一小句裡、數字前面的字"""
+    for s in re.split(r"[，。！；｜|、\s/／〉》]+", t):
+        for m in PCT.finditer(s):
+            pre = s[:m.end()]
+            n = next(((n, lim) for n, r, lim in COMM if re.search(r, pre)), None)
+            if n and n[1] <= float(m[2]) <= 45 and not CNO.search(pre) and not re.search(r"20\d\d", pre) and not re.search(r"^20\d\d|成績單|回顧|盤點", t):
+                return n[0], "漲" if m[1] in "漲升飆彈揚噴" else "跌", float(m[2]), "一度" in pre or "盤中" in pre
+    for n, r, lim in SHIP:
+        if not re.search(r, t):
+            continue
+        for s in re.split(r"[，。！；｜|、\s/／〉》]+", t):
+            m = PCT.search(s)
+            if m and (re.search(r, s) or re.match(r"(運價)?(指數)?(單?[週周日]|大|漲幅|跌幅|勁|飆|狂|崩|重挫|急)", s)) and lim <= float(m[2]) <= 60 and not SNO.search(s[:m.end()]) \
+                    and not (n == "BDI" and re.search(r"[週周]", s[:m.end()])):
+                return n, "漲" if m[1] in "漲升飆彈揚噴" else "跌", float(m[2]), False
 
 
 def nums(s):
@@ -107,6 +136,19 @@ def indep(L):
     """獨立的報導：Yahoo股市常轉載別家，標題和別家幾乎一樣的不算（轉載不等於多一家確認）"""
     O = [x["t"] for x in L if x["n"] != "Yahoo股市"]
     return [x for x in L if x["n"] != "Yahoo股市" or not any(copy(x["t"], t) for t in O)]
+
+
+def goods(L):
+    """原物料：同一項、同方向的標題併成一件"""
+    G = {}
+    for x in sorted(L, key=lambda x: x["ts"]):
+        k = comm(x["t"])
+        if k:
+            g = G.setdefault(k[:2], {"c": "原物料", "e": {k[0], k[1]}, "L": [], "p": []})
+            g["L"].append(x); g["p"].append((k[3], k[2]))
+    for g in G.values():
+        g["src"] = len({x["n"] for x in indep(g["L"])})
+    return G
 
 
 def group(L):
@@ -209,9 +251,23 @@ def run(L, J, now, judge=ask):
     N = dt.datetime.fromtimestamp(now, TPE); at, day, log = f"{N:%Y-%m-%d %H:%M}", N.date(), []
     A = [x for x in J.get("list", []) if x.get("until", "") >= str(day - dt.timedelta(days=7))]
     ch = len(A) != len(J.get("list", []))
+    first = lambda g: dt.datetime.fromtimestamp(min(x["ts"] for x in g["L"]), TPE)
+    for (n, w), g in goods(L).items():
+        F, p = first(g), [v for z, v in sorted(g["p"]) if z == min(g["p"])[0]]                # 有收盤的數字就不用盤中的
+        p = p[(len(p) - 1) // 2]
+        name = f"原物料／{n}{w}　{g['src']} 家 {len(g['L'])} 則　{g['L'][-1]['t'][:30]}"
+        if n not in SHIPN and len({x["t"] for x in indep(g["L"])}) < 2:               # 價格是公開數字，兩則獨立報導就夠；運價指數常只有一家報
+            log.append("太少　" + name); continue
+        if any(x.get("c") == "原物料" and x.get("e") == [n, w] and x["d"] >= str(F.date() - dt.timedelta(days=1)) for x in A):
+            continue                                                      # 前一天或今天已經記過
+        rep = max(g["L"], key=lambda x: sum(like(x["t"], y["t"]) for y in g["L"]))["t"]
+        nm = {"原油": "國際油價", "銅": "國際銅價", "鋁": "國際鋁價", "鎳": "國際鎳價", "貨櫃運價": "貨櫃運價指數 SCFI ", "BDI": "散裝運價指數 BDI "}.get(n, n + "價格")
+        A.append({"id": f"auto-{N:%Y%m%d%H%M}-{n}{w}", "auto": 1, "c": "原物料", "e": [n, w], "n": n, "d": f"{F:%Y-%m-%d}", "h": f"{F:%H:%M}", "at": at,
+                  "until": str(day + dt.timedelta(days=KEEP)), "t": f"{nm}{'一週' if n == '貨櫃運價' else '一天'}大{w}約 {p:g}%", "s": [f"當時新聞：{rep[:60]}"], "src": srcs(g), "upat": at})
+        ch = True; log.append("新事件　" + A[-1]["t"] + "　" + name)
     for g in group(L):
         name = f"{g['c']}／{'、'.join(sorted(g['e'])) or '－'}　{g['src']} 家 {len(g['L'])} 則　{g['L'][-1]['t'][:30]}"
-        x = next((x for x in A if x.get("until", "") >= str(day) and match(x, g)), None)
+        x = next((x for x in A if x.get("until", "") >= str(day) and x.get("c") != "原物料" and match(x, g)), None)
         if x:
             if g["src"] < 2 or x.get("upat", "") > f"{N - dt.timedelta(minutes=55):%Y-%m-%d %H:%M}":
                 continue
@@ -225,11 +281,11 @@ def run(L, J, now, judge=ask):
             continue
         if g["src"] < MIN_SRC or len(g["L"]) < MIN_N:
             log.append("太少　" + name); continue
-        a = judge(g, [x["t"] for x in A])
+        a = judge(g, [x["t"] for x in A if x.get("c") != "原物料"])
         if a and (not a["major"] or a.get("same")):
             log.append(f"不列（{'同一件事' if a.get('same') else a.get('why', '')}）　" + name); continue
         why = good(a, g) if a else "沒有 Gemini"
-        if not a and any(match(x, g) for x in A):                          # 剛過期的同一件事（例如打很久的戰事），沒有 Gemini 判斷就不重開
+        if not a and any(x.get("c") != "原物料" and match(x, g) for x in A):                          # 剛過期的同一件事（例如打很久的戰事），沒有 Gemini 判斷就不重開
             log.append("不列（同一件事，沒有 Gemini 判斷）　" + name); continue
         if why and g["src"] < ALONE:
             log.append(f"不列（{why}，媒體數不夠）　" + name); continue
@@ -240,7 +296,7 @@ def run(L, J, now, judge=ask):
                      **({"up": latest(g, [rep])} if why else {}), "upat": at})
         ch = True; log.append("新事件　" + A[0]["t"] + "　" + name)
     live = [x for x in A if x.get("until", "") >= str(day)]
-    for x in [x for x in live if x.get("auto")][MAXL:]:                  # 自動的最多同時 MAXL 則，舊的先拿掉
+    for x in [x for x in live if x.get("auto") and x.get("c") != "原物料"][MAXL:]:                  # 自動的最多同時 MAXL 則，舊的先拿掉
         A.remove(x); ch = True
     return {**J, "list": A}, ch, log
 

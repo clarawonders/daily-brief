@@ -21,7 +21,7 @@ GROUPS = [
     (r"電源|BBU", "電源供應／BBU"), (r"被動元件|MLCC", "被動元件"), (r"網通", "網通設備"), (r"低軌|衛星|SpaceX", "低軌衛星／太空"),
     (r"光學鏡頭|大立光|玉晶光", "光學鏡頭"), (r"面板", "面板"), (r"重電|電力設備", "重電／電力設備"), (r"機器人|自動化|Optimus", "機器人／自動化"),
     (r"工具機", "工具機"), (r"軍工|無人機|航太", "軍工／無人機／航太"), (r"太陽能", "太陽能"), (r"貨櫃", "貨櫃航運"), (r"散裝", "散裝航運"),
-    (r"航空", "航空"), (r"金控|金融|銀行", "金控"), (r"營建", "營建"), (r"鋼鐵", "鋼鐵"), (r"塑化|台塑", "塑化"), (r"生技|新藥", "新藥生技"),
+    (r"航空", "航空"), (r"金控|金融|銀行", "金控"), (r"營建", "營建"), (r"鋼鐵", "鋼鐵"), (r"塑化|台塑", "塑化"), (r"電線|電纜", "電線電纜"), (r"生技|新藥", "新藥生技"),
 ]
 KIND = [(r"FOMC|聯準會利率", "FOMC"), (r"CPI", "美國 CPI"), (r"非農", "美國非農"), (r"台指期.*結算", "台指期結算"), (r"月營收公布", "月營收"),
         (r"法說|法人說明會|投資人座談", "法說會"), (r"休市", "休市"), (r"財報", "財報"), (r"CES|COMPUTEX|電腦展|GTC|MWC|SEMICON|半導體展", "展會"), (r"出口管制|設備管制|稀土管制|遠端存取|貿易休戰|法案|聽證|授權審查|問詢|關稅", "政策")]
@@ -159,13 +159,13 @@ def collect():
 
 
 def alerts(A):
-    """重大事件（data/alert.json）：那邊過幾天就清掉，這裡留著，事後才看得到漲跌。日期、標題以第一次看到的為準；還在效期內卻從清單消失＝誤報被刪，日曆也拿掉"""
+    """重大事件（data/alert.json）：那邊過幾天就清掉，這裡留著（頁面的「大事紀」），事後才看得到漲跌。日期、標題以第一次看到的為準；還在效期內卻從清單消失＝誤報被刪，日曆也拿掉"""
     J = jload("data/alert.json")
     if not isinstance(J, dict) or not isinstance(J.get("list"), list):
         return A                                       # 讀不到就照舊
     L = {x["id"]: x for x in J["list"] if x.get("id") and x.get("t") and x.get("at")}
     today = str((dt.datetime.utcnow() + dt.timedelta(hours=8)).date())
-    full = sum(1 for x in L.values() if x.get("auto") and x.get("until", "") >= today) >= 3      # 自動的最多 3 則，被擠掉的不算誤報
+    full = sum(1 for x in L.values() if x.get("auto") and x.get("c") != "原物料" and x.get("until", "") >= today) >= 3      # 自動的最多 3 則，被擠掉的不算誤報
     A = [e for e in A if not e.get("aid") or e["aid"] in L or e.get("until", "") < today or (full and e.get("auto"))]
     for i, x in L.items():
         m = {"sm": ([x["s"]] if isinstance(x.get("s"), str) else x.get("s") or [""])[0], "src": x.get("src") or [], "until": x.get("until", "")}
@@ -177,7 +177,8 @@ def alerts(A):
             continue
         d, tm = x.get("d") or x["at"][:10], x.get("h") or x["at"][11:16]
         g = "塑化、貨櫃航運" if re.search(r"伊朗|以色列|荷[莫姆]茲|中東|沙烏地|葉門", x["t"]) else "全市場"
-        A.append({"d": d, "t": x["t"], "g": g, "s": "突發", "k": "重大事件", "aid": i, **m, **({"auto": 1} if x.get("auto") else {}), **({"ac": 1} if tm >= "13:30" else {})})
+        g = {"原油": "塑化、航空", "銅": "電線電纜、銅箔基板", "鋁": "鋼鐵", "鎳": "鋼鐵", "鋼鐵": "鋼鐵", "貨櫃運價": "貨櫃航運", "BDI": "散裝航運"}.get(x.get("n"), "全市場") if x.get("c") == "原物料" else g
+        A.append({"d": d, "t": x["t"], "g": g, "s": "突發", "k": "原物料" if x.get("c") == "原物料" else "重大事件", "aid": i, **m, **({"n": x["n"]} if x.get("n") else {}), **({"auto": 1} if x.get("auto") else {}), **({"ac": 1} if tm >= "13:30" else {})})
     return A
 
 
@@ -317,11 +318,12 @@ def main():
     auto = [{**x, "s": x.get("s") or "固定"} for x in auto]
     for e in A:
         if e.get("aid"):
-            auto.append(e); continue
+            continue                                   # 已發生的大事另外放在 x，不混進行程
         if any(same(e, x) for x in W) or (not e.get("c0") and any(same(e, x) for x in F)):
             continue
         auto.append({**e, **({"ac": 1} if re.search(US, e["t"]) and not e.get("c0") else {})})
-    evs += auto
+    big = [dict(e) for e in A if e.get("aid")]
+    evs += auto + big
     old, rx = st.get("r", {}), {}
     for e in evs:
         i = eid(e)
@@ -331,7 +333,7 @@ def main():
         r = px.react({**e, "d": e.get("_d", e["d"])}) or old.get(i)
         if r:
             rx[i] = r
-    for e in auto:                                     # 頁面顯示用的相關族群
+    for e in auto + big:                               # 頁面顯示用的相關族群
         g = groups(e, px)
         if g:
             e["gs"] = g
@@ -348,7 +350,7 @@ def main():
     N = jload("data/event-notes.json", {}) or {}         # 事後的一句結果和連結
     ns = {eid(e): {k: N[eid(e)][k] for k in ("s", "l") if N[eid(e)].get(k)} for e in evs if eid(e) in N}
     s = jload("data/site-status.json", {}) or {}
-    out = {"at": px.days[-1], "e": sorted(auto, key=lambda x: x["d"]), "k": M, "r": rx, "n": ns, "st": stats(evs, rx, px), "site": s}
+    out = {"at": px.days[-1], "e": sorted(auto, key=lambda x: x["d"]), "x": sorted(big, key=lambda x: x["d"]), "k": M, "r": rx, "n": ns, "st": stats(evs, rx, px), "site": s}
     dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     open(f"{R}/data/calendar-auto.json", "w", encoding="utf-8").write(dump({"e": A, "r": rx}))
     open(f"{R}/calendar-auto.js", "w", encoding="utf-8").write("window.CAL=" + dump(out) + ";\n")

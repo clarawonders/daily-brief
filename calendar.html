@@ -90,7 +90,7 @@ details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summ
 /* ── 12/22 美化：對齊首頁卡片 ── */
 :root{--k8:#1f2937;--k1:#3b5bfd;--k2:#8b46e8;--k3:#0e8fb0;--k4:#d97706;--k5:#8a93ad;--k6:#64748b;--k7:#c2417c}
 :root[data-theme=dark]{--k8:#f1f5f9;--k1:#7d91ff;--k2:#b98bff;--k3:#35d0f0;--k4:#ffad4a;--k5:#6b769a;--k6:#a3b0cc;--k7:#ff8fc0}
-.K1{--c:var(--k1)}.K2{--c:var(--k2)}.K3{--c:var(--k3)}.K4{--c:var(--k4)}.K5{--c:var(--k5)}.K6{--c:var(--k6)}.K7{--c:var(--k7)}.K8{--c:var(--k8)}.kt.K8,.K8 .when .kt,.cell .m.K8{background:var(--c);color:var(--pn)}.ev .sm{font-size:14px;line-height:1.65}
+.K1{--c:var(--k1)}.K2{--c:var(--k2)}.K3{--c:var(--k3)}.K4{--c:var(--k4)}.K5{--c:var(--k5)}.K6{--c:var(--k6)}.K7{--c:var(--k7)}.K8{--c:var(--k8)}.K9{--c:var(--k4)}.kt.K8,.K8 .when .kt,.cell .m.K8{background:var(--c);color:var(--pn)}.ev .sm{font-size:14px;line-height:1.65}.vw{display:flex;gap:4px;padding:4px;margin:0 0 16px;border-radius:12px;background:color-mix(in srgb,var(--mu) 14%,transparent);width:max-content;max-width:100%}.vw button{border:0;background:none;border-radius:9px;font-size:15px;font-weight:700;padding:7px 22px;color:var(--mu)}.vw button[aria-pressed=true]{background:var(--pn);color:var(--tx);box-shadow:0 1px 3px #0002}#log .flt{margin-bottom:12px}
 .kt{display:inline-block;font:700 12px/20px "Noto Sans TC",sans-serif;border-radius:6px;padding:0 8px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);white-space:nowrap}
 .hero{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:var(--pn);border:1px solid var(--ln);border-radius:22px;box-shadow:var(--glow);overflow:hidden;margin-bottom:22px}
 .hl{padding:26px 28px 26px;min-width:0}.hr{padding:26px 24px;background:var(--alt);border-left:1px solid var(--ln);min-width:0}
@@ -139,8 +139,11 @@ details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summ
 </style></head><body><div class="w">
 <div class="top"><h1>事件日曆</h1><a class="home" href="index.html">← 首頁</a><button id="th" type="button">深色</button></div>
 <nav id="gn"></nav><script src="gnav.js"></script>
-<p class="sub">接下來有什麼事，以及事後市場怎麼走。</p>
+<p class="sub">「行程」是接下來排好的事，「大事紀」是已經發生的突發大事。</p>
 <div id="al"></div>
+<div class="vw" role="group" aria-label="切換"><button type="button" data-v="plan">行程</button><button type="button" data-v="log">大事紀</button></div>
+<section class="pn" id="log" hidden><h2>大事紀 <small>已經發生的突發大事，和事後漲跌</small></h2><div class="flt" id="flx" role="group" aria-label="篩選大事"></div><div id="xl"></div><button class="fx" id="xmore" type="button" hidden>看更早的</button></section>
+<div id="plan">
 <section class="hero"><div class="hl" id="n7"></div><div class="hr"><h3>再往後</h3><ul class="tl" id="n30"></ul></div></section>
 <div class="flt" id="flt" role="group" aria-label="篩選類別"></div>
 <div class="grid2">
@@ -152,6 +155,7 @@ details.pn>summary{cursor:pointer;font-weight:700;font-size:16px}details.pn>summ
 </div>
 <section class="pn sec"><h2>已過日期 <small>事後漲跌</small></h2><div id="pl"></div><button class="fx" id="pmore" type="button" hidden>看更早的</button></section>
 <details class="pn sec"><summary>長期追蹤<small id="ln"></small></summary><div class="flt" id="flv" role="group" aria-label="篩選方向"></div><div id="ll"></div></details>
+</div>
 <p class="foot">偏多、偏空是來源的說法，不是本站判斷；查證／修正／待查是那則說法的查核狀態。「當天」和「5 日」都從事件前最後一個收盤算起；台股收盤後才發生的事，從下一個交易日算。漲跌未還原除權息，也會受同時發生的其他事影響。「結果」由 AI 依連結的報導整理，細節以原文為準。「重大事件」是突發的大事，由程式偵測或人工整理，新聞來源附在卡片上。「AI 擷取」的日程來自盤前速覽，日期請以官方公告為準；美股財報寫的是台北日期。</p>
 <p style="margin:10px 2px 18px;font-size:12.5px;color:var(--mu)">藏金閣</p></div>
 <script src="watch.js"></script>
@@ -168,7 +172,7 @@ const TODAY=tpe();
 const VN={u:'偏多',d:'偏空',n:'看結果'},SN={'原文':'原文觀點','X':'X 說法','新聞':'新聞','固定':'固定日程','速覽':'AI 擷取','公告':'公司公告','突發':'突發'},CN={'查證':'c1','修正':'c2','待查':'c3'};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const C=window.CAL||{e:[],k:{},r:{},st:null,site:{}},id=e=>e.d+'|'+e.t;
-const KC={FOMC:1,'美國 CPI':1,'美國非農':1,'法說會':2,'財報':2,'台指期結算':3,'月營收':3,'政策':4,'休市':5,'美股財報':2,'展會':7,'重大事件':8},KN={1:'總經',2:'法說・財報',3:'台股日程',4:'政策',5:'休市',6:'其他',7:'展會',8:'重大事件'},KS={'重大事件':'重大',FOMC:'FOMC','美國 CPI':'CPI','美國非農':'非農','法說會':'法說','財報':'財報','台指期結算':'結算','月營收':'營收','政策':'政策','休市':'休市'};
+const KC={FOMC:1,'美國 CPI':1,'美國非農':1,'法說會':2,'財報':2,'台指期結算':3,'月營收':3,'政策':4,'休市':5,'美股財報':2,'展會':7,'重大事件':8,'原物料':9},KN={1:'總經',2:'法說・財報',3:'台股日程',4:'政策',5:'休市',6:'其他',7:'展會',8:'重大事件',9:'原物料・運價'},KS={'重大事件':'重大',FOMC:'FOMC','美國 CPI':'CPI','美國非農':'非農','法說會':'法說','財報':'財報','台指期結算':'結算','月營收':'營收','政策':'政策','休市':'休市'};
 const kc=e=>KC[e.k]||6,ks=e=>e.n||KS[e.k]||(e.k==='展會'?(e.t.match(/CES|GTC|MWC|OFC/)||['展會'])[0]:'')||(g=>g&&g.length<5?g:'其他')((e.g||'').split(/[、，]/)[0].replace(/^AI ?/,''));
 let F='all',V='all';
 const on=e=>F==='all'||kc(e)===F;
@@ -203,7 +207,7 @@ function card(e){
  return h+'</div>'}
 const list=(arr,el,empty)=>{$(el).innerHTML=arr.length?'<div class="evs"'+(el==='dl'?' style="grid-template-columns:1fr"':'')+'>'+arr.map(card).join('')+'</div>':'<div class="empty">'+empty+'</div>'};
 
-const sk=e=>e.p==='y'?e.d+'-13':e.d;const W=WATCH.map(e=>({...e,k:C.k[id(e)]||'其他'})).concat(C.e.map(e=>({p:'d',...e}))).sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
+const sk=e=>e.p==='y'?e.d+'-13':e.d;const W=WATCH.map(e=>({...e,k:C.k[id(e)]||'其他'})).concat(C.e.filter(e=>!e.aid).map(e=>({p:'d',...e}))).sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);
 let ym=TODAY.slice(0,7),sel=TODAY;
 const dayItems=d=>W.filter(e=>on(e)&&e.p==='d'&&e.d<=d&&d<=(e.e||e.d));
 function drawCal(){
@@ -228,7 +232,7 @@ const wd=d=>wk[new Date(d+'T00:00:00Z').getUTCDay()];
 const dl=e=>e.e?md(e.d)+'–'+md(e.e):md(e.d)+'（'+wd(e.d)+'）';
 const gsx=e=>(e.gs||[]).length?'<div class="gs">'+e.gs.map(gl).join('')+'</div>':'';
 function drawNext(){const l7=plus(7),l30=plus(30),D=W.filter(e=>(e.p==='d'||e.p==='w')&&endOf(e)>=TODAY),a=D.filter(e=>e.d<=l7);
- const top=a.find(e=>e.k==='重大事件')||a.find(e=>e.k!=='休市')||D.find(e=>e.k!=='休市'),b=D.filter(e=>e.d>l7&&e.d<=l30&&e.k!=='休市'&&e!==top).slice(0,5),rest=a.filter(e=>e!==top);
+ const top=a.find(e=>e.k!=='休市')||D.find(e=>e.k!=='休市'),b=D.filter(e=>e.d>l7&&e.d<=l30&&e.k!=='休市'&&e!==top).slice(0,5),rest=a.filter(e=>e!==top);
  $('n7').innerHTML=(top?'<div class="dt"><span class="tag">'+ago(top)+'</span><b>'+md(top.d)+'</b><i>週'+wd(top.d)+(top.tm?' · 台北 '+esc(top.tm):'')+'</i></div><h2>'+esc(top.t)+'</h2><div class="gs"><span class="kt K'+kc(top)+'" style="line-height:24px">'+KN[kc(top)]+'</span>'+(top.gs||[]).map(gl).join('')+'</div>':'<h2>目前沒有已知的事件</h2>')
   +'<ul class="nl">'+(rest.length?'<h3 class="h3" style="margin:0">未來 7 天</h3>':'')+rest.map(e=>'<li class="K'+kc(e)+'"><time>'+esc(dl(e))+'</time><b>'+esc(e.t)+'</b><span class="kt">'+ago(e)+'</span>'+gsx(e)+'</li>').join('')+'</ul>';
  $('n30').innerHTML=b.map(e=>'<li class="K'+kc(e)+'"><time>'+esc(dl(e))+(e.tm?' '+esc(e.tm):'')+'<span>'+ago(e)+'</span></time><b>'+esc(e.t)+'</b></li>').join('')||'<li class="K5"><b>30 天內沒有其他事件</b></li>';
@@ -246,12 +250,21 @@ function drawLists(){
 $('pmore').onclick=()=>{PN+=15;drawLists()};
 const flt=(el,L,get,set)=>{$(el).innerHTML=L.map(([k,l,c])=>'<button type="button" class="'+c+'" aria-pressed="'+(k===get())+'">'+(k==='all'?'':'<i class="dot" style="margin-right:6px'+(el==='flv'?';background:var(--'+{u:'up',d:'dn',n:'nt'}[k]+')':'')+'"></i>')+l+'</button>').join('');
  [...$(el).children].forEach((b,i)=>b.onclick=()=>{set(L[i][0]);[...$(el).children].forEach(x=>x.setAttribute('aria-pressed',x===b))})};
-flt('flt',[['all','全部','']].concat([8,1,2,7,3,4,5,6].map(k=>[k,KN[k],'K'+k])),()=>F,k=>{F=k;PN=P0;drawCal();drawDay();drawLists()});
+flt('flt',[['all','全部','']].concat([1,2,7,3,4,5,6].map(k=>[k,KN[k],'K'+k])),()=>F,k=>{F=k;PN=P0;drawCal();drawDay();drawLists()});
 flt('flv',[['all','全部',''],['u','偏多',''],['d','偏空',''],['n','看結果','']],()=>V,k=>{V=k;drawLists()});
 function shift(n){let [y,m]=ym.split('-').map(Number);m+=n;if(m<1){m=12;y--}if(m>12){m=1;y++}ym=y+'-'+String(m).padStart(2,'0');drawCal()}
 $('pv').onclick=()=>shift(-1);$('nx').onclick=()=>shift(1);$('tdy').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;drawCal();drawDay()};
 function all(){drawNext();drawCal();drawDay();drawLists()}all();
-/* 重大事件：日曆一天只重建幾次，剛偵測到的先從 data/alert.json 補上來 */
-fetch('data/alert.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{const N=((j&&j.list)||[]).filter(x=>x.t&&x.at&&!W.some(e=>e.aid===x.id)).map(x=>({p:'d',d:x.d||x.at.slice(0,10),t:x.t,g:'全市場',s:'突發',k:'重大事件',aid:x.id,sm:[].concat(x.s||[])[0],src:x.src,auto:x.auto}));if(!N.length)return;W.push(...N);W.sort((a,b)=>sk(a)<sk(b)?-1:sk(a)>sk(b)?1:0);all()}).catch(()=>{});
+/* 大事紀：已經發生的突發大事（calendar-auto.js 的 x）。日曆一天只重建幾次，剛偵測到的先從 data/alert.json 補上來 */
+let X=(C.x||C.e.filter(e=>e.aid)).map(e=>({p:'d',...e})),XF='all',XN=P0;
+const gd=e=>e.k==='原物料';
+function drawLog(){const L=X.filter(e=>XF==='all'||gd(e)===(XF==='g')).sort((a,b)=>a.d+(a.aid||'')<b.d+(b.aid||'')?1:-1);
+ list(L.slice(0,XN),'xl','還沒有紀錄。');$('xmore').hidden=L.length<=XN}
+$('xmore').onclick=()=>{XN+=15;drawLog()};
+flt('flx',[['all','全部',''],['b','突發大事','K8'],['g','原物料・運價','K9']],()=>XF,k=>{XF=k;XN=P0;drawLog()});
+function view(v){const g=v==='log';$('log').hidden=!g;$('plan').hidden=g;document.querySelectorAll('.vw button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v==='log')===g))}
+document.querySelectorAll('.vw button').forEach(b=>b.onclick=()=>{history.replaceState(null,'',b.dataset.v==='log'?'#log':location.pathname+location.search);view(b.dataset.v)});
+addEventListener('hashchange',()=>view(location.hash==='#log'?'log':'plan'));view(location.hash==='#log'?'log':'plan');drawLog();
+fetch('data/alert.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(j=>{const N=((j&&j.list)||[]).filter(x=>x.t&&x.at&&!X.some(e=>e.aid===x.id)).map(x=>({p:'d',d:x.d||x.at.slice(0,10),t:x.t,g:'全市場',s:'突發',k:x.c==='原物料'?'原物料':'重大事件',aid:x.id,sm:[].concat(x.s||[])[0],src:x.src,auto:x.auto}));if(!N.length)return;X.push(...N);drawLog()}).catch(()=>{});
 </script><script src="site-footer.js" defer></script>
 </body></html>
