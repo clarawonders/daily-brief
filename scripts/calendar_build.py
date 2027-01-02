@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """事件日曆自動更新：把盤前速覽的日程、公司法說會公告、固定日程併起來，並算出事件後加權、相關族群、個股的漲跌。
-讀：watch.js（手動清單，不會改它）、data/event-notes.json（事件結果，event_notes.py 產生）、data/calendar-fixed.json、brief/*.json、news/*.json、data/index.json、sector-index.js、data/prices.json、groups.json
+讀：watch.js（手動清單，不會改它）、data/alert.json（重大事件，alert_watch.py 偵測或人工寫的）、data/event-notes.json（事件結果，event_notes.py 產生）、data/calendar-fixed.json、brief/*.json、news/*.json、data/index.json、sector-index.js、data/prices.json、groups.json
 寫：calendar-auto.js（網頁用）、data/calendar-auto.json（累積紀錄：舊新聞刪掉後事件和漲跌還在）
 
 漲跌算法：基準＝事件前最後一個收盤。「當天」＝第一個能反應的交易日，「5 日」＝連當天算第 5 個交易日的收盤。
@@ -158,6 +158,29 @@ def collect():
     return out
 
 
+def alerts(A):
+    """重大事件（data/alert.json）：那邊過幾天就清掉，這裡留著，事後才看得到漲跌。日期、標題以第一次看到的為準；還在效期內卻從清單消失＝誤報被刪，日曆也拿掉"""
+    J = jload("data/alert.json")
+    if not isinstance(J, dict) or not isinstance(J.get("list"), list):
+        return A                                       # 讀不到就照舊
+    L = {x["id"]: x for x in J["list"] if x.get("id") and x.get("t") and x.get("at")}
+    today = str((dt.datetime.utcnow() + dt.timedelta(hours=8)).date())
+    full = sum(1 for x in L.values() if x.get("auto") and x.get("until", "") >= today) >= 3      # 自動的最多 3 則，被擠掉的不算誤報
+    A = [e for e in A if not e.get("aid") or e["aid"] in L or e.get("until", "") < today or (full and e.get("auto"))]
+    for i, x in L.items():
+        m = {"sm": ([x["s"]] if isinstance(x.get("s"), str) else x.get("s") or [""])[0], "src": x.get("src") or [], "until": x.get("until", "")}
+        o = next((e for e in A if e.get("aid") == i), None)
+        if o:
+            o.update(m)
+            if not x.get("auto"):
+                o.pop("auto", None)                    # 人工查證過就拿掉「自動整理」
+            continue
+        d, tm = x.get("d") or x["at"][:10], x.get("h") or x["at"][11:16]
+        g = "塑化、貨櫃航運" if re.search(r"伊朗|以色列|荷[莫姆]茲|中東|沙烏地|葉門", x["t"]) else "全市場"
+        A.append({"d": d, "t": x["t"], "g": g, "s": "突發", "k": "重大事件", "aid": i, **m, **({"auto": 1} if x.get("auto") else {}), **({"ac": 1} if tm >= "13:30" else {})})
+    return A
+
+
 class Px:
     """收盤資料：加權、族群、個股"""
     def __init__(s):
@@ -266,13 +289,14 @@ def main():
     st = jload("data/calendar-auto.json", {}) or {}
     A = list(st.get("e", []))
     for e in collect():                                # 累積：同一件事只留一筆，日期或出處用最新的
-        o = next((x for x in A if same(x, e) and x.get("c0") == e.get("c0")), None)
+        o = next((x for x in A if not x.get("aid") and same(x, e) and x.get("c0") == e.get("c0")), None)
         if o:
             fr = o["from"].split("、")
             keep = "、".join(fr if e["from"] in fr else fr + [e["from"]])
             o.clear(); o.update(e); o["from"] = keep
         else:
             A.append(e)
+    A = alerts(A)
     F = F + [{"k": kind(e["t"]), **e} for e in story.dates()]
     F = F + us_earnings(A, (dt.datetime.utcnow() + dt.timedelta(hours=8)).date())
     px = Px()
@@ -292,6 +316,8 @@ def main():
     auto = [x for x in F if eid(x) not in used]
     auto = [{**x, "s": x.get("s") or "固定"} for x in auto]
     for e in A:
+        if e.get("aid"):
+            auto.append(e); continue
         if any(same(e, x) for x in W) or (not e.get("c0") and any(same(e, x) for x in F)):
             continue
         auto.append({**e, **({"ac": 1} if re.search(US, e["t"]) and not e.get("c0") else {})})

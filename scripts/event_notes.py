@@ -14,7 +14,7 @@ import calendar_build as B
 R, OUT = B.R, "data/event-notes.json"
 TPE = dt.timezone(dt.timedelta(hours=8))
 DAYS, MAXN, SLEN = 4, 20, 64
-SKIP = ("休市", "月營收", "台指期結算")
+SKIP = ("休市", "重大事件", "月營收", "台指期結算")
 INVITE = re.compile(r"受邀|參加.{0,14}(舉辦|座談|法說)|將?於?.{0,6}召開.{0,8}(法說|法人說明)|法人說明會相關|注意交易資訊|庫藏股")
 QUERY = {"FOMC": ["聯準會 利率決議", "FOMC"], "美國 CPI": ["美國 CPI", "通膨 CPI"], "美國非農": ["美國 非農", "非農就業"]}
 DATE = re.compile(r"(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*日")
