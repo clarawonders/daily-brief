@@ -1,0 +1,30 @@
+name: 歷年除息紀錄
+on:
+  push:
+    paths:                       # 上傳這兩個檔就會自動跑第一次，約 1 小時內
+      - scripts/exdiv.py
+      - .github/workflows/exdiv.yml
+  schedule:
+    - cron: "40 11 * * 1-5"      # 平日台北 19:40，只補新的，通常 1 分鐘內
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: exdiv
+  cancel-in-progress: false
+jobs:
+  exdiv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests
+      - run: python -u scripts/exdiv.py
+      - run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add data/exdiv.json
+          git diff --cached --quiet || bash scripts/push_retry.sh "除息紀錄更新" theirs
